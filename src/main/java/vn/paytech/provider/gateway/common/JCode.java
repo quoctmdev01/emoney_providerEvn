@@ -1,0 +1,71 @@
+package vn.paytech.provider.gateway.common;
+
+public class JCode {
+	public static String SUCCESS = "000";
+	
+	public static enum CLAZZ {
+		CommonCode,MerchantCode,OrderCode,PROVIDER_NOT_FOUND;
+	}
+
+	public static enum CommonCode {
+		ACCESS_DENY("001"), REQUEST_INVALID("002"), NOT_FOUND("003"), CONFLICT("004"), PROCESSING("005"),
+		SIGN_INVALID("006"), CONTACT_CUSTOMER_SUPPORT("008"), FEATURE_NOT_AVAILABLE("009"), TIMEOUT("098"),
+		TRACE_ID_CONFLICT("010"),
+		SYSTEM_ERROR("099"),;
+
+		public final String code;
+
+		CommonCode(String code) {
+			this.code = code;
+		}
+	}
+
+	public static enum MerchantCode {
+		MERCHANT_NAME_INVALID("401"), MERCHANT_CODE_INVALID("402"), INVOICE_PAID("403"), MERCHANT_ERROR("404"),
+		PHONE_INVALID("405"), TRANSACTION_STATUS_INVALID("406"), GIFTCODE_LOCKED("407"), GIFTCODE_NOTFOUND("408"),
+		EVN_HN_OVER_PAYMENT_LIMIT("409"), IMEDIA_TOPUP_ERROR("410"), SYSTEM_MAINTAIN("411"), TELCO_MAINTAIN("412"),
+		MERCHANT_CUSTOMER_INVALID("413"),MERCHANT_CUSTOMER_NOT_FOUND("414"),
+
+		BACK_TO_CREATE_TRANSACTION("499");
+
+		public final String code;
+
+		MerchantCode(String code) {
+			this.code = code;
+		}
+	}
+	
+	public static enum ProviderCode {
+		PROVIDER_NOT_FOUND("601"),
+		PROVIDER_RESPONSE_ERROR("602"),
+		PROVIDER_FAILED_RESULT("603"),
+		PROVIDER_INVOICE_NOT_FOUND("604"),
+		PROVIDER_AMOUNT_INVALID("605"),
+		PROVIDER_PENDING_RESULT("606"),
+		;
+
+		public final String code;
+
+		ProviderCode(String code) {
+			this.code = code;
+		}
+	}
+	
+	public static enum OrderType {
+		PAYMENT, AUTO_PAYMENT;
+
+		private OrderType() {
+		}
+	}
+	
+	public static enum OrderCode {
+		ORDER_STATUS_APPROVED("501"),
+		ORDER_NOT_FOUND("504"),
+        ;
+    	public final String code;
+
+        OrderCode(String code) {
+			this.code = code;
+		}
+    }
+}

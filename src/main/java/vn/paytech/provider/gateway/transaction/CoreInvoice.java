@@ -1,0 +1,135 @@
+package vn.paytech.provider.gateway.transaction;
+
+import java.util.Comparator;
+import java.util.stream.Collectors;
+
+import javax.annotation.PostConstruct;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+
+import lombok.Getter;
+import lombok.Setter;
+import vn.paytech.provider.gateway.entity.Provider;
+import vn.paytech.provider.gateway.entity.RoutingService;
+import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
+import vn.paytech.provider.gateway.entity.Invoice;
+import vn.paytech.provider.gateway.entity.InvoiceDetailConfig;
+import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
+import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
+import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.InvoiceRequest;
+import vn.paytech.provider.gateway.service.InvoiceService;
+import vn.paytech.provider.gateway.utils.Utils;
+
+
+@Getter
+@Setter
+@Component
+@Scope("prototype")
+public abstract class CoreInvoice {
+	private static final Logger log = LoggerFactory.getLogger(CoreInvoice.class);
+	
+	protected Invoice invoice;
+	
+	@Autowired
+	Environment env;
+	
+	@Autowired
+	protected InvoiceService invoiceService;
+	
+	@Autowired
+	protected RoutingService routingService;
+	
+	protected InvoiceRequest bean;
+	
+	protected Provider provider;
+	
+	@Autowired
+	protected ApplicationContext context;
+	
+	
+	@PostConstruct
+	public void init() {
+	}
+
+	public CoreInvoice() {
+
+	}
+
+	public void validate() {
+	}
+
+	public void loadInvoice() {
+		String id = bean.getId();
+		invoice = invoiceService.findOne(id);
+		if(invoice.getStatus().equals(TransactionStatus.APPROVED.name())) {
+			throw new RestException(MerchantCode.INVOICE_PAID);
+		}
+		// bean.setAmount(invoice.getAmount());
+	}
+
+	public void createInvoice() throws Exception {
+		validate();
+		doLoadProvider();
+		create();
+	}
+	
+	public void doApprove() throws ProviderPendingResultException, ProviderFailedResultException, RestException, Exception {
+//		loadInvoice();
+		validate();
+		doLoadProvider();
+		approve();
+	}
+	
+	private void create() {
+		this.invoice = new Invoice(bean);
+		invoice.setBillId(bean.getBillId());
+		invoice.setProvider(provider);
+		invoice.setStatus(TransactionStatus.CREATED.name());
+		invoice.setType(Utils.getTransactionType(this.getClass()));
+		save(invoice);
+	}
+	
+	public Invoice save(Invoice invoice) {
+		invoice = invoiceService.save(invoice);
+		String id = invoice.getId();
+		log.debug("saved " + id);
+		return invoice;
+	}
+	
+	public void doCheck() throws Exception {
+		log.info("doLoadProvider ====== [" + provider + "]");
+		doLoadProvider();
+		log.info("check ====== [" + provider + "]");
+		check();
+	}
+	
+	public void doLoadProvider() throws Exception {
+		loadProvider();
+		provider.getInvoiceDetailConfig().stream().distinct().collect(Collectors.toList())
+				.sort(Comparator.comparing(InvoiceDetailConfig::getOrders));
+	}
+	
+	public abstract void loadProvider() throws Exception;
+
+	public abstract void check() throws Exception;
+	
+	public abstract void inquiry() throws Exception;
+
+	public abstract void authorize() throws ProviderPendingResultException, ProviderFailedResultException, Exception;
+
+	public abstract void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, Exception;
+
+	public abstract void cancel() throws Exception;
+
+	public abstract void extend();
+
+	public abstract void settle();
+}

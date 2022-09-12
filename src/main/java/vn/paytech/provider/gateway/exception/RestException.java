@@ -1,0 +1,48 @@
+package vn.paytech.provider.gateway.exception;
+
+import vn.paytech.provider.gateway.common.JCode.*;
+
+public class RestException extends RuntimeException{
+	
+	private static final long serialVersionUID = 1L;
+
+	public RestException(String message) {
+		super(message);
+	}
+
+	public RestException(String status, String message) {
+		 super(status, new Throwable(message));
+	}
+	
+//	public RestException(UserCode message) {
+//		super(message.code);
+//	}
+	
+	public RestException(MerchantCode message) {
+		super(message.code);
+	}
+	
+	public RestException(OrderCode message) {
+		super(message.code);
+	}
+//	
+//	public RestException(WalletCode message) {
+//		super(message.code);
+//	}
+//	
+//	public RestException(BankCode message) {
+//		super(message.code);
+//	}
+//	
+//	public RestException(NotifyCode message) {
+//		super(message.code);
+//	}
+	
+	public RestException(CommonCode message) {
+		super(message.code);
+	}
+	
+	public RestException(ProviderCode message) {
+		super(message.code);
+	}
+}

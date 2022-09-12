@@ -1,0 +1,60 @@
+package vn.paytech.provider.gateway.vo;
+
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
+
+import org.springframework.beans.BeanUtils;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+import lombok.Getter;
+import lombok.Setter;
+import vn.paytech.provider.gateway.io.OrderBatchRequest;
+import vn.paytech.provider.gateway.io.OrderRequest;
+import vn.paytech.provider.gateway.utils.Utils;
+
+@Getter
+@Setter
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class OrderVO implements Serializable {
+	private String key="A8ts3rWyYMBZW4WJ";
+	private String id;
+	private Long amount =0L;
+	private String returnUrl;
+	private String backUrl;
+	private String customerId;
+	private String billId;
+	private String refId;
+	private String payerId;
+	private String payerName;
+	private String payerEmail;
+	private String payerPhone;
+	private String payerAddress;
+	private String referer;
+	private String ipAddress;
+	private String channel;
+	private Long merchantId;
+	private String merchantName; //mã merchant
+	private String providerCode; //mã dịch vụ
+	private String serviceCode;
+	private String paymentMethod;
+	private String status;
+	private Long fee = 0L;
+	private Date createDate;
+	private String bankCode;
+	private List<List<VO>> billData;
+	private String type;
+	private String moreInfo;
+	private String url;
+	private String client;
+	
+	public OrderVO() {
+		
+	}
+	
+	public OrderVO(OrderRequest request) {
+		this.id = Utils.generateTID();
+		BeanUtils.copyProperties(request, this);
+	}
+}

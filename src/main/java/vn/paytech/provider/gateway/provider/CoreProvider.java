@@ -1,0 +1,136 @@
+package vn.paytech.provider.gateway.provider;
+
+import java.io.IOException;
+import java.rmi.RemoteException;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.xml.parsers.ParserConfigurationException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+import org.w3c.dom.DOMException;
+import org.xml.sax.SAXException;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import lombok.Getter;
+import lombok.Setter;
+import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
+import vn.paytech.provider.gateway.entity.Invoice;
+import vn.paytech.provider.gateway.entity.Provider;
+import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
+import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
+import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.service.I18nService;
+import vn.paytech.provider.gateway.service.InvoiceService;
+import vn.paytech.provider.gateway.vo.InvoiceVO;
+import vn.paytech.provider.gateway.vo.OrderVO;
+import vn.paytech.provider.gateway.vo.VO;
+
+@Getter
+@Setter
+@Component
+@Scope("prototype")
+public abstract class CoreProvider {
+	private static final Logger log = LoggerFactory.getLogger(CoreProvider.class);
+	@Autowired
+	protected ObjectMapper mapper;
+	
+	@Autowired
+	public I18nService i18n;
+	
+	protected Invoice invoice;
+	
+	@Autowired
+	protected InvoiceService invoiceService;
+	
+	protected OrderVO order;
+	
+	protected String serviceCode;
+	
+	protected Provider provider;
+	
+	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
+	
+	@Autowired
+	Environment env;
+	
+	public abstract void authorize() throws RemoteException, InterruptedException, JsonProcessingException;
+	public abstract void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, RemoteException, JsonProcessingException, InterruptedException, Exception;
+	public abstract void parse() throws ParserConfigurationException, SAXException, IOException, DOMException, Exception;
+	public abstract void cancel() throws RemoteException, Exception;
+	public abstract void inquiry() throws RemoteException, JsonProcessingException;
+	
+	public void validate() {
+		invoiceDetail.clear();
+	}
+	
+	public void doAuthorize() throws Exception {
+		validate();
+		authorize();
+		parse();
+//		if(invoiceDetail.size() == 0) {
+//			VO voAmount = new VO("Số tiền", invoice.getAmount().toString(), "CURRENCY"); 
+//			VO voBillId = new VO("Mã hóa đơn", invoice.getBillId(), "BILLID");
+//			List<VO> list = new ArrayList<VO>();
+//			list.add(voAmount);
+//			list.add(voBillId);
+//			invoiceDetail.add(list);
+//		}
+		invoice.setData(mapper.writeValueAsString(invoiceDetail)); 
+	}
+	
+	public void doCheck() throws Exception {
+		validate();
+		authorize();
+		parse();
+//		if(invoiceDetail.size() == 0) {
+//			VO voAmount = new VO("Số tiền", invoice.getAmount().toString(), "CURRENCY"); 
+//			VO voBillId = new VO("Mã hóa đơn", invoice.getBillId(), "BILLID");
+//			List<VO> list = new ArrayList<VO>();
+//			list.add(voAmount);
+//			list.add(voBillId);
+//			invoiceDetail.add(list);
+//		}
+		invoice.setData(mapper.writeValueAsString(invoiceDetail)); 
+	}
+
+	public void doApprove() throws Exception {
+		validate();
+		approve();
+	}
+
+//	public void doSettle() throws Exception {
+//		settle();
+//	}
+
+	public void doCancel() throws Exception {
+		validate();
+		cancel();
+	}
+	
+	public void changeStatus(TransactionStatus status) {
+		changeStatus(status.name());
+	}
+	public void changeStatus(String status) {
+		changeStatus(TransactionStatus.valueOf(status), invoice.getStatus() + " => " + status);
+	}
+	public void changeStatus(TransactionStatus status, String message) {
+		invoice.setContent(message);
+		invoice.setStatus(status.name());
+		log.info("changeStatus invoice to: "+status.name()+". invoice id : " + invoice.getId());
+		
+		invoiceService.save(invoice);
+	}
+
+	public void changeStatus(String status, String content) {
+		changeStatus(TransactionStatus.valueOf(status), content);
+	}
+	
+}

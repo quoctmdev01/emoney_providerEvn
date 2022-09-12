@@ -1,0 +1,8 @@
+package vn.paytech.provider.gateway.common;
+
+public class URI {
+	public static final String PROVIDER_GW 			= "/provider-gw";
+	public static final String V1 					= "/v1";
+	public static final String API 					= "/api";
+	public static final String EVN 					= "/evn";
+}
