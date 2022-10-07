@@ -26,6 +26,9 @@ public abstract class CoreTransaction {
 	protected Order order;
 	
 	protected String billId;
+	
+	protected boolean repay = false;
+	protected boolean useBackup = false;
 			
 	public abstract void authorize() throws Exception;
 	public abstract void approve() throws Exception;

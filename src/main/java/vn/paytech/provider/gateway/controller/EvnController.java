@@ -42,7 +42,7 @@ import vn.paytech.provider.gateway.exception.NotFoundOrderException;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
-import vn.paytech.provider.gateway.io.EvnPayRequest;
+import vn.paytech.provider.gateway.io.ApproveOrderRequest;
 import vn.paytech.provider.gateway.io.EvnPayResponse;
 import vn.paytech.provider.gateway.io.EvnRevertRequest;
 import vn.paytech.provider.gateway.io.OrderBatchRequest;
@@ -71,9 +71,6 @@ public class EvnController extends BaseController {
 	
 	@Autowired
 	ProviderServiceClient providerServiceClient;
-	
-	@Autowired
-	Environment env;
 		
 	@CrossOrigin(origins = "*")
 	@PostMapping(value="/check", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -156,7 +153,7 @@ public class EvnController extends BaseController {
 	public ResponseEntity payOne(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@RequestBody EvnPayRequest request) throws Exception {
+			@RequestBody ApproveOrderRequest request) throws Exception {
 		log.info("STEP 1: Request payBill: " + request);
 		super.validateRequest(request);
 		requestBody = mapper.writeValueAsString(request);

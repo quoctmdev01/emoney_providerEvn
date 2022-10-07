@@ -20,10 +20,13 @@ import org.hibernate.validator.constraints.Length;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
+import com.google.common.reflect.TypeToken;
 
 import lombok.Getter;
 import lombok.Setter;
 import vn.paytech.provider.gateway.common.JConstants.RoutingStatus;
+import vn.paytech.provider.gateway.io.imedia.MaintainDataTopup;
 
 import java.lang.reflect.Type;
 
@@ -60,13 +63,13 @@ public class Routing implements Serializable {
 		return RoutingStatus.valueOf(this.status);
 	}
 	
-//	public List<MaintainDataTopup> getMaintainData() {
-//		if(this.maintainData==null) {
-//			return null;
-//		}
-//		Gson gson = new Gson();
-//	    Type type = new TypeToken<List<MaintainDataTopup>>(){}.getType();
-//	    List<MaintainDataTopup> dataList = gson.fromJson(this.maintainData, type);
-//	    return dataList;
-//	}
+	public List<MaintainDataTopup> getMaintainData() {
+		if(this.maintainData==null) {
+			return null;
+		}
+		Gson gson = new Gson();
+	    Type type = new TypeToken<List<MaintainDataTopup>>(){}.getType();
+	    List<MaintainDataTopup> dataList = gson.fromJson(this.maintainData, type);
+	    return dataList;
+	}
 }

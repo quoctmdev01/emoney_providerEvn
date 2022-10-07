@@ -12,6 +12,8 @@ public class OrderRequest {
 	String customerId;
 	String providerCode;
 	String payerId;
+	String billId;
+	Long amount;
 	
 //	@NotBlank(message="traceId cannot be Blank")
 //	String traceId;

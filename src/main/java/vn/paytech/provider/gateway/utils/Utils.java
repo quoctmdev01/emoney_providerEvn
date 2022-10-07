@@ -2,6 +2,7 @@ package vn.paytech.provider.gateway.utils;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -111,5 +112,19 @@ public class Utils {
 	final static String Refund = "RF";
     public static String getRefundId(String id) {
         return Refund + id;
+    }
+    
+    /**
+     * Return VND: 15,000,000 đ
+     *
+     * @param number
+     * @return
+     */
+    public static String VND(Long number) {
+        return vnd(number) + " đ";
+    }
+    public static String vnd(Long number) {
+        DecimalFormat df = new DecimalFormat("###,###,###");
+        return df.format(number);
     }
 }

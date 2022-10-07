@@ -232,7 +232,7 @@ public class ControllerException extends BaseController {
 	}
 
 	@ExceptionHandler(RestException.class)
-	public final ResponseEntity<Rest> handleRestException(Exception ex, WebRequest request) throws IOException {
+	public final ResponseEntity<Rest> handleRestException(RestException ex, WebRequest request) throws IOException {
 		ex.printStackTrace();
 		if (ex.getCause() == null || ex.getCause().getMessage() == null) {
 			Rest rest = new Rest(ex.getMessage(), i18n.msg(ex.getMessage()));

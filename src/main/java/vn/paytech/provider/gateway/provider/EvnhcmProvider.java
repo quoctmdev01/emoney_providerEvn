@@ -153,15 +153,16 @@ public class EvnhcmProvider extends CoreProvider {
 
 		MessageElement me = response.get_any()[1];
 		if (!me.hasChildNodes()) {
-			throw new RestException(MerchantCode.INVOICE_PAID);
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
+//			throw new RestException(MerchantCode.INVOICE_PAID);
 //			throw new NotFoundInvoiceException(i18n.msg("evnhcm_customer_paid"));
 		}
 		NodeList nodeList = ((Node) me.getChildElements().next()).getChildNodes();
 		long amount = 0;
-		if (nodeList.getLength() <= 1) {
-			throw new RestException(MerchantCode.INVOICE_PAID);
-//			throw new NotFoundInvoiceException(i18n.msg("evnhcm_customer_paid", customerId));
-		}
+//		if (nodeList.getLength() <= 1) {
+//			throw new RestException(MerchantCode.INVOICE_PAID);
+////			throw new NotFoundInvoiceException(i18n.msg("evnhcm_customer_paid", customerId));
+//		}
 		for (int i = 0; i < nodeList.getLength(); i++) {
 			Node node = (Node) nodeList.item(i);
 			Map<String, Object> map = new HashMap<String, Object>();
@@ -181,6 +182,11 @@ public class EvnhcmProvider extends CoreProvider {
 		if (invoice.getAmount() == null) {
 			invoice.setAmount(amount);
 		}
+		
+		if (nodeList.getLength() <= 1) {
+			throw new RestException(MerchantCode.INVOICE_PAID);
+		}
+
 
 		blockIfWrongMaKh();
 	}

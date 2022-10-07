@@ -42,6 +42,7 @@ public class JCode {
 		PROVIDER_INVOICE_NOT_FOUND("604"),
 		PROVIDER_AMOUNT_INVALID("605"),
 		PROVIDER_PENDING_RESULT("606"),
+		PROVIDER_FAILED_CAN_RETRY("607"),
 		;
 
 		public final String code;

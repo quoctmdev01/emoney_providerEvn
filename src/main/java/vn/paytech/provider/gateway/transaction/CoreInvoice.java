@@ -16,16 +16,20 @@ import org.springframework.stereotype.Component;
 import lombok.Getter;
 import lombok.Setter;
 import vn.paytech.provider.gateway.entity.Provider;
+import vn.paytech.provider.gateway.entity.Routing;
 import vn.paytech.provider.gateway.entity.RoutingService;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.InvoiceDetailConfig;
+import vn.paytech.provider.gateway.entity.Order;
+import vn.paytech.provider.gateway.exception.ImediaTopupException;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.service.InvoiceService;
+import vn.paytech.provider.gateway.service.ProviderService;
 import vn.paytech.provider.gateway.utils.Utils;
 
 
@@ -37,6 +41,8 @@ public abstract class CoreInvoice {
 	private static final Logger log = LoggerFactory.getLogger(CoreInvoice.class);
 	
 	protected Invoice invoice;
+	protected Order order;
+	Long amount;
 	
 	@Autowired
 	Environment env;
@@ -47,9 +53,16 @@ public abstract class CoreInvoice {
 	@Autowired
 	protected RoutingService routingService;
 	
+	@Autowired
+	protected ProviderService providerService;
+	
 	protected InvoiceRequest bean;
 	
 	protected Provider provider;
+	protected Routing routing;
+	
+	protected boolean repay = false;
+	protected boolean useBackup = false;
 	
 	@Autowired
 	protected ApplicationContext context;
@@ -81,7 +94,7 @@ public abstract class CoreInvoice {
 		create();
 	}
 	
-	public void doApprove() throws ProviderPendingResultException, ProviderFailedResultException, RestException, Exception {
+	public void doApprove() throws ImediaTopupException, ProviderPendingResultException, ProviderFailedResultException, RestException, Exception {
 //		loadInvoice();
 		validate();
 		doLoadProvider();

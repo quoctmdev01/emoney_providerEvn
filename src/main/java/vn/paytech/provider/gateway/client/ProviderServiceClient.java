@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -11,11 +12,15 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import lombok.Getter;
+import lombok.Setter;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Invoice;
+import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.entity.Provider;
+import vn.paytech.provider.gateway.exception.ImediaTopupException;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
@@ -27,6 +32,9 @@ import vn.paytech.provider.gateway.vo.InvoiceVO;
 import vn.paytech.provider.gateway.vo.OrderVO;
 
 @Service
+@Scope("prototype")
+@Getter
+@Setter
 public class ProviderServiceClient {
 	static Logger log = LoggerFactory.getLogger(ProviderServiceClient.class);
 	
@@ -36,12 +44,17 @@ public class ProviderServiceClient {
 	@Autowired
 	ObjectMapper mapper;
 	
+	Invoice invoice;
+	Order order;
+	
 	public void inquiry(String customerId, String providerCode) throws Exception {
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
 		action.inquiry();
 	}
 	
 	public InvoiceVO checkInvoice(OrderRequest request) throws Exception {
+		
+		
 		String providerCode = request.getProviderCode();
 		
 		CoreInvoice action = null;
@@ -51,6 +64,7 @@ public class ProviderServiceClient {
 			log.error(e.getMessage(), e);
 			throw e;
 		}
+		action.setAmount(request.getAmount());
 		log.info("CoreInvoice ==>[" + request + "]");
 		action.setBean(new InvoiceRequest(request));
 		log.info("setBean ==>[" + request + "]");
@@ -76,16 +90,18 @@ public class ProviderServiceClient {
 	
 	public Invoice authorizeInvoice(InvoiceRequest request) throws ProviderPendingResultException, ProviderFailedResultException, Exception {
 		CoreInvoice action = null;
+		
 		try {
-			action = (CoreInvoice) context.getBean(Utils.getBeanAction(request.getOrder().getProviderCode()));// EVNHN, Zo-ta,
-			// topupcard
+			action = (CoreInvoice) context.getBean(Utils.getBeanAction(request.getOrder().getProviderCode()));// EVN, TOPUP
 		} catch (Exception e) {
 			log.error("Request payBill: " + request.getOrder().getId() + " - ERROR getProviderAction for bill : " + request.getBillId() + ": " + e.getMessage(), e);
 			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
 		}
 		
 		action.setBean(request);
-		
+		action.setUseBackup(request.isUseBackup());
+		action.setRepay(request.isRepay());
+		action.setOrder(order);
 		action.createInvoice();
 
 		action.authorize();
@@ -93,11 +109,16 @@ public class ProviderServiceClient {
 		return action.getInvoice();
 	}
 	
-	public Invoice approveInvoice(Invoice invoice, OrderVO order) throws ProviderPendingResultException, ProviderFailedResultException, RestException, Exception {
+	public Invoice approveInvoice(boolean repay, boolean useBackup) throws ImediaTopupException, ProviderPendingResultException, ProviderFailedResultException, RestException, Exception {
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(order.getProviderCode()));// EVN, TOPUP, topupcard
-		InvoiceRequest request = new InvoiceRequest(invoice, order);
+		InvoiceRequest request = new InvoiceRequest(invoice, order.getVO());
 		action.setBean(request);
+		
+		action.setUseBackup(useBackup);
+		action.setRepay(repay);
+		
 		action.setInvoice(invoice);
+		action.setOrder(order);
 		action.doApprove();
 		invoice = action.getInvoice();
 		

@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class EvnPayRequest {
+public class ApproveOrderRequest {
 	private String id;
 	
 	public String toString() {

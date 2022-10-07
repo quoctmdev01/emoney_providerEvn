@@ -6,6 +6,12 @@ public class JConstants {
 	public static final String EVN = "EVN";
 	public static final String EVN_HN = "EVNHaNoi";
 	
+	public static final String TOPUP = "TOPUP";
+	
+
+	public static final String XPAY = "xpay";
+	public static final String IMEDIA = "imedia";
+	
 	public static int HOUR_LOCAL = 7;
 	
 	public static final String UTC_FORMAT = "yyyy-MM-dd'T'HH:mm:ss'Z'";
@@ -44,6 +50,20 @@ public class JConstants {
 	
 	public static enum FormatType {
 		BILLID, CURRENCY, STRING, NUMBER, DATE, FEE
+	}
+	
+	public enum Telco {
+		Viettel, Vinaphone, Mobifone, Vietnamobile, ViettelX, VNmobile
+	}
+	
+	public static enum ChannelType {
+		EPOINT("EPOINT"), AUTO("AUTO"), DEFAULT("DEFAULT");
+
+		public final String value;
+
+		ChannelType(String value) {
+			this.value = value;
+		}
 	}
 	
 	public static enum OrderStatus {

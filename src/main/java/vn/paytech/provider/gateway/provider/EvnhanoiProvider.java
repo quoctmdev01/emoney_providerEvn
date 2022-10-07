@@ -166,6 +166,11 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "PD29007317437":
 			case "PD29007317438":
 			case "PD29007317439":
+//				response = new String[] { "017", "Hóa đơn đã hết nợ EVN trả về", order.getCustomerId(), "300000",
+//						"174311", "970434", "PD2900", "",
+//						order.getCustomerId() + "|Đặng Thị Thới Test 4|Nội Xá - Xã Vạn Thái Test 1|PD2926911", "", "",
+//						"[07/09/2021 06/10/2021]", "[1248006238 10/2021 174308 TD]" };
+//				break;
 			case "PD29007317440":
 			case "PD29007317441":
 			case "PD29007317442":
@@ -176,13 +181,46 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "PD29007317447":
 			case "PD29007317448":
 			case "PD29007317449":
+				response = new String[] { "000", "Thành công", order.getCustomerId(), "300000", "123456", "970434",
+						"PD2900", "",
+						order.getCustomerId() + "|Đặng Thị Thới Test 49|Nội Xá - Xã Vạn Thái Test 49|PD2926911", "", "",
+						"[07/09/2022 06/10/2022]", "[1248006449 10/2022 123456 TD]" };
+				break;
 			case "PD29007317450":
+				response = new String[] { "000", "Thành công", order.getCustomerId(), "300000", "456789", "970434",
+						"PD2900", "",
+						order.getCustomerId() + "|Đặng Thị Thới Test 50|Nội Xá - Xã Vạn Thái Test 50|PD2926911", "", "",
+						"[07/09/2022 06/10/2022]", "[1248006450 10/2022 456789 TD]" };
+				break;
 			case "PD29007317451":
 			case "PD29007317452":
 			case "PD29007317453":
 			case "PD29007317454":
 			case "PD29007317455":
+				response = new String[] { "000", "Thành công", order.getCustomerId(), "300000", "13579", "970434",
+						"PD2900", "",
+						order.getCustomerId() + "|Đặng Thị Thới Test 55|Nội Xá - Xã Vạn Thái Test 55|PD2926911", "", "",
+						"[07/09/2022 06/10/2022]", "[1248006455 10/2022 13579 TD]" };
+				break;
 			case "PD29007317456":
+			case "PD29007317457":
+			case "PD29007317458":
+			case "PD29007317459":
+			case "PD29007317460":
+			case "PD29007317461":
+			case "PD29007317462":
+			case "PD29007317463":
+			case "PD29007317464":
+			case "PD29007317465":
+			case "PD29007317466":
+			case "PD29007317467":
+			case "PD29007317468":
+			case "PD29007317469":
+			case "PD29007317470":
+			case "PD29007317471":
+			case "PD29007317472":
+			case "PD29007317473":
+			case "PD29007317474":
 				response = new String[] { "000", "Thành công", order.getCustomerId(), "300000", "174311", "970434",
 						"PD2900", "",
 						order.getCustomerId() + "|Đặng Thị Thới Test 4|Nội Xá - Xã Vạn Thái Test 1|PD2926911", "", "",

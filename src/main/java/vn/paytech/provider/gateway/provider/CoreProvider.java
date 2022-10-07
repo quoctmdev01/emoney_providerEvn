@@ -10,6 +10,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
@@ -23,6 +24,7 @@ import lombok.Getter;
 import lombok.Setter;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Invoice;
+import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
@@ -39,6 +41,10 @@ import vn.paytech.provider.gateway.vo.VO;
 @Scope("prototype")
 public abstract class CoreProvider {
 	private static final Logger log = LoggerFactory.getLogger(CoreProvider.class);
+	
+	@Autowired
+	protected ApplicationContext context;
+	
 	@Autowired
 	protected ObjectMapper mapper;
 	
@@ -60,6 +66,13 @@ public abstract class CoreProvider {
 	
 	@Autowired
 	Environment env;
+	
+	public boolean repay = false;
+	public boolean useBackup = false;
+	public String providerName;
+	protected String failedReason;
+	
+	public boolean needRetryTask = false;
 	
 	public abstract void authorize() throws RemoteException, InterruptedException, JsonProcessingException;
 	public abstract void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, RemoteException, JsonProcessingException, InterruptedException, Exception;

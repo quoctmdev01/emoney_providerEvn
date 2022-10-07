@@ -20,8 +20,8 @@ public class InvoiceRequest extends Request {
 	private String content;
 	private String note;
 	private VO status;
-//	private boolean repay = false;
-//	private boolean useBackup = false;
+	private boolean repay = false;
+	private boolean useBackup = false;
 //	private CustomerVO customer;
 	
 	public String toString() {
