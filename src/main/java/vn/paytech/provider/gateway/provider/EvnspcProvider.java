@@ -320,7 +320,7 @@ public class EvnspcProvider extends CoreProvider {
 					
 					lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getLong("a:Amount")), "CURRENCY"));
 					
-					String billID = String.valueOf(billInfo.getInt("a:HoaDonID"));
+					String billID = String.valueOf(billInfo.getLong("a:HoaDonID"));
 					lstVO.add(new VO("ID HĐ", billID, "BILLID"));
 					
 					String billCode = billInfo.getString("a:BillCode");
@@ -351,7 +351,7 @@ public class EvnspcProvider extends CoreProvider {
 				
 				lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getLong("a:Amount")), "CURRENCY"));
 				
-				String billID = String.valueOf(billInfo.getInt("a:HoaDonID"));
+				String billID = String.valueOf(billInfo.getLong("a:HoaDonID"));
 				lstVO.add(new VO("ID HĐ", billID, "BILLID"));
 				
 				String billCode = billInfo.getString("a:BillCode");
