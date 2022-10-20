@@ -192,6 +192,17 @@ public final class DateUtils {
 			return null;
 		}
 	}
+	
+	public static String toDateYYYYMM(Date date) {
+		SimpleDateFormat dateFormat = new SimpleDateFormat(JConstants.YYYYMM);
+		try {
+			return dateFormat.format(date);
+		} catch (Exception e) {
+			e.printStackTrace();
+			System.out.print(e.getMessage());
+			return null;
+		}
+	}
 
 	public static String toDateMM_YYYY(Date date) {
 		SimpleDateFormat dateFormat = new SimpleDateFormat(JConstants.MM_YYYY);

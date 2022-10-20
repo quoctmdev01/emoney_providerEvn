@@ -2,6 +2,7 @@ package vn.paytech.provider.gateway.provider;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
+import java.security.NoSuchAlgorithmException;
 
 import javax.xml.parsers.ParserConfigurationException;
 
@@ -24,8 +25,10 @@ import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.xpay.Response;
+import vn.paytech.provider.gateway.io.xpay.v123.CheckTransResponse;
 import vn.paytech.provider.gateway.io.xpay.v123.TopupResponse;
 import vn.paytech.provider.gateway.repository.OrderRepository;
+import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 
 @Component
@@ -182,8 +185,39 @@ public class XpayProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws RemoteException, JsonProcessingException {
-		// TODO Auto-generated method stub
-
+		XpayChannelV123 xpayChannel = (XpayChannelV123)context.getBean(XpayChannelV123.class);
+		
+		try {
+			CheckTransResponse response = xpayChannel.checkTrans(invoice.getId(), "topup", DateUtils.toDateYYYYMM(invoice.getUpdateDate()));
+			
+			if (Integer.parseInt(response.state) != 0) {
+				switch (Integer.parseInt(response.state)) {
+				case 15:
+				case 80:
+				case 81:
+				case 99:
+					changeStatus(TransactionStatus.PENDING);
+					throw new ProviderPendingResultException(i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, response.state));
+				case 6:
+				case 7:
+				case 12:
+					changeStatus(TransactionStatus.FAILED);
+					throw new RestException(ProviderCode.PROVIDER_FAILED_CAN_RETRY);
+				default:
+					changeStatus(TransactionStatus.FAILED);
+					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, response.state));
+				}
+			}
+			if(!invoice.getStatus().equals(TransactionStatus.APPROVED.name()))
+				changeStatus(TransactionStatus.APPROVED);
+			
+		} catch (NoSuchAlgorithmException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 }

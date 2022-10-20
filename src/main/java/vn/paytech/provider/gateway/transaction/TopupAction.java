@@ -93,7 +93,7 @@ public class TopupAction extends CoreInvoice {
 		TransactionStatus status = TransactionStatus.valueOf(invoice.getStatus());
 
 		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
-		serviceProvider.setOrder(order.getVO());
+		serviceProvider.setOrder(bean.getOrder());
 		serviceProvider.setInvoice(invoice);
 		serviceProvider.setProvider(provider);
 		
@@ -158,7 +158,10 @@ public class TopupAction extends CoreInvoice {
 
 	@Override
 	public void inquiry() throws Exception {
-		// TODO Auto-generated method stub
-		
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(order.getServiceProvider()));
+		serviceProvider.setOrder(order.getVO());
+		serviceProvider.setInvoice(invoice);
+		serviceProvider.setServiceCode("TOPUP");
+		serviceProvider.inquiry();
 	}
 }

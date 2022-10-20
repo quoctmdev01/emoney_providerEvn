@@ -373,7 +373,7 @@ public class XpayChannelV123 extends CoreChannel {
 		return telcoCode;
 	}
 	
-	public CheckTransResponse checkTrans(String reqtype, String requestid, String trans_type, String partdata) throws IOException, NoSuchAlgorithmException {
+	public CheckTransResponse checkTrans(String requestid, String trans_type, String partdata) throws IOException, NoSuchAlgorithmException {
 		PartnerRequest request;
 		CheckTransResponse resultResponse = new CheckTransResponse();
 		
@@ -390,6 +390,7 @@ public class XpayChannelV123 extends CoreChannel {
 		request.acc_id = accId;
 		request.time = DateUtils.getUnixTimestamp();
 		request.requestid = accId + "_" + requestid + "_" + request.time + "_" + trans_type.toUpperCase();
+		request.trans_type = trans_type;
 		request.partdata = partdata;
 
 		signRule = getSignRules(request);
@@ -398,7 +399,7 @@ public class XpayChannelV123 extends CoreChannel {
 
 		jsonRequest = request.ToJSonString();
 
-		log.info("Send Mnp : " + jsonRequest);
+		log.info("Send checkTrans : " + jsonRequest);
 
 		con.setRequestMethod("POST");
 		con.setRequestProperty("Content-Type", "application/json; utf-8");

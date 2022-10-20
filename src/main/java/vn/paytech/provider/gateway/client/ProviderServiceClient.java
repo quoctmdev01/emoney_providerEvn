@@ -49,6 +49,8 @@ public class ProviderServiceClient {
 	
 	public void inquiry(String customerId, String providerCode) throws Exception {
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
+		action.setInvoice(invoice);
+		action.setOrder(order);
 		action.inquiry();
 	}
 	
@@ -64,7 +66,6 @@ public class ProviderServiceClient {
 			log.error(e.getMessage(), e);
 			throw e;
 		}
-		action.setAmount(request.getAmount());
 		log.info("CoreInvoice ==>[" + request + "]");
 		action.setBean(new InvoiceRequest(request));
 		log.info("setBean ==>[" + request + "]");
@@ -101,7 +102,6 @@ public class ProviderServiceClient {
 		action.setBean(request);
 		action.setUseBackup(request.isUseBackup());
 		action.setRepay(request.isRepay());
-		action.setOrder(order);
 		action.createInvoice();
 
 		action.authorize();
@@ -113,14 +113,14 @@ public class ProviderServiceClient {
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(order.getProviderCode()));// EVN, TOPUP, topupcard
 		InvoiceRequest request = new InvoiceRequest(invoice, order.getVO());
 		action.setBean(request);
-		
+		action.setOrder(order);
 		action.setUseBackup(useBackup);
 		action.setRepay(repay);
 		
 		action.setInvoice(invoice);
-		action.setOrder(order);
 		action.doApprove();
 		invoice = action.getInvoice();
+		order = action.getOrder();
 		
 		return invoice;
 	}

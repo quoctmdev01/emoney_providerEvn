@@ -38,14 +38,19 @@ public class PaymentAction extends CoreTransaction {
 		InvoiceRequest invoiceRequest = new InvoiceRequest(billId, order.getVO(), amount);
 		invoiceRequest.setUseBackup(useBackup);
 		invoiceRequest.setRepay(repay);
-		providerServiceClient.setOrder(order);
 		invoice = providerServiceClient.authorizeInvoice(invoiceRequest);
 	}
 
 	@Override
 	public void approve() throws ImediaTopupException, ProviderPendingResultException, ProviderFailedResultException, RestException, Exception {
-		providerServiceClient.setInvoice(invoice);
 		providerServiceClient.setOrder(order);
+		
+		invoice.setBillId(billId);
+		invoice.setAmount(amount);
+		
+		providerServiceClient.setInvoice(invoice);
 		invoice = providerServiceClient.approveInvoice(repay, useBackup);
+		
+		order = providerServiceClient.getOrder();
 	}
 }

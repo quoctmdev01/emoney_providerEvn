@@ -38,6 +38,7 @@ import okhttp3.logging.HttpLoggingInterceptor.Level;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
+import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.exception.NotFoundException;
 import vn.paytech.provider.gateway.exception.NotFoundInvoiceException;
 import vn.paytech.provider.gateway.exception.RestException;

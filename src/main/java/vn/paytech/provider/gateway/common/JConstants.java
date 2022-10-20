@@ -33,6 +33,7 @@ public class JConstants {
 	public static final String YYYY_MM_DD_HH_mm_ss = "yyyy-MM-dd HH:mm:ss";
 	public static final String YYYY_MM = "yyyy-MM";
 	public static final String MM_YYYY = "MM-yyyy";
+	public static final String YYYYMM = "yyyyMM";
 	public static final String YYYYMMDDHHmmss = "yyyy/MM/dd HH:mm:ss";
 	public static final String DDMMYYYYHHmmss = "dd/MM/yyyy HH:mm:ss";
 	public static final String HHmmYYYYMMDD = "HH:mm yyyy-MM-dd";

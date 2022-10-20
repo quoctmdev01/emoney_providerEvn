@@ -1,5 +1,6 @@
 package vn.paytech.provider.gateway.controller;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -10,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -31,12 +34,14 @@ import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.FormatType;
 import vn.paytech.provider.gateway.common.JConstants.OrderStatus;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
+import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.exception.ImediaTopupException;
 import vn.paytech.provider.gateway.exception.NotFoundOrderException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.ApproveOrderRequest;
+import vn.paytech.provider.gateway.io.EvnPayResponse;
 import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
@@ -138,6 +143,11 @@ public class TopupController extends BaseController {
 			
 			log.info("STEP 3b: Request payBill: " + request + " - ApprovePayment.");
 			taction.approve();
+			
+			order.setStatus(TransactionStatus.APPROVED.name());
+			orderService.save(order);
+			
+			return response(order.getVO());
 		} catch(ImediaTopupException e) {
 			order.setServiceProvider(JConstants.XPAY);
 			order = orderService.save(order);
@@ -145,7 +155,11 @@ public class TopupController extends BaseController {
 			taction.setUseBackup(true);
 			taction.approve();
 			
-			order = taction.getOrder();
+			Order order2 = orderService.findOne(order.getId()).get();
+			order2.setStatus(TransactionStatus.APPROVED.name());
+			orderService.save(order2);
+			
+			return response(order2.getVO());
 		} catch (ProviderPendingResultException e) {
 			order.setStatus(OrderStatus.PENDING.name());
 			orderService.save(order);
@@ -161,8 +175,45 @@ public class TopupController extends BaseController {
 			throw e;
 		} 
 //		Map<String, Object> responseProvider = mapper.readValue(taction.getInvoice().getResponseData(), Map.class);
-		order.setStatus(TransactionStatus.APPROVED.name());
-		orderService.save(order);
-		return response(order.getVO());
+		
+		
+	}
+	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity inquiry(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@PathVariable String id) throws Exception {
+		log.info("Request inquiry: " + id);
+		if(Utils.isEmpty(id)) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
+		
+		if(!_order.isPresent()) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		Order order = _order.get();
+		
+		if(order.getStatus().equals(OrderStatus.APPROVED.name())) {
+			return response(order.getVO());
+		}
+		
+		List<Invoice> _invoice = invoiceService.findByOrderId(id);
+		
+		Collections.sort(_invoice, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
+		
+		Invoice lastInvoice = _invoice.get(0);
+		
+		providerServiceClient.setInvoice(lastInvoice);
+		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+		
+		lastInvoice = providerServiceClient.getInvoice();
+		
+		
+		return response("ok");
 	}
 }
