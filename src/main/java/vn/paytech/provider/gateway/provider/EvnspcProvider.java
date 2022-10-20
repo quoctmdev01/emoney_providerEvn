@@ -95,9 +95,7 @@ public class EvnspcProvider extends CoreProvider {
 		String payload = GET_CUSTOMER_FEE_INFO_PAYLOAD
 				.replace("BANK_ID", bankid)
 				.replace("CUSTOMER_CODE", order.getCustomerId());
-		log.info("authorize: " + payload);
-		
-		
+		log.info("authorize request: " + payload);
 		
 		try {
 			switch (order.getCustomerId()) {
@@ -130,7 +128,7 @@ public class EvnspcProvider extends CoreProvider {
 				break;
 			}
 			
-			
+			log.info("response authorize: " + response);
 			
 			invoice.setResponseData(response);
 		} catch (Exception e) {
@@ -185,7 +183,7 @@ public class EvnspcProvider extends CoreProvider {
 					.replace("DA_IN_HD", "1");
 			
 				
-			log.info("billCode: " + billCode + ", Amount: " + invoice.getAmount() + ", PAY_DATE: " + DateUtils.toUTC(new Date()) + ", transactionCode: " + transactionCode);
+			log.info("approve request: " + payload);
 			
 			try {				
 				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><PayBillFeesByCustomerCodeResponse xmlns=\"http://tempuri.org/\"><PayBillFeesByCustomerCodeResult><xs:schema id=\"NewDataSet\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns=\"\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\"><xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:MainDataTable=\"table\" msdata:UseCurrentLocale=\"true\"><xs:complexType><xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\"><xs:element name=\"table\"><xs:complexType><xs:sequence><xs:element name=\"TransactionCode\" type=\"xs:string\" minOccurs=\"0\"/><xs:element name=\"Status\" type=\"xs:string\" minOccurs=\"0\"/></xs:sequence></xs:complexType></xs:element></xs:choice></xs:complexType></xs:element></xs:schema><diffgr:diffgram xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\"><DocumentElement xmlns=\"\"><table diffgr:id=\"table1\" msdata:rowOrder=\"0\" diffgr:hasChanges=\"inserted\"><TransactionCode>TRANSACTION_CODE</TransactionCode><Status>STATUS_STR</Status></table></DocumentElement></diffgr:diffgram></PayBillFeesByCustomerCodeResult></PayBillFeesByCustomerCodeResponse></s:Body></s:Envelope>";
@@ -222,6 +220,7 @@ public class EvnspcProvider extends CoreProvider {
 				response  = response.replace("TRANSACTION_CODE", transactionCode)
 									.replace("STATUS_STR", statusFake);
 				
+				log.info("response approve: " + response);
 				invoice.setResponseData(response);
 				
 				Document document = parseXmlFromString(response);
@@ -258,12 +257,12 @@ public class EvnspcProvider extends CoreProvider {
 				
 			} catch (Exception e) {
 				log.error(e.getMessage(), e);
-				throw new RestException(MerchantCode.MERCHANT_ERROR);
+				throw e;
 			}
 			
 		} catch (Exception e) {
 			log.error(e.getMessage(), e);
-			throw new RestException(MerchantCode.MERCHANT_ERROR);
+			throw e;
 		}
 		
 		
