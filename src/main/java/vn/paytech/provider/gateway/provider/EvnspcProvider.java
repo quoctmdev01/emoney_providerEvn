@@ -185,8 +185,9 @@ public class EvnspcProvider extends CoreProvider {
 					statusFake = "0";
 					break;
 				}
-//				response  = response.replace("TRANSACTION_CODE", transactionCode)
-//									.replace("STATUS_STR", statusFake);
+				
+				response  = response.replace("TRANSACTION_CODE", transactionCode)
+									.replace("STATUS_STR", statusFake);
 				
 				invoice.setResponseData(response);
 				
