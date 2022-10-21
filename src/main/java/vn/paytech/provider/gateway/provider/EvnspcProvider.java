@@ -331,14 +331,18 @@ public class EvnspcProvider extends CoreProvider {
 					lstVO.add(new VO("Tháng", thang, "Thang"));
 					lstVO.add(new VO("Năm", nam, "Nam"));
 					
-					String ky = billCode.substring(4, 5);
-					lstVO.add(new VO("Kỳ", ky, "KYTT"));
+//					lstVO.add(new VO("Date", billCode.substring(2, 4) + "/" + billCode.substring(0, 2), "DATE"));
+					
+					String dot = billCode.substring(4, 5);
+					lstVO.add(new VO("Đợt", dot, "DOT"));
+					
+					lstVO.add(new VO("Kỳ", billCode.substring(2, 4) + "/" + nam, "KYTT"));
 					
 					String maLoaiHoaDon = billCode.substring(5, 6);
-					lstVO.add(new VO("Mã loại HĐ", maLoaiHoaDon, "MaLoaiHD"));
+					lstVO.add(new VO("Loại phát sinh", maLoaiHoaDon, "LoaiPS"));
 					
 					String maLoaiDichVu = billCode.substring(6, 8);
-					lstVO.add(new VO("Mã loại DV", maLoaiDichVu, "MaLoaiDV"));
+					lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
 					
 					invoiceDetail.add(lstVO);
 				}

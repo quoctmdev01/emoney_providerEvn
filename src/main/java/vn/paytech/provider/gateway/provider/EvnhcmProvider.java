@@ -230,8 +230,16 @@ public class EvnhcmProvider extends CoreProvider {
 					// 2019-02-08T00:00:00+07:00
 					data = data.replace("T00:00:00+07:00", "");
 					Date date = DateUtils.toDate(data, JConstants.YYYY_MM_DD);
-					data = DateUtils.toString(date, JConstants.DD_MM_YYYY);
+					data = DateUtils.toString(date, JConstants.DDMMYYYY);
 				}
+				
+				if(type.equals("KYTT")) {
+					String nam = (String) evnData.get(i).getOrDefault("Nam", "");
+					String thang = (String) evnData.get(i).getOrDefault("Thang", "");
+					
+					data = thang + "/" + nam;
+				}
+				
 				detail = new VO(key, data, type); // Mã hóa đơn
 				invoice.add(detail);
 			}

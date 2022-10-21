@@ -64,7 +64,7 @@ public class EvnhanoiProvider extends CoreProvider {
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("BILLID", "Mã hóa đơn", "0"));
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("CURRENCY", "Số tiền", "2"));
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("KYTT", "Kỳ thanh toán", "1"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("LOAIHD", "Loại hóa đơn", "3"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("MaLoaiHD", "Loại hóa đơn", "3"));
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Mã khách hàng", "4"));
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("TENKH", "Tên khách hàng", "5"));
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("DCKH", "Tên khách hàng", "6"));
