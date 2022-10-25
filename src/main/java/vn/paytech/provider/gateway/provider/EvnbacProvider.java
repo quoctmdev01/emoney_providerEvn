@@ -196,18 +196,18 @@ public class EvnbacProvider extends CoreProvider {
 				lstVO.add(new VO("Số tham chiếu", AuditNumber, "AuditNumber"));
 
 				String TenKH = element.getElementsByTagName("F23").item(0).getTextContent();
-				lstVO.add(new VO("Tên KH", TenKH, "TenKH"));
+				lstVO.add(new VO("Tên KH", TenKH, "TENKH"));
 				invoice.setPayerName(TenKH);
 
 				String DiaChiKH = element.getElementsByTagName("F29").item(0).getTextContent();
-				lstVO.add(new VO("Địa chỉ", DiaChiKH, "DiaChiKH"));
+				lstVO.add(new VO("Địa chỉ", DiaChiKH, "DCKH"));
 				invoice.setPayerAddress(DiaChiKH);
 
 				String DienGiai = element.getElementsByTagName("F35").item(0).getTextContent();
 				lstVO.add(new VO("Diễn giải", DienGiai, "DienGiai"));
 
 				String LoaiHD = element.getElementsByTagName("F36").item(0).getTextContent();
-				lstVO.add(new VO("Loại HĐ", LoaiHD, "LoaiHD"));
+				lstVO.add(new VO("Loại hóa đơn", LoaiHD, "MaLoaiHD"));
 
 				IdHD = SecurityTools.DecryptBank(element.getElementsByTagName("F37").item(0).getTextContent(),
 						keyValue);
@@ -230,16 +230,24 @@ public class EvnbacProvider extends CoreProvider {
 				default:
 					break;
 				}
-				lstVO.add(new VO("Loại dịch vụ", LoaiDichVu, "LoaiDichVu"));
+				lstVO.add(new VO("Loại dịch vụ", LoaiDichVu, "TenLoaiHD"));
 
-				String Ky = element.getElementsByTagName("F78").item(0).getTextContent();
-				lstVO.add(new VO("Kỳ", Ky, "KYTT"));
+				
+				
+				String Dot = element.getElementsByTagName("F78").item(0).getTextContent();
+				lstVO.add(new VO("Đợt", Dot, "DOT"));
 
 				String Thang = element.getElementsByTagName("F79").item(0).getTextContent();
+				if(Integer.parseInt(Thang) < 10) {
+					Thang = "0" + Thang;
+				}
 				lstVO.add(new VO("Tháng", Thang, "Thang"));
 
 				String Nam = element.getElementsByTagName("F80").item(0).getTextContent();
 				lstVO.add(new VO("Năm", Nam, "Nam"));
+				
+				String Ky = Thang + "/" + Nam;
+				lstVO.add(new VO("Kỳ", Ky, "KYTT"));
 
 				invoiceDetail.add(lstVO);
 

@@ -250,6 +250,12 @@ public class EvnhanoiProvider extends CoreProvider {
 			e.printStackTrace();
 		}
 		
+		String[] totalInfo = response[8].split("\\|");
+		String userName = totalInfo[1];
+		String userAddress = totalInfo[2];
+		order.setPayerName(userName);
+		order.setPayerAddress(userAddress);
+		
 		if(response!=null) {
 				switch (response[0]) {
 				case "017":
