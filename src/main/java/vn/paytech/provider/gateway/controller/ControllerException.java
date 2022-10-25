@@ -234,12 +234,13 @@ public class ControllerException extends BaseController {
 	@ExceptionHandler(RestException.class)
 	public final ResponseEntity<Rest> handleRestException(RestException ex, WebRequest request) throws IOException {
 		ex.printStackTrace();
-		if (ex.getCause() == null || ex.getCause().getMessage() == null) {
-			Rest rest = new Rest(ex.getMessage(), i18n.msg(ex.getMessage()));
-			return response(rest, HttpStatus.OK);
-		} else {
-			Rest rest = new Rest(ex.getMessage(), ex.getCause().getMessage());
-			return response(rest, HttpStatus.OK);
+		if(ex.getCause() ==null || ex.getCause().getMessage() == null) {
+			Rest rest = new Rest(ex.getMessage(), i18n.msg(ex.getMessage()), ex.getData());
+			return new ResponseEntity<>(rest, HttpStatus.OK);
+		}else
+		{
+			Rest rest = new Rest(ex.getMessage(), ex.getCause().getMessage(), ex.getData());
+			return new ResponseEntity<>(rest, HttpStatus.OK);
 		}
 	}
 

@@ -287,10 +287,12 @@ public class EvnspcProvider extends CoreProvider {
 		try {
 			String address =  jsonEnvelope.getString("a:Address");
 			invoice.setPayerAddress(address);
+			order.setPayerAddress(address);
 //			lstVO.add(new VO("Địa chỉ", address, "DiaChiKH"));
 			
 			String name = jsonEnvelope.getString("a:Name");
 			invoice.setPayerName(name);
+			order.setPayerName(name);
 //			lstVO.add(new VO("Tên KH", name, "TenKH"));
 		} catch (Exception e) {
 			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy thông tin mã khách hàng");
@@ -382,7 +384,7 @@ public class EvnspcProvider extends CoreProvider {
 			
 		} catch (Exception e) {
 			log.info(e.getMessage(), e);
-			throw new RestException(MerchantCode.INVOICE_PAID.code, "Không tìm thấy hóa đơn của khách hàng / khách hàng đã hết nợ");
+			throw new RestException(MerchantCode.INVOICE_PAID, order);
 		}
 	}
 	

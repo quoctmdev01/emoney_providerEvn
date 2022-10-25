@@ -51,6 +51,11 @@ public class Rest<T> implements Serializable {
 		this.status = status;
 		this.message =  message;
 	}
+	public Rest(String status, String message, T data) {
+		this.status = status;
+		this.message =  message;
+		this.data =  data;
+	}
 	/*
 	public Rest(HttpStatus httpStatus, String message) {
 		this.status = (httpStatus.value() == HttpStatus.OK.value()) ? JCode.SUCCESS : String.valueOf(httpStatus.value());
