@@ -96,7 +96,15 @@ public abstract class CoreProvider {
 //			list.add(voBillId);
 //			invoiceDetail.add(list);
 //		}
-		invoice.setData(mapper.writeValueAsString(invoiceDetail)); 
+		
+//		for(List<VO> listVO: invoiceDetail) {
+//			for(VO vo: listVO) {
+//				if(vo.getType().equals("BILLID") && vo.getValue().equals(invoice.getBillId())) {
+//					invoice.setData(mapper.writeValueAsString(invoiceDetail));
+//				}
+//			}
+//		}
+		invoice.setData(mapper.writeValueAsString(invoiceDetail));
 	}
 	
 	public void doCheck() throws Exception {
@@ -110,6 +118,13 @@ public abstract class CoreProvider {
 //			list.add(voAmount);
 //			list.add(voBillId);
 //			invoiceDetail.add(list);
+//		}
+//		for(List<VO> listVO: invoiceDetail) {
+//			for(VO vo: listVO) {
+//				if(vo.getType().equals("BILLID") && vo.getValue().equals(invoice.getBillId())) {
+//					invoice.setData(mapper.writeValueAsString(invoiceDetail));
+//				}
+//			}
 //		}
 		invoice.setData(mapper.writeValueAsString(invoiceDetail)); 
 	}

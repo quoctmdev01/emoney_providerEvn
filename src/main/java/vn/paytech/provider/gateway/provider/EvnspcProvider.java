@@ -65,12 +65,16 @@ public class EvnspcProvider extends CoreProvider {
 	OkHttpClient client;
 	MediaType mediaType;
 	String response;
+	String lineSeparator = "\n";
 	
 	private static final Level LEVEL = Level.NONE;
 	private String GET_CUSTOMER_FEE_INFO_PAYLOAD = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:GetCustomerFeeInfo><!--Optional:--><tem:BankID>BANK_ID</tem:BankID><!--Optional:--><tem:CustomerCode>CUSTOMER_CODE</tem:CustomerCode></tem:GetCustomerFeeInfo></soapenv:Body></soapenv:Envelope>";
 	private String PAY_BILL_FEES_BY_CUSTOMER_CODE_PAYLOAD = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\" xmlns:arr=\"http://schemas.microsoft.com/2003/10/Serialization/Arrays\"><soapenv:Header/><soapenv:Body><tem:PayBillFeesByCustomerCode><tem:BankID>BANK_ID</tem:BankID><tem:CustomerCode>CUSTOMER_CODE</tem:CustomerCode><tem:BillCodes><arr:string>BILL_CODE</arr:string></tem:BillCodes><tem:Amount><arr:long>AMOUNT_STR</arr:long></tem:Amount><tem:PayDate>PAY_DATE</tem:PayDate><tem:TransactionCode><arr:string>TRANSACTION_CODE</arr:string></tem:TransactionCode><tem:KyHieuHoaDon>KY_HIEU_HOA_DON</tem:KyHieuHoaDon><tem:DepartCode>DEPART_CODE</tem:DepartCode><tem:DaInHD>DA_IN_HD</tem:DaInHD></tem:PayBillFeesByCustomerCode></soapenv:Body></soapenv:Envelope>";
 	private String PAYMENT_GET_INFO_PAYLOAD = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:GetPaymentInfos><tem:BankID>BANK_ID</tem:BankID><tem:TuNgay>TU_NGAY</tem:TuNgay><tem:DenNgay>DEN_NGAY</tem:DenNgay><tem:TransactionCode>TRANSACTION_CODE</tem:TransactionCode></tem:GetPaymentInfos></soapenv:Body></soapenv:Envelope>";
 	private String CANCEL_BILL_BY_CUSTOMER_CODE = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\" xmlns:arr=\"http://schemas.microsoft.com/2003/10/Serialization/Arrays\"><soapenv:Header/><soapenv:Body><tem:CancelBillFeesByCustomerCode><tem:BankID>BANK_ID</tem:BankID><tem:CustomerCode>CUSTOMER_CODE</tem:CustomerCode><tem:BillCodes><arr:string>BILL_CODE</arr:string></tem:BillCodes><tem:Amount><arr:long>AMOUNT_STR</arr:long></tem:Amount><tem:CancelDate>CANCEL_DATE</tem:CancelDate><tem:TransactionCode><arr:string>TRANSACTION_CODE</arr:string></tem:TransactionCode></tem:CancelBillFeesByCustomerCode></soapenv:Body></soapenv:Envelope>";
+	private String GET_PHIEU_THU_TIEN_DIEN = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:GetPhieuThuTienDien><tem:BankID>BANK_ID</tem:BankID><tem:TransactionCode>TRANSACTION_CODE</tem:TransactionCode><tem:HoaDonID>HOADON_ID</tem:HoaDonID><tem:SoTien>SO_TIEN</tem:SoTien></tem:GetPhieuThuTienDien></soapenv:Body></soapenv:Envelope>";
+	private String GET_PHIEU_THU_TIEN_CSPK = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:GetPhieuThuTienCSPK><tem:BankID>BANK_ID</tem:BankID><tem:TransactionCode>TRANSACTION_CODE</tem:TransactionCode><tem:HoaDonID>HOADON_ID</tem:HoaDonID><tem:SoTien>SO_TIEN</tem:SoTien></tem:GetPhieuThuTienCSPK></soapenv:Body></soapenv:Envelope>";
+	private String GET_PHIEU_THU_TIEN_DV = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:GetPhieuThuTienDichVu><tem:BankID>BANK_ID</tem:BankID><tem:TransactionCode>TRANSACTION_CODE</tem:TransactionCode><tem:LoaiHDon>LOAI_HOADON</tem:LoaiHDon><tem:LoaiPSinh>LOAI_PS</tem:LoaiPSinh><tem:HoaDonID>HOADON_ID</tem:HoaDonID><tem:SoTien>SO_TIEN</tem:SoTien></tem:GetPhieuThuTienDichVu></soapenv:Body></soapenv:Envelope>";
 	
 	@PostConstruct
 	public void init() {
@@ -89,6 +93,8 @@ public class EvnspcProvider extends CoreProvider {
 		client = new OkHttpClient().newBuilder().addInterceptor(logging).build();
 
 		mediaType = MediaType.parse("text/xml");
+		
+		lineSeparator = System.getProperty("line.separator");
 	}
 
 	// xử lý tra cứu nợ cước cho một mã khách hàng
@@ -147,6 +153,8 @@ public class EvnspcProvider extends CoreProvider {
 
 	@Override
 	public void approve() throws Exception {
+		log.info("start approve invoice customer_id: " + invoice.getCustomerId());
+		
 		if (!enable) {
 			throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
 		}
@@ -159,6 +167,12 @@ public class EvnspcProvider extends CoreProvider {
 			String billCode = "";
 			int indexHasBill = -1;
 			String idHoaDon = invoice.getBillId();
+			
+			String maLoaiDichVu = "";
+			String tenLoaiDichVu = "";
+			String loaiPS = "";
+			
+			Long amount = 0L;
 			
 			for (int i = 0; i < invoiceDetailNode.size(); i++) {
 				for (int j = 0; j < invoiceDetailNode.get(i).size(); j++) {
@@ -173,16 +187,52 @@ public class EvnspcProvider extends CoreProvider {
 				if (invoiceDetailNode.get(indexHasBill).get(i).get("type").textValue().equals("BILLCODE")) {
 					billCode = invoiceDetailNode.get(indexHasBill).get(i).get("value").textValue();
 				}
+				
+				
+				if (invoiceDetailNode.get(indexHasBill).get(i).get("type").textValue().equals("MaLoaiHD")) {
+					maLoaiDichVu = invoiceDetailNode.get(indexHasBill).get(i).get("value").textValue();
+					switch (maLoaiDichVu) {
+					case "TD":
+						tenLoaiDichVu = "Tiền Điện";
+						break;
+					case "VC":
+						tenLoaiDichVu = "Tiền Vô Công";
+						break;
+					case "CD": 
+						tenLoaiDichVu = "Tiền Cấp Điện";
+						break;
+					case "DC":
+						tenLoaiDichVu = "Tiền Đóng Cắt";
+						break;
+					case "DD":
+						tenLoaiDichVu = "Tiền Di Dời";
+						break;
+					case "TC":
+						tenLoaiDichVu = "Tiền Tăng Công Suất";
+					default:
+						break;
+					}
+				}
+				
+				if (invoiceDetailNode.get(indexHasBill).get(i).get("type").textValue().equals("CURRENCY")) {
+					amount = Long.parseLong(invoiceDetailNode.get(indexHasBill).get(i).get("value").textValue());
+				}
+				
+				if (invoiceDetailNode.get(indexHasBill).get(i).get("type").textValue().equals("LoaiPS")) {
+					loaiPS = invoiceDetailNode.get(indexHasBill).get(i).get("value").textValue();
+				}
 			}
 			
 			String transactionCode = "IN" + Utils.uniqueNumeric(10) + idHoaDon;
+			
+			String payDate = DateUtils.toGlobalFormat(new Date());
 			
 			String payload = PAY_BILL_FEES_BY_CUSTOMER_CODE_PAYLOAD
 					.replace("BANK_ID", bankid)
 					.replace("CUSTOMER_CODE", order.getCustomerId())
 					.replace("BILL_CODE", billCode)
 					.replace("AMOUNT_STR", String.valueOf(invoice.getAmount()))
-					.replace("PAY_DATE", DateUtils.toGlobalFormat(new Date()))
+					.replace("PAY_DATE", payDate)
 					.replace("TRANSACTION_CODE", transactionCode)
 					.replace("KY_HIEU_HOA_DON", "")
 					.replace("DEPART_CODE", "")
@@ -190,7 +240,7 @@ public class EvnspcProvider extends CoreProvider {
 			
 				
 			log.info("approve request: " + payload);
-			
+						
 			try {				
 				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><PayBillFeesByCustomerCodeResponse xmlns=\"http://tempuri.org/\"><PayBillFeesByCustomerCodeResult><xs:schema id=\"NewDataSet\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns=\"\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\"><xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:MainDataTable=\"table\" msdata:UseCurrentLocale=\"true\"><xs:complexType><xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\"><xs:element name=\"table\"><xs:complexType><xs:sequence><xs:element name=\"TransactionCode\" type=\"xs:string\" minOccurs=\"0\"/><xs:element name=\"Status\" type=\"xs:string\" minOccurs=\"0\"/></xs:sequence></xs:complexType></xs:element></xs:choice></xs:complexType></xs:element></xs:schema><diffgr:diffgram xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\"><DocumentElement xmlns=\"\"><table diffgr:id=\"table1\" msdata:rowOrder=\"0\" diffgr:hasChanges=\"inserted\"><TransactionCode>TRANSACTION_CODE</TransactionCode><Status>STATUS_STR</Status></table></DocumentElement></diffgr:diffgram></PayBillFeesByCustomerCodeResult></PayBillFeesByCustomerCodeResponse></s:Body></s:Envelope>";
 				
@@ -230,6 +280,8 @@ public class EvnspcProvider extends CoreProvider {
 				invoice.setResponseData(response);
 				invoice.setRefId(transactionCode);
 				
+				
+				
 				Document document = parseXmlFromString(response);
 				
 				NodeList hiList = document.getElementsByTagName("Status");
@@ -238,8 +290,31 @@ public class EvnspcProvider extends CoreProvider {
 				String name = child.getNodeName();
 				String statusResponse = child.getTextContent();
 				
+				log.info("Start generate PayBillFeesByCustomerCode.");
+				
+				String generatePayBillFeesByCustomerCode = lineSeparator
+						+ "==================================" + lineSeparator
+						+ tenLoaiDichVu + lineSeparator
+						+ "Request: " + lineSeparator
+						+ "BankID: " + bankid + lineSeparator
+						+ "CustomerCode: " + invoice.getCustomerId() + lineSeparator
+						+ "Amount: " + invoice.getAmount() + lineSeparator
+						+ "TransactionCode: " + transactionCode + lineSeparator
+						+ "PayDate: " + payDate + lineSeparator
+						+ "KyHieuHoaDon: " + invoice.getBillId() + lineSeparator
+						+ "DepartCode: " + lineSeparator
+						+ "==================================" + lineSeparator
+						+ "Response: " + lineSeparator
+						+ "TransactionCode: " + transactionCode + lineSeparator
+						+ "Status: " + statusResponse
+						+ "==================================";
+				
+				log.info(generatePayBillFeesByCustomerCode);
+				
 				switch (statusResponse) {
 				case "0":
+					getPhieuThu(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
+					
 					changeStatus(TransactionStatus.APPROVED);
 					break;
 				case "1":
@@ -273,6 +348,162 @@ public class EvnspcProvider extends CoreProvider {
 		}
 		
 		
+	}
+
+	private void getPhieuThu(String transactionCode, String maLoaiDichVu, String idHoaDon, String loaiPS, Long amount) throws IOException {
+		switch (maLoaiDichVu) {
+		case "TD":
+			getPhieuThuTienDien(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
+			break;
+		case "VC":
+			getPhieuThuTienCSPK(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
+			break;
+		default:
+			getPhieuThuTienDichVu(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
+			break;
+		}
+	}
+	
+	private void getPhieuThuTienDien(String transactionCode, String maLoaiDichVu, String idHoaDon, String loaiPS, Long amount) throws IOException {
+		String payload = GET_PHIEU_THU_TIEN_DIEN.replace("BANK_ID", bankid)
+				.replace("TRANSACTION_CODE", transactionCode)
+				.replace("HOADON_ID", idHoaDon)
+				.replace("SO_TIEN", String.valueOf(amount));
+		
+		log.info("request GetPhieuThuTienDien: " + payload);
+		
+		String responseGetPhieuThuTienDien = requestEvnSPC(payload, "GetPhieuThuTienDien");
+		
+		// parse to-do
+		log.info("response GetPhieuThuTienDien: " + responseGetPhieuThuTienDien);
+		
+		try {
+			JSONObject jsonObject = XML.toJSONObject(responseGetPhieuThuTienDien);
+			
+			JSONObject jsonEnvelope = jsonObject.getJSONObject("s:Envelope").getJSONObject("s:Body")
+					.getJSONObject("GetPhieuThuTienDienResponse").getJSONObject("GetPhieuThuTienDienResult")
+					.getJSONObject("diffgr:diffgram").getJSONObject("NewDataSet");
+			
+			JSONObject table = jsonEnvelope.getJSONObject("Table");
+			
+			log.info("Start Generate PhieuThuTienDien for invoice id: " + invoice.getId());
+			
+			String generateStr = lineSeparator
+					+ "==================================" + lineSeparator
+					+ "Request: " + lineSeparator
+					+ "BankID: " + bankid + lineSeparator
+					+ "TransactionCode: " + transactionCode + lineSeparator
+					+ "LoaiHDon: " + maLoaiDichVu + lineSeparator
+					+ "LoaiPSinh: " + loaiPS + lineSeparator
+					+ "HoaDonID: " + idHoaDon + lineSeparator
+					+ "SoTien: " + Utils.vnd(amount) + lineSeparator
+					+ "==================================" + lineSeparator
+					+ "Response: " + lineSeparator
+					+ "TEN_CTY_DL: " + table.getString("TEN_CTY_DL") + lineSeparator
+					+ "TEN_DL: " + table.getString("TEN_DL") + lineSeparator
+					+ "MA_KHANG: " + table.getString("MA_KHANG") + lineSeparator
+					+ "TEN_KHANG: " + table.getString("TEN_KHANG") + lineSeparator
+					+ "DCHI_KHANG: " + table.getString("DCHI_KHANG") + lineSeparator
+					+ "KY: " + table.getInt("KY") + lineSeparator
+					+ "THANG: " + table.getInt("THANG") + lineSeparator
+					+ "NAM: " + table.getInt("NAM") + lineSeparator
+					+ "TYLE_THUE: " + table.getLong("TYLE_THUE") + lineSeparator
+					+ "KIHIEU_SERY: " + table.getString("KIHIEU_SERY") + lineSeparator
+					+ "SO_SERY: " + table.getString("SO_SERY") + lineSeparator
+					+ "SO_CTO: " + table.getString("SO_CTO") + lineSeparator
+					+ "SO_HO: " + table.getInt("SO_HO") + lineSeparator
+					+ "SO_TIEN: " + table.getLong("SO_TIEN") + lineSeparator
+					+ "TIEN_GTGT: " + table.getLong("TIEN_GTGT") + lineSeparator
+					+ "==================================";
+			
+			log.info("End Generate PhieuThuTienDien. Result: " + generateStr);
+		} catch (Exception e) {
+			log.info(e.getMessage(), e);
+		}
+		
+		
+	}
+	
+	private void getPhieuThuTienCSPK(String transactionCode, String maLoaiDichVu, String idHoaDon, String loaiPS, Long amount) throws IOException {
+		String payload = GET_PHIEU_THU_TIEN_CSPK.replace("BANK_ID", bankid)
+				.replace("TRANSACTION_CODE", transactionCode)
+				.replace("HOADON_ID", idHoaDon)
+				.replace("SO_TIEN", String.valueOf(amount));
+		
+		log.info("request GetPhieuThuTienCSPK: " + payload);
+		
+		String responseGetPhieuThuTienCSPK = requestEvnSPC(payload, "GetPhieuThuTienCSPK");
+		
+		// parse to-do
+		log.info("response GetPhieuThuTienCSPK: " + responseGetPhieuThuTienCSPK);
+		
+		
+	}
+	
+	private  void getPhieuThuTienDichVu(String transactionCode, String maLoaiDichVu, String idHoaDon, String loaiPS, Long amount) throws IOException {
+		String payload = GET_PHIEU_THU_TIEN_DV.replace("BANK_ID", bankid)
+				.replace("TRANSACTION_CODE", transactionCode)
+				.replace("LOAI_HOADON", maLoaiDichVu)
+				.replace("LOAI_PS", loaiPS)
+				.replace("HOADON_ID", idHoaDon)
+				.replace("SO_TIEN", String.valueOf(amount));
+		
+		log.info("request GetPhieuThuTienDichVu: " + payload);
+		
+		String responseGetPhieuThuTienDichVu = requestEvnSPC(payload, "GetPhieuThuTienDichVu");
+		
+		// parse to-do
+		log.info("response GetPhieuThuTienDichVu: " + responseGetPhieuThuTienDichVu);
+		
+		try {
+			JSONObject jsonObject = XML.toJSONObject(responseGetPhieuThuTienDichVu);
+			
+			JSONObject jsonEnvelope = jsonObject.getJSONObject("s:Envelope").getJSONObject("s:Body")
+					.getJSONObject("GetPhieuThuTienDichVuResponse").getJSONObject("GetPhieuThuTienDichVuResult")
+					.getJSONObject("diffgr:diffgram").getJSONObject("NewDataSet");
+			
+			JSONObject table = jsonEnvelope.getJSONObject("Table");
+			
+			log.info("Start Generate PhieuThuTienDV for invoice id: " + invoice.getId());
+			
+			String thang = "";
+			try {
+				thang = table.getString("THANG");
+			} catch (Exception e) {
+				thang = String.valueOf(table.getInt("THANG"));
+			}
+			
+			String generateStr = lineSeparator
+					+ "==================================" + lineSeparator
+					+ "Request: " + lineSeparator
+					+ "BankID: " + bankid + lineSeparator
+					+ "TransactionCode: " + transactionCode + lineSeparator
+					+ "LoaiHDon: " + maLoaiDichVu + lineSeparator
+					+ "LoaiPSinh: " + loaiPS + lineSeparator
+					+ "HoaDonID: " + idHoaDon + lineSeparator
+					+ "SoTien: " + Utils.vnd(amount) + lineSeparator
+					+ "==================================" + lineSeparator
+					+ "Response: " + lineSeparator
+					+ "TEN_CTY_DL: " + table.getString("TEN_CTY_DL") + lineSeparator
+					+ "TEN_DL: " + table.getString("TEN_DL") + lineSeparator
+					+ "THANG: " + thang + lineSeparator
+					+ "NAM: " + table.getInt("NAM") + lineSeparator
+					+ "TEN_KHANG: " + table.getString("TEN_KHANG") + lineSeparator
+					+ "DIA_CHI: " + table.getString("DIA_CHI") + lineSeparator
+					+ "MA_KHANG: " + table.getString("MA_KHANG") + lineSeparator
+					+ "ID_HDON: " + table.getLong("ID_HDON") + lineSeparator
+					+ "TEN_LOAI_CPHI: " + table.getString("TEN_LOAI_CPHI") + lineSeparator
+					+ "NGAY_PHANH: " + table.getString("NGAY_PHANH") + lineSeparator
+					+ "SO_TIEN: " + table.getLong("SO_TIEN") + lineSeparator
+					+ "TYLE_THUE: " + table.getLong("TYLE_THUE") + lineSeparator
+					+ "TIEN_THUE: " + table.getLong("TIEN_THUE") + lineSeparator
+					+ "TONG_TIEN: " + table.getLong("TONG_TIEN") + lineSeparator
+					+ "==================================";
+			
+			log.info("End Generate PhieuThuTienDV. Result: " + generateStr);
+		} catch (Exception e) {
+			log.info(e.getMessage(), e);
+		}
 	}
 
 	@Override
@@ -376,14 +607,18 @@ public class EvnspcProvider extends CoreProvider {
 				lstVO.add(new VO("Tháng", thang, "Thang"));
 				lstVO.add(new VO("Năm", nam, "Nam"));
 				
-				String ky = billCode.substring(4, 5);
-				lstVO.add(new VO("Kỳ", ky, "KYTT"));
+//				lstVO.add(new VO("Date", billCode.substring(2, 4) + "/" + billCode.substring(0, 2), "DATE"));
+				
+				String dot = billCode.substring(4, 5);
+				lstVO.add(new VO("Đợt", dot, "DOT"));
+				
+				lstVO.add(new VO("Kỳ", billCode.substring(2, 4) + "/" + nam, "KYTT"));
 				
 				String maLoaiHoaDon = billCode.substring(5, 6);
-				lstVO.add(new VO("Mã loại HĐ", maLoaiHoaDon, "MaLoaiHD"));
+				lstVO.add(new VO("Loại phát sinh", maLoaiHoaDon, "LoaiPS"));
 				
 				String maLoaiDichVu = billCode.substring(6, 8);
-				lstVO.add(new VO("Mã loại DV", maLoaiDichVu, "MaLoaiDV"));
+				lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
 				
 				invoiceDetail.add(lstVO);
 			}
