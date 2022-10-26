@@ -124,6 +124,11 @@ public abstract class CoreInvoice {
 		check();
 	}
 	
+	public void doCancel() throws Exception {
+		doLoadProvider();
+		cancel();
+	}
+	
 	public void doLoadProvider() throws Exception {
 		loadProvider();
 		provider.getInvoiceDetailConfig().stream().distinct().collect(Collectors.toList())

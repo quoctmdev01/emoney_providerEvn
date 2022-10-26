@@ -608,7 +608,7 @@ public class EvnhanoiProvider extends CoreProvider {
 	@Override
 	public void cancel() throws RemoteException, JsonProcessingException {
 		// TODO hủy gạch nợ nếu provider hỗ trợ
-		log.info("Revert request: " + Utils.getRefundId(invoice.getId()) + " " + invoice.getCustomerId());
+		log.info("Cancel request: " + Utils.getRefundId(invoice.getId()) + " " + invoice.getCustomerId());
 		String[] result = soap.revert(invoice.getCustomerId(), serviceCode, Utils.getRefundId(invoice.getId()),
 				invoice.getRefId(), DateUtils.toNow(), evnProvider);
 		log.info("Revert response: " + mapper.writeValueAsString(result));

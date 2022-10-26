@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.rmi.RemoteException;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -38,7 +39,10 @@ import okhttp3.Response;
 import okhttp3.logging.HttpLoggingInterceptor;
 import okhttp3.logging.HttpLoggingInterceptor.Level;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
+import vn.paytech.provider.gateway.common.JCode.EvnSpcProviderCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.utils.DateUtils;
@@ -65,6 +69,8 @@ public class EvnspcProvider extends CoreProvider {
 	private static final Level LEVEL = Level.NONE;
 	private String GET_CUSTOMER_FEE_INFO_PAYLOAD = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:GetCustomerFeeInfo><!--Optional:--><tem:BankID>BANK_ID</tem:BankID><!--Optional:--><tem:CustomerCode>CUSTOMER_CODE</tem:CustomerCode></tem:GetCustomerFeeInfo></soapenv:Body></soapenv:Envelope>";
 	private String PAY_BILL_FEES_BY_CUSTOMER_CODE_PAYLOAD = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\" xmlns:arr=\"http://schemas.microsoft.com/2003/10/Serialization/Arrays\"><soapenv:Header/><soapenv:Body><tem:PayBillFeesByCustomerCode><tem:BankID>BANK_ID</tem:BankID><tem:CustomerCode>CUSTOMER_CODE</tem:CustomerCode><tem:BillCodes><arr:string>BILL_CODE</arr:string></tem:BillCodes><tem:Amount><arr:long>AMOUNT_STR</arr:long></tem:Amount><tem:PayDate>PAY_DATE</tem:PayDate><tem:TransactionCode><arr:string>TRANSACTION_CODE</arr:string></tem:TransactionCode><tem:KyHieuHoaDon>KY_HIEU_HOA_DON</tem:KyHieuHoaDon><tem:DepartCode>DEPART_CODE</tem:DepartCode><tem:DaInHD>DA_IN_HD</tem:DaInHD></tem:PayBillFeesByCustomerCode></soapenv:Body></soapenv:Envelope>";
+	private String PAYMENT_GET_INFO_PAYLOAD = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:GetPaymentInfos><tem:BankID>BANK_ID</tem:BankID><tem:TuNgay>TU_NGAY</tem:TuNgay><tem:DenNgay>DEN_NGAY</tem:DenNgay><tem:TransactionCode>TRANSACTION_CODE</tem:TransactionCode></tem:GetPaymentInfos></soapenv:Body></soapenv:Envelope>";
+	private String CANCEL_BILL_BY_CUSTOMER_CODE = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\" xmlns:arr=\"http://schemas.microsoft.com/2003/10/Serialization/Arrays\"><soapenv:Header/><soapenv:Body><tem:CancelBillFeesByCustomerCode><tem:BankID>BANK_ID</tem:BankID><tem:CustomerCode>CUSTOMER_CODE</tem:CustomerCode><tem:BillCodes><arr:string>BILL_CODE</arr:string></tem:BillCodes><tem:Amount><arr:long>AMOUNT_STR</arr:long></tem:Amount><tem:CancelDate>CANCEL_DATE</tem:CancelDate><tem:TransactionCode><arr:string>TRANSACTION_CODE</arr:string></tem:TransactionCode></tem:CancelBillFeesByCustomerCode></soapenv:Body></soapenv:Envelope>";
 	
 	@PostConstruct
 	public void init() {
@@ -106,7 +112,7 @@ public class EvnspcProvider extends CoreProvider {
 				response  = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address> Địa chỉ mã PB16000000011 test</a:Address><a:Bills><a:BillInfo><a:Amount>76235</a:Amount><a:BillCode>210810TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>2127462819</a:HoaDonID><a:Month>8</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2021</a:Year></a:BillInfo><a:BillInfo><a:Amount>23423</a:Amount><a:BillCode>210910TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>2127462919</a:HoaDonID><a:Month>9</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2021</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16000000011</a:CustomerCode><a:DanhSo>01301KPY</a:DanhSo><a:MaSoThue/><a:MaTram></a:MaTram><a:Name>Danh Thị Mượn 2</a:Name><a:NganhNghe></a:NganhNghe><a:PhienGCS></a:PhienGCS><a:Session></a:Session><a:SoCongTo>03320619</a:SoCongTo><a:SoGhiChiSo>E2909-025</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
 				break;
 			case "PB16000000012":
-				response  = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address> Địa chỉ mã PB16000000012 test</a:Address><a:CustomerCode>PB16000000012</a:CustomerCode><a:DanhSo>01301KPY</a:DanhSo><a:MaSoThue/><a:MaTram></a:MaTram><a:Name>&amp;</a:Name><a:NganhNghe></a:NganhNghe><a:PhienGCS></a:PhienGCS><a:Session></a:Session><a:SoCongTo>03320619</a:SoCongTo><a:SoGhiChiSo>E2909-025</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
+				response  = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address> Địa chỉ mã PB16000000012 test</a:Address><a:CustomerCode>PB16000000012</a:CustomerCode><a:DanhSo>01301KPY</a:DanhSo><a:MaSoThue/><a:MaTram></a:MaTram><a:Name>Danh Thị Mượn 12</a:Name><a:NganhNghe></a:NganhNghe><a:PhienGCS></a:PhienGCS><a:Session></a:Session><a:SoCongTo>03320619</a:SoCongTo><a:SoGhiChiSo>E2909-025</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
 				break;
 			case "PB16000000013":
 				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address> Địa chỉ test mã PB16000000013</a:Address><a:Bills><a:BillInfo><a:Amount>98782</a:Amount><a:BillCode>220810TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>3027462819</a:HoaDonID><a:Month>8</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2021</a:Year></a:BillInfo><a:BillInfo><a:Amount>12516</a:Amount><a:BillCode>220910TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>3027462919</a:HoaDonID><a:Month>9</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2021</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16000000013</a:CustomerCode><a:DanhSo>01301KPY</a:DanhSo><a:MaSoThue/><a:MaTram></a:MaTram><a:Name>Danh Thị Mượn 3</a:Name><a:NganhNghe></a:NganhNghe><a:PhienGCS></a:PhienGCS><a:Session></a:Session><a:SoCongTo>03320619</a:SoCongTo><a:SoGhiChiSo>E2909-025</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
@@ -176,7 +182,7 @@ public class EvnspcProvider extends CoreProvider {
 					.replace("CUSTOMER_CODE", order.getCustomerId())
 					.replace("BILL_CODE", billCode)
 					.replace("AMOUNT_STR", String.valueOf(invoice.getAmount()))
-					.replace("PAY_DATE", DateUtils.toUTC(new Date()))
+					.replace("PAY_DATE", DateUtils.toGlobalFormat(new Date()))
 					.replace("TRANSACTION_CODE", transactionCode)
 					.replace("KY_HIEU_HOA_DON", "")
 					.replace("DEPART_CODE", "")
@@ -222,6 +228,7 @@ public class EvnspcProvider extends CoreProvider {
 				
 				log.info("response approve: " + response);
 				invoice.setResponseData(response);
+				invoice.setRefId(transactionCode);
 				
 				Document document = parseXmlFromString(response);
 				
@@ -276,6 +283,7 @@ public class EvnspcProvider extends CoreProvider {
 		Long totalAmount = 0L;
 		
 		JSONObject jsonObject = XML.toJSONObject(response);
+		
 		JSONObject jsonEnvelope = jsonObject.getJSONObject("s:Envelope").getJSONObject("s:Body")
 				.getJSONObject("GetCustomerFeeInfoResponse").getJSONObject("GetCustomerFeeInfoResult");
 		
@@ -398,8 +406,102 @@ public class EvnspcProvider extends CoreProvider {
 	}
 
 	@Override
-	public void cancel() throws Exception {
+	public void cancel() throws IOException, ParseException {
+		log.info("Cancel request: " + Utils.getRefundId(invoice.getId()) + " " + invoice.getCustomerId());
 		
+		String tuNgay = DateUtils.toGlobalFormat(DateUtils.getStartTime(DateUtils.toString(invoice.getUpdateDate(), JConstants.YYYYMMDD)));
+		String denNgay = DateUtils.toGlobalFormat(DateUtils.getEndTime(DateUtils.toString(invoice.getUpdateDate(), JConstants.YYYYMMDD)));
+		String transactionCode = invoice.getRefId();
+		
+		String payloadGetPaymentInfo = PAYMENT_GET_INFO_PAYLOAD.replace("BANK_ID", bankid)
+																.replace("TU_NGAY", tuNgay)
+																.replace("DEN_NGAY", denNgay)
+																.replace("TRANSACTION_CODE", transactionCode);
+		
+		response = requestEvnSPC(payloadGetPaymentInfo, "GetPaymentInfos");
+		
+		log.info("GetPaymentInfos response: " + response);
+				
+		// parse response GetPaymentInfos
+		JSONObject jsonObject = XML.toJSONObject(response);
+				
+		JSONObject jsonEnvelope = jsonObject.getJSONObject("s:Envelope").getJSONObject("s:Body")
+				.getJSONObject("GetPaymentInfosResponse").getJSONObject("GetPaymentInfosResult")
+				;
+				
+		// thông tin trả về từ ws của EVN SPC là trắng, không có thông tin nào của khách hàng
+		if(Utils.isEmpty(jsonEnvelope.toString())) {
+			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+		}
+		
+		try {
+			JSONObject paymentInfo = jsonEnvelope.getJSONObject("a:PaymentInfo");
+			String amount = String.valueOf(paymentInfo.getLong("a:Amount"));
+			
+//			String hoaDonId = String.valueOf(paymentInfo.getLong("a:HoaDonID"));
+			String data = invoice.getData();
+			
+			JsonNode invoiceDetailNode = mapper.readTree(data);
+			
+			String billCode = "";
+			int indexHasBill = -1;
+			String idHoaDon = invoice.getBillId();
+			
+			for (int i = 0; i < invoiceDetailNode.size(); i++) {
+				for (int j = 0; j < invoiceDetailNode.get(i).size(); j++) {
+					if (invoiceDetailNode.get(i).get(j).get("type").textValue().equals("BILLID")
+							&& invoiceDetailNode.get(i).get(j).get("value").textValue().equals(idHoaDon)) {
+						indexHasBill = i;
+					}
+				}
+			}
+			
+			for (int i = 0; i < invoiceDetailNode.get(indexHasBill).size(); i++) {
+				if (invoiceDetailNode.get(indexHasBill).get(i).get("type").textValue().equals("BILLCODE")) {
+					billCode = invoiceDetailNode.get(indexHasBill).get(i).get("value").textValue();
+				}
+			}
+			
+			
+			
+			String payloadCancelBillByCustomerCode = CANCEL_BILL_BY_CUSTOMER_CODE.replace("BANK_ID", bankid)
+																					.replace("CUSTOMER_CODE", invoice.getCustomerId())
+																					.replace("BILL_CODE", billCode)
+																					.replace("AMOUNT_STR", amount)
+																					.replace("CANCEL_DATE", DateUtils.toGlobalFormat(new Date()))
+																					.replace("TRANSACTION_CODE", transactionCode);
+			
+			log.info("CancelBillFeesByCustomerCode request: " + payloadCancelBillByCustomerCode);
+			
+			response = requestEvnSPC(payloadCancelBillByCustomerCode, "CancelBillFeesByCustomerCode");
+			
+			log.info("CancelBillFeesByCustomerCode response: " + response);
+			
+			// parse response CancelBillFeesByCustomerCode
+			JSONObject jsonObjectCancel = XML.toJSONObject(response);
+			int jsonEnvelopeCancelStatus = jsonObjectCancel.getJSONObject("s:Envelope").getJSONObject("s:Body")
+					.getJSONObject("CancelBillFeesByCustomerCodeResponse").getInt("CancelBillFeesByCustomerCodeResult");
+			
+			switch (jsonEnvelopeCancelStatus) {
+			case 0:
+				changeStatus(TransactionStatus.REFUNDED);
+				break;
+			case 1:
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+			case 2:
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Hủy giao dịch thất bại do gateway truyền sai số tiền");
+			case 3:
+				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
+			default:
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+			}
+		} catch (Exception e) {
+			throw e;
+		}
+		
+		
+		
+//		log.info(response);
 	}
 
 	@Override

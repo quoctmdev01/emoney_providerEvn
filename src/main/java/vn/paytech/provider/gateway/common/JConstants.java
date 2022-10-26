@@ -15,6 +15,7 @@ public class JConstants {
 	public static int HOUR_LOCAL = 7;
 	
 	public static final String UTC_FORMAT = "yyyy-MM-dd'T'HH:mm:ss'Z'";
+	public static final String GLOBAL_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'";
 	public static final String UTC = "yyyyMMdd'T'HHmmss'Z'";
 	public static final String MMddHHmm = "MMddHHmm";
 	public static final String yyyyMMddHHmmss = "yyyyMMddHHmmss";

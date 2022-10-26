@@ -35,6 +35,17 @@ public class JCode {
 		}
 	}
 	
+	public static enum EvnSpcProviderCode {
+		CANCEL_FAILED_BY_TIME_INVALID("701"),
+		;
+
+		public final String code;
+
+		EvnSpcProviderCode(String code) {
+			this.code = code;
+		}
+	}
+	
 	public static enum ProviderCode {
 		PROVIDER_NOT_FOUND("601"),
 		PROVIDER_RESPONSE_ERROR("602"),
@@ -66,6 +77,16 @@ public class JCode {
     	public final String code;
 
         OrderCode(String code) {
+			this.code = code;
+		}
+    }
+	
+	public static enum InvoiceCode {
+		INVOICE_STATUS_NOT_APPROVED("801"),
+        ;
+    	public final String code;
+
+    	InvoiceCode(String code) {
 			this.code = code;
 		}
     }

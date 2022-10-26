@@ -28,9 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
+import vn.paytech.provider.gateway.common.JCode.InvoiceCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.OrderType;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.FormatType;
 import vn.paytech.provider.gateway.common.JConstants.OrderStatus;
@@ -45,6 +47,7 @@ import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.ApproveOrderRequest;
 import vn.paytech.provider.gateway.io.EvnPayResponse;
 import vn.paytech.provider.gateway.io.EvnRevertRequest;
+import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.io.OrderBatchRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.io.Rest;
@@ -284,13 +287,24 @@ public class EvnController extends BaseController {
 		Order order = _order.get();
 		
 		List<Invoice> lstInvoice  = invoiceService.findByOrderId(order.getId());
+		
+		if(lstInvoice.size() == 0) {
+			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+		}
+		
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(JConstants.EVN));
+		
 		for(Invoice invoice: lstInvoice) {
-			if(invoice.getStatus().equals(TransactionStatus.APPROVED.name())) {
+			TransactionStatus invoiceStatus = TransactionStatus.valueOf(invoice.getStatus());
+			switch (invoiceStatus) {
+			case APPROVED:
+				InvoiceRequest invoiceRequest = new InvoiceRequest(new OrderRequest(order.getCustomerId(), order.getProviderCode()));
+				action.setBean(invoiceRequest);
 				action.setInvoice(invoice);
-				action.cancel();
-			} else {
-				throw new RestException("Invoice not Approved");
+				action.doCancel();
+				break;
+			default:
+				throw new RestException(InvoiceCode.INVOICE_STATUS_NOT_APPROVED.code, "Hóa đơn đã " + invoiceStatus.name() + " trước đó");
 			}
 		}
 		

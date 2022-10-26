@@ -40,6 +40,17 @@ public final class DateUtils {
 			return "";
 		}
 	}
+	
+	public static String toGlobalFormat(Date date) {
+		SimpleDateFormat dateFormat = new SimpleDateFormat(JConstants.GLOBAL_FORMAT);
+		try {
+			return dateFormat.format(date);
+		} catch (Exception e) {
+			e.printStackTrace();
+			System.out.print(e.getMessage());
+			return "";
+		}
+	}
 
 	public static Date toUTC(String date) {
 		SimpleDateFormat dateFormat = new SimpleDateFormat(JConstants.UTC);
@@ -667,6 +678,9 @@ public final class DateUtils {
 		Calendar calendar = Calendar.getInstance();
 		calendar.setTime(DateUtils.reconcileFormat.parse(toDate));
 		calendar.add(Calendar.HOUR, 23);
+		calendar.add(Calendar.MINUTE, 59);
+		calendar.add(Calendar.SECOND, 59);
+		calendar.add(Calendar.MILLISECOND, 999);
 		return calendar.getTime();
 	}
 
