@@ -290,7 +290,7 @@ public class EvnspcProvider extends CoreProvider {
 				String name = child.getNodeName();
 				String statusResponse = child.getTextContent();
 				
-				log.info("Start generate PayBillFeesByCustomerCode.");
+				log.info("Start generate PayBillFeesByCustomerCode for invoice id: " + invoice.getId());
 				
 				String generatePayBillFeesByCustomerCode = lineSeparator
 						+ "==================================" + lineSeparator
@@ -309,7 +309,7 @@ public class EvnspcProvider extends CoreProvider {
 						+ "Status: " + statusResponse
 						+ "==================================";
 				
-				log.info(generatePayBillFeesByCustomerCode);
+				log.info("End Generate PayBillFeesByCustomerCode. Result: " + generatePayBillFeesByCustomerCode);
 				
 				switch (statusResponse) {
 				case "0":
@@ -386,7 +386,7 @@ public class EvnspcProvider extends CoreProvider {
 			
 			JSONObject table = jsonEnvelope.getJSONObject("Table");
 			
-			log.info("Start Generate PhieuThuTienDien for invoice id: " + invoice.getId());
+			log.info("Start Generate GetPhieuThuTienDien for invoice id: " + invoice.getId());
 			
 			String generateStr = lineSeparator
 					+ "==================================" + lineSeparator
@@ -416,7 +416,7 @@ public class EvnspcProvider extends CoreProvider {
 					+ "TIEN_GTGT: " + table.getLong("TIEN_GTGT") + lineSeparator
 					+ "==================================";
 			
-			log.info("End Generate PhieuThuTienDien. Result: " + generateStr);
+			log.info("End Generate GetPhieuThuTienDien. Result: " + generateStr);
 		} catch (Exception e) {
 			log.info(e.getMessage(), e);
 		}
@@ -697,13 +697,13 @@ public class EvnspcProvider extends CoreProvider {
 				}
 			}
 			
-			
+			String cancelDate = DateUtils.toGlobalFormat(new Date());
 			
 			String payloadCancelBillByCustomerCode = CANCEL_BILL_BY_CUSTOMER_CODE.replace("BANK_ID", bankid)
 																					.replace("CUSTOMER_CODE", invoice.getCustomerId())
 																					.replace("BILL_CODE", billCode)
 																					.replace("AMOUNT_STR", amount)
-																					.replace("CANCEL_DATE", DateUtils.toGlobalFormat(new Date()))
+																					.replace("CANCEL_DATE", cancelDate)
 																					.replace("TRANSACTION_CODE", transactionCode);
 			
 			log.info("CancelBillFeesByCustomerCode request: " + payloadCancelBillByCustomerCode);
@@ -716,6 +716,23 @@ public class EvnspcProvider extends CoreProvider {
 			JSONObject jsonObjectCancel = XML.toJSONObject(response);
 			int jsonEnvelopeCancelStatus = jsonObjectCancel.getJSONObject("s:Envelope").getJSONObject("s:Body")
 					.getJSONObject("CancelBillFeesByCustomerCodeResponse").getInt("CancelBillFeesByCustomerCodeResult");
+			
+			log.info("Start generate CancelBillFeesByCustomerCodeResponse for invoice id: " + invoice.getId());
+			
+			String generateCancelBillFeesByCustomerCodeResponse = lineSeparator
+					+ "==================================" + lineSeparator
+					+ "Request: " + lineSeparator
+					+ "BankID: " + bankid + lineSeparator
+					+ "CustomerCode: " + invoice.getCustomerId() + lineSeparator
+					+ "Amount: " + invoice.getAmount() + lineSeparator
+					+ "TransactionCode: " + transactionCode + lineSeparator
+					+ "CancelDate: " + cancelDate + lineSeparator
+					+ "==================================" + lineSeparator
+					+ "Response: " + lineSeparator
+					+ "CancelBillFeesByCustomerCode: " + jsonEnvelopeCancelStatus
+					+ "==================================";
+			
+			log.info("End generate CancelBillFeesByCustomerCodeResponse. Result: " + generateCancelBillFeesByCustomerCodeResponse);
 			
 			switch (jsonEnvelopeCancelStatus) {
 			case 0:
