@@ -78,6 +78,7 @@ public class TopupController extends BaseController {
 		requestBody = mapper.writeValueAsString(request);
 		
 		request.setProviderCode(JConstants.TOPUP);
+		request.setChannel(channel);
 		
 		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
 		
@@ -97,6 +98,7 @@ public class TopupController extends BaseController {
 		order.setBillId(request.getBillId());
 		order.setPayerId(request.getPayerId());
 		order.setServiceProvider(invoiceVO.getProvider().getName());
+		order.setServiceCode(request.getServiceCode());
 		order.setData(invoiceVO.getContent());
 		order.setCustomerId(request.getCustomerId());
 		order.setType(OrderType.PAYMENT.name());

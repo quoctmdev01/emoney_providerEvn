@@ -11,8 +11,11 @@ public class OrderRequest {
 	@NotBlank(message="customerId cannot be Blank")
 	String customerId;
 	String providerCode;
+	String serviceProvider;		// imedia, xpay
+	String serviceCode;			// Viettel, Mobifone, Vinaphone
 	String payerId;
 	String billId;
+	String channel;
 	Long amount;
 	
 //	@NotBlank(message="traceId cannot be Blank")

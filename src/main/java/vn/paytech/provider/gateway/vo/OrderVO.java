@@ -37,6 +37,7 @@ public class OrderVO implements Serializable {
 	private Long merchantId;
 	private String merchantName; //mã merchant
 	private String providerCode; //mã dịch vụ
+	private String serviceProvider;
 	private String serviceCode;
 	private String paymentMethod;
 	private String status;

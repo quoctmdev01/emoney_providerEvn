@@ -2,6 +2,7 @@ package vn.paytech.provider.gateway.transaction;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -11,10 +12,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.ChannelType;
 import vn.paytech.provider.gateway.common.JConstants.Telco;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
+import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.exception.ImediaTopupException;
 import vn.paytech.provider.gateway.exception.InvalidDataException;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
@@ -31,21 +34,72 @@ import vn.paytech.provider.gateway.utils.*;
 public class TopupAction extends CoreInvoice {
 	@Override
 	public void loadProvider() {
-		Telco telco = PhoneUtils.GetTelcoNameBrPrefix(bean.getOrder().getCustomerId());
 		
 		String channel = Utils.isNotEmpty(bean.getOrder().getChannel()) ? bean.getOrder().getChannel().toUpperCase() : ChannelType.DEFAULT.value;
 		
-		routing = routingService.findByRoutingAndChannel(telco.name(), channel);
-		
-		if(routing == null && !channel.equalsIgnoreCase(ChannelType.DEFAULT.value)) {
-			channel = ChannelType.DEFAULT.value;
+		if(Utils.isNotEmpty(bean.getOrder().getServiceProvider())) {
+			
+			// lấy provider là TOPUP
+			List<Provider> listTopupProvider = providerService.findByType(JConstants.TOPUP);
+			if(listTopupProvider.size() == 0) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			
+			// check service provider do client truyền lên có khớp với provider TOPUP ko
+			Optional<Provider> findProvider = listTopupProvider.stream().filter(o -> o.getName().equalsIgnoreCase(bean.getOrder().getServiceProvider())).findFirst();
+			if(!findProvider.isPresent()) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			
+			provider = findProvider.get();
+			
+			routing = routingService.findByRoutingAndChannel(bean.getOrder().getServiceCode(), channel);
+			
+			if (routing == null) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			
+			checkRoutingStatus();
+			
+		} else {
+			// gán theo co theo đầu số
+			Telco telco = PhoneUtils.GetTelcoNameBrPrefix(bean.getOrder().getCustomerId());
+			
+			try {
+				// nếu client truyền lên service code thì gán lại telco theo client
+				if(Utils.isNotEmpty(bean.getOrder().getServiceCode())) {
+					telco = Telco.valueOf(bean.getOrder().getServiceCode());
+				}
+			} catch (Exception e) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			
 			routing = routingService.findByRoutingAndChannel(telco.name(), channel);
+			
+			if(routing == null && !channel.equalsIgnoreCase(ChannelType.DEFAULT.value)) {
+				channel = ChannelType.DEFAULT.value;
+				routing = routingService.findByRoutingAndChannel(telco.name(), channel);
+			}
+			
+			if (routing == null) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			
+			checkRoutingStatus();
+			
+			provider = routing.getProvider();
+			if(useBackup) {
+				provider = providerService.findOne(12);
+			}
+			
+			if(provider == null) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
 		}
-		
-		if (routing == null) {
-			throw new RestException(MerchantCode.MERCHANT_CODE_INVALID);
-		}
-		
+	}
+	
+	// kiểm tra trạng thái của routing, kiểm tra thời gian bảo trì nếu có
+	private void checkRoutingStatus() {
 		switch (routing.getStatus()) {
 		case ACTIVE:
 			// check khoảng thời gian bảo trì
@@ -79,11 +133,6 @@ public class TopupAction extends CoreInvoice {
 			throw new RestException(MerchantCode.TELCO_MAINTAIN);
 		default: // == ACTIVE
 			break;
-		}
-		
-		provider = routing.getProvider();
-		if(useBackup) {
-			provider = providerService.findOne(12);
 		}
 	}
 	

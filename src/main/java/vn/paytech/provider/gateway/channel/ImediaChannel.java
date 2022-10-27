@@ -198,15 +198,15 @@ public class ImediaChannel extends CoreChannel {
 	
 	private int topupRequest(int tryNum) throws MerchantServiceException {
 
-		Telco telco = PhoneUtils.GetTelcoNameBrPrefix(order.getCustomerId());
-		if (telco == null) {
-			String msg = String.format(
-					"⚠️ Cảnh báo giao dịch TOPUP qua iMedia thất bại !!!⚠️\n- Mã GD: %s\n- SĐT: %s\n- Telco: %s\n- Amount: %s\n- Tài khoản: %s\n- Lỗi: [%s] %s\n====================\n- sysTransId: %s",
-					invoice.getId(), invoice.getCustomerId(), invoice.getProvider().getName(),
-					Utils.VND(invoice.getAmount()), username, "SYSTEM", "telco is null", "0");
-//			this.warningTelegram(msg, "topupRequest");
-			throw new RestException(MerchantCode.PHONE_INVALID);
-		}
+//		Telco telco = PhoneUtils.GetTelcoNameBrPrefix(order.getCustomerId());
+//		if (telco == null) {
+//			String msg = String.format(
+//					"⚠️ Cảnh báo giao dịch TOPUP qua iMedia thất bại !!!⚠️\n- Mã GD: %s\n- SĐT: %s\n- Telco: %s\n- Amount: %s\n- Tài khoản: %s\n- Lỗi: [%s] %s\n====================\n- sysTransId: %s",
+//					invoice.getId(), invoice.getCustomerId(), invoice.getProvider().getName(),
+//					Utils.VND(invoice.getAmount()), username, "SYSTEM", "telco is null", "0");
+////			this.warningTelegram(msg, "topupRequest");
+//			throw new RestException(MerchantCode.PHONE_INVALID);
+//		}
 
 		String invoiceId = invoice.getId();
 
@@ -219,7 +219,7 @@ public class ImediaChannel extends CoreChannel {
 		}
 
 		ImediaTopupRequest merchantReqObj = new ImediaTopupRequest(1200, username, null, invoiceId, null, order.getCustomerId(),
-				telco.name(), invoice.getAmount().intValue(), "sig", token_, "reqtime");
+				order.getServiceCode(), invoice.getAmount().intValue(), "sig", token_, "reqtime");
 		merchantReqObj.setAccountType(0);
 		String data = merchantReqObj.getUsername() + "|" + merchantReqObj.getRequestID() + "|"
 				+ merchantReqObj.getToken() + "|" + merchantReqObj.getOperation();
@@ -257,11 +257,12 @@ public class ImediaChannel extends CoreChannel {
 
 			String soap2Rp = "";
 
+			 // for dev and testing
 			if (Utils.isProduct(env)) {
 				soap2Rp = sendSoapRequest(baseUrl, finalXmlReq);
 				log.info("SOAP IMEDIA TOPUP RESPONSE. Imedia Topup Phone: " + order.getCustomerId() + " - " + soap2Rp);
 			} else {
-				return -7;
+				return 0;
 			}
 
 			JSONObject jsonObject = XML.toJSONObject(soap2Rp);
