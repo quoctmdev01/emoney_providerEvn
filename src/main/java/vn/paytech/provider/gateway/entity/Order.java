@@ -54,6 +54,7 @@ public class Order {
 	private String id;
 	private String customerId;
 //	private Long merchantId;
+	private String serviceProviderRequest;
 	private Long amount;
 	private String billId;
 	private String refId;

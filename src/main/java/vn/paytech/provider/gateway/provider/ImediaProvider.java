@@ -34,11 +34,9 @@ import vn.paytech.provider.gateway.utils.Utils;
 @Slf4j
 @RefreshScope
 public class ImediaProvider extends CoreProvider {
-	private boolean enableBackup;
 	
-	public ImediaProvider(@Value("${imedia.enableBackup}") boolean enableBackup) {
-		this.enableBackup = enableBackup;
-	}
+	@Value("${imedia.enableBackup}")
+	boolean enableBackup;
 
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException {
@@ -56,7 +54,7 @@ public class ImediaProvider extends CoreProvider {
 		imediaChannel.setOrder(order);
 		imediaChannel.setInvoice(invoice);
 		imediaChannel.loginGetToken(); 	// gán token và username đang topup vào imediaChannel
-		int result = imediaChannel.topupProcess(); 	// sử dụng lại token và username để topup
+		int result = imediaChannel.topupProcess(imediaChannel.getUsername()); 	// sử dụng lại token và username để topup
 		
 		if (result == 0) {
 			log.info("topup Approve order id: " + invoice.getId());

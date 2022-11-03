@@ -84,6 +84,8 @@ public class TopupController extends BaseController {
 		
 		Order order = new Order(invoiceVO.getInvoice());
 		
+		order.setMoreInfo(request.getType());
+		
 		ServiceVO serviceVO = invoiceVO.getService();
 		if (serviceVO != null) {
 			order.setServiceCode(serviceVO.getCode());
@@ -92,6 +94,7 @@ public class TopupController extends BaseController {
 		if (amount == null || amount == 0) {
 			throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID);
 		}
+		order.setServiceProviderRequest(request.getServiceProvider());
 		order.setChannel(channel);
 		order.setAmount(amount);
 		order.setRefId(traceId);
@@ -102,7 +105,7 @@ public class TopupController extends BaseController {
 		order.setData(invoiceVO.getContent());
 		order.setCustomerId(request.getCustomerId());
 		order.setType(OrderType.PAYMENT.name());
-		order.setMoreInfo(request.getMoreInfo());
+		order.setMoreInfo(request.getType());
 		order.setProviderCode(JConstants.TOPUP);
 		if(saveOrder)
 			order = orderService.save(order);
@@ -135,6 +138,11 @@ public class TopupController extends BaseController {
 		orderService.save(order);
 		
 		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
+		
+		// set cho đúng lại do authorize khác
+		String tempServiceProvider = order.getServiceProvider();
+		order.setServiceProvider(order.getServiceProviderRequest());
+		
 		taction.setOrder(order);
 		
 		taction.setBillId(order.getBillId());
@@ -147,6 +155,7 @@ public class TopupController extends BaseController {
 			taction.approve();
 			
 			order.setStatus(TransactionStatus.APPROVED.name());
+			order.setServiceProvider(tempServiceProvider);
 			orderService.save(order);
 			
 			return response(order.getVO());
@@ -164,14 +173,17 @@ public class TopupController extends BaseController {
 			return response(order2.getVO());
 		} catch (ProviderPendingResultException e) {
 			order.setStatus(OrderStatus.PENDING.name());
+			order.setServiceProvider(tempServiceProvider);
 			orderService.save(order);
 			throw e;
 		} catch (RestException e) {
+			order.setServiceProvider(tempServiceProvider);
 			order.setStatus(OrderStatus.FAILED.name());
 			orderService.save(order);
 			throw e;
 		} catch (Exception e) {
 			log.info(e.getMessage(), e);
+			order.setServiceProvider(tempServiceProvider);
 			order.setStatus(OrderStatus.FAILED.name());
 			orderService.save(order);
 			throw e;
@@ -212,10 +224,10 @@ public class TopupController extends BaseController {
 		providerServiceClient.setInvoice(lastInvoice);
 		providerServiceClient.setOrder(order);
 		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
-		
+				
 		lastInvoice = providerServiceClient.getInvoice();
+		lastInvoice.setResponseData(null);
 		
-		
-		return response("ok");
+		return response(lastInvoice);
 	}
 }

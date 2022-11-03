@@ -15,9 +15,11 @@ import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.ChannelType;
+import vn.paytech.provider.gateway.common.JConstants.Status;
 import vn.paytech.provider.gateway.common.JConstants.Telco;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Provider;
+import vn.paytech.provider.gateway.entity.RoutingServiceProvider;
 import vn.paytech.provider.gateway.exception.ImediaTopupException;
 import vn.paytech.provider.gateway.exception.InvalidDataException;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
@@ -37,7 +39,17 @@ public class TopupAction extends CoreInvoice {
 		
 		String channel = Utils.isNotEmpty(bean.getOrder().getChannel()) ? bean.getOrder().getChannel().toUpperCase() : ChannelType.DEFAULT.value;
 		
-		if(Utils.isNotEmpty(bean.getOrder().getServiceProvider())) {
+		// load mapping service provider
+		RoutingServiceProvider routingServiceProvider = routingServiceProviderService.findByServiceProviderAndChannel(bean.getOrder().getServiceProvider(), channel);
+		if(routingServiceProvider == null || routingServiceProvider.getProvider() == null) {
+			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+		}
+		if(!routingServiceProvider.getStatus().equals(Status.ACTIVE.name())) {
+			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+		}
+		String providerNameRouted = routingServiceProvider.getProvider().getName();
+		
+		if(Utils.isNotEmpty(providerNameRouted)) {
 			
 			// lấy provider là TOPUP
 			List<Provider> listTopupProvider = providerService.findByType(JConstants.TOPUP);
@@ -46,20 +58,20 @@ public class TopupAction extends CoreInvoice {
 			}
 			
 			// check service provider do client truyền lên có khớp với provider TOPUP ko
-			Optional<Provider> findProvider = listTopupProvider.stream().filter(o -> o.getName().equalsIgnoreCase(bean.getOrder().getServiceProvider())).findFirst();
+			Optional<Provider> findProvider = listTopupProvider.stream().filter(o -> o.getName().equalsIgnoreCase(providerNameRouted)).findFirst();
 			if(!findProvider.isPresent()) {
 				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
 			}
 			
 			provider = findProvider.get();
 			
-			routing = routingService.findByRoutingAndChannel(bean.getOrder().getServiceCode(), channel);
-			
-			if (routing == null) {
-				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
-			}
-			
-			checkRoutingStatus();
+//			routing = routingService.findByRoutingAndChannel(bean.getOrder().getServiceCode(), channel);
+//			
+//			if (routing == null) {
+//				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+//			}
+//			
+//			checkRoutingStatus();
 			
 		} else {
 			// gán theo co theo đầu số

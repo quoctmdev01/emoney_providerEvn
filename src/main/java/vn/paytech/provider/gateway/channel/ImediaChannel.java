@@ -12,6 +12,7 @@ import java.security.Signature;
 import java.security.spec.EncodedKeySpec;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.codec.binary.Base64;
@@ -29,7 +30,10 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.Telco;
+import vn.paytech.provider.gateway.common.JConstants.TopupAccountType;
+import vn.paytech.provider.gateway.config.ConfigProperties;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.exception.ImediaTopupException;
@@ -83,6 +87,9 @@ public class ImediaChannel extends CoreChannel {
 	@Value("${imedia.tokenExpireHour}")
 	private int tokenExpireHour;
 	
+	@Autowired
+	ConfigProperties configProp;
+	
 	private OrderVO order;
 	
 	private Invoice invoice;
@@ -90,16 +97,59 @@ public class ImediaChannel extends CoreChannel {
 	private boolean repay;
 	
 	String token_ = "";
-	String username = "";
+	public String username = "";
 	
 	private static final String XML_LOGIN_REQUEST = "<Envelope xmlns=\"http://schemas.xmlsoap.org/soap/envelope/\"><Body><signInAsPartner xmlns=\"http://interfaces.itopup.vnptepay.vn\"><username>[username]</username>" + "<password>[password]</password>" + "</signInAsPartner></Body>" + "</Envelope>";
 	private static final String keyImediaTokenDefault = "imedia_token_default";
 	private static final String keyImediaTokenEpoint = "imedia_token_epoint";
 	private static final String keyImediaTokenMyPoint = "imedia_token_mypoint";
+	private static final String keyImediaTokenTellerV2 = "imedia_token_teller_v2";
 	
 	private static final String XML_TOPUP_REQUEST = "<Envelope xmlns=\"http://schemas.xmlsoap.org/soap/envelope/\">" + "<Body>"
 			+ "<requestHandle xmlns=\"http://interfaces.itopup.vnptepay.vn\">" + "<requestData>[string]</requestData>"
 			+ "</requestHandle>" + "</Body>" + "</Envelope>";
+	
+	private String imediaProviderCode;
+	private int imediaAccountType = 0;
+	
+	
+	private void setImediaAccountTypeAndProviderCode() {
+		Telco telco = Telco.valueOf(order.getServiceCode());
+		switch (telco) {
+		case Viettel:
+			imediaProviderCode = "Viettel";
+			break;
+		case Vinaphone:
+			imediaProviderCode = "Vinaphone";
+			break;
+		case Gmobile:
+			imediaProviderCode = "Beeline";
+			break;
+		case Mobifone:
+			imediaProviderCode = "Mobifone";
+			break;
+		case Vietnamobile:
+			imediaProviderCode = "VNmobile";
+			break;
+		default:
+			imediaProviderCode = order.getServiceCode();
+			break;
+		}
+		
+		
+		TopupAccountType accountType = TopupAccountType.valueOf(order.getMoreInfo());
+		
+		switch (accountType) {
+		case POSTPAID:
+			imediaAccountType = 1;
+			break;
+		case PREPAID:
+			imediaAccountType = 0;
+			break;
+		default:
+			break;
+		}
+	}
 	
 	public String loginGetToken() {
 		log.debug("Channel TOPUP: " + order.getChannel().toUpperCase());
@@ -108,28 +158,41 @@ public class ImediaChannel extends CoreChannel {
 
 		// điều hướng mỗi channel là 1 tài khoản riêng
 		switch (order.getChannel().toUpperCase()) {
-		case "MYPOINT":
-			keyImediaToken = keyImediaTokenMyPoint;
-			loginReq = XML_LOGIN_REQUEST.replace("[username]", mUsername4Mypoint).replace("[password]",
-					password4Mypoint);
-			username = mUsername4Mypoint;
+//		case JConstants.MYPOINT:
+//			keyImediaToken = keyImediaTokenMyPoint;
+//			loginReq = XML_LOGIN_REQUEST.replace("[username]", mUsername4Mypoint).replace("[password]", password4Mypoint);
+//			username = mUsername4Mypoint;
+//			break;
+//		case JConstants.EPOINT:
+//			keyImediaToken = keyImediaTokenEpoint;
+//			loginReq = XML_LOGIN_REQUEST.replace("[username]", mUsername4Epoint).replace("[password]", password4Epoint);
+//			username = mUsername4Epoint;
+//			break;
+		case JConstants.TELLER_V2:
+			keyImediaToken = keyImediaTokenTellerV2;
+			
+			setPropertiesConfigByChannel(JConstants.TELLER_V2, order.getServiceProviderRequest());
+			
+			loginReq = XML_LOGIN_REQUEST.replace("[username]", username).replace("[password]", password);
 			break;
-		case "EPOINT":
-			keyImediaToken = keyImediaTokenEpoint;
-			loginReq = XML_LOGIN_REQUEST.replace("[username]", mUsername4Epoint).replace("[password]",
-					password4Epoint);
-			username = mUsername4Epoint;
+		case JConstants.TEST:
+			keyImediaToken = keyImediaTokenTellerV2;
+			
+			setPropertiesConfigByChannel(JConstants.TELLER_V2, order.getServiceProviderRequest());
+			
+			loginReq = XML_LOGIN_REQUEST.replace("[username]", username).replace("[password]", password);
 			break;
 		default:
 			keyImediaToken = keyImediaTokenDefault;
 			loginReq = XML_LOGIN_REQUEST.replace("[username]", mUsername).replace("[password]", password);
+			username = mUsername;
 			break;
 		}
 		
-		if(Utils.isNotProduct(env)) {
-			token_ = "123123";
-			return token_;
-		}
+//		if(Utils.isNotProduct(env)) {
+//			token_ = "123123";
+//			return token_;
+//		}
 		
 		try {
 			String imediaToken = "";
@@ -171,7 +234,12 @@ public class ImediaChannel extends CoreChannel {
 		}
 	}
 	
-	public int topupProcess() throws Exception {
+	private void setPropertiesConfigByChannel(String channel, String serviceProviderRequest) {
+		username = configProp.getConfigValue(String.format("imedia.%s.%s.username", serviceProviderRequest.toLowerCase(), channel.toLowerCase()));
+		password = configProp.getConfigValue(String.format("imedia.%s.%s.password", serviceProviderRequest.toLowerCase(), channel.toLowerCase()));
+	}
+
+	public int topupProcess(String usernameImediaTopupAccount) throws Exception {
 		int result = 1;
 		
 		int tryNum = 0;
@@ -182,9 +250,9 @@ public class ImediaChannel extends CoreChannel {
 					log.info("retry no " + tryNum + " - tid: " + invoice.getId() + " - customerId: "
 							+ order.getCustomerId());
 					Thread.sleep(5000);
-					result = topupRequest(tryNum);
+					result = topupRequest(tryNum, usernameImediaTopupAccount);
 				} else if (tryNum == 0) {
-					result = topupRequest(tryNum);
+					result = topupRequest(tryNum, usernameImediaTopupAccount);
 				}
 			} catch (Exception e) {
 				log.error(e.getMessage(), e);
@@ -196,7 +264,7 @@ public class ImediaChannel extends CoreChannel {
 		return result;
 	}
 	
-	private int topupRequest(int tryNum) throws MerchantServiceException {
+	private int topupRequest(int tryNum, String usernameImediaTopupAccount) throws MerchantServiceException {
 
 //		Telco telco = PhoneUtils.GetTelcoNameBrPrefix(order.getCustomerId());
 //		if (telco == null) {
@@ -217,36 +285,30 @@ public class ImediaChannel extends CoreChannel {
 		if (tryNum > 0) {
 			invoiceId += "_try_" + tryNum;
 		}
+		
+		setImediaAccountTypeAndProviderCode();
 
-		ImediaTopupRequest merchantReqObj = new ImediaTopupRequest(1200, username, null, invoiceId, null, order.getCustomerId(),
-				order.getServiceCode(), invoice.getAmount().intValue(), "sig", token_, "reqtime");
-		merchantReqObj.setAccountType(0);
+		ImediaTopupRequest merchantReqObj = new ImediaTopupRequest(1200, usernameImediaTopupAccount, null, invoiceId, null, order.getCustomerId(),
+				imediaProviderCode, invoice.getAmount().intValue(), "sig", token_, "reqtime");
+		merchantReqObj.setAccountType(imediaAccountType);
 		String data = merchantReqObj.getUsername() + "|" + merchantReqObj.getRequestID() + "|"
 				+ merchantReqObj.getToken() + "|" + merchantReqObj.getOperation();
+		
+		log.info("plainData for gen signature: " + data);
+		
 		String dataLogin = merchantReqObj.getUsername() + "|" + merchantReqObj.getMerchantPass();
 
 		try {
-//			PrivateKey privateKey = KeyFactory.getInstance("RSA")
-//					.generatePrivate(new PKCS8EncodedKeySpec(java.util.Base64.getDecoder().decode(privateKeyStr)));
 			privateKey = privateKey.replaceAll("\\s", "");
 			KeyFactory factory = KeyFactory.getInstance("RSA");
 			EncodedKeySpec privKeySpec = new PKCS8EncodedKeySpec(Base64.decodeBase64(privateKey.getBytes()));
 			PrivateKey privateKey = factory.generatePrivate(privKeySpec);
 
 			String signature = signSha2(data, privateKey);
+			
+			log.info("signature generated: " + signature);
 
 			merchantReqObj.setSignature(signature);
-//			PublicKey ptnPKey = KeyFactory.getInstance("RSA")
-//					.generatePublic(new X509EncodedKeySpec(java.util.Base64.getDecoder().decode(publicKeyStr)));
-
-//			java.util.Base64.Decoder decoder = java.util.Base64.getDecoder();
-//			byte[] decodeKey = Base64.decodeBase64(publicKeyStr.getBytes());
-//			/* Generate public key. */
-//			X509EncodedKeySpec ks = new X509EncodedKeySpec(decodeKey);
-//			KeyFactory kf = KeyFactory.getInstance("RSA");
-//			PublicKey ptnPKey = kf.generatePublic(ks);
-
-			// log.info("Verify rs:" + verifySha(data, signature, ptnPKey));
 
 			String jsonString = mapper.writeValueAsString(merchantReqObj);
 			
@@ -258,12 +320,12 @@ public class ImediaChannel extends CoreChannel {
 			String soap2Rp = "";
 
 			 // for dev and testing
-			if (Utils.isProduct(env)) {
+//			if (Utils.isProduct(env)) {
 				soap2Rp = sendSoapRequest(baseUrl, finalXmlReq);
 				log.info("SOAP IMEDIA TOPUP RESPONSE. Imedia Topup Phone: " + order.getCustomerId() + " - " + soap2Rp);
-			} else {
-				return 0;
-			}
+//			} else {
+//				return 0;
+//			}
 
 			JSONObject jsonObject = XML.toJSONObject(soap2Rp);
 			JSONObject jsonEnvelope = jsonObject.getJSONObject("soapenv:Envelope").getJSONObject("soapenv:Body")
@@ -297,7 +359,7 @@ public class ImediaChannel extends CoreChannel {
 			boolean isVerify = verifySha2Hex(signData, merchantRes.getSignature(), publicKey_);
 			// code == 0; success
 			if (!isVerify) {
-				log.info("Sai chu ky");
+				log.info("Sai chữ ký khi verify signature imedia trả về <==== bỏ qua vì đang dựa vào trạng thái trả về");
 			}
 			if (merchantRes.getErrorCode() != 0) {
 //            	log.info(merchantRes.getErrorMessage());

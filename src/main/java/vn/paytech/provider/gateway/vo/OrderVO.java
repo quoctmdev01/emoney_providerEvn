@@ -23,6 +23,7 @@ public class OrderVO implements Serializable {
 	private Long amount =0L;
 	private String returnUrl;
 	private String backUrl;
+	private String serviceProviderRequest;
 	private String customerId;
 	private String billId;
 	private String refId;

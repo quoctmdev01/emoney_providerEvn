@@ -58,7 +58,7 @@ public class ControllerException extends BaseController {
 	
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public final ResponseEntity<Rest> handleValidationExceptions(
+	public final ResponseEntity<Rest> handleValidationExceptionsOld(
 	  MethodArgumentNotValidException ex) throws JsonProcessingException {
 //	    Map<String, String> errors = new HashMap<>();
 //	    ex.getBindingResult().getAllErrors().forEach((error) -> {
@@ -67,9 +67,25 @@ public class ControllerException extends BaseController {
 //	        errors.put(fieldName, errorMessage);
 //	    });
 //		return errors;
-	    Rest rest = new Rest(CommonCode.REQUEST_INVALID.code, ex.getMessage());
+	    Rest rest = new Rest(CommonCode.REQUEST_INVALID.code, ex.getBindingResult().getAllErrors().get(0).getDefaultMessage());
 		return response(rest, HttpStatus.OK);
 	}
+	
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	@ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+    public ResponseEntity<Rest> handleValidationExceptions(
+            org.springframework.web.bind.MethodArgumentNotValidException ex) {
+//        Map<String, String> errors = new HashMap<>();
+//        ex.getBindingResult().getAllErrors().forEach((error) -> {
+//            String fieldName = ((FieldError) error).getField();
+//            String errorMessage = error.getDefaultMessage();
+//            errors.put(fieldName, errorMessage);
+//        });
+        
+        Rest rest = new Rest(CommonCode.REQUEST_INVALID.code, ex.getBindingResult().getAllErrors().get(0).getDefaultMessage());
+        
+        return response(rest, HttpStatus.BAD_REQUEST);
+    }
 	
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	@ExceptionHandler(ConstraintViolationException.class)
@@ -285,6 +301,8 @@ public class ControllerException extends BaseController {
 		Rest rest = new Rest(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, ex.getMessage()));
 		return response(rest, HttpStatus.OK);
 	}
+	
+	
 
 //	@ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
 //	@ExceptionHandler(InvalidGrantException.class)

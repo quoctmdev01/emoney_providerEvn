@@ -5,5 +5,6 @@ public class URI {
 	public static final String V1 					= "/v1";
 	public static final String API 					= "/api";
 	public static final String EVN 					= "/evn";
-public static final String TOPUP 					= "/topup";
+	public static final String TOPUP 				= "/topup";
+	public static final String TOPUP_DATA 			= "/topup-data";
 }

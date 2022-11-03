@@ -105,7 +105,7 @@ public class BaseController {
 		return new ResponseEntity(rest, headers, HttpStatus.OK);
 	}
 	
-	protected ResponseEntity<Rest> response(Rest rest, HttpStatus status) throws JsonProcessingException {
+	protected ResponseEntity<Rest> response(Rest rest, HttpStatus status) {
 		HttpHeaders headers = new HttpHeaders();
 		headers.add(TRACE_ID_HEADER_NAME, tracer.currentSpan().context().traceId());
 //		try {
@@ -114,6 +114,14 @@ public class BaseController {
 //			log.error(e.getMessage(), e);
 //		}
 		return new ResponseEntity<>(rest, headers, status);
+	}
+	
+	protected ResponseEntity response(String status, String message, Object data) {
+		log.debug("ResponseEntity: " + status + " [" + status + "]");
+		Rest rest = new Rest(status, message);
+		rest.setData(data);
+		HttpHeaders headers = new HttpHeaders();
+		return new ResponseEntity(rest, headers, HttpStatus.OK);
 	}
 	
 	private void saveTrace(Rest rest, HttpHeaders headers) throws JsonProcessingException {

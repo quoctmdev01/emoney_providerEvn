@@ -205,9 +205,25 @@ public class XpayProvider extends CoreProvider {
 		
 		try {
 			CheckTransResponse response = xpayChannel.checkTrans(invoice.getId(), "topup", DateUtils.toDateYYYYMM(invoice.getUpdateDate()));
-			
+//			response.state = "12"; // for testing
 			if (Integer.parseInt(response.state) != 0) {
 				switch (Integer.parseInt(response.state)) {
+				case 9:
+					changeStatus(TransactionStatus.FAILED);
+					throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID);
+				case 2:
+					changeStatus(TransactionStatus.FAILED);
+					throw new RestException(MerchantCode.TELCO_MAINTAIN);
+				case 4:
+					changeStatus(TransactionStatus.FAILED);
+					throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT);
+				case 5:
+					changeStatus(TransactionStatus.FAILED);
+					throw new RestException(ProviderCode.PROVIDER_THUE_BAO_KHOA_NAP_THE);
+				case 8:
+				case 13:
+					changeStatus(TransactionStatus.FAILED);
+					throw new RestException(MerchantCode.MERCHANT_CUSTOMER_INVALID);
 				case 15:
 				case 80:
 				case 81:
@@ -221,12 +237,12 @@ public class XpayProvider extends CoreProvider {
 					throw new RestException(ProviderCode.PROVIDER_FAILED_CAN_RETRY);
 				default:
 					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, response.state));
+					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, response.state));
 				}
 			}
-			if(!invoice.getStatus().equals(TransactionStatus.APPROVED.name()))
+			if(!invoice.getStatus().equals(TransactionStatus.APPROVED.name())) {
 				changeStatus(TransactionStatus.APPROVED);
-			
+			}
 		} catch (NoSuchAlgorithmException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();

@@ -1,10 +1,11 @@
-package vn.paytech.provider.gateway.entity;
+package vn.paytech.provider.gateway.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import vn.paytech.provider.gateway.entity.Routing;
 import vn.paytech.provider.gateway.repository.RoutingRepository;
 
 @Service

@@ -17,7 +17,6 @@ import lombok.Getter;
 import lombok.Setter;
 import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.entity.Routing;
-import vn.paytech.provider.gateway.entity.RoutingService;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Invoice;
@@ -30,6 +29,8 @@ import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.ProviderService;
+import vn.paytech.provider.gateway.service.RoutingService;
+import vn.paytech.provider.gateway.service.RoutingServiceProviderService;
 import vn.paytech.provider.gateway.utils.Utils;
 
 
@@ -52,6 +53,9 @@ public abstract class CoreInvoice {
 	
 	@Autowired
 	protected RoutingService routingService;
+	
+	@Autowired
+	protected RoutingServiceProviderService routingServiceProviderService;
 	
 	@Autowired
 	protected ProviderService providerService;

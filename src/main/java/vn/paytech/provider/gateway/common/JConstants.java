@@ -7,10 +7,17 @@ public class JConstants {
 	public static final String EVN_HN = "EVNHaNoi";
 	
 	public static final String TOPUP = "TOPUP";
+	public static final String TOPUP_DATA = "TOPUPDATA";
 	
 
 	public static final String XPAY = "xpay";
 	public static final String IMEDIA = "imedia";
+	
+	public static final String EPOINT = "EPOINT";
+	public static final String MYPOINT = "MYPOINT";
+	public static final String TELLER_V2 = "TELLER_V2";
+	public static final String TEST = "TEST";
+	
 	
 	public static int HOUR_LOCAL = 7;
 	
@@ -46,6 +53,10 @@ public class JConstants {
 	public static final String HHmmssSSSddMMyyyy = "HHmmssSSSddMMyyyy";
 	public static final String MMddHHmmss = "MMddHHmmss";
 	
+	public enum TopupAccountType {
+		PREPAID, POSTPAID
+	}
+	
 	public enum Env {
 		local, dev, stg, prod,
 
@@ -56,7 +67,7 @@ public class JConstants {
 	}
 	
 	public enum Telco {
-		Viettel, Vinaphone, Mobifone, Vietnamobile, ViettelX, VNmobile
+		Viettel, Vinaphone, Mobifone, Vietnamobile, VNmobile, Gmobile
 	}
 	
 	public static enum ChannelType {
