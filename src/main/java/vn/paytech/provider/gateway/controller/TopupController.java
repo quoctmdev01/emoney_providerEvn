@@ -33,6 +33,7 @@ import vn.paytech.provider.gateway.common.JCode.OrderType;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.FormatType;
 import vn.paytech.provider.gateway.common.JConstants.OrderStatus;
+import vn.paytech.provider.gateway.common.JConstants.TopupAccountType;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Order;
@@ -83,9 +84,8 @@ public class TopupController extends BaseController {
 		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
 		
 		Order order = new Order(invoiceVO.getInvoice());
-		
-		order.setMoreInfo(request.getType());
-		
+		order.setCustomerType(Utils.isEmpty(request.getType()) ? TopupAccountType.PREPAID.name() : request.getType());
+				
 		ServiceVO serviceVO = invoiceVO.getService();
 		if (serviceVO != null) {
 			order.setServiceCode(serviceVO.getCode());
@@ -105,7 +105,7 @@ public class TopupController extends BaseController {
 		order.setData(invoiceVO.getContent());
 		order.setCustomerId(request.getCustomerId());
 		order.setType(OrderType.PAYMENT.name());
-		order.setMoreInfo(request.getType());
+		order.setMoreInfo(request.getMoreInfo());
 		order.setProviderCode(JConstants.TOPUP);
 		if(saveOrder)
 			order = orderService.save(order);

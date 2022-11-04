@@ -30,6 +30,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.Telco;
 import vn.paytech.provider.gateway.common.JConstants.TopupAccountType;
@@ -71,18 +72,6 @@ public class ImediaChannel extends CoreChannel {
 
 	@Value("${imedia.baseUrl}")
 	private String baseUrl;
-
-	@Value("${imedia.username4mypoint}")
-	private String mUsername4Mypoint;
-
-	@Value("${imedia.password4mypoint}")
-	private String password4Mypoint;
-
-	@Value("${imedia.username4epoint}")
-	private String mUsername4Epoint;
-
-	@Value("${imedia.password4epoint}")
-	private String password4Epoint;
 	
 	@Value("${imedia.tokenExpireHour}")
 	private int tokenExpireHour;
@@ -137,7 +126,7 @@ public class ImediaChannel extends CoreChannel {
 		}
 		
 		
-		TopupAccountType accountType = TopupAccountType.valueOf(order.getMoreInfo());
+		TopupAccountType accountType = TopupAccountType.valueOf(order.getCustomerType());
 		
 		switch (accountType) {
 		case POSTPAID:
@@ -237,6 +226,9 @@ public class ImediaChannel extends CoreChannel {
 	private void setPropertiesConfigByChannel(String channel, String serviceProviderRequest) {
 		username = configProp.getConfigValue(String.format("imedia.%s.%s.username", serviceProviderRequest.toLowerCase(), channel.toLowerCase()));
 		password = configProp.getConfigValue(String.format("imedia.%s.%s.password", serviceProviderRequest.toLowerCase(), channel.toLowerCase()));
+		if(Utils.isEmpty(username)) {
+			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+		}
 	}
 
 	public int topupProcess(String usernameImediaTopupAccount) throws Exception {

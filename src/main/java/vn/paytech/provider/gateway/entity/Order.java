@@ -53,6 +53,7 @@ public class Order {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private String id;
 	private String customerId;
+	private String customerType;
 //	private Long merchantId;
 	private String serviceProviderRequest;
 	private Long amount;
