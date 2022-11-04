@@ -44,6 +44,7 @@ public class OrderVO implements Serializable {
 	private String status;
 	private Long fee = 0L;
 	private Date createDate;
+	private Date updateDate;
 	private String bankCode;
 	private List<List<VO>> billData;
 	private String type;

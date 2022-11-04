@@ -11,9 +11,8 @@ public class OrderRequest {
 	@NotBlank(message="customerId cannot be Blank")
 	String customerId;
 	
-	@NotBlank(message="providerCode cannot be Blank")
 	String providerCode;
-	
+	@NotBlank(message="serviceProvider cannot be Blank")
 	String serviceProvider;		// imedia, xpay
 	String serviceCode;			// Viettel, Mobifone, Vinaphone
 	String type;
