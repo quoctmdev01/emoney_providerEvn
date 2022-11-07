@@ -86,8 +86,23 @@ public class ImediaProvider extends CoreProvider {
 					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
 				}
 			} else {
-				changeStatus(TransactionStatus.FAILED);
-				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+				switch (result) {
+				case -4:
+				case -5:
+				case -6:
+				case -7:
+				case -14:
+					needRetryTask = false;
+					changeStatus(TransactionStatus.FAILED);
+					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+				case -13:
+					changeStatus(TransactionStatus.PENDING);
+					throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
+				default:
+					
+					changeStatus(TransactionStatus.FAILED);
+					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+				}
 			}
 		}
 	}
