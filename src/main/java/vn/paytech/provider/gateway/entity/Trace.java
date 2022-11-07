@@ -37,6 +37,10 @@ public class Trace implements Serializable {
 	String responseHeaders;
 	String responseBody;
 	
+	public Trace() {
+		
+	}
+	
 	public Trace(String internalTraceId, String requestTraceId, String requestChannel) {
 		this.internalTraceId = internalTraceId;
 		this.requestTraceId = requestTraceId;
