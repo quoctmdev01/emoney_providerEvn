@@ -72,7 +72,7 @@ public class TopupV2Controller extends BaseController {
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestHeader(name = "saveOrder", required = false, defaultValue = "true") boolean saveOrder,
-			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
+			@Valid @RequestBody OrderRequest request) throws Throwable {
 		// authorize request
 		log.info("Request authorize topup v2: " + request);
 		super.validateRequest(request);
@@ -158,19 +158,22 @@ public class TopupV2Controller extends BaseController {
 		} catch (ProviderPendingResultException e) {
 			order.setStatus(OrderStatus.PENDING.name());
 			order.setServiceProvider(tempServiceProvider);
-			orderService.save(order);
-			throw e;
+			order = orderService.save(order);
+			return response(e.getMessage(), e.getCause().getMessage(), order);
+//			throw e;
 		} catch (RestException e) {
 			order.setServiceProvider(tempServiceProvider);
 			order.setStatus(OrderStatus.FAILED.name());
-			orderService.save(order);
-			throw e;
+			order = orderService.save(order);
+			return response(e.getMessage(), e.getCause().getMessage(), order);
+//			throw e;
 		} catch (Exception e) {
 			log.info(e.getMessage(), e);
 			order.setServiceProvider(tempServiceProvider);
 			order.setStatus(OrderStatus.FAILED.name());
-			orderService.save(order);
-			throw e;
+			order = orderService.save(order);
+			return response(e.getMessage(), e.getCause().getMessage(), order);
+//			throw e;
 		} 
 		
 //		return response(orderVO);
