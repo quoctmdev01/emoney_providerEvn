@@ -293,19 +293,22 @@ public class TopupDataController extends BaseController {
 		} catch (ProviderPendingResultException e) {
 			order.setStatus(OrderStatus.PENDING.name());
 			order.setServiceProvider(tempServiceProvider);
-			orderService.save(order);
-			throw e;
+			order = orderService.save(order);
+			log.info(e.getCause().getMessage(), e);
+			return response(e.getMessage(), e.getCause().getMessage(), order);
 		} catch (RestException e) {
 			order.setServiceProvider(tempServiceProvider);
 			order.setStatus(OrderStatus.FAILED.name());
-			orderService.save(order);
-			throw e;
+			order = orderService.save(order);
+			log.info(e.getCause().getMessage(), e);
+			return response(e.getMessage(), e.getCause().getMessage(), order);
 		} catch (Exception e) {
 			log.info(e.getMessage(), e);
 			order.setServiceProvider(tempServiceProvider);
 			order.setStatus(OrderStatus.FAILED.name());
-			orderService.save(order);
-			throw e;
+			order = orderService.save(order);
+			log.info(e.getCause().getMessage(), e);
+			return response(e.getMessage(), e.getCause().getMessage(), order);
 		}
 	}
 }

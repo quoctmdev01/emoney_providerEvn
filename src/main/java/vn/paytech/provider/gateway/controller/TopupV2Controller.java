@@ -159,12 +159,14 @@ public class TopupV2Controller extends BaseController {
 			order.setStatus(OrderStatus.PENDING.name());
 			order.setServiceProvider(tempServiceProvider);
 			order = orderService.save(order);
+			log.info(e.getCause().getMessage(), e);
 			return response(e.getMessage(), e.getCause().getMessage(), order);
 //			throw e;
 		} catch (RestException e) {
 			order.setServiceProvider(tempServiceProvider);
 			order.setStatus(OrderStatus.FAILED.name());
 			order = orderService.save(order);
+			log.info(e.getCause().getMessage(), e);
 			return response(e.getMessage(), e.getCause().getMessage(), order);
 //			throw e;
 		} catch (Exception e) {
@@ -172,6 +174,7 @@ public class TopupV2Controller extends BaseController {
 			order.setServiceProvider(tempServiceProvider);
 			order.setStatus(OrderStatus.FAILED.name());
 			order = orderService.save(order);
+			log.info(e.getCause().getMessage(), e);
 			return response(e.getMessage(), e.getCause().getMessage(), order);
 //			throw e;
 		} 
