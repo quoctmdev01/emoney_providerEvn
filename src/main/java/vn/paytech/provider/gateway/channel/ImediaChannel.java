@@ -103,40 +103,68 @@ public class ImediaChannel extends CoreChannel {
 	
 	
 	private void setImediaAccountTypeAndProviderCode() {
-		Telco telco = Telco.valueOf(order.getServiceCode());
-		switch (telco) {
-		case Viettel:
-			imediaProviderCode = "Viettel";
+		
+		Telco telco = PhoneUtils.GetTelcoNameBrPrefix(order.getCustomerId());
+		if(Utils.isNotEmpty(order.getServiceCode())) {
+			telco = Telco.valueOf(order.getServiceCode());
+		}
+		switch (order.getProviderCode()) {
+		case JConstants.TOPUP:
+			switch (telco) {
+			case Viettel:
+				imediaProviderCode = "Viettel";
+				break;
+			case Vinaphone:
+				imediaProviderCode = "Vinaphone";
+				break;
+			case Gmobile:
+				imediaProviderCode = "Beeline";
+				break;
+			case Mobifone:
+				imediaProviderCode = "Mobifone";
+				break;
+			case Vietnamobile:
+				imediaProviderCode = "VNmobile";
+				break;
+			default:
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
 			break;
-		case Vinaphone:
-			imediaProviderCode = "Vinaphone";
-			break;
-		case Gmobile:
-			imediaProviderCode = "Beeline";
-			break;
-		case Mobifone:
-			imediaProviderCode = "Mobifone";
-			break;
-		case Vietnamobile:
-			imediaProviderCode = "VNmobile";
+		case JConstants.TOPUP_DATA:
+			switch (telco) {
+			case Viettel:
+				imediaProviderCode = "DataVTT2";
+				break;
+			case Vinaphone:
+				imediaProviderCode = "DataVNP";
+				break;
+			case Mobifone:
+				imediaProviderCode = "DataVMS";
+				break;
+			default:
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
 			break;
 		default:
-			imediaProviderCode = order.getServiceCode();
 			break;
 		}
 		
 		
-		TopupAccountType accountType = TopupAccountType.valueOf(order.getCustomerType());
 		
-		switch (accountType) {
-		case POSTPAID:
-			imediaAccountType = 1;
-			break;
-		case PREPAID:
-			imediaAccountType = 0;
-			break;
-		default:
-			break;
+		if(Utils.isNotEmpty(order.getCustomerType())) {
+			TopupAccountType accountType = TopupAccountType.valueOf(order.getCustomerType());
+			
+			switch (accountType) {
+			case POSTPAID:
+				imediaAccountType = 1;
+				break;
+			case PREPAID:
+				imediaAccountType = 0;
+				break;
+			default:
+				imediaAccountType = 0;
+				break;
+			}
 		}
 	}
 	
@@ -231,7 +259,7 @@ public class ImediaChannel extends CoreChannel {
 		}
 	}
 
-	public int topupProcess(String usernameImediaTopupAccount) throws Exception {
+	public int process(String usernameImediaTopupAccount) throws Exception {
 		int result = 1;
 		
 		int tryNum = 0;
@@ -242,9 +270,9 @@ public class ImediaChannel extends CoreChannel {
 					log.info("retry no " + tryNum + " - tid: " + invoice.getId() + " - customerId: "
 							+ order.getCustomerId());
 					Thread.sleep(5000);
-					result = topupRequest(tryNum, usernameImediaTopupAccount);
+					result = process(tryNum, usernameImediaTopupAccount);
 				} else if (tryNum == 0) {
-					result = topupRequest(tryNum, usernameImediaTopupAccount);
+					result = process(tryNum, usernameImediaTopupAccount);
 				}
 			} catch (Exception e) {
 				log.error(e.getMessage(), e);
@@ -256,7 +284,7 @@ public class ImediaChannel extends CoreChannel {
 		return result;
 	}
 	
-	private int topupRequest(int tryNum, String usernameImediaTopupAccount) throws MerchantServiceException {
+	private int process(int tryNum, String usernameImediaTopupAccount) throws MerchantServiceException {
 
 //		Telco telco = PhoneUtils.GetTelcoNameBrPrefix(order.getCustomerId());
 //		if (telco == null) {
@@ -387,6 +415,10 @@ public class ImediaChannel extends CoreChannel {
 		if (merchantRes.getMerchantBalance() < 1000000L) {
 			String msg = "⚠️ Tài khoản " + username + " tại iMedia chỉ còn " + merchantRes.getMerchantBalance() + " ⚠️";
 		}
+	}
+	
+	public void inquiry() {
+		
 	}
 	
 	private String signSha2(String data, PrivateKey privateKey) {

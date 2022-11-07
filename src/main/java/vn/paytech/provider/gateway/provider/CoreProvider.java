@@ -2,6 +2,7 @@ package vn.paytech.provider.gateway.provider;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -78,7 +79,7 @@ public abstract class CoreProvider {
 	public abstract void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, RemoteException, JsonProcessingException, InterruptedException, Exception;
 	public abstract void parse() throws ParserConfigurationException, SAXException, IOException, DOMException, Exception;
 	public abstract void cancel() throws RemoteException, Exception;
-	public abstract void inquiry() throws RemoteException, JsonProcessingException;
+	public abstract void inquiry() throws NoSuchAlgorithmException, IOException;
 	
 	public void validate() {
 		invoiceDetail.clear();

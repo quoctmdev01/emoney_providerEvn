@@ -1,11 +1,18 @@
 package vn.paytech.provider.gateway.controller;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -15,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
+import vn.paytech.provider.gateway.common.JCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.URI;
 import vn.paytech.provider.gateway.common.JCode.OrderCode;
@@ -23,11 +31,14 @@ import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.OrderStatus;
 import vn.paytech.provider.gateway.common.JConstants.TopupAccountType;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
+import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.exception.ImediaTopupException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.OrderRequest;
+import vn.paytech.provider.gateway.io.Rest;
+import vn.paytech.provider.gateway.service.I18nService;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
 import vn.paytech.provider.gateway.transaction.PaymentAction;
@@ -40,14 +51,17 @@ import vn.paytech.provider.gateway.vo.ServiceVO;
 @RequestMapping(URI.PROVIDER_GW + URI.API + URI.V2 + URI.TOPUP)
 @Slf4j
 public class TopupV2Controller extends BaseController {
-	@Autowired
 	OrderService orderService;
-	
-	@Autowired
 	InvoiceService invoiceService;
-	
-	@Autowired
 	ProviderServiceClient providerServiceClient;
+	I18nService i18n;
+	
+	public TopupV2Controller(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient, I18nService i18n) {
+		this.orderService = orderService;
+		this.invoiceService = invoiceService;
+		this.providerServiceClient = providerServiceClient;
+		this.i18n = i18n;
+	}
 	
 	@CrossOrigin(origins = "*")
 	@PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -94,7 +108,7 @@ public class TopupV2Controller extends BaseController {
 		order.setProviderCode(JConstants.TOPUP);
 		if(saveOrder)
 			order = orderService.save(order);
-		OrderVO orderVO = order.getVO();
+//		OrderVO orderVO = order.getVO();
 		
 		// append approve request
 		log.info("STEP 1: Request payBill: " + request);
@@ -158,5 +172,67 @@ public class TopupV2Controller extends BaseController {
 		} 
 		
 //		return response(orderVO);
+	}
+	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity inquiry(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@NotBlank(message="id cannot be Blank")
+			@PathVariable String traceIdRequest) throws Exception {
+		log.info("Request inquiry: " + traceIdRequest);
+		if(Utils.isEmpty(traceIdRequest)) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		Optional<Order> _order = orderService.findByRefIdAndChannel(traceIdRequest, channel);
+		
+		if(!_order.isPresent()) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		Order order = _order.get();
+		
+		if(order.isApproved()) {
+			Rest rest = new Rest(JCode.SUCCESS, order.getVO());
+			return response(JCode.SUCCESS, rest);
+		}
+		
+		List<Invoice> _invoice = invoiceService.findByOrderId(order.getId());
+		
+		if(_invoice.size() == 0) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		
+		Collections.sort(_invoice, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
+		
+		Invoice lastInvoice = _invoice.get(0);
+		
+		providerServiceClient.setInvoice(lastInvoice);
+		providerServiceClient.setOrder(order);
+		try {
+			providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+			lastInvoice = providerServiceClient.getInvoice();
+			// để không trả về cho client, response này bảo mật
+			lastInvoice.setResponseData(null);
+			
+			if(!lastInvoice.getStatus().equals(order.getStatus())) {
+				order.setStatus(lastInvoice.getStatus());
+				order = orderService.save(order);
+			}
+			Rest rest = new Rest(JCode.SUCCESS, "OK", order.getVO());
+			return response(JCode.SUCCESS, rest);
+		} catch (RestException e) {
+			lastInvoice = providerServiceClient.getInvoice();
+			if(!lastInvoice.getStatus().equals(order.getStatus())) {
+				order.setStatus(lastInvoice.getStatus());
+				orderService.save(order);
+			}
+			Rest rest = new Rest(e.getMessage(), e.getCause().getMessage());
+			return response(JCode.SUCCESS, rest);
+
+		} catch(Exception e) {
+			throw e;
+		}
 	}
 }

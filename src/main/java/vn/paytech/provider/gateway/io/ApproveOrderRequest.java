@@ -7,8 +7,9 @@ import lombok.Setter;
 @Setter
 public class ApproveOrderRequest {
 	private String id;
+	private boolean repay;
 	
 	public String toString() {
-		return "id: " + id;
+		return "id: " + id + ", repay" + (repay ? "true" : "false");
 	}
 }

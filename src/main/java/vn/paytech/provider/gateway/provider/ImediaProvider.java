@@ -40,7 +40,7 @@ public class ImediaProvider extends CoreProvider {
 
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException {
-		log.info("authorize topup");
+		log.info("authorize");
 		invoice.setAmount(order.getAmount());
 		invoice.setStatus(TransactionStatus.AUTHORIZED.name());
 	}
@@ -54,7 +54,7 @@ public class ImediaProvider extends CoreProvider {
 		imediaChannel.setOrder(order);
 		imediaChannel.setInvoice(invoice);
 		imediaChannel.loginGetToken(); 	// gán token và username đang topup vào imediaChannel
-		int result = imediaChannel.topupProcess(imediaChannel.getUsername()); 	// sử dụng lại token và username để topup
+		int result = imediaChannel.process(imediaChannel.getUsername()); 	// sử dụng lại token và username để topup
 		
 		if (result == 0) {
 			log.info("topup Approve order id: " + invoice.getId());
@@ -76,7 +76,7 @@ public class ImediaProvider extends CoreProvider {
 					throw new ImediaTopupException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
 				case -13:
 					changeStatus(TransactionStatus.PENDING);
-					throw new ProviderPendingResultException(i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
+					throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
 				default:
 					
 					changeStatus(TransactionStatus.FAILED);
@@ -86,7 +86,6 @@ public class ImediaProvider extends CoreProvider {
 				changeStatus(TransactionStatus.FAILED);
 				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
 			}
-				
 		}
 	}
 

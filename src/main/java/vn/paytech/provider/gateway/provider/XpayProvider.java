@@ -100,29 +100,33 @@ public class XpayProvider extends CoreProvider {
 				String telco = response.product_type;
 
 				// ten nha mang
-				String moreInfo = "";
-
-				switch (telco) {
-				case "VINA":
-					moreInfo = "Vinaphone";
-					order.setMoreInfo(moreInfo);
-					orderRepository.updateMoreInfo(moreInfo, order.getId());
-					break;
-				case "MOBI":
-					moreInfo = "Mobifone";
-					orderRepository.updateMoreInfo(moreInfo, order.getId());
-					break;
-				case "VTEL":
-					moreInfo = "Viettel";
-					orderRepository.updateMoreInfo(moreInfo, order.getId());
-					break;
-				case "HTEL":
-					moreInfo = "Vietnammobiles";
-					orderRepository.updateMoreInfo(moreInfo, order.getId());
-					break;
-				default:
-					break;
-				}
+//				String moreInfo = "";
+//
+//				switch (telco) {
+//				case "VINA":
+//					moreInfo = "Vinaphone";
+//					order.setMoreInfo(moreInfo);
+//					orderRepository.updateMoreInfo(moreInfo, order.getId());
+//					break;
+//				case "MOBI":
+//					moreInfo = "Mobifone";
+//					orderRepository.updateMoreInfo(moreInfo, order.getId());
+//					break;
+//				case "VTEL":
+//					moreInfo = "Viettel";
+//					orderRepository.updateMoreInfo(moreInfo, order.getId());
+//					break;
+//				case "HTEL":
+//					moreInfo = "Vietnamobile";
+//					orderRepository.updateMoreInfo(moreInfo, order.getId());
+//					break;
+//				case "GTEL":
+//					moreInfo = "Vietnamobile";
+//					orderRepository.updateMoreInfo(moreInfo, order.getId());
+//					break;
+//				default:
+//					break;
+//				}
 
 				invoice.setRefId(response.tracenumber);
 				
@@ -149,7 +153,7 @@ public class XpayProvider extends CoreProvider {
 					case 81:
 					case 99:
 						changeStatus(TransactionStatus.PENDING);
-						throw new ProviderPendingResultException(i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, response.state));
+						throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, response.state));
 					case 6:
 					case 7:
 					case 12:
@@ -200,56 +204,57 @@ public class XpayProvider extends CoreProvider {
 	}
 
 	@Override
-	public void inquiry() throws RemoteException, JsonProcessingException {
+	public void inquiry() throws NoSuchAlgorithmException, IOException {
 		XpayChannelV123 xpayChannel = (XpayChannelV123)context.getBean(XpayChannelV123.class);
 		
-		try {
-			CheckTransResponse response = xpayChannel.checkTrans(invoice.getId(), "topup", DateUtils.toDateYYYYMM(invoice.getUpdateDate()));
+			
+			CheckTransResponse response = xpayChannel.checkTrans(invoice, "topup", DateUtils.toDateYYYYMM(invoice.getUpdateDate()));
 //			response.state = "12"; // for testing
-			if (Integer.parseInt(response.state) != 0) {
-				switch (Integer.parseInt(response.state)) {
+			if (Integer.parseInt(response.state) == 0) {
+//				response.data.state = "0"; // for test success
+				switch (Integer.parseInt(response.data.state)) {
+				case 0:
+					if(!invoice.getStatus().equals(TransactionStatus.APPROVED.name())) {
+						changeStatus(TransactionStatus.APPROVED);
+					}
+					break;
 				case 9:
 					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID);
+					throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID.code, response.data.message);
 				case 2:
 					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(MerchantCode.TELCO_MAINTAIN);
+					throw new RestException(MerchantCode.TELCO_MAINTAIN.code, response.data.message);
 				case 4:
 					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT);
+					throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, response.data.message);
 				case 5:
 					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(ProviderCode.PROVIDER_THUE_BAO_KHOA_NAP_THE);
+					throw new RestException(ProviderCode.PROVIDER_THUE_BAO_KHOA_NAP_THE.code, response.data.message);
 				case 8:
 				case 13:
 					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(MerchantCode.MERCHANT_CUSTOMER_INVALID);
+					throw new RestException(MerchantCode.MERCHANT_CUSTOMER_INVALID.code, response.data.message);
 				case 15:
 				case 80:
 				case 81:
 				case 99:
 					changeStatus(TransactionStatus.PENDING);
-					throw new ProviderPendingResultException(i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, response.state));
+					throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, response.state));
+				case 95:
+					changeStatus(TransactionStatus.FAILED);
+					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, response.data.message);
 				case 6:
 				case 7:
 				case 12:
 					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(ProviderCode.PROVIDER_FAILED_CAN_RETRY);
+					throw new RestException(ProviderCode.PROVIDER_FAILED_CAN_RETRY.code, response.data.message);
 				default:
 					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, response.state));
+					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, response.data.message);
 				}
+			} else {
+				
 			}
-			if(!invoice.getStatus().equals(TransactionStatus.APPROVED.name())) {
-				changeStatus(TransactionStatus.APPROVED);
-			}
-		} catch (NoSuchAlgorithmException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
 	}
 
 }

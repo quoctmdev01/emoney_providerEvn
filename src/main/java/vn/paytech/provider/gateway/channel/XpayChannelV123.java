@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.io.xpay.partner.PartnerServiceLocator;
 import vn.paytech.provider.gateway.io.xpay.partner.PartnerServiceSoap;
 import vn.paytech.provider.gateway.io.xpay.v123.BalanceResponse;
@@ -373,7 +374,7 @@ public class XpayChannelV123 extends CoreChannel {
 		return telcoCode;
 	}
 	
-	public CheckTransResponse checkTrans(String requestid, String trans_type, String partdata) throws IOException, NoSuchAlgorithmException {
+	public CheckTransResponse checkTrans(Invoice invoice, String trans_type, String partdata) throws IOException, NoSuchAlgorithmException {
 		PartnerRequest request;
 		CheckTransResponse resultResponse = new CheckTransResponse();
 		
@@ -389,7 +390,10 @@ public class XpayChannelV123 extends CoreChannel {
 		request.username = username;
 		request.acc_id = accId;
 		request.time = DateUtils.getUnixTimestamp();
-		request.requestid = accId + "_" + requestid + "_" + request.time + "_" + trans_type.toUpperCase();
+		
+		TopupResponse topupResponse = mapper.readValue(invoice.getResponseData(), TopupResponse.class);
+		request.requestid = topupResponse.getRequestid();
+		
 		request.trans_type = trans_type;
 		request.partdata = partdata;
 

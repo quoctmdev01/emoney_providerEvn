@@ -14,4 +14,8 @@ public interface ProviderRepository  extends PagingAndSortingRepository<Provider
 	Provider findByName(String name);
 
 	List<Provider> findByType(String name);
+
+	List<Provider> findByIsTopupTrue();
+	
+	List<Provider> findByIsTopupDataTrue();
 }

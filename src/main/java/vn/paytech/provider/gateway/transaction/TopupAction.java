@@ -52,7 +52,7 @@ public class TopupAction extends CoreInvoice {
 		if(Utils.isNotEmpty(providerNameRouted)) {
 			
 			// lấy provider là TOPUP
-			List<Provider> listTopupProvider = providerService.findByType(JConstants.TOPUP);
+			List<Provider> listTopupProvider = providerService.findByIsTopupTrue();
 			if(listTopupProvider.size() == 0) {
 				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
 			}
@@ -212,7 +212,7 @@ public class TopupAction extends CoreInvoice {
 		serviceProvider.setOrder(bean.getOrder());
 		serviceProvider.setProvider(provider);
 		serviceProvider.setInvoice(invoice);
-		serviceProvider.setServiceCode("TOPUP");
+		serviceProvider.setServiceCode(JConstants.TOPUP);
 		serviceProvider.authorize();
 
 	}

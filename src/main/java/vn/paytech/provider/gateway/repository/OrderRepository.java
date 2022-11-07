@@ -22,4 +22,6 @@ public interface OrderRepository  extends PagingAndSortingRepository<Order, Stri
 	@Query(value = "UPDATE Order o set more_info =:moreInfo  where o.id = :id")
 	public void updateMoreInfo(@Param("moreInfo") String more_info, @Param("id") String id);
 
+	Optional<Order> findByRefIdAndChannel(String refId, String channel);
+
 }

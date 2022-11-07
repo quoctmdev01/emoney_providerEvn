@@ -27,10 +27,10 @@ public class PaymentAction extends CoreTransaction {
 	// billId, order, amount
 	private Invoice invoice;
 	
-	@Autowired
 	private ProviderServiceClient providerServiceClient;
 	
-	public PaymentAction() {
+	public PaymentAction(ProviderServiceClient providerServiceClient) {
+		this.providerServiceClient = providerServiceClient;
 	}
 	
 	@Override

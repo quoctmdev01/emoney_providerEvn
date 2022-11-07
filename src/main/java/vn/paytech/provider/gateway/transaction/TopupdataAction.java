@@ -15,12 +15,19 @@ import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.ChannelType;
+import vn.paytech.provider.gateway.common.JConstants.Status;
+import vn.paytech.provider.gateway.common.JConstants.Telco;
+import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Provider;
+import vn.paytech.provider.gateway.entity.RoutingServiceProvider;
+import vn.paytech.provider.gateway.exception.InvalidDataException;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.imedia.MaintainDataTopup;
+import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
+import vn.paytech.provider.gateway.utils.PhoneUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 
 @Component
@@ -29,35 +36,77 @@ import vn.paytech.provider.gateway.utils.Utils;
 public class TopupdataAction extends CoreInvoice {
 	@Override
 	public void loadProvider() throws Exception {
-		String channel = Utils.isNotEmpty(bean.getOrder().getChannel()) ? bean.getOrder().getChannel().toUpperCase()
-				: ChannelType.DEFAULT.value;
-
-		// lấy provider là TOPUP
-		List<Provider> listTopupDataProvider = providerService.findByType(JConstants.TOPUP_DATA);
-		if (listTopupDataProvider.size() == 0) {
+		String channel = Utils.isNotEmpty(bean.getOrder().getChannel()) ? bean.getOrder().getChannel().toUpperCase() : ChannelType.DEFAULT.value;
+		
+		// load mapping service provider
+		RoutingServiceProvider routingServiceProvider = routingServiceProviderService.findByServiceProviderAndChannel(bean.getOrder().getServiceProvider(), channel);
+		if(routingServiceProvider == null || routingServiceProvider.getProvider() == null) {
 			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
 		}
-
-		// check service provider do client truyền lên có khớp với provider TOPUP ko
-		Optional<Provider> findProvider = listTopupDataProvider.stream()
-				.filter(
-						// filter các item Provider có name == serviceProvider mà client truyền lên
-						o -> o.getName().equalsIgnoreCase(bean.getOrder().getServiceProvider())
-						).findFirst();
-		if (!findProvider.isPresent()) {
+		if(!routingServiceProvider.getStatus().equals(Status.ACTIVE.name())) {
 			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
 		}
-
-		provider = findProvider.get();
-
-		// serviceCode: Vinaphone_POSTPAID, Viettel_PREPAID
-		routing = routingService.findByRoutingAndChannel(bean.getOrder().getServiceCode(), channel);
-
-		if (routing == null) {
-			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+		String providerNameRouted = routingServiceProvider.getProvider().getName();
+		
+		if(Utils.isNotEmpty(providerNameRouted)) {
+			
+			// lấy provider là TOPUP
+			List<Provider> listTopupProvider = providerService.findByIsTopupDataTrue();
+			if(listTopupProvider.size() == 0) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			
+			// check service provider do client truyền lên có khớp với provider TOPUP ko
+			Optional<Provider> findProvider = listTopupProvider.stream().filter(o -> o.getName().equalsIgnoreCase(providerNameRouted)).findFirst();
+			if(!findProvider.isPresent()) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			
+			provider = findProvider.get();
+			
+//			routing = routingService.findByRoutingAndChannel(bean.getOrder().getServiceCode(), channel);
+//			
+//			if (routing == null) {
+//				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+//			}
+//			
+//			checkRoutingStatus();
+			
+		} else {
+			// gán theo co theo đầu số
+			Telco telco = PhoneUtils.GetTelcoNameBrPrefix(bean.getOrder().getCustomerId());
+			
+			try {
+				// nếu client truyền lên service code thì gán lại telco theo client
+				if(Utils.isNotEmpty(bean.getOrder().getServiceCode())) {
+					telco = Telco.valueOf(bean.getOrder().getServiceCode());
+				}
+			} catch (Exception e) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			
+			routing = routingService.findByRoutingAndChannel(telco.name(), channel);
+			
+			if(routing == null && !channel.equalsIgnoreCase(ChannelType.DEFAULT.value)) {
+				channel = ChannelType.DEFAULT.value;
+				routing = routingService.findByRoutingAndChannel(telco.name(), channel);
+			}
+			
+			if (routing == null) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			
+			checkRoutingStatus();
+			
+			provider = routing.getProvider();
+			if(useBackup) {
+				provider = providerService.findOne(12);
+			}
+			
+			if(provider == null) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
 		}
-
-		checkRoutingStatus();
 
 	}
 
@@ -100,8 +149,12 @@ public class TopupdataAction extends CoreInvoice {
 
 	@Override
 	public void check() throws Exception {
-		// TODO Auto-generated method stub
-
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		serviceProvider.setOrder(bean.getOrder());
+		serviceProvider.setProvider(provider);
+		serviceProvider.setInvoice(invoice);
+		serviceProvider.setServiceCode(JConstants.TOPUP_DATA);
+		serviceProvider.authorize();
 	}
 
 	@Override
@@ -112,15 +165,39 @@ public class TopupdataAction extends CoreInvoice {
 
 	@Override
 	public void authorize() throws ProviderPendingResultException, ProviderFailedResultException, Exception {
-		// TODO Auto-generated method stub
+		TransactionStatus status = TransactionStatus.valueOf(invoice.getStatus());
 
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		serviceProvider.setOrder(bean.getOrder());
+		serviceProvider.setInvoice(invoice);
+		serviceProvider.setProvider(provider);
+		
+		switch (status) {
+		case CREATED:
+			serviceProvider.doAuthorize();
+			invoice = serviceProvider.getInvoice();
+			save(invoice);
+			break;
+		case AUTHORIZED:
+			
+			break;
+		default:
+			throw new InvalidDataException("Trạng thái giao dịch không hợp lệ");
+
+		}
 	}
 
 	@Override
 	public void approve()
 			throws ProviderPendingResultException, ProviderFailedResultException, RestException, Exception {
-		// TODO Auto-generated method stub
-
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		serviceProvider.setRepay(repay);
+		serviceProvider.setUseBackup(useBackup);
+		serviceProvider.setOrder(order.getVO());
+		serviceProvider.setInvoice(invoice);
+		serviceProvider.setProvider(provider);
+		serviceProvider.approve();
+		this.setInvoice(serviceProvider.getInvoice());
 	}
 
 	@Override

@@ -51,6 +51,8 @@ public class Provider implements Serializable {
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date updateDate;
 	private String status;
+	private boolean isTopup;
+	private boolean isTopupData;
 	
 
 	@OneToMany(fetch = FetchType.EAGER, mappedBy = "provider", cascade = CascadeType.PERSIST)

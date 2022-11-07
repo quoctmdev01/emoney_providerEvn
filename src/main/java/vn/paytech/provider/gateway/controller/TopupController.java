@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -27,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.URI;
+import vn.paytech.provider.gateway.common.JCode.InvoiceCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.OrderType;
@@ -56,14 +58,15 @@ import vn.paytech.provider.gateway.vo.ServiceVO;
 @RequestMapping(URI.PROVIDER_GW + URI.API + URI.V1 + URI.TOPUP)
 @Slf4j
 public class TopupController extends BaseController {
-	@Autowired
 	OrderService orderService;
-	
-	@Autowired
 	InvoiceService invoiceService;
-	
-	@Autowired
 	ProviderServiceClient providerServiceClient;
+	
+	public TopupController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient) {
+		this.orderService = orderService;
+		this.invoiceService = invoiceService;
+		this.providerServiceClient = providerServiceClient;
+	}
 	
 	@CrossOrigin(origins = "*")
 	@PostMapping(value="/authorize", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -194,28 +197,33 @@ public class TopupController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@GetMapping(value = "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity inquiry(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@PathVariable String id) throws Exception {
-		log.info("Request inquiry: " + id);
-		if(Utils.isEmpty(id)) {
+			@NotBlank(message="id cannot be Blank")
+			@PathVariable String traceIdRequest) throws Exception {
+		log.info("Request inquiry: " + traceIdRequest);
+		if(Utils.isEmpty(traceIdRequest)) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
-		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
+		Optional<Order> _order = orderService.findByRefIdAndChannel(traceIdRequest, channel);
 		
 		if(!_order.isPresent()) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Order order = _order.get();
 		
-		if(order.getStatus().equals(OrderStatus.APPROVED.name())) {
+		if(order.isApproved()) {
 			return response(order.getVO());
 		}
 		
-		List<Invoice> _invoice = invoiceService.findByOrderId(id);
+		List<Invoice> _invoice = invoiceService.findByOrderId(order.getId());
+		
+		if(_invoice.size() == 0) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
 		
 		Collections.sort(_invoice, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
 		
@@ -226,7 +234,13 @@ public class TopupController extends BaseController {
 		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
 				
 		lastInvoice = providerServiceClient.getInvoice();
+		// để không trả về cho client, response này bảo mật
 		lastInvoice.setResponseData(null);
+		
+		if(!lastInvoice.getStatus().equals(order.getStatus())) {
+			order.setStatus(lastInvoice.getStatus());
+			orderService.save(order);
+		}
 		
 		return response(lastInvoice);
 	}

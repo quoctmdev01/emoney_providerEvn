@@ -29,7 +29,7 @@ public class ImediaTopupRequest {
 	private int topupAmount;
 	private String signature;
 	private String token;
-	private String requestTime;// yyyyMMddHHmmss
+//	private String requestTime;// yyyyMMddHHmmss
 	private Integer accountType;
 
 
@@ -50,7 +50,7 @@ public class ImediaTopupRequest {
 		this.topupAmount = topupAmount;
 		this.signature = signature;
 		this.token = token;
-		this.requestTime = requestTime;
+//		this.requestTime = requestTime;
 	}
 
 	@Override
@@ -59,7 +59,8 @@ public class ImediaTopupRequest {
 				+ "\r buyItems=" + Arrays.toString(buyItems) + "\r requestID=" + requestID + "\r keyBirthdayTime="
 				+ keyBirthdayTime + "\r targetAccount=" + targetAccount + "\r providerCode=" + providerCode
 				+ "\r topupAmount=" + topupAmount + "\r signature=" + signature + "\r token=" + token + "\r requestTime="
-				+ requestTime + "]";
+//				+ requestTime
+				+ "]";
 	}
 
 	public static void main(String[] args) {

@@ -402,7 +402,7 @@ public class EvnhanoiProvider extends CoreProvider {
 					throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, paymentResult[1]);  // 409
 				case "025":
 					changeStatus(TransactionStatus.PENDING);
-					throw new ProviderPendingResultException(paymentResult[1]); 	// 606
+					throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, paymentResult[1]); 	// 606
 					
 				case "018":
 				case "019":
@@ -481,7 +481,7 @@ public class EvnhanoiProvider extends CoreProvider {
 				throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, paymentResult[1]);  // 409
 			case "025":
 				changeStatus(TransactionStatus.PENDING);
-				throw new ProviderPendingResultException(paymentResult[1]); 	// 606
+				throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, paymentResult[1]); 	// 606
 				
 			case "018":
 			case "019":

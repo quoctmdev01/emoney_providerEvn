@@ -45,4 +45,11 @@ public class ProviderService {
 		return providerRepository.findByType(name);
 	}
 	
+	public List<Provider> findByIsTopupTrue() {
+		return providerRepository.findByIsTopupTrue();
+	}
+	
+	public List<Provider> findByIsTopupDataTrue() {
+		return providerRepository.findByIsTopupDataTrue();
+	}
 }

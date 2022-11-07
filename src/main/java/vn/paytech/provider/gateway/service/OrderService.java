@@ -102,4 +102,8 @@ public class OrderService {
 	public Optional<Order> findByIdAndChannel(String id, String channel) {
 		return orderRepository.findByIdAndChannel(id, channel);
 	}
+	
+	public Optional<Order> findByRefIdAndChannel(String refId, String channel) {
+		return orderRepository.findByRefIdAndChannel(refId, channel);
+	}
 }

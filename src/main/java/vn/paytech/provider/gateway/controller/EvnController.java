@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 
+import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
 import vn.paytech.provider.gateway.common.JCode.InvoiceCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
@@ -63,17 +64,18 @@ import vn.paytech.provider.gateway.vo.ServiceVO;
 
 @RestController
 @RequestMapping(URI.PROVIDER_GW + URI.API + URI.V1 + URI.EVN)
+@Slf4j
 public class EvnController extends BaseController {
-	static Logger log = LoggerFactory.getLogger(EvnController.class);
 	
-	@Autowired
 	OrderService orderService;
-	
-	@Autowired
 	InvoiceService invoiceService;
-	
-	@Autowired
 	ProviderServiceClient providerServiceClient;
+	
+	public EvnController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient) {
+		this.orderService = orderService;
+		this.invoiceService = invoiceService;
+		this.providerServiceClient = providerServiceClient;
+	}
 		
 	@CrossOrigin(origins = "*")
 	@PostMapping(value="/check", produces = MediaType.APPLICATION_JSON_VALUE)
