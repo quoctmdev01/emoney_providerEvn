@@ -79,7 +79,7 @@ public abstract class CoreProvider {
 	public abstract void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, RemoteException, JsonProcessingException, InterruptedException, Exception;
 	public abstract void parse() throws ParserConfigurationException, SAXException, IOException, DOMException, Exception;
 	public abstract void cancel() throws RemoteException, Exception;
-	public abstract void inquiry() throws NoSuchAlgorithmException, IOException;
+	public abstract void inquiry() throws NoSuchAlgorithmException, IOException, Exception;
 	
 	public void validate() {
 		invoiceDetail.clear();

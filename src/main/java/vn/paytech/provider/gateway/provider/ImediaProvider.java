@@ -37,6 +37,9 @@ public class ImediaProvider extends CoreProvider {
 	
 	@Value("${imedia.enableBackup}")
 	boolean enableBackup;
+	
+	@Autowired
+	ImediaChannel imediaChannel;
 
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException {
@@ -50,11 +53,11 @@ public class ImediaProvider extends CoreProvider {
 			RemoteException, JsonProcessingException, InterruptedException, Exception {
 		log.info("approve");
 		
-		ImediaChannel imediaChannel = (ImediaChannel)context.getBean(ImediaChannel.class);
+//		ImediaChannel imediaChannel = (ImediaChannel)context.getBean(ImediaChannel.class);
 		imediaChannel.setOrder(order);
 		imediaChannel.setInvoice(invoice);
 		imediaChannel.loginGetToken(); 	// gán token và username đang topup vào imediaChannel
-		int result = imediaChannel.process(imediaChannel.getUsername()); 	// sử dụng lại token và username để topup
+		int result = imediaChannel.process(); 	// sử dụng lại token và username để topup
 		
 		if (result == 0) {
 			log.info("topup Approve order id: " + invoice.getId());
@@ -101,9 +104,33 @@ public class ImediaProvider extends CoreProvider {
 	}
 
 	@Override
-	public void inquiry() throws RemoteException, JsonProcessingException {
-		// TODO Auto-generated method stub
+	public void inquiry() throws Exception {
+		imediaChannel.setOrder(order);
+		imediaChannel.setInvoice(invoice);
+		imediaChannel.loginGetToken(); 	// gán token và username đang topup vào imediaChannel
+		int result = imediaChannel.inquiry();
 		
+		switch (result) {
+		case 0:
+			if(!invoice.getStatus().equals(TransactionStatus.APPROVED.name())) {
+				changeStatus(TransactionStatus.APPROVED);
+			}
+			break;
+		case -4:
+		case -5:
+		case -6:
+		case -7:
+		case -14:
+			changeStatus(TransactionStatus.FAILED);
+			throw new ImediaTopupException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+		case -13:
+			changeStatus(TransactionStatus.PENDING);
+			throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
+		default:
+			
+			changeStatus(TransactionStatus.FAILED);
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+		}
 	}
 
 }

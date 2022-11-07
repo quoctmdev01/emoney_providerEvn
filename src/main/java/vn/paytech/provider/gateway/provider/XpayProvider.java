@@ -39,6 +39,9 @@ public class XpayProvider extends CoreProvider {
 	
 	@Autowired
 	private OrderRepository orderRepository;
+	
+	@Autowired
+	XpayChannelV123 xpayChannel;
 
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException {
@@ -59,7 +62,7 @@ public class XpayProvider extends CoreProvider {
 
 		TransactionStatus status = TransactionStatus.valueOf(invoice.getStatus());
 		
-		XpayChannelV123 xpayChannel = (XpayChannelV123)context.getBean(XpayChannelV123.class);
+//		XpayChannelV123 xpayChannel = (XpayChannelV123)context.getBean(XpayChannelV123.class);
 
 //		try {
 			switch (status) {
@@ -205,7 +208,7 @@ public class XpayProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException {
-		XpayChannelV123 xpayChannel = (XpayChannelV123)context.getBean(XpayChannelV123.class);
+//		XpayChannelV123 xpayChannel = (XpayChannelV123)context.getBean(XpayChannelV123.class);
 		
 			
 			CheckTransResponse response = xpayChannel.checkTrans(invoice, "topup", DateUtils.toDateYYYYMM(invoice.getUpdateDate()));

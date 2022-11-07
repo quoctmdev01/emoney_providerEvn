@@ -6,10 +6,12 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.security.KeyFactory;
+import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.Signature;
 import java.security.spec.EncodedKeySpec;
+import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Map;
@@ -25,6 +27,8 @@ import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Scope;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -259,7 +263,7 @@ public class ImediaChannel extends CoreChannel {
 		}
 	}
 
-	public int process(String usernameImediaTopupAccount) throws Exception {
+	public int process() throws Exception {
 		int result = 1;
 		
 		int tryNum = 0;
@@ -270,9 +274,9 @@ public class ImediaChannel extends CoreChannel {
 					log.info("retry no " + tryNum + " - tid: " + invoice.getId() + " - customerId: "
 							+ order.getCustomerId());
 					Thread.sleep(5000);
-					result = process(tryNum, usernameImediaTopupAccount);
+					result = process(tryNum);
 				} else if (tryNum == 0) {
-					result = process(tryNum, usernameImediaTopupAccount);
+					result = process(tryNum);
 				}
 			} catch (Exception e) {
 				log.error(e.getMessage(), e);
@@ -284,7 +288,7 @@ public class ImediaChannel extends CoreChannel {
 		return result;
 	}
 	
-	private int process(int tryNum, String usernameImediaTopupAccount) throws MerchantServiceException {
+	private int process(int tryNum) throws MerchantServiceException {
 
 //		Telco telco = PhoneUtils.GetTelcoNameBrPrefix(order.getCustomerId());
 //		if (telco == null) {
@@ -308,7 +312,7 @@ public class ImediaChannel extends CoreChannel {
 		
 		setImediaAccountTypeAndProviderCode();
 
-		ImediaTopupRequest merchantReqObj = new ImediaTopupRequest(1200, usernameImediaTopupAccount, null, invoiceId, null, order.getCustomerId(),
+		ImediaTopupRequest merchantReqObj = new ImediaTopupRequest(1200, username, null, invoiceId, null, order.getCustomerId(),
 				imediaProviderCode, invoice.getAmount().intValue(), "sig", token_, "reqtime");
 		merchantReqObj.setAccountType(imediaAccountType);
 		String data = merchantReqObj.getUsername() + "|" + merchantReqObj.getRequestID() + "|"
@@ -316,17 +320,8 @@ public class ImediaChannel extends CoreChannel {
 		
 		log.info("plainData for gen signature: " + data);
 		
-		String dataLogin = merchantReqObj.getUsername() + "|" + merchantReqObj.getMerchantPass();
-
 		try {
-			privateKey = privateKey.replaceAll("\\s", "");
-			KeyFactory factory = KeyFactory.getInstance("RSA");
-			EncodedKeySpec privKeySpec = new PKCS8EncodedKeySpec(Base64.decodeBase64(privateKey.getBytes()));
-			PrivateKey privateKey = factory.generatePrivate(privKeySpec);
-
-			String signature = signSha2(data, privateKey);
-			
-			log.info("signature generated: " + signature);
+			String signature = generateSignature(data);
 
 			merchantReqObj.setSignature(signature);
 
@@ -417,8 +412,31 @@ public class ImediaChannel extends CoreChannel {
 		}
 	}
 	
-	public void inquiry() {
+	public int inquiry() throws Exception {
+		Map<String, Object> response = mapper.readValue(invoice.getResponseData(), Map.class);
+		String invoiceId = (String) response.get("requestID");
+		ImediaTopupRequest merchantReqObj = new ImediaTopupRequest(1300, username, null, invoiceId, null, order.getCustomerId(),
+				imediaProviderCode, invoice.getAmount().intValue(), "sig", token_, "reqtime");
+		String data = merchantReqObj.getUsername() + "|" + merchantReqObj.getRequestID() + "|"
+				+ merchantReqObj.getToken() + "|" + merchantReqObj.getOperation();;
+		String signature = generateSignature(data);
+		merchantReqObj.setSignature(signature);
 		
+		String jsonString = mapper.writeValueAsString(merchantReqObj);
+		String xmlInquiry = XML_TOPUP_REQUEST.replace("[string]", jsonString);
+		
+		log.info("SOAP IMEDIA INQUIRY REQUEST. Imedia Topup Phone: " + order.getCustomerId() + " - " + xmlInquiry);
+		
+		String soap2Rp = sendSoapRequest(baseUrl, xmlInquiry);
+		log.info("SOAP IMEDIA TOPUP RESPONSE. Imedia Topup Phone: " + order.getCustomerId() + " - " + soap2Rp);
+		
+		JSONObject jsonObject = XML.toJSONObject(soap2Rp);
+		JSONObject jsonEnvelope = jsonObject.getJSONObject("soapenv:Envelope").getJSONObject("soapenv:Body")
+				.getJSONObject("ns1:requestHandleResponse").getJSONObject("requestHandleReturn");
+		String jsonRp = jsonEnvelope.getString("content");
+		ImediaTopupResponse merchantRes = (ImediaTopupResponse) mapper.readValue(jsonRp, ImediaTopupResponse.class);
+		
+		return merchantRes.getErrorCode();
 	}
 	
 	private String signSha2(String data, PrivateKey privateKey) {
@@ -495,6 +513,20 @@ public class ImediaChannel extends CoreChannel {
 			throw new ImediaTopupException(MerchantCode.IMEDIA_TOPUP_ERROR);
 		}
 		return result.toString();
+	}
+	
+	private String generateSignature(String data) throws NoSuchAlgorithmException, InvalidKeySpecException {
+		log.info("generating signature");
+		privateKey = privateKey.replaceAll("\\s", "");
+		KeyFactory factory = KeyFactory.getInstance("RSA");
+		EncodedKeySpec privKeySpec = new PKCS8EncodedKeySpec(Base64.decodeBase64(privateKey.getBytes()));
+		PrivateKey privateKey = factory.generatePrivate(privKeySpec);
+
+		String signature = signSha2(data, privateKey);
+		
+		log.info("signature generated: " + signature);
+		
+		return signature;
 	}
 	
 	private void warningTelegram(String msg, String context) {
