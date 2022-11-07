@@ -191,13 +191,15 @@ public class TopupV2Controller extends BaseController {
 		
 		Optional<Trace> trace = traceService.findByRequestTraceId(traceIdRequest);
 		if(!trace.isPresent()) {
-			Rest rest = new Rest(JCode.SUCCESS, i18n.msg(CommonCode.TRACE_ID_NOT_FOUND.code));
+			log.info("Cannot find traceId. traceIdRequest: " + traceIdRequest);
+			Rest rest = new Rest(JCode.SUCCESS, i18n.msg(OrderCode.ORDER_NOT_FOUND.code));
 			return response(JCode.SUCCESS, rest);
 		}
 		
 		Optional<Order> _order = orderService.findByRefIdAndChannel(traceIdRequest, channel);
 		
 		if(!_order.isPresent()) {
+			log.info("Cannot find order. traceIdRequest: " + traceIdRequest + ", channel: " + channel);
 			Rest rest = new Rest(JCode.SUCCESS, i18n.msg(OrderCode.ORDER_NOT_FOUND.code));
 			return response(JCode.SUCCESS, rest);
 //			throw new RestException(OrderCode.ORDER_NOT_FOUND);
@@ -205,6 +207,7 @@ public class TopupV2Controller extends BaseController {
 		Order order = _order.get();
 		
 		if(order.isApproved()) {
+			log.info("order approved before. traceIdRequest: " + traceIdRequest + ", channel: " + channel);
 			Rest rest = new Rest(JCode.SUCCESS, order.getVO());
 			return response(JCode.SUCCESS, rest);
 		}
@@ -212,6 +215,7 @@ public class TopupV2Controller extends BaseController {
 		List<Invoice> _invoice = invoiceService.findByOrderId(order.getId());
 		
 		if(_invoice.size() == 0) {
+			log.info("invoice list is empty .traceIdRequest: " + traceIdRequest + ", channel: " + channel + " => orderId: " + order.getId());
 			Rest rest = new Rest(JCode.SUCCESS, i18n.msg(OrderCode.ORDER_NOT_FOUND.code));
 			return response(JCode.SUCCESS, rest);
 //			throw new RestException(OrderCode.ORDER_NOT_FOUND);
