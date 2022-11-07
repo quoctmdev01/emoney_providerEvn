@@ -1,5 +1,7 @@
 package vn.paytech.provider.gateway.service;
 
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,5 +19,9 @@ public class TraceService {
 
 	public Trace save(Trace trace) {
 		return traceRepository.save(trace);
+	}
+	
+	public Optional<Trace> findByRequestTraceId(String requestTraceId) {
+		return traceRepository.findByRequestTraceId(requestTraceId);
 	}
 }

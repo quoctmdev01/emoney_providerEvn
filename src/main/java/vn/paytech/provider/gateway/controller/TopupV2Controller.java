@@ -25,6 +25,7 @@ import vn.paytech.provider.gateway.client.ProviderServiceClient;
 import vn.paytech.provider.gateway.common.JCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.URI;
+import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.OrderType;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
@@ -33,6 +34,7 @@ import vn.paytech.provider.gateway.common.JConstants.TopupAccountType;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Order;
+import vn.paytech.provider.gateway.entity.Trace;
 import vn.paytech.provider.gateway.exception.ImediaTopupException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
@@ -184,12 +186,21 @@ public class TopupV2Controller extends BaseController {
 			@PathVariable String traceIdRequest) throws Exception {
 		log.info("Request inquiry: " + traceIdRequest);
 		if(Utils.isEmpty(traceIdRequest)) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+			throw new RestException(CommonCode.REQUEST_INVALID);
 		}
+		
+		Optional<Trace> trace = traceService.findByRequestTraceId(traceIdRequest);
+		if(!trace.isPresent()) {
+			Rest rest = new Rest(JCode.SUCCESS, i18n.msg(CommonCode.TRACE_ID_NOT_FOUND.code));
+			return response(JCode.SUCCESS, rest);
+		}
+		
 		Optional<Order> _order = orderService.findByRefIdAndChannel(traceIdRequest, channel);
 		
 		if(!_order.isPresent()) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+			Rest rest = new Rest(JCode.SUCCESS, i18n.msg(OrderCode.ORDER_NOT_FOUND.code));
+			return response(JCode.SUCCESS, rest);
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Order order = _order.get();
 		
@@ -201,7 +212,9 @@ public class TopupV2Controller extends BaseController {
 		List<Invoice> _invoice = invoiceService.findByOrderId(order.getId());
 		
 		if(_invoice.size() == 0) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+			Rest rest = new Rest(JCode.SUCCESS, i18n.msg(OrderCode.ORDER_NOT_FOUND.code));
+			return response(JCode.SUCCESS, rest);
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		
 		Collections.sort(_invoice, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
