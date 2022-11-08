@@ -306,7 +306,7 @@ public class EvnspcProvider extends CoreProvider {
 						+ "==================================" + lineSeparator
 						+ "Response: " + lineSeparator
 						+ "TransactionCode: " + transactionCode + lineSeparator
-						+ "Status: " + statusResponse
+						+ "Status: " + statusResponse + lineSeparator
 						+ "==================================";
 				
 				log.info("End Generate PayBillFeesByCustomerCode. Result: " + generatePayBillFeesByCustomerCode);
@@ -729,7 +729,7 @@ public class EvnspcProvider extends CoreProvider {
 					+ "CancelDate: " + cancelDate + lineSeparator
 					+ "==================================" + lineSeparator
 					+ "Response: " + lineSeparator
-					+ "CancelBillFeesByCustomerCode: " + jsonEnvelopeCancelStatus
+					+ "CancelBillFeesByCustomerCode: " + jsonEnvelopeCancelStatus + lineSeparator
 					+ "==================================";
 			
 			log.info("End generate CancelBillFeesByCustomerCodeResponse. Result: " + generateCancelBillFeesByCustomerCodeResponse);
