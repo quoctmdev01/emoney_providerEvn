@@ -285,7 +285,8 @@ public class EvnController extends BaseController {
 				action.doCancel();
 				break;
 			default:
-				throw new RestException(InvoiceCode.INVOICE_STATUS_NOT_APPROVED.code, "Hóa đơn đã " + invoiceStatus.name() + " trước đó");
+				continue;
+//				throw new RestException(InvoiceCode.INVOICE_STATUS_NOT_APPROVED.code, "Hóa đơn đã " + invoiceStatus.name() + " trước đó");
 			}
 		}
 		

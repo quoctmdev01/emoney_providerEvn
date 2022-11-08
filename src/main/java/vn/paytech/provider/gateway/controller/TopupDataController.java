@@ -203,7 +203,7 @@ public class TopupDataController extends BaseController {
 			return response(JCode.SUCCESS, rest);
 		}
 		
-Optional<Order> _order = orderService.findByRefIdAndChannel(traceIdRequest, channel);
+		Optional<Order> _order = orderService.findByRefIdAndChannel(traceIdRequest, channel);
 		
 		if(!_order.isPresent()) {
 			log.info("Cannot find order. traceIdRequest: " + traceIdRequest + ", channel: " + channel);

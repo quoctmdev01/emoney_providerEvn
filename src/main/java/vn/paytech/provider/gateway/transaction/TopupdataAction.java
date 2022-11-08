@@ -159,8 +159,11 @@ public class TopupdataAction extends CoreInvoice {
 
 	@Override
 	public void inquiry() throws Exception {
-		// TODO Auto-generated method stub
-
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(order.getServiceProvider()));
+		serviceProvider.setOrder(order.getVO());
+		serviceProvider.setInvoice(invoice);
+		serviceProvider.setServiceCode("TOPUPDATA");
+		serviceProvider.inquiry();
 	}
 
 	@Override
