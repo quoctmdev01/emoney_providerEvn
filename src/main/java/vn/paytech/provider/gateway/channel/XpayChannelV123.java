@@ -71,25 +71,28 @@ public class XpayChannelV123 extends CoreChannel {
 		publicKeyPath = "XPay/" + environment + "/public_key.pem";
 	}
 
-	public TopupResponse Topup(String requestid, String customerId, String amount, String telcoCode) throws Exception {
+	public TopupResponse Topup(String requestid, String customerId, String amount, String productType, String requestType, String productCode) throws Exception {
 		PartnerRequest request;
 		TopupResponse resultResponse = new TopupResponse();
 		CryptoSecurity sec = new CryptoSecurity(this.privateKeyPath, this.publicKeyPath);
 		String signRule;
 		String jsonRequest;
-		URL url = new URL(baseUrl + RequestType.TOPUP);
+		URL url = new URL(baseUrl + requestType);
 		HttpURLConnection con = (HttpURLConnection) url.openConnection();
 		String result;
 
 		request = new PartnerRequest();
-		request.reqtype = RequestType.TOPUP;
+		request.reqtype = requestType;
 		request.username = username;
 		request.acc_id = accId;
 		request.time = DateUtils.getUnixTimestamp();
-		request.requestid = accId + "_" + requestid + "_" + request.time + "_" + RequestType.TOPUP.toUpperCase();
+		request.requestid = accId + "_" + requestid + "_" + request.time + "_" + requestType.toUpperCase();
 		request.topup_account = customerId;
 		request.amount = amount;
-		request.product_type = telcoCode;
+		request.product_type = productType;
+		if(requestType.equalsIgnoreCase(RequestType.TOPUP_DATA)) {
+			request.provider_code = productCode;
+		}
 
 		signRule = getSignRules(request);
 		request.checksum = sec.ComputeSha256Hash(signRule);
@@ -165,6 +168,8 @@ public class XpayChannelV123 extends CoreChannel {
 					+ request.partdata + keySecret;
 			break;
 		case RequestType.TOPUP_DATA:
+			signRules = request.reqtype + request.username + request.acc_id + request.time + request.topup_account
+			+ request.amount + request.product_type + request.provider_code + keySecret;
 			break;
 		default:
 			break;

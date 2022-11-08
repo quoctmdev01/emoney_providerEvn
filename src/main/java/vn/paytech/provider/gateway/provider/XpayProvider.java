@@ -20,12 +20,14 @@ import vn.paytech.provider.gateway.channel.XpayChannel;
 import vn.paytech.provider.gateway.channel.XpayChannelV123;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.xpay.Response;
 import vn.paytech.provider.gateway.io.xpay.v123.CheckTransResponse;
+import vn.paytech.provider.gateway.io.xpay.v123.RequestType;
 import vn.paytech.provider.gateway.io.xpay.v123.TopupResponse;
 import vn.paytech.provider.gateway.repository.OrderRepository;
 import vn.paytech.provider.gateway.utils.DateUtils;
@@ -94,13 +96,31 @@ public class XpayProvider extends CoreProvider {
 //				if(Utils.isProduct(env)) {
 					telcoCode = xpayChannel.getTelco(invoice.getId(), order.getCustomerId());
 //				}
-				
-				TopupResponse response = xpayChannel.Topup(invoice.getId(), order.getCustomerId(), order.getAmount() + "", telcoCode);
+				String providerCode = "";
+				switch (telcoCode) {
+				case "MOBI":
+					providerCode = "MOBIDATA";
+					break;
+				case "VTEL":
+					providerCode = "VTELDATA";
+					break;
+				case "VINA":
+					providerCode = "VINADATA";
+					break;
+				default:
+					break;
+				}
+				String requestType = order.getProviderCode().equalsIgnoreCase(JConstants.TOPUP) ? RequestType.TOPUP : RequestType.TOPUP_DATA;
+				TopupResponse response = xpayChannel.Topup(invoice.getId(), order.getCustomerId(), order.getAmount() + "", telcoCode, requestType, providerCode);
 				
 				invoice.setResponseData(mapper.writeValueAsString(response));
 				
 				// update data in table order
 				String telco = response.product_type;
+				
+				String moreInfo = response.message;
+//				order.setMoreInfo(moreInfo);
+//				orderRepository.updateMoreInfo(moreInfo, order.getId());
 
 				// ten nha mang
 //				String moreInfo = "";
@@ -137,34 +157,40 @@ public class XpayProvider extends CoreProvider {
 					switch (Integer.parseInt(response.state)) {
 					case 9:
 						changeStatus(TransactionStatus.FAILED);
-						throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID);
+						throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID.code, response.state + "-" + response.message);
 					case 2:
 						changeStatus(TransactionStatus.FAILED);
-						throw new RestException(MerchantCode.TELCO_MAINTAIN);
+						throw new RestException(MerchantCode.TELCO_MAINTAIN.code, response.state + "-" + response.message);
 					case 4:
 						changeStatus(TransactionStatus.FAILED);
-						throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT);
+						throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, response.state + "-" + response.message);
 					case 5:
 						changeStatus(TransactionStatus.FAILED);
-						throw new RestException(ProviderCode.PROVIDER_THUE_BAO_KHOA_NAP_THE);
+						throw new RestException(ProviderCode.PROVIDER_THUE_BAO_KHOA_NAP_THE.code, response.state + "-" + response.message);
 					case 8:
 					case 13:
 						changeStatus(TransactionStatus.FAILED);
-						throw new RestException(MerchantCode.MERCHANT_CUSTOMER_INVALID);
+						throw new RestException(MerchantCode.MERCHANT_CUSTOMER_INVALID.code, response.state + "-" + response.message);
 					case 15:
 					case 80:
 					case 81:
 					case 99:
 						changeStatus(TransactionStatus.PENDING);
-						throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, response.state));
+						throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code
+								, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, response.state + "-" + response.message)
+//								, response.message
+								);
 					case 6:
 					case 7:
 					case 12:
 						changeStatus(TransactionStatus.FAILED);
-						throw new RestException(ProviderCode.PROVIDER_FAILED_CAN_RETRY);
+						throw new RestException(ProviderCode.PROVIDER_FAILED_CAN_RETRY.code, response.state + "-" + response.message);
 					default:
 						changeStatus(TransactionStatus.FAILED);
-						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, response.state));
+						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code
+								, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, response.state + "-" + response.message)
+//								, response.message
+								);
 					}
 				}
 
