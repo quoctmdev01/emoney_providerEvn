@@ -190,6 +190,9 @@ public class EvnController extends BaseController {
 		for (int i = 0; i < lstBillIds.size(); i++) {
 			Map<String, Object> bill = lstBillIds.get(i);
 			String billId = bill.get(FormatType.BILLID.name()).toString();
+			if(Utils.isNotEmpty(request.getBillId()) && !billId.equals(request.getBillId())) {
+				continue;
+			}
 			taction.setBillId(billId);
 			
 			long billAmount = Long.parseLong(bill.get(FormatType.CURRENCY.name()).toString());
@@ -247,30 +250,6 @@ public class EvnController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@GetMapping(value = "/inquiry2/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-	@ResponseBody
-	public ResponseEntity inquiry2(
-//			@RequestHeader(name = "traceId", required = true) String traceId,
-//			@RequestHeader(name = "channel", required = true) String channel,
-			@PathVariable String id) throws Exception {
-		log.info("Request inquiry: " + id);
-//		if(Utils.isEmpty(id)) {
-//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-//		}
-//		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
-//		if(!_order.isPresent()) {
-//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-//		}
-//		Order order = _order.get();
-		
-//		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
-		
-		providerServiceClient.inquiry("PD21007772158", "EVN");
-		
-		return response("ok");
-	}
-	
-	@CrossOrigin(origins = "*")
 	@PostMapping(value = "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity revert(
@@ -310,6 +289,6 @@ public class EvnController extends BaseController {
 			}
 		}
 		
-		return response("ok");
+		return response(order.getVO());
 	}
 }

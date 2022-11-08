@@ -7,6 +7,7 @@ import lombok.Setter;
 @Setter
 public class ApproveOrderRequest {
 	private String id;
+	private String billId;
 	private boolean repay;
 	
 	public String toString() {
