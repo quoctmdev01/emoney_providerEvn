@@ -137,7 +137,7 @@ public class ImediaChannel extends CoreChannel {
 		case JConstants.TOPUP_DATA:
 			switch (telco) {
 			case Viettel:
-				imediaProviderCode = "DataVTT2";
+				imediaProviderCode = Utils.isDev(env) ? "DataVTT" : "DataVTT2";
 				break;
 			case Vinaphone:
 				imediaProviderCode = "DataVNP";
