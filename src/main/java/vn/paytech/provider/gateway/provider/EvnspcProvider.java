@@ -238,7 +238,7 @@ public class EvnspcProvider extends CoreProvider {
 					.replace("PAY_DATE", payDate)
 					.replace("TRANSACTION_CODE", transactionCode)
 					.replace("KY_HIEU_HOA_DON", "")
-					.replace("DEPART_CODE", "")
+					.replace("DEPART_CODE", order.getChannel().toUpperCase())
 					.replace("DA_IN_HD", "1");
 			
 				
@@ -304,11 +304,12 @@ public class EvnspcProvider extends CoreProvider {
 						+ "Request: " + lineSeparator
 						+ "BankID: " + bankid + lineSeparator
 						+ "CustomerCode: " + invoice.getCustomerId() + lineSeparator
+						+ "Billcodes: " + billCode + lineSeparator
 						+ "Amount: " + invoice.getAmount() + lineSeparator
 						+ "TransactionCode: " + transactionCode + lineSeparator
 						+ "PayDate: " + payDate + lineSeparator
 						+ "KyHieuHoaDon: " + invoice.getBillId() + lineSeparator
-						+ "DepartCode: " + lineSeparator
+						+ "DepartCode: " + invoice.getChannel() + lineSeparator
 						+ "==================================" + lineSeparator
 						+ "Response: " + lineSeparator
 						+ "TransactionCode: " + transactionCode + lineSeparator
@@ -416,7 +417,7 @@ public class EvnspcProvider extends CoreProvider {
 					+ "TYLE_THUE: " + table.getLong("TYLE_THUE") + lineSeparator
 					+ "KIHIEU_SERY: " + table.getString("KIHIEU_SERY") + lineSeparator
 					+ "SO_SERY: " + table.getString("SO_SERY") + lineSeparator
-					+ "SO_CTO: " + table.getString("SO_CTO") + lineSeparator
+					+ "SO_CTO: " + table.getLong("SO_CTO") + lineSeparator
 					+ "SO_HO: " + table.getInt("SO_HO") + lineSeparator
 					+ "SO_TIEN: " + table.getLong("SO_TIEN") + lineSeparator
 					+ "TIEN_GTGT: " + table.getLong("TIEN_GTGT") + lineSeparator
@@ -443,7 +444,52 @@ public class EvnspcProvider extends CoreProvider {
 		// parse to-do
 		log.info("response GetPhieuThuTienCSPK: " + responseGetPhieuThuTienCSPK);
 		
-		
+		try {
+			JSONObject jsonObject = XML.toJSONObject(responseGetPhieuThuTienCSPK);
+			
+			JSONObject jsonEnvelope = jsonObject.getJSONObject("s:Envelope").getJSONObject("s:Body")
+					.getJSONObject("GetPhieuThuTienCSPKResponse").getJSONObject("GetPhieuThuTienCSPKResult")
+					.getJSONObject("diffgr:diffgram").getJSONObject("NewDataSet");
+			
+			JSONObject table = jsonEnvelope.getJSONObject("Table");
+			
+			log.info("Start Generate GetPhieuThuTienCSPK for invoice id: " + invoice.getId());
+			
+			String generateStr = lineSeparator
+					+ "==================================" + lineSeparator
+					+ "Request: " + lineSeparator
+					+ "BankID: " + bankid + lineSeparator
+					+ "TransactionCode: " + transactionCode + lineSeparator
+					+ "HoaDonID: " + idHoaDon + lineSeparator
+					+ "SoTien: " + Utils.vnd(amount) + lineSeparator
+					+ "==================================" + lineSeparator
+					+ "Response: " + lineSeparator
+					+ "TEN_CTY_DL: " + table.getString("TEN_CTY_DL") + lineSeparator
+					+ "TEN_DL: " + table.getString("TEN_DL") + lineSeparator
+					+ "MA_KHANG: " + table.getString("MA_KHANG") + lineSeparator
+					+ "TEN_KHANG: " + table.getString("TEN_KHANG") + lineSeparator
+					+ "DCHI_KHANG: " + table.getString("DCHI_KHANG") + lineSeparator
+					+ "TYLE_THUE: " + table.getLong("TYLE_THUE") + lineSeparator
+					+ "KIHIEU_SERY: " + table.getString("KIHIEU_SERY") + lineSeparator
+					+ "SO_SERY: " + table.getString("SO_SERY") + lineSeparator
+					+ "KY: " + table.getInt("KY") + lineSeparator
+					+ "THANG: " + table.getInt("THANG") + lineSeparator
+					+ "NAM: " + table.getInt("NAM") + lineSeparator
+					+ "SO_CTO: " + table.getLong("SO_CTO") + lineSeparator
+					+ "SO_HO: " + table.getInt("SO_HO") + lineSeparator
+					+ "TIEN_VC: " + table.getLong("TIEN_VC") + lineSeparator
+					+ "THUE_VC: " + table.getLong("THUE_VC") + lineSeparator
+					+ "SLUONG_VC: " + table.getLong("SLUONG_VC") + lineSeparator
+					+ "COSFI: " + String.valueOf(table.get("COSFI")) + lineSeparator
+					+ "KCOSFI: " + String.valueOf(table.get("KCOSFI")) + lineSeparator
+					+ "SLUONG_HC: " + table.getLong("SLUONG_HC") + lineSeparator
+					+ "TIEN_HC: " + table.getLong("TIEN_HC") + lineSeparator
+					+ "==================================";
+			
+			log.info("End Generate GetPhieuThuTienCSPK. Result: " + generateStr);
+		} catch (Exception e) {
+			log.info(e.getMessage(), e);
+		}
 	}
 	
 	private  void getPhieuThuTienDichVu(String transactionCode, String maLoaiDichVu, String idHoaDon, String loaiPS, Long amount) throws IOException {
@@ -730,6 +776,7 @@ public class EvnspcProvider extends CoreProvider {
 					+ "Request: " + lineSeparator
 					+ "BankID: " + bankid + lineSeparator
 					+ "CustomerCode: " + invoice.getCustomerId() + lineSeparator
+					+ "Billcodes: " + billCode + lineSeparator
 					+ "Amount: " + invoice.getAmount() + lineSeparator
 					+ "TransactionCode: " + transactionCode + lineSeparator
 					+ "CancelDate: " + cancelDate + lineSeparator
