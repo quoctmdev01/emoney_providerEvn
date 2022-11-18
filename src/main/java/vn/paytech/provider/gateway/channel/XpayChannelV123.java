@@ -77,7 +77,7 @@ public class XpayChannelV123 extends CoreChannel {
 		CryptoSecurity sec = new CryptoSecurity(this.privateKeyPath, this.publicKeyPath);
 		String signRule;
 		String jsonRequest;
-		URL url = new URL(baseUrl + requestType);
+		URL url = new URL(baseUrl + "/" + requestType);
 		HttpURLConnection con = (HttpURLConnection) url.openConnection();
 		String result;
 
@@ -328,7 +328,7 @@ public class XpayChannelV123 extends CoreChannel {
 		MnpResponse resultResponse = new MnpResponse();
 		CryptoSecurity sec = new CryptoSecurity(this.privateKeyPath, this.publicKeyPath);
 		String jsonRequest;
-		URL url = new URL(baseUrl + RequestType.GET_TELCO);
+		URL url = new URL(baseUrl + "/" + RequestType.GET_TELCO);
 		HttpURLConnection con = (HttpURLConnection) url.openConnection();
 		String result;
 		String signRule;
@@ -385,7 +385,7 @@ public class XpayChannelV123 extends CoreChannel {
 		
 		CryptoSecurity sec = new CryptoSecurity(this.privateKeyPath, this.publicKeyPath);
 		String jsonRequest;
-		URL url = new URL(baseUrl + RequestType.CHECKTRANS);
+		URL url = new URL(baseUrl + "/" + RequestType.CHECKTRANS);
 		HttpURLConnection con = (HttpURLConnection) url.openConnection();
 		String result;
 		String signRule;
