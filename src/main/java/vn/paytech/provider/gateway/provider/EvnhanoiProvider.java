@@ -249,12 +249,14 @@ public class EvnhanoiProvider extends CoreProvider {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+		if(Utils.isNotEmpty(response[8])) {
+			String[] totalInfo = response[8].split("\\|");
+			String userName = totalInfo[1];
+			String userAddress = totalInfo[2];
+			order.setPayerName(userName);
+			order.setPayerAddress(userAddress);
+		}
 		
-		String[] totalInfo = response[8].split("\\|");
-		String userName = totalInfo[1];
-		String userAddress = totalInfo[2];
-		order.setPayerName(userName);
-		order.setPayerAddress(userAddress);
 		
 		if(response!=null) {
 				switch (response[0]) {
