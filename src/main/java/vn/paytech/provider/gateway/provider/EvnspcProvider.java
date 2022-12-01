@@ -416,7 +416,7 @@ public class EvnspcProvider extends CoreProvider {
 					+ "NAM: " + table.getInt("NAM") + lineSeparator
 					+ "TYLE_THUE: " + table.getLong("TYLE_THUE") + lineSeparator
 					+ "KIHIEU_SERY: " + table.getString("KIHIEU_SERY") + lineSeparator
-					+ "SO_SERY: " + table.getString("SO_SERY") + lineSeparator
+					+ "SO_SERY: " + table.get("SO_SERY").toString() + lineSeparator
 					+ "SO_CTO: " + table.getLong("SO_CTO") + lineSeparator
 					+ "SO_HO: " + table.getInt("SO_HO") + lineSeparator
 					+ "SO_TIEN: " + table.getLong("SO_TIEN") + lineSeparator
@@ -471,7 +471,7 @@ public class EvnspcProvider extends CoreProvider {
 					+ "DCHI_KHANG: " + table.getString("DCHI_KHANG") + lineSeparator
 					+ "TYLE_THUE: " + table.getLong("TYLE_THUE") + lineSeparator
 					+ "KIHIEU_SERY: " + table.getString("KIHIEU_SERY") + lineSeparator
-					+ "SO_SERY: " + table.getString("SO_SERY") + lineSeparator
+					+ "SO_SERY: " + table.get("SO_SERY").toString() + lineSeparator
 					+ "KY: " + table.getInt("KY") + lineSeparator
 					+ "THANG: " + table.getInt("THANG") + lineSeparator
 					+ "NAM: " + table.getInt("NAM") + lineSeparator

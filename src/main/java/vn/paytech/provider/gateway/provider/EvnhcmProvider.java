@@ -29,6 +29,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.InvoiceDetailConfig;
@@ -101,7 +102,7 @@ public class EvnhcmProvider extends CoreProvider {
 			Calendar calendar = Calendar.getInstance();
 			calendar.setTime(new Date());
 			calendar.add(Calendar.HOUR_OF_DAY, 7);
-			log.info("EVN HCM approve() begin:" + "customerId:=" + customerId + "; " + "billID:=" + billID);
+			log.info("EVN HCM approve() begin:" + "customerId:=" + customerId + "; " + "billID:=" + billID + "; amount:= " + invoice.getAmount());
 			int result = soaphcm.bankConfirm(customerId, billID, invoice.getAmount(), calendar, invoice.getId(),
 					invoice.getId(), diemthu, 28, new StringHolder(""), bankid, token);
 			invoice.setResponseDate(new Date());
@@ -110,8 +111,11 @@ public class EvnhcmProvider extends CoreProvider {
 				BankCheckConfirmResponseBankCheckConfirmResult bankCheck = soaphcm.bankCheckConfirm(bankid, customerId,
 						invoice.getId(), token);
 				log.info(mapper.writeValueAsString(bankCheck));
-				changeStatus(TransactionStatus.PROCESSING);
-				throw new InvoiceProcessingException(i18n.msg("merchant_transaction_pending"));
+//				changeStatus(TransactionStatus.PROCESSING);
+//				throw new InvoiceProcessingException(i18n.msg("merchant_transaction_pending"));
+				
+				changeStatus(TransactionStatus.PENDING);
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT);
 			} else if (result == 1) {
 				changeStatus(TransactionStatus.FAILED);
 				throw new NotFoundInvoiceException(i18n.msg("merchant_error"));

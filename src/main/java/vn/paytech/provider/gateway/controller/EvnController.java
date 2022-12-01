@@ -63,7 +63,7 @@ import vn.paytech.provider.gateway.vo.ServiceVO;
 
 
 @RestController
-@RequestMapping(URI.PROVIDER_GW + URI.API + URI.V1 + URI.EVN)
+@RequestMapping(URI.PROVIDER_GW + URI.API)
 @Slf4j
 public class EvnController extends BaseController {
 	
@@ -78,7 +78,7 @@ public class EvnController extends BaseController {
 	}
 		
 	@CrossOrigin(origins = "*")
-	@PostMapping(value="/check", produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(value = URI.V1 + URI.EVN + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity searchBill(
 			@RequestHeader(name = "traceId", required = true) String traceId,
@@ -121,7 +121,7 @@ public class EvnController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@PostMapping(value = "/check-batch", produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(value = URI.V1 + URI.EVN + "/check-batch", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity searchBatchBill(
 			@RequestHeader(name = "traceId", required = true) String traceId,
@@ -153,7 +153,7 @@ public class EvnController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@PostMapping(value = "/pay", produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(value = URI.V1 + URI.EVN + "/pay", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity payOne(
 			@RequestHeader(name = "traceId", required = true) String traceId,
@@ -228,7 +228,7 @@ public class EvnController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@GetMapping(value = "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = URI.V1 + URI.EVN + "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity inquiry(
 			@RequestHeader(name = "traceId", required = true) String traceId,
@@ -250,7 +250,7 @@ public class EvnController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@PostMapping(value = "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(value = URI.V1 + URI.EVN + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity revert(
 			@RequestHeader(name = "traceId", required = true) String traceId,

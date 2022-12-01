@@ -37,6 +37,7 @@ import okhttp3.logging.HttpLoggingInterceptor;
 import okhttp3.logging.HttpLoggingInterceptor.Level;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.exception.NotFoundException;
@@ -449,6 +450,11 @@ public class EvnbacProvider extends CoreProvider {
 					changeStatus(TransactionStatus.APPROVED);
 				}
 			}
+		} catch(IOException e) {
+			// timeout
+			log.error(e.getMessage(), e);
+			changeStatus(TransactionStatus.PENDING);
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT);
 		} catch (Exception e) {
 			log.error(e.getMessage(), e);
 			throw new RestException(MerchantCode.MERCHANT_ERROR);
