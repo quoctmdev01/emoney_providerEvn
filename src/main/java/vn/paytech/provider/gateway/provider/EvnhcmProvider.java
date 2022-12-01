@@ -123,6 +123,10 @@ public class EvnhcmProvider extends CoreProvider {
 			changeStatus(TransactionStatus.APPROVED);
 			log.info("EVN HCM approve() end:" + "customerId:=" + customerId + "; " + "billID:=" + billID);
 			return;
+		} catch (RemoteException ex) {
+			log.info(ex.getMessage(), ex);
+			changeStatus(TransactionStatus.PENDING);
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT);
 		} catch (Exception ex) {
 			log.info("EVN HCM approve() Exception " + customerId + ": " + ex.getMessage(), ex);
 			throw new Exception();

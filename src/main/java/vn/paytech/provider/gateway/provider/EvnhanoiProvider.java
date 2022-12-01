@@ -300,74 +300,151 @@ public class EvnhanoiProvider extends CoreProvider {
 	}
 
 	@Override
-	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, RemoteException, JsonProcessingException, InterruptedException {
-		String customerId = order.getCustomerId();
-		
-		
-		
-		String channel = "EPOINT";
-		Long amount = invoice.getAmount();
-		
-		log.info("customerId: " + customerId + ", serviceCode: " + serviceCode + ", amount: " + String.valueOf(amount) + ", invoiceID: " + invoice.getId() + 
-				", bankcode: " + bankcode + ", billID: " + invoice.getBillId() + ", evnProvider: " + evnProvider);
-		if ((Utils.isDev(env) || Utils.isLocal(env)) && invoice != null){
-			String[] paymentResult = null;
-			paymentResult = new String[] {"000", "Thành công"};
+	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, JsonProcessingException, InterruptedException, RemoteException {
+		try {
+			String customerId = order.getCustomerId();
 			
-//			paymentResult[0] = "111";
-//			paymentResult[1] = "Thất bại";
 			
-			switch (customerId) {
-			case "PD29007317430":
-				Thread.sleep(30000);
-				break;
-			case "PD29007317432":
-				paymentResult[0] = "017";
-				paymentResult[1] = "Test mã lỗi 017";
-				break;
-			case "PD29007317433":
-				paymentResult[0] = "018";
-				paymentResult[1] = "Test mã lỗi 018";
-				break;
-			case "PD29007317434":
-				paymentResult[0] = "019";
-				paymentResult[1] = "Test mã lỗi 019";
-				break;
-			case "PD29007317435":
-				paymentResult[0] = "020";
-				paymentResult[1] = "Test mã lỗi 020";
-				break;
-			case "PD29007317436":
-				paymentResult[0] = "021";
-				paymentResult[1] = "Test mã lỗi 021";
-				break;
-			case "PD29007317437":
-				paymentResult[0] = "022";
-				paymentResult[1] = "Test mã lỗi 022";
-				break;
-			case "PD29007317438":
-				paymentResult[0] = "071";
-				paymentResult[1] = "Test mã lỗi 071";
-				break;
-			case "PD29007317439":
-				paymentResult[0] = "096";
-				paymentResult[1] = "Test mã lỗi 096";
-				break;
-			case "PD29007317440":
-				paymentResult[0] = "025";
-				paymentResult[1] = "Test mã lỗi 025";
-				break;
-			default:
-				break;
+			
+			String channel = "EPOINT";
+			Long amount = invoice.getAmount();
+			
+			log.info("customerId: " + customerId + ", serviceCode: " + serviceCode + ", amount: " + String.valueOf(amount) + ", invoiceID: " + invoice.getId() + 
+					", bankcode: " + bankcode + ", billID: " + invoice.getBillId() + ", evnProvider: " + evnProvider);
+			if ((Utils.isDev(env) || Utils.isLocal(env)) && invoice != null){
+				String[] paymentResult = null;
+				paymentResult = new String[] {"000", "Thành công"};
+				
+//				paymentResult[0] = "111";
+//				paymentResult[1] = "Thất bại";
+				
+				switch (customerId) {
+				case "PD29007317430":
+					Thread.sleep(30000);
+					break;
+				case "PD29007317432":
+					paymentResult[0] = "017";
+					paymentResult[1] = "Test mã lỗi 017";
+					break;
+				case "PD29007317433":
+					paymentResult[0] = "018";
+					paymentResult[1] = "Test mã lỗi 018";
+					break;
+				case "PD29007317434":
+					paymentResult[0] = "019";
+					paymentResult[1] = "Test mã lỗi 019";
+					break;
+				case "PD29007317435":
+					paymentResult[0] = "020";
+					paymentResult[1] = "Test mã lỗi 020";
+					break;
+				case "PD29007317436":
+					paymentResult[0] = "021";
+					paymentResult[1] = "Test mã lỗi 021";
+					break;
+				case "PD29007317437":
+					paymentResult[0] = "022";
+					paymentResult[1] = "Test mã lỗi 022";
+					break;
+				case "PD29007317438":
+					paymentResult[0] = "071";
+					paymentResult[1] = "Test mã lỗi 071";
+					break;
+				case "PD29007317439":
+					paymentResult[0] = "096";
+					paymentResult[1] = "Test mã lỗi 096";
+					break;
+				case "PD29007317440":
+					paymentResult[0] = "025";
+					paymentResult[1] = "Test mã lỗi 025";
+					break;
+				default:
+					break;
+				}
+				
+				String response = mapper.writeValueAsString(paymentResult);
+				if (paymentResult == null) {
+					changeStatus(TransactionStatus.FAILED);
+					throw new ProviderResponseException(i18n.msg("provider_payment_response_null", response));
+				}
+				
+				
+				/**
+				 * FAILED
+				 * 017: hết nợ
+				 * 018: không tồn tại khách hàng
+				 * 019: không tồn tại hóa đơn
+				 * 020: phải thanh toán hóa đơn xa nhất
+				 * 021: thanh toán phí đóng cắt trước
+				 * 022: thanh toán tiền điện và vô công trước khi thanh toán phí này
+				 * 071: tổng nợ khác tổng trả
+				 * 096: lỗi hạn mức / lỗi khác
+				 * 
+				 * PENDING
+				 * 025: Hoá đơn đã được chấm bởi đơn vị khác / Hoá đơn đã được chấm trước đó. / Hoá đơn đã được chấm nhưng chưa xoá.
+				 */
+				if (!paymentResult[0].equals("000")) {
+					switch (paymentResult[0]) {
+					case "017":
+						changeStatus(TransactionStatus.FAILED);
+						throw new RestException(MerchantCode.INVOICE_PAID); // 403 
+//					case "018":
+//						changeStatus(TransactionStatus.FAILED);
+//						throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND); // 414
+//					case "019":
+//						changeStatus(TransactionStatus.FAILED);
+//						throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND); // 604
+//					case "020":
+//					case "021":
+//					case "022":
+//					case "071":
+//						changeStatus(TransactionStatus.FAILED);
+//						throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID);
+					case "096":
+						changeStatus(TransactionStatus.FAILED);
+						throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, paymentResult[1]);  // 409
+					case "025":
+						changeStatus(TransactionStatus.PENDING);
+						throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, paymentResult[1]); 	// 606
+						
+					case "018":
+					case "019":
+					case "020":
+					case "021":
+					case "022":
+					case "071":
+					default:
+						changeStatus(TransactionStatus.FAILED);
+						throw new ProviderFailedResultException(paymentResult[1]);			// 603
+					}
+				}
+				
+				
+				changeStatus(TransactionStatus.APPROVED);
+				return;
 			}
-			
+			log.info("Request payBill " + customerId + " START doPaymentV2");
+			// TODO Gạch nợ hóa đơn
+			String[] paymentResult = soap.doPaymentV2(customerId, serviceCode, String.valueOf(amount), invoice.getId()// ma
+					, DateUtils.toNow(), channel, null // "ma khu vuc giao dich"
+					, null// "user address"
+					, bankcode// "ma ngan hang"
+					, invoice.getBillId(), null// "back up code"
+					, evnProvider);
 			String response = mapper.writeValueAsString(paymentResult);
+			invoice.setResponseData(response);
+			log.info(response);
+			log.info("customerId " + customerId + " END doPaymentV2");
+			log.info("doPaymentV2 - customerId: " + customerId + ", serviceCode: " + serviceCode + ", amount: " + amount + ", invoiceId: " + invoice.getId()
+									+ ", channel: " + channel + ", bankcode: " + bankcode + ", billId: " + invoice.getBillId()
+									+ ", evnProvider: " + evnProvider
+					);
+			invoice.setResponseDate(new Date());
+			
 			if (paymentResult == null) {
 				changeStatus(TransactionStatus.FAILED);
-				throw new ProviderResponseException(i18n.msg("provider_payment_response_null", response));
+				throw new ProviderResponseException(i18n.msg("provider_payment_response_error", response));
 			}
-			
-			
 			/**
 			 * FAILED
 			 * 017: hết nợ
@@ -385,6 +462,9 @@ public class EvnhanoiProvider extends CoreProvider {
 			if (!paymentResult[0].equals("000")) {
 				switch (paymentResult[0]) {
 				case "017":
+					
+					// check xem có phải bên mình chấm nợ hay ko
+					
 					changeStatus(TransactionStatus.FAILED);
 					throw new RestException(MerchantCode.INVOICE_PAID); // 403 
 //				case "018":
@@ -417,88 +497,14 @@ public class EvnhanoiProvider extends CoreProvider {
 					throw new ProviderFailedResultException(paymentResult[1]);			// 603
 				}
 			}
-			
-			
-			changeStatus(TransactionStatus.APPROVED);
-			return;
-		}
-		log.info("Request payBill " + customerId + " START doPaymentV2");
-		// TODO Gạch nợ hóa đơn
-		String[] paymentResult = soap.doPaymentV2(customerId, serviceCode, String.valueOf(amount), invoice.getId()// ma
-				, DateUtils.toNow(), channel, null // "ma khu vuc giao dich"
-				, null// "user address"
-				, bankcode// "ma ngan hang"
-				, invoice.getBillId(), null// "back up code"
-				, evnProvider);
-		String response = mapper.writeValueAsString(paymentResult);
-		invoice.setResponseData(response);
-		log.info(response);
-		log.info("customerId " + customerId + " END doPaymentV2");
-		log.info("doPaymentV2 - customerId: " + customerId + ", serviceCode: " + serviceCode + ", amount: " + amount + ", invoiceId: " + invoice.getId()
-								+ ", channel: " + channel + ", bankcode: " + bankcode + ", billId: " + invoice.getBillId()
-								+ ", evnProvider: " + evnProvider
-				);
-		invoice.setResponseDate(new Date());
-		
-		if (paymentResult == null) {
-			changeStatus(TransactionStatus.FAILED);
-			throw new ProviderResponseException(i18n.msg("provider_payment_response_error", response));
-		}
-		/**
-		 * FAILED
-		 * 017: hết nợ
-		 * 018: không tồn tại khách hàng
-		 * 019: không tồn tại hóa đơn
-		 * 020: phải thanh toán hóa đơn xa nhất
-		 * 021: thanh toán phí đóng cắt trước
-		 * 022: thanh toán tiền điện và vô công trước khi thanh toán phí này
-		 * 071: tổng nợ khác tổng trả
-		 * 096: lỗi hạn mức / lỗi khác
-		 * 
-		 * PENDING
-		 * 025: Hoá đơn đã được chấm bởi đơn vị khác / Hoá đơn đã được chấm trước đó. / Hoá đơn đã được chấm nhưng chưa xoá.
-		 */
-		if (!paymentResult[0].equals("000")) {
-			switch (paymentResult[0]) {
-			case "017":
-				
-				// check xem có phải bên mình chấm nợ hay ko
-				
-				changeStatus(TransactionStatus.FAILED);
-				throw new RestException(MerchantCode.INVOICE_PAID); // 403 
-//			case "018":
-//				changeStatus(TransactionStatus.FAILED);
-//				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND); // 414
-//			case "019":
-//				changeStatus(TransactionStatus.FAILED);
-//				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND); // 604
-//			case "020":
-//			case "021":
-//			case "022":
-//			case "071":
-//				changeStatus(TransactionStatus.FAILED);
-//				throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID);
-			case "096":
-				changeStatus(TransactionStatus.FAILED);
-				throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, paymentResult[1]);  // 409
-			case "025":
-				changeStatus(TransactionStatus.PENDING);
-				throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, paymentResult[1]); 	// 606
-				
-			case "018":
-			case "019":
-			case "020":
-			case "021":
-			case "022":
-			case "071":
-			default:
-				changeStatus(TransactionStatus.FAILED);
-				throw new ProviderFailedResultException(paymentResult[1]);			// 603
-			}
-		}
 
-		invoice.setRefId(paymentResult[2]);
-		changeStatus(TransactionStatus.APPROVED);
+			invoice.setRefId(paymentResult[2]);
+			changeStatus(TransactionStatus.APPROVED);
+		} catch (RemoteException e) {
+			log.info(e.getMessage(), e);
+			changeStatus(TransactionStatus.PENDING);
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT);
+		}
 	}
 
 	@Override

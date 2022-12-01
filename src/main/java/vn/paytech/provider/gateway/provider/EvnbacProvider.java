@@ -452,7 +452,7 @@ public class EvnbacProvider extends CoreProvider {
 			}
 		} catch(IOException e) {
 			// timeout
-			log.error(e.getMessage(), e);
+			log.info(e.getMessage(), e);
 			changeStatus(TransactionStatus.PENDING);
 			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT);
 		} catch (Exception e) {
