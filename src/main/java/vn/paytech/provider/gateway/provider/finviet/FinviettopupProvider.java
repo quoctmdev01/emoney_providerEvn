@@ -177,32 +177,32 @@ public class FinviettopupProvider extends CoreProvider {
 		case "-1":
 			// finviet trả thất bại
 			changeStatus(TransactionStatus.FAILED);
-			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" +code + ") " + message);
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" +code + ") " + message); 				// 603
 		case "101":
 			// Lỗi nhà mạng, nạp tiền thất bại
 			changeStatus(TransactionStatus.FAILED);
-			throw new RestException(ProviderCode.PROVIDER_TELCO_ERROR.code, "(" +code + ") " + message);
+			throw new RestException(ProviderCode.PROVIDER_TELCO_ERROR.code, "(" +code + ") " + message); 				// 611
 		case "102":
 			// Thuê bao trả sau, nạp tiền thất bại
 			changeStatus(TransactionStatus.FAILED);
-			throw new RestException(ProviderCode.PROVIDER_ERROR_CAUSE_POSTPAID.code, "(" +code + ") " + message);
+			throw new RestException(ProviderCode.PROVIDER_ERROR_CAUSE_POSTPAID.code, "(" +code + ") " + message);		// 612
 		case "103":
 			// Thuê bao mới kích hoạt, nạp tiền thất bại
 			changeStatus(TransactionStatus.FAILED);
-			throw new RestException(ProviderCode.PROVIDER_ERROR_CAUSE_NEW_THUE_BAO.code, "(" +code + ") " + message);
+			throw new RestException(ProviderCode.PROVIDER_ERROR_CAUSE_NEW_THUE_BAO.code, "(" +code + ") " + message);	// 613
 		case "104":
 			// Thuê bao bị khóa, nạp tiền thất bại
 			changeStatus(TransactionStatus.FAILED);
-			throw new RestException(ProviderCode.PROVIDER_ERROR_CAUSE_LOCKED_THUE_BAO.code, "(" +code + ") " + message);
+			throw new RestException(ProviderCode.PROVIDER_ERROR_CAUSE_LOCKED_THUE_BAO.code, "(" +code + ") " + message); // 614
 		case "105":
 			// Thuê bao không hợp lệ, nạp tiền thất bại
 			changeStatus(TransactionStatus.FAILED);
-			throw new RestException(ProviderCode.PROVIDER_ERROR_CAUSE_INVALID_THUE_BAO.code, "(" +code + ") " + message);
+			throw new RestException(ProviderCode.PROVIDER_ERROR_CAUSE_INVALID_THUE_BAO.code, "(" +code + ") " + message); // 615
 			
 		case "6":
 			// tài khoản không đủ tiền??? giống quá hạn mức EVN HN???
 			changeStatus(TransactionStatus.FAILED);
-			throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, "(" +code + ") " + message);
+			throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, "(" +code + ") " + message);				// 409
 			
 			
 		case "9":
@@ -213,11 +213,11 @@ public class FinviettopupProvider extends CoreProvider {
 		case "3":
 			// Số điện thoại không hợp lệ
 			changeStatus(TransactionStatus.FAILED);
-			throw new RestException(MerchantCode.PHONE_INVALID.code, "(" +code + ") " + message);
+			throw new RestException(MerchantCode.PHONE_INVALID.code, "(" +code + ") " + message);								// 405
 		case "4":
 			// số tiền không hợp lệ
 			changeStatus(TransactionStatus.FAILED);
-			throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID.code, "(" +code + ") " + message);
+			throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID.code, "(" +code + ") " + message);						// 605
 		
 		
 		// các trường hợp này trả 099 lỗi hệ thống để MainApi pending và thử lại
@@ -236,7 +236,7 @@ public class FinviettopupProvider extends CoreProvider {
 		default:
 			// mã lỗi không xác định
 			changeStatus(TransactionStatus.FAILED);
-			throw new RestException(CommonCode.SYSTEM_ERROR.code, "(" +code + ") " + message);
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "(" +code + ") " + message);								// 099
 		}
 	}
 

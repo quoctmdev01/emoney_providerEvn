@@ -155,6 +155,7 @@ public class EvnController extends BaseController {
 		if (amount == null || amount == 0) {
 			throw new RestException(MerchantCode.INVOICE_PAID);
 		}
+		order.setServiceProviderRequest(request.getServiceProvider());
 		order.setChannel(channel);
 		order.setAmount(amount);
 		order.setRefId(traceId);

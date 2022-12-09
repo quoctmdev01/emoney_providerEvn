@@ -28,33 +28,37 @@ public class Evn2Action extends CoreInvoice {
 	
 	@Override
 	public void loadProvider() {
-//		String customerId = bean.getOrder().getCustomerId().toUpperCase();
-//		bean.getOrder().setCustomerId(customerId);
-//		Routing routing = routingService.findByRouting(customerId.substring(0, 2));
-//		if (routing == null) {
-//			throw new NotFoundInvoiceException(i18n.msg("evnhcm_customer_invalid_format"));
-//		}
-//		provider = routing.getProvider();
+		if(Utils.isEmpty(bean.getOrder().getServiceProvider())) {
+			String customerId = bean.getOrder().getCustomerId().toUpperCase();
+			bean.getOrder().setCustomerId(customerId);
+			Routing routing = routingService.findByRouting(customerId.substring(0, 2));
+			if (routing == null) {
+				throw new NotFoundInvoiceException(i18n.msg("evnhcm_customer_invalid_format"));
+			}
+			provider = routing.getProvider();
+		} else {
+
 		
-		String channel = Utils.isNotEmpty(bean.getOrder().getChannel()) ? bean.getOrder().getChannel().toUpperCase() : ChannelType.DEFAULT.value;
-		
-		// load mapping service provider
-		RoutingServiceProvider routingServiceProvider = routingServiceProviderService.findByServiceProviderAndChannel(bean.getOrder().getServiceProvider(), channel);
-		if(routingServiceProvider == null || routingServiceProvider.getProvider() == null) {
-			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			String channel = Utils.isNotEmpty(bean.getOrder().getChannel()) ? bean.getOrder().getChannel().toUpperCase() : ChannelType.DEFAULT.value;
+			
+			// load mapping service provider
+			RoutingServiceProvider routingServiceProvider = routingServiceProviderService.findByServiceProviderAndChannel(bean.getOrder().getServiceProvider(), channel);
+			if(routingServiceProvider == null || routingServiceProvider.getProvider() == null) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			if(!routingServiceProvider.getStatus().equals(Status.ACTIVE.name())) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			provider = routingServiceProvider.getProvider();
+			
+			String customerId = bean.getOrder().getCustomerId().toUpperCase();
+			bean.getOrder().setCustomerId(customerId);
+			Routing routing = routingService.findByRouting(customerId.substring(0, 2));
+			if(routing.getProvider()==null) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			bean.getOrder().setServiceCode(routing.getProvider().getName());
 		}
-		if(!routingServiceProvider.getStatus().equals(Status.ACTIVE.name())) {
-			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
-		}
-		provider = routingServiceProvider.getProvider();
-		
-		String customerId = bean.getOrder().getCustomerId().toUpperCase();
-		bean.getOrder().setCustomerId(customerId);
-		Routing routing = routingService.findByRouting(customerId.substring(0, 2));
-		if(routing.getProvider()==null) {
-			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
-		}
-		bean.getOrder().setServiceCode(routing.getProvider().getName());
 	}
 	
 	@Override
