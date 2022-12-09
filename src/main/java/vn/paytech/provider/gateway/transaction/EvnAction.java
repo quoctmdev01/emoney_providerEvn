@@ -79,6 +79,7 @@ public class EvnAction extends CoreInvoice {
 		serviceProvider.setInvoice(invoice);
 		serviceProvider.setProvider(provider);
 		serviceProvider.setServiceCode("EVN");
+		serviceProvider.setDirectApprove(directApprove);
 		log.info("customerId " + bean.getOrder().getCustomerId() + " start approve invoice: " + invoice);
 		serviceProvider.doApprove();
 		log.info("customerId " + bean.getOrder().getCustomerId() + " end approve invoice: " + invoice);
@@ -106,7 +107,10 @@ public class EvnAction extends CoreInvoice {
 
 	@Override
 	public void inquiry() throws Exception {
-		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider("Evnhanoi"));
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(order.getServiceProvider()));
+		serviceProvider.setOrder(order.getVO());
+		serviceProvider.setInvoice(invoice);
+		serviceProvider.setServiceCode("EVN");
 		serviceProvider.inquiry();
 	}
 

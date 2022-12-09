@@ -1,4 +1,4 @@
-package vn.paytech.provider.gateway.provider;
+package vn.paytech.provider.gateway.provider.finviet;
 
 import java.io.IOException;
 import java.net.URI;
@@ -40,14 +40,20 @@ import okhttp3.logging.HttpLoggingInterceptor;
 import okhttp3.logging.HttpLoggingInterceptor.Level;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.controller.EvnController;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
-import vn.paytech.provider.gateway.io.finviet.BillRequest;
+import vn.paytech.provider.gateway.io.finviet.BillInfoRequest;
 import vn.paytech.provider.gateway.io.finviet.BillInfo;
 import vn.paytech.provider.gateway.io.finviet.BillInfoResponse;
+import vn.paytech.provider.gateway.io.finviet.BillPayRequest;
+import vn.paytech.provider.gateway.io.finviet.BillPayResponse;
+import vn.paytech.provider.gateway.io.finviet.CheckTransRequest;
+import vn.paytech.provider.gateway.io.finviet.CheckTransResponse;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.FinvietUtils;
@@ -57,7 +63,7 @@ import vn.paytech.provider.gateway.vo.VO;
 @Component
 @Scope("prototype")
 @Slf4j
-public class FinvietevnhcmProvider extends CoreProvider {
+public class FinvietevnProvider extends CoreProvider {
 	@Value("${finviet.baseUrl}")
 	private String baseUrl;
 
@@ -105,7 +111,7 @@ public class FinvietevnhcmProvider extends CoreProvider {
 
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException {
-		BillRequest params = new BillRequest();
+		BillInfoRequest params = new BillInfoRequest();
 
 		params.setUsername(username);
 		params.setEncryptPassword(secretKey, password);
@@ -126,35 +132,135 @@ public class FinvietevnhcmProvider extends CoreProvider {
 		params.setChecksumByHashKey(hashKey);
 
 		String apiEnpoint = baseUrl + "/billinfo";
-//		apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
-		log.info("request finviet url " + apiEnpoint + ", body: " + mapper.writeValueAsString(params));
+		
+//		if(Utils.isNotProduct(env))
+//			apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
+		
+		String requestStr = mapper.writeValueAsString(params);
+		log.info("request authorize finviet evn url " + apiEnpoint + ", body: " + requestStr);
+		
+		invoice.setRequestIdAuthorize(reqid);
+		invoice.setRequestAuthorize(requestStr);
 
 		resultData = rest.exchange(apiEnpoint, HttpMethod.GET, new HttpEntity<>(params), BillInfoResponse.class).getBody();
+		String responseStr = mapper.writeValueAsString(resultData);
+		log.info("response authorize finviet evn: " + responseStr);
 		
-		log.info("responseBody: " + mapper.writeValueAsString(resultData));
+		invoice.setResponseAuthorize(responseStr);
+		
+		handleError(resultData.getCode(), resultData.getMessage(), false);
 
 		invoice.setPayerAddress(resultData.getCustomerInfo().getAsddress());
 		invoice.setPayerName(resultData.getCustomerInfo().getName());
 
 		invoice.setAmount(resultData.getAmount());
+		
+		changeStatus(TransactionStatus.AUTHORIZED);
 	}
 
 	@Override
 	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException,
 			JsonProcessingException, InterruptedException, Exception {
-		Invoice invoiceTemp = invoice;
-		throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
+		if(directApprove) {
+			changeStatus(TransactionStatus.APPROVED);
+			return;
+		}
+		BillPayRequest params = new BillPayRequest();
+		params.setUsername(username);
+		params.setEncryptPassword(secretKey, password);
+
+		String reqid = Utils.generateTID();
+		params.setReqid(reqid);
+
+		String reqtime = DateUtils.toNow();
+		params.setReqtime(reqtime);
+
+		String serviceCode = "evn";
+		params.setServiceCode(serviceCode);
+
+		params.setProviderCode("hcm");
+
+		params.setCustomerCode(order.getCustomerId());
+		
+		params.setAmount(order.getAmount());
+		params.setPayAll(true);
+		params.setChecksumByHashKey(hashKey);
+		
+		String apiEnpoint = baseUrl + "/billpay";
+//		apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
+		String requestStr = mapper.writeValueAsString(params);
+		log.info("request approve finviet evn url " + apiEnpoint + ", body: " + requestStr);
+		
+		invoice.setRequestIdApprove(reqid);
+		invoice.setRequestApprove(requestStr);
+
+		BillPayResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), BillPayResponse.class).getBody();
+		
+		String responseStr = mapper.writeValueAsString(result);
+		log.info("response approve finviet evn: " + responseStr);
+		
+		invoice.setResponseApprove(responseStr);
+		
+		invoice.setRefId(result.getTransid());
+		
+		handleError(result.getCode(), result.getMessage(), true);
+		
+		if(result.getCode().equals("0")) {
+			changeStatus(TransactionStatus.APPROVED);
+		}
 	}
+	
+	void handleError(String code, String message, boolean statusChange) {
+		switch (code) {
+		case "0":
+			break;
+		case "-1":
+			// finviet trả thất bại
+		case "12":
+			// không tìm thấy hóa đơn
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" +code + ") " + message);
+			
+		case "6":
+			// tài khoản không đủ tiền??? giống quá hạn mức EVN HN???
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, "(" +code + ") " + message);
+			
+			
+		case "9":
+			// pending
+			if(statusChange) changeStatus(TransactionStatus.PENDING);
+			throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" +code + ") " + message); 	// 606
+			
 
-	private String requestFinviet(String url, String method, Object payload) throws IOException {
-		JSONObject jsonObject = new JSONObject(payload);
-		RequestBody body = RequestBody.create(mediaType, jsonObject.toString());
-		Request request = new Request.Builder().url(url).method(method, body)
-				.addHeader("Content-Type", "application/json").build();
-
-		Response response = client.newCall(request).execute();
-
-		return response.body().string();
+		case "13":
+			// khách hàng đã hết nợ
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			throw new RestException(MerchantCode.INVOICE_PAID.code, "(" +code + ") " + message);
+			
+		
+		// các trường hợp này trả 099 lỗi hệ thống để MainApi pending và thử lại
+		case "1":
+			// checksum không hợp lệ
+		case "2":
+			// password không đúng
+		case "4":
+			// số tiền không hợp lệ
+		case "5":
+			// quá số lần sai mật khẩu, tài khoản bị khóa
+		case "7":
+			// finviet trả maintain
+		case "8":
+			// reqid tồn tại
+		case "10":
+			// không tìm thấy giao dịch
+		case "11":
+			// hệ thống bị nghẽn
+		default:
+			// mã lỗi không xác định
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "(" +code + ") " + message);
+		}
 	}
 
 	@Override
@@ -163,16 +269,22 @@ public class FinvietevnhcmProvider extends CoreProvider {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp response tổng số tiền cần thanh toán là " + resultData.getAmount() + " => không hợp lệ");
 		}
 		List<BillInfo> billInfos = resultData.getBillInfos();
-		VO detail;
-		List<VO> invoice = new ArrayList<VO>();
 		for (BillInfo billInfo : billInfos) {
+			VO detail;
+			List<VO> invoice = new ArrayList<VO>();
 			if(Utils.isEmpty(billInfo.getPeriod())) {
+				if(Utils.isNotProduct(env)) {
+					billInfo.setPeriod("1");
+				} else 
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp response không kèm đợt thanh toán");
 			}
 			detail = new VO("Đợt", billInfo.getPeriod(), "DOT");
 			invoice.add(detail);
 			
 			if(Utils.isEmpty(billInfo.getBillId())) {
+				if(Utils.isNotProduct(env)) {
+					billInfo.setBillId("fake_bill_id");
+				} else 
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp response không kèm mã hóa đơn");
 			}
 			detail = new VO("Mã hóa đơn", billInfo.getBillId(), "BILLID");
@@ -185,8 +297,8 @@ public class FinvietevnhcmProvider extends CoreProvider {
 				detail = new VO("Tên hóa đơn", billInfo.getBillName(), "BILLNAME");
 				invoice.add(detail);
 			}
+			invoiceDetail.add(invoice);
 		}
-		invoiceDetail.add(invoice);
 	}
 
 	@Override
@@ -197,8 +309,34 @@ public class FinvietevnhcmProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
-		// TODO Auto-generated method stub
-
+		CheckTransRequest params = new CheckTransRequest();
+		params.setUsername(username);
+		if(invoice.getRequestIdApprove() == null) {
+			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+		}
+		params.setReqid(invoice.getRequestIdApprove());
+		params.setChecksumByHashKey(hashKey);
+		
+		String apiEnpoint = baseUrl + "/checktrans";
+//		apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
+		String requestStr = mapper.writeValueAsString(params);
+		log.info("request inquiry finviet topup url " + apiEnpoint + ", body: " + requestStr);
+		
+		CheckTransResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
+		
+		String responseStr = mapper.writeValueAsString(result);
+		log.info("response inquiry finviet evn: " + responseStr);
+		
+		// handle check trans result
+		handleError(result.getCode(), result.getMessage(), false);
+		
+		if(result.getTrans() != null)
+			// handle trans status result
+			handleError(result.getTrans().getCode(), result.getTrans().getMessage(), true);
+		
+		if(result.getTrans().getCode().equals("0")) {
+			changeStatus(TransactionStatus.APPROVED);
+		}
 	}
 
 	private static final class HttpComponentsClientHttpRequestWithBodyFactory

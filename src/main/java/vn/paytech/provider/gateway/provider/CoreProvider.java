@@ -66,16 +66,17 @@ public abstract class CoreProvider {
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
 	@Autowired
-	Environment env;
+	protected Environment env;
 	
 	public boolean repay = false;
 	public boolean useBackup = false;
+	public boolean directApprove = false;
 	public String providerName;
 	protected String failedReason;
 	
 	public boolean needRetryTask = false;
 	
-	public abstract void authorize() throws RemoteException, InterruptedException, JsonProcessingException;
+	public abstract void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception;
 	public abstract void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, JsonProcessingException, InterruptedException, Exception;
 	public abstract void parse() throws ParserConfigurationException, SAXException, IOException, DOMException, Exception;
 	public abstract void cancel() throws RemoteException, Exception;

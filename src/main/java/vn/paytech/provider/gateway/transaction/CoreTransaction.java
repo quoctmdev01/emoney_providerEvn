@@ -26,6 +26,7 @@ public abstract class CoreTransaction {
 	protected Order order;
 	
 	protected String billId;
+	protected boolean directApprove;
 	
 	protected boolean repay = false;
 	protected boolean useBackup = false;

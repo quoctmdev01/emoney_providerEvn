@@ -7,10 +7,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class BillInfoResponse {
-	String code;
-	String message;
-	String reqid;
+public class BillInfoResponse extends BaseResponse {
 	Long amount;
 	Long minAmt;
 	List<BillInfo> billInfos;

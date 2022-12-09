@@ -55,13 +55,44 @@ public class ProviderServiceClient {
 	}
 	
 	public InvoiceVO checkInvoice(OrderRequest request) throws Exception {
-		
-		
 		String providerCode = request.getProviderCode();
 		
 		CoreInvoice action = null;
 		try {
 			action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
+		}catch (Exception e) {
+			log.error(e.getMessage(), e);
+			throw e;
+		}
+		log.info("CoreInvoice ==>[" + request + "]");
+		action.setBean(new InvoiceRequest(request));
+		log.info("setBean ==>[" + request + "]");
+		action.setInvoice(new Invoice(new InvoiceRequest(request)));
+		log.info("doCheck ==>[" + request + "]");
+		action.doCheck();
+		Invoice invoice = action.getInvoice();
+		invoice.setStatus(TransactionStatus.CREATED.name());
+		TransactionStatus status = TransactionStatus.valueOf(invoice.getStatus());
+		// InvoiceDetailVO invoiceDetail = invoice.getVO().getInvoice();
+		InvoiceVO invoiceVO = invoice.getVO();
+		Provider provider = action.getProvider();
+		if (provider != null) {
+			invoiceVO.setProvider(provider.getVO());
+		}
+		switch (status) {
+		case CREATED:
+			return invoiceVO;
+		default:
+			throw new RestException(MerchantCode.INVOICE_PAID);
+		}
+	}
+	
+	public InvoiceVO checkInvoiceV2(OrderRequest request) throws Exception {
+		String providerCode = request.getProviderCode();
+		
+		CoreInvoice action = null;
+		try {
+			action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode + "2"));  // luồng EVN số 2 để test thử, nếu ok áp dụng luôn
 		}catch (Exception e) {
 			log.error(e.getMessage(), e);
 			throw e;
@@ -109,13 +140,14 @@ public class ProviderServiceClient {
 		return action.getInvoice();
 	}
 	
-	public Invoice approveInvoice(boolean repay, boolean useBackup) throws ImediaTopupException, ProviderPendingResultException, ProviderFailedResultException, RestException, Exception {
+	public Invoice approveInvoice(boolean repay, boolean useBackup, boolean directApprove) throws ImediaTopupException, ProviderPendingResultException, ProviderFailedResultException, RestException, Exception {
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(order.getProviderCode()));// EVN, TOPUP, topupcard
 		InvoiceRequest request = new InvoiceRequest(invoice, order.getVO());
 		action.setBean(request);
 		action.setOrder(order);
 		action.setUseBackup(useBackup);
 		action.setRepay(repay);
+		action.setDirectApprove(directApprove);
 		
 		action.setInvoice(invoice);
 		action.doApprove();

@@ -3,11 +3,13 @@ package vn.paytech.provider.gateway.controller;
 
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,6 +36,7 @@ import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.OrderType;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JCode.TraceCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.FormatType;
 import vn.paytech.provider.gateway.common.JConstants.OrderStatus;
@@ -41,6 +44,8 @@ import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.common.URI;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Order;
+import vn.paytech.provider.gateway.entity.Provider;
+import vn.paytech.provider.gateway.entity.Trace;
 import vn.paytech.provider.gateway.exception.NotFoundOrderException;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
@@ -54,6 +59,7 @@ import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.io.Rest;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
+import vn.paytech.provider.gateway.service.ProviderService;
 import vn.paytech.provider.gateway.transaction.CoreInvoice;
 import vn.paytech.provider.gateway.transaction.PaymentAction;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -70,11 +76,13 @@ public class EvnController extends BaseController {
 	OrderService orderService;
 	InvoiceService invoiceService;
 	ProviderServiceClient providerServiceClient;
+	ProviderService providerService;
 	
-	public EvnController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient) {
+	public EvnController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient, ProviderService providerService) {
 		this.orderService = orderService;
 		this.invoiceService = invoiceService;
 		this.providerServiceClient = providerServiceClient;
+		this.providerService = providerService;
 	}
 		
 	@CrossOrigin(origins = "*")
@@ -92,6 +100,50 @@ public class EvnController extends BaseController {
 		request.setProviderCode(JConstants.EVN);
 		
 		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
+		
+		Order order = new Order(invoiceVO.getInvoice());
+		
+		ServiceVO serviceVO = invoiceVO.getService();
+		if (serviceVO != null) {
+			order.setServiceCode(serviceVO.getCode());
+		}
+		Long amount = invoiceVO.getAmount();
+		if (amount == null || amount == 0) {
+			throw new RestException(MerchantCode.INVOICE_PAID);
+		}
+		order.setChannel(channel);
+		order.setAmount(amount);
+		order.setRefId(traceId);
+		order.setPayerId(request.getPayerId());
+		order.setServiceProvider(invoiceVO.getProvider().getName());
+		order.setData(invoiceVO.getContent());
+		order.setCustomerId(request.getCustomerId());
+		order.setType(OrderType.PAYMENT.name());
+		order.setMoreInfo(request.getMoreInfo());
+		order.setProviderCode(JConstants.EVN);
+		if(saveOrder)
+			order = orderService.save(order);
+		OrderVO orderVO = order.getVO();
+		
+		return response(orderVO);
+	}
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V2 + URI.EVN + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity searchBillV2(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@RequestHeader(name = "saveOrder", required = false, defaultValue = "true") boolean saveOrder,
+			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
+		log.info("Request searchBill: " + request);
+		super.validateRequest(request);
+		requestBody = mapper.writeValueAsString(request);
+
+		request.setProviderCode(JConstants.EVN);
+		request.setChannel(channel);
+		
+		InvoiceVO invoiceVO = providerServiceClient.checkInvoiceV2(request);
 		
 		Order order = new Order(invoiceVO.getInvoice());
 		
@@ -174,11 +226,13 @@ public class EvnController extends BaseController {
 		}
 		order.setStatus(OrderStatus.PENDING.name());
 		orderService.save(order);
-		
-		if(Utils.isNotProduct(env) && order.getCustomerId().equals("PD29007317430")) {
-			Thread.sleep(50000);
+
+		Provider provider = providerService.findByName(order.getServiceProvider());
+		if(provider == null) {
+			order.setStatus(OrderStatus.FAILED.name());
+			orderService.save(order);
+			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
 		}
-		
 		// lấy bill đã truy vấn trước đó để gạch nợ thay vì query lại
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
 		log.info("STEP 2: Request payBill: " + request + " - lstBillIds (" + lstBillIds.size() + "): " + lstBillIds);
@@ -186,23 +240,16 @@ public class EvnController extends BaseController {
 		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
 		taction.setOrder(order);
 		
-		log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
-		for (int i = 0; i < lstBillIds.size(); i++) {
-			Map<String, Object> bill = lstBillIds.get(i);
-			String billId = bill.get(FormatType.BILLID.name()).toString();
-			if(Utils.isNotEmpty(request.getBillId()) && !billId.equals(request.getBillId())) {
-				continue;
-			}
-			taction.setBillId(billId);
-			
-			long billAmount = Long.parseLong(bill.get(FormatType.CURRENCY.name()).toString());
-			taction.setAmount(billAmount);
+		if(!provider.isPartialPayment()) {
+			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
+			taction.setBillId(order.getId());
+			taction.setAmount(order.getAmount());
 			
 			try {
-				log.info("STEP 3a." + i +": Request payBill: " + request + " - AuthorizePayment.");
+				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - AuthorizePayment.");
 				taction.authorize();
 				
-				log.info("STEP 3b." + i +": Request payBill: " + request + " - ApprovePayment.");
+				log.info("STEP 3b." + 0 +": Request payBill: " + request + " - ApprovePayment.");
 				taction.approve();
 			} catch (ProviderPendingResultException e) {
 				order.setStatus(OrderStatus.PENDING.name());
@@ -218,11 +265,151 @@ public class EvnController extends BaseController {
 				orderService.save(order);
 				throw e;
 			} 
+		} else {
+			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
+			for (int i = 0; i < lstBillIds.size(); i++) {
+				Map<String, Object> bill = lstBillIds.get(i);
+				String billId = bill.get(FormatType.BILLID.name()).toString();
+				if(Utils.isNotEmpty(request.getBillId()) && !billId.equals(request.getBillId())) {
+					continue;
+				}
+				taction.setBillId(billId);
+	//			taction.setDirectApprove(!provider.isPartialPayment() && i>0);
+				
+				long billAmount = Long.parseLong(bill.get(FormatType.CURRENCY.name()).toString());
+				taction.setAmount(billAmount);
+				
+				try {
+					log.info("STEP 3a." + i +": Request payBill: " + request + " - AuthorizePayment.");
+					taction.authorize();
+					
+					log.info("STEP 3b." + i +": Request payBill: " + request + " - ApprovePayment.");
+					taction.approve();
+				} catch (ProviderPendingResultException e) {
+					order.setStatus(OrderStatus.PENDING.name());
+					orderService.save(order);
+					throw e;
+				} catch (RestException e) {
+					order.setStatus(OrderStatus.FAILED.name());
+					orderService.save(order);
+					throw e;
+				} catch (Exception e) {
+					log.info(e.getMessage(), e);
+					order.setStatus(OrderStatus.FAILED.name());
+					orderService.save(order);
+					throw e;
+				} 
+			}
 		}
-		
 		log.info("STEP 4: Request payBill: " + request + " - ApproveOrder.");
 		order.setStatus(OrderStatus.APPROVED.name());
 		orderService.save(order);
+		
+		
+		return response(order.getVO());
+	}
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V2 + URI.EVN + "/pay", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity payOneV2(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@RequestBody ApproveOrderRequest request) throws Exception {
+		log.info("STEP 1: Request payBill: " + request);
+		super.validateRequest(request);
+		requestBody = mapper.writeValueAsString(request);
+		Optional<Order> _order = orderService.findOne(request.getId());
+		if(!_order.isPresent()) {
+			log.warn("STEP 1: Request payBill: " + request + " - order not found!");
+			throw new NotFoundOrderException(OrderCode.ORDER_NOT_FOUND.code);
+		}
+		Order order = _order.get();
+		if(order.isApproved()) {
+			log.warn("STEP 1: Request payBill: " + request + " - order approved before!");
+			throw new RestException(OrderCode.ORDER_STATUS_APPROVED);
+		}
+		order.setStatus(OrderStatus.PENDING.name());
+		orderService.save(order);
+
+		Provider provider = providerService.findByName(order.getServiceProvider());
+		if(provider == null) {
+			order.setStatus(OrderStatus.FAILED.name());
+			orderService.save(order);
+			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+		}
+		// lấy bill đã truy vấn trước đó để gạch nợ thay vì query lại
+		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
+		log.info("STEP 2: Request payBill: " + request + " - lstBillIds (" + lstBillIds.size() + "): " + lstBillIds);
+		
+		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
+		taction.setOrder(order);
+		
+		if(!provider.isPartialPayment()) {
+			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
+			taction.setBillId(order.getId());
+			taction.setAmount(order.getAmount());
+			
+			try {
+				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - AuthorizePayment.");
+				taction.authorize();
+				
+				log.info("STEP 3b." + 0 +": Request payBill: " + request + " - ApprovePayment.");
+				taction.approve();
+			} catch (ProviderPendingResultException e) {
+				order.setStatus(OrderStatus.PENDING.name());
+				orderService.save(order);
+				throw e;
+			} catch (RestException e) {
+				order.setStatus(OrderStatus.FAILED.name());
+				orderService.save(order);
+				throw e;
+			} catch (Exception e) {
+				log.info(e.getMessage(), e);
+				order.setStatus(OrderStatus.FAILED.name());
+				orderService.save(order);
+				throw e;
+			} 
+		} else {
+			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
+			for (int i = 0; i < lstBillIds.size(); i++) {
+				Map<String, Object> bill = lstBillIds.get(i);
+				String billId = bill.get(FormatType.BILLID.name()).toString();
+				if(Utils.isNotEmpty(request.getBillId()) && !billId.equals(request.getBillId())) {
+					continue;
+				}
+				taction.setBillId(billId);
+	//			taction.setDirectApprove(!provider.isPartialPayment() && i>0);
+				
+				long billAmount = Long.parseLong(bill.get(FormatType.CURRENCY.name()).toString());
+				taction.setAmount(billAmount);
+				
+				try {
+					log.info("STEP 3a." + i +": Request payBill: " + request + " - AuthorizePayment.");
+					taction.authorize();
+					
+					log.info("STEP 3b." + i +": Request payBill: " + request + " - ApprovePayment.");
+					taction.approve();
+				} catch (ProviderPendingResultException e) {
+					order.setStatus(OrderStatus.PENDING.name());
+					orderService.save(order);
+					throw e;
+				} catch (RestException e) {
+					order.setStatus(OrderStatus.FAILED.name());
+					orderService.save(order);
+					throw e;
+				} catch (Exception e) {
+					log.info(e.getMessage(), e);
+					order.setStatus(OrderStatus.FAILED.name());
+					orderService.save(order);
+					throw e;
+				} 
+			}
+		}
+		log.info("STEP 4: Request payBill: " + request + " - ApproveOrder.");
+		order.setStatus(OrderStatus.APPROVED.name());
+		orderService.save(order);
+		
 		
 		return response(order.getVO());
 	}
@@ -291,5 +478,172 @@ public class EvnController extends BaseController {
 		}
 		
 		return response(order.getVO());
+	}
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V1 + URI.FINVIET + URI.EVN + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity searchBillFinvietEvn(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@RequestHeader(name = "saveOrder", required = false, defaultValue = "true") boolean saveOrder,
+			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
+		log.info("Request searchBillFinviet: " + request);
+		super.validateRequest(request);
+		requestBody = mapper.writeValueAsString(request);
+
+		request.setProviderCode(JConstants.FINVIET_EVN);
+		
+		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
+		
+		Order order = new Order(invoiceVO.getInvoice());
+		
+		ServiceVO serviceVO = invoiceVO.getService();
+		if (serviceVO != null) {
+			order.setServiceCode(serviceVO.getCode());
+		}
+		Long amount = invoiceVO.getAmount();
+		if (amount == null || amount == 0) {
+			throw new RestException(MerchantCode.INVOICE_PAID);
+		}
+		order.setChannel(channel);
+		order.setAmount(amount);
+		order.setRefId(traceId);
+		order.setPayerId(request.getPayerId());
+		order.setServiceProvider(invoiceVO.getProvider().getName());
+		order.setData(invoiceVO.getContent());
+		order.setCustomerId(request.getCustomerId());
+		order.setType(OrderType.PAYMENT.name());
+		order.setMoreInfo(request.getMoreInfo());
+		order.setProviderCode(JConstants.FINVIET_EVN);
+		if(saveOrder)
+			order = orderService.save(order);
+		OrderVO orderVO = order.getVO();
+		
+		return response(orderVO);
+	}
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V1 + URI.FINVIET + URI.EVN + "/pay", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity payOneFinvietEvn(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@RequestBody ApproveOrderRequest request) throws Exception {
+		log.info("STEP 1: Request payBill: " + request);
+		super.validateRequest(request);
+		requestBody = mapper.writeValueAsString(request);
+		Optional<Order> _order = orderService.findOne(request.getId());
+		if(!_order.isPresent()) {
+			log.warn("STEP 1: Request payBill: " + request + " - order not found!");
+			throw new NotFoundOrderException(OrderCode.ORDER_NOT_FOUND.code);
+		}
+		Order order = _order.get();
+		if(order.isApproved()) {
+			log.warn("STEP 1: Request payBill: " + request + " - order approved before!");
+			throw new RestException(OrderCode.ORDER_STATUS_APPROVED);
+		}
+		order.setStatus(OrderStatus.PENDING.name());
+		orderService.save(order);
+
+		// lấy bill đã truy vấn trước đó để gạch nợ thay vì query lại
+		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
+		log.info("STEP 2: Request payBill: " + request + " - lstBillIds (" + lstBillIds.size() + "): " + lstBillIds);
+		
+		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
+		taction.setOrder(order);
+		
+		log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
+		taction.setBillId(order.getId());
+		taction.setAmount(order.getAmount());
+		
+		try {
+			log.info("STEP 3a." + 0 +": Request payBill: " + request + " - AuthorizePayment.");
+			taction.authorize();
+			
+			log.info("STEP 3b." + 0 +": Request payBill: " + request + " - ApprovePayment.");
+			taction.approve();
+		} catch (ProviderPendingResultException e) {
+			order.setStatus(OrderStatus.PENDING.name());
+			orderService.save(order);
+			throw e;
+		} catch (RestException e) {
+			order.setStatus(OrderStatus.FAILED.name());
+			orderService.save(order);
+			throw e;
+		} catch (Exception e) {
+			log.info(e.getMessage(), e);
+			order.setStatus(OrderStatus.FAILED.name());
+			orderService.save(order);
+			throw e;
+		}
+		
+		log.info("STEP 4: Request payBill: " + request + " - ApproveOrder.");
+		order.setStatus(OrderStatus.APPROVED.name());
+		orderService.save(order);
+		
+		
+		return response(order.getVO());
+	}
+	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = URI.V2 + URI.EVN + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity inquiryV2(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@NotBlank(message="traceIdRequest cannot be Blank")
+			@PathVariable String traceIdRequest) throws Exception {
+		log.info("Request inquiry: " + traceIdRequest);
+		if(Utils.isEmpty(traceIdRequest)) {
+			throw new RestException(TraceCode.TRACE_NOT_FOUND);
+		}
+		
+//		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
+//		if(!_order.isPresent()) {
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
+		
+		Optional<Trace> _trace = traceService.findByRequestTraceId(traceIdRequest);
+		if(!_trace.isPresent()) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		Trace trace = _trace.get();
+		String orderId = mapper.readValue(trace.getRequestBody(), Map.class).getOrDefault("id", "").toString();
+		if(Utils.isEmpty(orderId)) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		
+		Optional<Order> _order = orderService.findByIdAndChannel(orderId, channel);
+		
+		if(!_order.isPresent()) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		Order order = _order.get();
+		
+		List<Invoice> _invoice = invoiceService.findByOrderId(order.getId());
+		
+		if(_invoice.size() == 0) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		
+		Collections.sort(_invoice, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
+		
+		Invoice lastInvoice = _invoice.get(0);
+		
+		providerServiceClient.setInvoice(lastInvoice);
+		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+		
+		lastInvoice = providerServiceClient.getInvoice();
+		// để không trả về cho client, response này bảo mật
+		lastInvoice.setResponseData(null);
+		
+		if(!lastInvoice.getStatus().equals(order.getStatus())) {
+			order.setStatus(lastInvoice.getStatus());
+			orderService.save(order);
+		}
+		
+		return response(lastInvoice);
 	}
 }

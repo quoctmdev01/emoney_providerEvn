@@ -1,4 +1,4 @@
-package vn.paytech.provider.gateway.provider;
+package vn.paytech.provider.gateway.provider.evn;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
@@ -36,6 +36,7 @@ import vn.paytech.provider.gateway.entity.InvoiceDetailConfig;
 import vn.paytech.provider.gateway.exception.InvoiceProcessingException;
 import vn.paytech.provider.gateway.exception.NotFoundInvoiceException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.VO;

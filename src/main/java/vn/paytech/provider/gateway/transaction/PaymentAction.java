@@ -49,7 +49,7 @@ public class PaymentAction extends CoreTransaction {
 		invoice.setAmount(amount);
 		
 		providerServiceClient.setInvoice(invoice);
-		invoice = providerServiceClient.approveInvoice(repay, useBackup);
+		invoice = providerServiceClient.approveInvoice(repay, useBackup, directApprove);
 		
 		order = providerServiceClient.getOrder();
 	}

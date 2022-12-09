@@ -75,6 +75,13 @@ public class Invoice implements Serializable {
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date responseDate;
 	private String responseData;
+	
+	private String requestIdAuthorize;
+	private String requestIdApprove;
+	private String requestAuthorize;
+	private String requestApprove;
+	private String responseAuthorize;
+	private String responseApprove;
 
 	public Invoice() {
 

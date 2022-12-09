@@ -13,14 +13,11 @@ import vn.paytech.provider.gateway.utils.FinvietUtils;
 
 @Getter
 @Setter
-public class BillRequest {
+public class BaseRequest {
 	String username;
 	String password;
 	String reqid;
 	String reqtime;
-	String serviceCode;
-	String providerCode;
-	String customerCode;
 	String checksum;
 	
 	public void setEncryptPassword(String secretKey, String password) {
@@ -43,20 +40,5 @@ public class BillRequest {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-	}
-	
-	public void setProviderCodeByMapping(String providerCode) {
-		switch (providerCode) {
-		case "evnhanoi":
-			this.providerCode = "hn";
-		case "evnhcm":
-			this.providerCode = "hcm";
-		default:
-			this.providerCode = providerCode;
-		}
-	}
-	
-	public void setChecksumByHashKey(String hashKey) {
-		this.checksum = FinvietUtils.hashChecksum(this.username + this.password + this.reqid + this.reqtime + this.serviceCode + this.providerCode + this.customerCode + hashKey);
 	}
 }

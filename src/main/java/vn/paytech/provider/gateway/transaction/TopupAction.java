@@ -47,23 +47,24 @@ public class TopupAction extends CoreInvoice {
 		if(!routingServiceProvider.getStatus().equals(Status.ACTIVE.name())) {
 			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
 		}
-		String providerNameRouted = routingServiceProvider.getProvider().getName();
+//		String providerNameRouted = routingServiceProvider.getProvider().getName();
+		provider = routingServiceProvider.getProvider();
 		
-		if(Utils.isNotEmpty(providerNameRouted)) {
+		if(provider != null) {
 			
 			// lấy provider là TOPUP
-			List<Provider> listTopupProvider = providerService.findByIsTopupTrue();
-			if(listTopupProvider.size() == 0) {
-				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
-			}
-			
-			// check service provider do client truyền lên có khớp với provider TOPUP ko
-			Optional<Provider> findProvider = listTopupProvider.stream().filter(o -> o.getName().equalsIgnoreCase(providerNameRouted)).findFirst();
-			if(!findProvider.isPresent()) {
-				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
-			}
-			
-			provider = findProvider.get();
+//			List<Provider> listTopupProvider = providerService.findByIsTopupTrue();
+//			if(listTopupProvider.size() == 0) {
+//				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+//			}
+//			
+//			// check service provider do client truyền lên có khớp với provider TOPUP ko
+//			Optional<Provider> findProvider = listTopupProvider.stream().filter(o -> o.getName().equalsIgnoreCase(providerNameRouted)).findFirst();
+//			if(!findProvider.isPresent()) {
+//				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+//			}
+//			
+//			provider = findProvider.get();
 			
 //			routing = routingService.findByRoutingAndChannel(bean.getOrder().getServiceCode(), channel);
 //			

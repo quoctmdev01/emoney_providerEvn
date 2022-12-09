@@ -1,4 +1,4 @@
-package vn.paytech.provider.gateway.provider;
+package vn.paytech.provider.gateway.provider.xpay;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
@@ -29,6 +29,7 @@ import vn.paytech.provider.gateway.io.xpay.Response;
 import vn.paytech.provider.gateway.io.xpay.v123.CheckTransResponse;
 import vn.paytech.provider.gateway.io.xpay.v123.RequestType;
 import vn.paytech.provider.gateway.io.xpay.v123.TopupResponse;
+import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.repository.OrderRepository;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
