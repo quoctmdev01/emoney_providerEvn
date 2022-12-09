@@ -124,7 +124,8 @@ public class ProviderServiceClient {
 		CoreInvoice action = null;
 		
 		try {
-			action = (CoreInvoice) context.getBean(Utils.getBeanAction(Utils.isEmpty(request.getOrder().getServiceProviderRequest()) ? request.getOrder().getProviderCode() : request.getOrder().getServiceProvider()));// EVN, TOPUP
+//			action = (CoreInvoice) context.getBean(Utils.getBeanAction(Utils.isEmpty(request.getOrder().getServiceProviderRequest()) ? request.getOrder().getProviderCode() : request.getOrder().getServiceProvider()));// EVN, TOPUP
+			action = (CoreInvoice) context.getBean(Utils.getBeanAction(request.getOrder().getProviderCode()));// EVN, TOPUP
 		} catch (Exception e) {
 			log.error("Request payBill: " + request.getOrder().getId() + " - ERROR getProviderAction for bill : " + request.getBillId() + ": " + e.getMessage(), e);
 			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
@@ -141,7 +142,8 @@ public class ProviderServiceClient {
 	}
 	
 	public Invoice approveInvoice(boolean repay, boolean useBackup, boolean directApprove) throws ImediaTopupException, ProviderPendingResultException, ProviderFailedResultException, RestException, Exception {
-		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(Utils.isEmpty(order.getServiceProviderRequest()) ? order.getProviderCode() : order.getServiceProvider()));// EVN, TOPUP, topupcard
+//		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(Utils.isEmpty(order.getServiceProviderRequest()) ? order.getProviderCode() : order.getServiceProvider()));// EVN, TOPUP, topupcard
+		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(order.getProviderCode()));// EVN, TOPUP, topupcard
 		InvoiceRequest request = new InvoiceRequest(invoice, order.getVO());
 		action.setBean(request);
 		action.setOrder(order);
