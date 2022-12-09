@@ -6,10 +6,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JConstants.ChannelType;
+import vn.paytech.provider.gateway.common.JConstants.Status;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Routing;
+import vn.paytech.provider.gateway.entity.RoutingServiceProvider;
 import vn.paytech.provider.gateway.exception.InvalidDataException;
 import vn.paytech.provider.gateway.exception.NotFoundInvoiceException;
+import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.service.I18nService;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -23,13 +28,37 @@ public class EvnAction extends CoreInvoice {
 	
 	@Override
 	public void loadProvider() {
-		String customerId = bean.getOrder().getCustomerId().toUpperCase();
-		bean.getOrder().setCustomerId(customerId);
-		Routing routing = routingService.findByRouting(customerId.substring(0, 2));
-		if (routing == null) {
-			throw new NotFoundInvoiceException(i18n.msg("evnhcm_customer_invalid_format"));
+		if(Utils.isEmpty(bean.getOrder().getServiceProvider())) {
+			String customerId = bean.getOrder().getCustomerId().toUpperCase();
+			bean.getOrder().setCustomerId(customerId);
+			Routing routing = routingService.findByRouting(customerId.substring(0, 2));
+			if (routing == null) {
+				throw new NotFoundInvoiceException(i18n.msg("evnhcm_customer_invalid_format"));
+			}
+			provider = routing.getProvider();
+		} else {
+
+		
+			String channel = Utils.isNotEmpty(bean.getOrder().getChannel()) ? bean.getOrder().getChannel().toUpperCase() : ChannelType.DEFAULT.value;
+			
+			// load mapping service provider
+			RoutingServiceProvider routingServiceProvider = routingServiceProviderService.findByServiceProviderAndChannel(bean.getOrder().getServiceProvider(), channel);
+			if(routingServiceProvider == null || routingServiceProvider.getProvider() == null) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			if(!routingServiceProvider.getStatus().equals(Status.ACTIVE.name())) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			provider = routingServiceProvider.getProvider();
+			
+			String customerId = bean.getOrder().getCustomerId().toUpperCase();
+			bean.getOrder().setCustomerId(customerId);
+			Routing routing = routingService.findByRouting(customerId.substring(0, 2));
+			if(routing.getProvider()==null) {
+				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+			}
+			bean.getOrder().setServiceCode(routing.getProvider().getName());
 		}
-		provider = routing.getProvider();
 		
 	}
 	

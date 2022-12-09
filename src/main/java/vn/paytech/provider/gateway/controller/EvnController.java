@@ -344,6 +344,11 @@ public class EvnController extends BaseController {
 		log.info("STEP 2: Request payBill: " + request + " - lstBillIds (" + lstBillIds.size() + "): " + lstBillIds);
 		
 		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
+		
+		// set cho đúng lại do authorize khác
+		String tempServiceProvider = order.getServiceProvider();
+		order.setServiceProvider(order.getServiceProviderRequest());
+		
 		taction.setOrder(order);
 		
 		if(!provider.isPartialPayment()) {
@@ -409,6 +414,7 @@ public class EvnController extends BaseController {
 		}
 		log.info("STEP 4: Request payBill: " + request + " - ApproveOrder.");
 		order.setStatus(OrderStatus.APPROVED.name());
+		order.setServiceProvider(tempServiceProvider);
 		orderService.save(order);
 		
 		
