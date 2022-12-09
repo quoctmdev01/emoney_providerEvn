@@ -28,7 +28,7 @@ public class EvnAction extends CoreInvoice {
 	
 	@Override
 	public void loadProvider() {
-		if(Utils.isEmpty(bean.getOrder().getServiceProvider())) {
+		if(Utils.isEmpty(bean.getOrder().getServiceProviderRequest())) {
 			String customerId = bean.getOrder().getCustomerId().toUpperCase();
 			bean.getOrder().setCustomerId(customerId);
 			Routing routing = routingService.findByRouting(customerId.substring(0, 2));
