@@ -150,7 +150,7 @@ public class FinvietevnProvider extends CoreProvider {
 		
 		handleError(resultData.getCode(), resultData.getMessage(), false);
 
-		invoice.setPayerAddress(resultData.getCustomerInfo().getAsddress());
+		invoice.setPayerAddress(Utils.isNotEmpty(resultData.getCustomerInfo().getAsddress()) ? resultData.getCustomerInfo().getAsddress() : "Unknown");
 		invoice.setPayerName(resultData.getCustomerInfo().getName());
 
 		invoice.setAmount(resultData.getAmount());
