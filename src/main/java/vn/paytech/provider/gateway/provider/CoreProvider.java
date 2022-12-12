@@ -106,7 +106,8 @@ public abstract class CoreProvider {
 //				}
 //			}
 //		}
-		invoice.setData(mapper.writeValueAsString(invoiceDetail));
+		if(invoiceDetail.size() > 0)
+			invoice.setData(mapper.writeValueAsString(invoiceDetail));
 	}
 	
 	public void doCheck() throws Exception {
