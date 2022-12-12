@@ -278,7 +278,7 @@ public class FinvietevnProvider extends CoreProvider {
 				} else 
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp response không kèm đợt thanh toán");
 			}
-			detail = new VO("Đợt", billInfo.getPeriod(), "DOT");
+			detail = new VO("Kỳ Thanh toán", billInfo.getPeriod(), "KYTT");
 			invoice.add(detail);
 			
 			if(Utils.isEmpty(billInfo.getBillId())) {
