@@ -211,16 +211,22 @@ public class FinvietevnProvider extends CoreProvider {
 	}
 	
 	void handleError(String code, String message, boolean statusChange) {
+		if(order.getCustomerId().equals("PE04010020077")) {
+			
+		}
 		switch (code) {
 		case "0":
 			break;
 		case "-1":
 			// finviet trả thất bại
-		case "12":
-			// không tìm thấy hóa đơn
 			if(statusChange) changeStatus(TransactionStatus.FAILED);
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" +code + ") " + message);
-			
+		
+		case "12":
+			// không tìm thấy hóa đơn => finviet báo đây là trường hợp không tìm thấy mã khách hàng
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" +code + ") " + message);
+		
 		case "6":
 			// tài khoản không đủ tiền??? giống quá hạn mức EVN HN???
 			if(statusChange) changeStatus(TransactionStatus.FAILED);
