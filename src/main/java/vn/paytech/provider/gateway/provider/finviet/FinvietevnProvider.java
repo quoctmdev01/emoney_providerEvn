@@ -220,8 +220,8 @@ public class FinvietevnProvider extends CoreProvider {
 		case "-1":
 			// finviet trả thất bại
 			if(statusChange) changeStatus(TransactionStatus.FAILED);
-//			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" +code + ") " + message);
-			throw new ProviderFailedResultException("(" +code + ") " + message);
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" +code + ") " + message);
+//			throw new ProviderFailedResultException("(" +code + ") " + message);
 		
 		case "12":
 			// không tìm thấy hóa đơn => finviet báo đây là trường hợp không tìm thấy mã khách hàng
