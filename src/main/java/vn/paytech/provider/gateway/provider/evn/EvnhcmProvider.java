@@ -87,6 +87,13 @@ public class EvnhcmProvider extends CoreProvider {
 		try {
 			this.loadData();
 			String billID = invoice.getBillId();
+			
+			log.info("order.getBillData size: " + order.getBillData().size());
+			log.info("invoiceDetail size: " + invoiceDetail.size());
+			
+			if(invoiceDetail.size() != order.getBillData().size()) {
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+			}
 
 			// for testing
 			// if(customerId.equals("PE15000250218") || customerId.equals("PE15000306837"))

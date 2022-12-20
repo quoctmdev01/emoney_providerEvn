@@ -183,6 +183,8 @@ public class FinvietevnProvider extends CoreProvider {
 		params.setCustomerCode(order.getCustomerId());
 		
 		params.setAmount(order.getAmount());
+//		params.setAmount(123123L);
+		
 		params.setPayAll(true);
 		params.setChecksumByHashKey(hashKey);
 		

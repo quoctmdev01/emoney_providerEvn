@@ -305,7 +305,12 @@ public class EvnhanoiProvider extends CoreProvider {
 		try {
 			String customerId = order.getCustomerId();
 			
+			log.info("order.getBillData size: " + order.getBillData().size());
+			log.info("invoiceDetail size: " + invoiceDetail.size());
 			
+			if(invoiceDetail.size() != order.getBillData().size()) {
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+			}
 			
 			String channel = "EPOINT";
 			Long amount = invoice.getAmount();
