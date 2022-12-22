@@ -166,10 +166,16 @@ public class FinvietevnProvider extends CoreProvider {
 		case "PE":
 			return "hcm";
 		case "PA":
+		case "PN":
+		case "PM":
+		case "PH":
 			return "evnnpc";
 		case "PB":
+		case "PK":
 			return "evnspc";
 		case "PC":
+		case "PP":
+		case "PQ":
 			return "evncpc";
 		default:
 			return "hcm";
