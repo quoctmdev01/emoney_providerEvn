@@ -196,7 +196,8 @@ public class FinvietevnProvider extends CoreProvider {
 		String serviceCode = "evn";
 		params.setServiceCode(serviceCode);
 
-		params.setProviderCode("hcm");
+		String providerCode = mappingProviderCode(order.getCustomerId());
+		params.setProviderCode(providerCode);
 
 		params.setCustomerCode(order.getCustomerId());
 		
