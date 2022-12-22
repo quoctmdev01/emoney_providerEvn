@@ -125,7 +125,8 @@ public class FinvietevnProvider extends CoreProvider {
 		String serviceCode = "evn";
 		params.setServiceCode(serviceCode);
 
-		params.setProviderCode("hcm");
+		String providerCode = mappingProviderCode(order.getCustomerId());
+		params.setProviderCode(providerCode);
 
 		params.setCustomerCode(order.getCustomerId());
 
@@ -156,6 +157,23 @@ public class FinvietevnProvider extends CoreProvider {
 		invoice.setAmount(resultData.getAmount());
 		
 		changeStatus(TransactionStatus.AUTHORIZED);
+	}
+
+	private String mappingProviderCode(String customerId) {
+		switch (customerId.toUpperCase().substring(0, 2)) {
+		case "PD":
+			return "hn";
+		case "PE":
+			return "hcm";
+		case "PA":
+			return "evnnpc";
+		case "PB":
+			return "evnspc";
+		case "PC":
+			return "evncpc";
+		default:
+			return "hcm";
+		}
 	}
 
 	@Override

@@ -35,6 +35,7 @@ import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.InvoiceDetailConfig;
 import vn.paytech.provider.gateway.exception.InvoiceProcessingException;
 import vn.paytech.provider.gateway.exception.NotFoundInvoiceException;
+import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
@@ -123,7 +124,8 @@ public class EvnhcmProvider extends CoreProvider {
 //				throw new InvoiceProcessingException(i18n.msg("merchant_transaction_pending"));
 				
 				changeStatus(TransactionStatus.PENDING);
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT);
+//				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT);
+				throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
 			} else if (result == 1) {
 				changeStatus(TransactionStatus.FAILED);
 				throw new NotFoundInvoiceException(i18n.msg("merchant_error"));
@@ -134,7 +136,7 @@ public class EvnhcmProvider extends CoreProvider {
 		} catch (RemoteException ex) {
 			log.info(ex.getMessage(), ex);
 			changeStatus(TransactionStatus.PENDING);
-			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT);
+			throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, 9999));
 		} catch (Exception ex) {
 			log.info("EVN HCM approve() Exception " + customerId + ": " + ex.getMessage(), ex);
 			throw new Exception();
