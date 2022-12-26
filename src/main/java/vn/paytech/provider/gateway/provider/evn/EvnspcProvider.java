@@ -113,11 +113,14 @@ public class EvnspcProvider extends CoreProvider {
 		try {
 			switch (order.getCustomerId()) {
 			case "PB16000000009":
+				// nhieu ky
+				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address>Tầng 6, tòa nhà Anna, Công viên phần mềm Quang Trung, Phường Tân Chánh Hiệp, Quận 12, Thành phố Hồ Chí Minh, Việt Nam</a:Address><a:Bills><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220710TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1136022757</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220810TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1146116108</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220910TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1156803976</a:HoaDonID><a:Month>9</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1166607193</a:HoaDonID><a:Month>10</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221110TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1175384726</a:HoaDonID><a:Month>11</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221210TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1185597590</a:HoaDonID><a:Month>12</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16010053638</a:CustomerCode><a:DanhSo>20009AQ</a:DanhSo><a:MaSoThue>0310041077</a:MaSoThue><a:MaTram> </a:MaTram><a:Name>Công Ty Cổ Phần Giải Pháp Thanh Toán Điện Lực Và Viễn Thông </a:Name><a:NganhNghe> </a:NganhNghe><a:PhienGCS> </a:PhienGCS><a:Session> </a:Session><a:SoCongTo>001411006314</a:SoCongTo><a:SoGhiChiSo>A0610-780</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
+				
 				// 2 ky
-				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address> Địa chỉ mã PB16000000009 test</a:Address><a:Bills><a:BillInfo><a:Amount>378465</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1027462627</a:HoaDonID><a:Month>108</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>76236</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1027462374</a:HoaDonID><a:Month>10</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16000000009</a:CustomerCode><a:DanhSo>01301KPY</a:DanhSo><a:MaSoThue/><a:MaTram></a:MaTram><a:Name>Danh Thị Mượn 0</a:Name><a:NganhNghe></a:NganhNghe><a:PhienGCS></a:PhienGCS><a:Session></a:Session><a:SoCongTo>03320619</a:SoCongTo><a:SoGhiChiSo>E2909-025</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
+//				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address> Địa chỉ mã PB16000000009 test</a:Address><a:Bills><a:BillInfo><a:Amount>378465</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1027462627</a:HoaDonID><a:Month>11</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>76236</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1027462374</a:HoaDonID><a:Month>10</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16000000009</a:CustomerCode><a:DanhSo>01301KPY</a:DanhSo><a:MaSoThue/><a:MaTram></a:MaTram><a:Name>Danh Thị Mượn 0</a:Name><a:NganhNghe></a:NganhNghe><a:PhienGCS></a:PhienGCS><a:Session></a:Session><a:SoCongTo>03320619</a:SoCongTo><a:SoGhiChiSo>E2909-025</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
 				
 				// 1 ky
-				response  = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address> Địa chỉ mã PB16000000009 test</a:Address><a:Bills><a:BillInfo><a:Amount>378465</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1027462627</a:HoaDonID><a:Month>108</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16000000009</a:CustomerCode><a:DanhSo>01301KPY</a:DanhSo><a:MaSoThue/><a:MaTram></a:MaTram><a:Name>Danh Thị Mượn 0</a:Name><a:NganhNghe></a:NganhNghe><a:PhienGCS></a:PhienGCS><a:Session></a:Session><a:SoCongTo>03320619</a:SoCongTo><a:SoGhiChiSo>E2909-025</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
+//				response  = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address> Địa chỉ mã PB16000000009 test</a:Address><a:Bills><a:BillInfo><a:Amount>378465</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1027462627</a:HoaDonID><a:Month>108</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16000000009</a:CustomerCode><a:DanhSo>01301KPY</a:DanhSo><a:MaSoThue/><a:MaTram></a:MaTram><a:Name>Danh Thị Mượn 0</a:Name><a:NganhNghe></a:NganhNghe><a:PhienGCS></a:PhienGCS><a:Session></a:Session><a:SoCongTo>03320619</a:SoCongTo><a:SoGhiChiSo>E2909-025</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
 				break;
 			case "PB16000000010":
 				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address> Địa chỉ mã PB16000000010 test</a:Address><a:Bills><a:BillInfo><a:Amount>76125</a:Amount><a:BillCode>210810TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1027462819</a:HoaDonID><a:Month>8</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2021</a:Year></a:BillInfo><a:BillInfo><a:Amount>31379</a:Amount><a:BillCode>210910TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1027462919</a:HoaDonID><a:Month>9</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2021</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16000000010</a:CustomerCode><a:DanhSo>01301KPY</a:DanhSo><a:MaSoThue/><a:MaTram></a:MaTram><a:Name>Danh Thị Mượn 1</a:Name><a:NganhNghe></a:NganhNghe><a:PhienGCS></a:PhienGCS><a:Session></a:Session><a:SoCongTo>03320619</a:SoCongTo><a:SoGhiChiSo>E2909-025</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
@@ -570,9 +573,179 @@ public class EvnspcProvider extends CoreProvider {
 			log.info(e.getMessage(), e);
 		}
 	}
-
+	
 	@Override
 	public void parse() throws DOMException, Exception {
+		log.info("parse: " + response);
+		
+		
+		Long totalAmount = 0L;
+		
+		JSONObject jsonObject = XML.toJSONObject(response);
+		
+		JSONObject jsonEnvelope = jsonObject.getJSONObject("s:Envelope").getJSONObject("s:Body")
+				.getJSONObject("GetCustomerFeeInfoResponse").getJSONObject("GetCustomerFeeInfoResult");
+		
+		// thông tin trả về từ ws của EVN SPC là trắng, không có thông tin nào của khách hàng
+		if(Utils.isEmpty(jsonEnvelope.toString())) {
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
+		}
+		
+		try {
+			String address =  jsonEnvelope.getString("a:Address");
+			invoice.setPayerAddress(address);
+			order.setPayerAddress(address);
+//			lstVO.add(new VO("Địa chỉ", address, "DiaChiKH"));
+			
+			String name = jsonEnvelope.getString("a:Name");
+			invoice.setPayerName(name);
+			order.setPayerName(name);
+//			lstVO.add(new VO("Tên KH", name, "TenKH"));
+		} catch (Exception e) {
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy thông tin mã khách hàng");
+		}
+		
+		
+		
+//		String danhSo = jsonEnvelope.getString("a:DanhSo");
+//		lstVO.add(new VO("Danh số", danhSo, "DanhSo"));
+		
+//		String soCongTo = jsonEnvelope.getString("a:SoCongTo");
+//		lstVO.add(new VO("Số công tơ", soCongTo, "SoCongTo"));
+		
+//		String soGhiChiSo = jsonEnvelope.getString("a:SoGhiChiSo");
+//		lstVO.add(new VO("Số ghi chỉ cố", soGhiChiSo, "SoGhiChiSo"));
+		
+		try {
+			JSONObject lstBills = jsonEnvelope.getJSONObject("a:Bills");
+			
+			if(lstBills.get("a:BillInfo") instanceof JSONArray) {
+				JSONArray lstBillInfos = lstBills.getJSONArray("a:BillInfo");
+				for(int i = 0 ; i < lstBillInfos.length(); i++) {
+					List<VO> lstVO = new ArrayList<VO>();
+					
+					JSONObject billInfo = lstBillInfos.getJSONObject(i);
+					totalAmount += billInfo.getLong("a:Amount");
+					
+					lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getLong("a:Amount")), "CURRENCY"));
+					
+					String billID = String.valueOf(billInfo.getLong("a:HoaDonID"));
+					lstVO.add(new VO("ID HĐ", billID, "BILLID"));
+					
+					String billCode = billInfo.getString("a:BillCode");
+					lstVO.add(new VO("Mã HĐ", billCode, "BILLCODE"));
+					
+					String thang = String.valueOf(billInfo.getInt("a:Month"));
+					String nam = String.valueOf(billInfo.getInt("a:Year"));
+					lstVO.add(new VO("Tháng", thang, "Thang"));
+					lstVO.add(new VO("Năm", nam, "Nam"));
+					
+//					lstVO.add(new VO("Date", billCode.substring(2, 4) + "/" + billCode.substring(0, 2), "DATE"));
+					
+					String dot = billCode.substring(4, 5);
+					lstVO.add(new VO("Đợt", dot, "DOT"));
+					
+					lstVO.add(new VO("Kỳ", billCode.substring(2, 4) + "/" + nam, "KYTT"));
+					
+					String maLoaiHoaDon = billCode.substring(5, 6);
+					lstVO.add(new VO("Loại phát sinh", maLoaiHoaDon, "LoaiPS"));
+					
+					String maLoaiDichVu = billCode.substring(6, 8);
+					lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
+					
+					invoiceDetail.add(lstVO);
+				}
+				
+			} else if(lstBills.get("a:BillInfo") instanceof JSONObject) {
+				List<VO> lstVO = new ArrayList<VO>();
+				
+				JSONObject billInfo = lstBills.getJSONObject("a:BillInfo");
+				totalAmount += billInfo.getLong("a:Amount");
+				
+				lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getLong("a:Amount")), "CURRENCY"));
+				
+				String billID = String.valueOf(billInfo.getLong("a:HoaDonID"));
+				lstVO.add(new VO("ID HĐ", billID, "BILLID"));
+				
+				String billCode = billInfo.getString("a:BillCode");
+				lstVO.add(new VO("Mã HĐ", billCode, "BILLCODE"));
+				
+				String thang = String.valueOf(billInfo.getInt("a:Month"));
+				String nam = String.valueOf(billInfo.getInt("a:Year"));
+				lstVO.add(new VO("Tháng", thang, "Thang"));
+				lstVO.add(new VO("Năm", nam, "Nam"));
+				
+//				lstVO.add(new VO("Date", billCode.substring(2, 4) + "/" + billCode.substring(0, 2), "DATE"));
+				
+				String dot = billCode.substring(4, 5);
+				lstVO.add(new VO("Đợt", dot, "DOT"));
+				
+				lstVO.add(new VO("Kỳ", billCode.substring(2, 4) + "/" + nam, "KYTT"));
+				
+				String maLoaiHoaDon = billCode.substring(5, 6);
+				lstVO.add(new VO("Loại phát sinh", maLoaiHoaDon, "LoaiPS"));
+				
+				String maLoaiDichVu = billCode.substring(6, 8);
+				lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
+				
+				invoiceDetail.add(lstVO);
+			}
+			
+			if(invoiceDetail.size() > 1) {
+				// tìm tháng và năm xa nhất trong danh sách hóa đơn
+				String firstThang = "";
+				String firstNam = "";
+				for(VO vo: invoiceDetail.get(0)) {
+					if(vo.getType().equals("Thang")) {
+						firstThang = vo.getValue();
+					}
+					if(vo.getType().equals("Nam")) {
+						firstNam = vo.getValue();
+					}
+				}
+				
+				// get các item có Thang trùng với tháng của hóa đơn xa nhất
+				List<List<VO>> invoiceDetail2 = new ArrayList<List<VO>>();
+				for(int i= 0; i < invoiceDetail.size(); i++) {
+					for(VO vo: invoiceDetail.get(i)) {
+						if(vo.getType().equals("Thang") && vo.getValue().equals(firstThang)) {
+							invoiceDetail2.add(invoiceDetail.get(i));
+						}
+					}
+				}
+				
+				// get các item có Nam trùng với năm của hóa đơn xa nhất
+				List<List<VO>> invoiceDetail3 = new ArrayList<List<VO>>();
+				for(int i= 0; i < invoiceDetail2.size(); i++) {
+					for(VO vo: invoiceDetail2.get(i)) {
+						if(vo.getType().equals("Thang") && vo.getValue().equals(firstThang)) {
+							invoiceDetail3.add(invoiceDetail2.get(i));
+						}
+					}
+				}
+				
+				invoiceDetail = invoiceDetail3;
+				Long lastTotalAmount = 0L;
+				for(List<VO> listVO: invoiceDetail3) {
+					for(VO vo: listVO) {
+						if(vo.getType().equals("CURRENCY")) {
+							lastTotalAmount += Long.parseLong(vo.getValue());
+						}
+					}
+				}
+				totalAmount = lastTotalAmount;
+			}
+			
+			invoice.setAmount(totalAmount);
+			
+		} catch (Exception e) {
+			log.info(e.getMessage(), e);
+			throw new RestException(MerchantCode.INVOICE_PAID, order);
+		}
+	}
+
+//	@Override
+	public void parse2() throws DOMException, Exception {
 		log.info("parse: " + response);
 		
 		
