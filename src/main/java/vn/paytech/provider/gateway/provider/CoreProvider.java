@@ -83,7 +83,7 @@ public abstract class CoreProvider {
 	public abstract void inquiry() throws NoSuchAlgorithmException, IOException, Exception;
 	
 	public void validate() {
-		invoiceDetail.clear();
+//		invoiceDetail.clear();
 	}
 	
 	public void doAuthorize() throws Exception {

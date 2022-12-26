@@ -742,6 +742,8 @@ public class EvnspcProvider extends CoreProvider {
 			log.info(e.getMessage(), e);
 			throw new RestException(MerchantCode.INVOICE_PAID, order);
 		}
+		
+//		log.info("invoiceDetail: " + mapper.writeValueAsString(invoiceDetail));
 	}
 
 //	@Override

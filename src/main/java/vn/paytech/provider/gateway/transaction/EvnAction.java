@@ -86,6 +86,7 @@ public class EvnAction extends CoreInvoice {
 		switch (status) {
 		case CREATED:
 			serviceProvider.doAuthorize();
+			invoiceDetail = serviceProvider.getInvoiceDetail();
 			invoice = serviceProvider.getInvoice();
 			invoice.setStatus(TransactionStatus.AUTHORIZED.name());
 			save(invoice);
@@ -109,6 +110,7 @@ public class EvnAction extends CoreInvoice {
 		serviceProvider.setProvider(provider);
 		serviceProvider.setServiceCode("EVN");
 		serviceProvider.setDirectApprove(directApprove);
+		serviceProvider.setInvoiceDetail(invoiceDetail);
 		log.info("customerId " + bean.getOrder().getCustomerId() + " start approve invoice: " + invoice);
 		serviceProvider.doApprove();
 		log.info("customerId " + bean.getOrder().getCustomerId() + " end approve invoice: " + invoice);

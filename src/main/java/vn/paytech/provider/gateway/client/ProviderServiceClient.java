@@ -1,5 +1,8 @@
 package vn.paytech.provider.gateway.client;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +33,7 @@ import vn.paytech.provider.gateway.transaction.CoreInvoice;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.InvoiceVO;
 import vn.paytech.provider.gateway.vo.OrderVO;
+import vn.paytech.provider.gateway.vo.VO;
 
 @Service
 @Scope("prototype")
@@ -46,6 +50,7 @@ public class ProviderServiceClient {
 	
 	Invoice invoice;
 	Order order;
+	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
 	public void inquiry(String customerId, String providerCode) throws Exception {
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
@@ -137,6 +142,7 @@ public class ProviderServiceClient {
 		action.createInvoice();
 
 		action.authorize();
+		invoiceDetail = action.getInvoiceDetail();
 		
 		return action.getInvoice();
 	}
@@ -149,6 +155,7 @@ public class ProviderServiceClient {
 		action.setOrder(order);
 		action.setUseBackup(useBackup);
 		action.setRepay(repay);
+		action.setInvoiceDetail(invoiceDetail);
 		action.setDirectApprove(directApprove);
 		
 		action.setInvoice(invoice);
