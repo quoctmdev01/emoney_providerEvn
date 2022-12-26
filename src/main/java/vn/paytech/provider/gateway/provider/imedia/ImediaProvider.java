@@ -1,4 +1,4 @@
-package vn.paytech.provider.gateway.provider;
+package vn.paytech.provider.gateway.provider.imedia;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
@@ -26,6 +26,7 @@ import vn.paytech.provider.gateway.exception.ImediaTopupException;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.transaction.PaymentAction;
 import vn.paytech.provider.gateway.utils.Utils;
 

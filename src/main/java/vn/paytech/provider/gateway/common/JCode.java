@@ -58,6 +58,11 @@ public class JCode {
 		PROVIDER_FAILED_OVER_BALANCE_LIMIT("608"),
 		PROVIDER_THUE_BAO_KHOA_NAP_THE("609"),
 		PROVIDER_CONNECT_TIMEOUT("610"),
+		PROVIDER_TELCO_ERROR("611"), // Lỗi nhà mạng, nạp tiền thất bại
+		PROVIDER_ERROR_CAUSE_POSTPAID("612"), // thuê bao trả sau, nạp tiền thất bại
+		PROVIDER_ERROR_CAUSE_NEW_THUE_BAO("613"), // Thuê bao mới kích hoạt, nạp tiền thất bại
+		PROVIDER_ERROR_CAUSE_LOCKED_THUE_BAO("614"), // Thuê bao bị khóa, nạp tiền thất bại
+		PROVIDER_ERROR_CAUSE_INVALID_THUE_BAO("615"), // Thuê bao không hợp lệ, nạp tiền thất bại
 		;
 
 		public final String code;
@@ -91,6 +96,16 @@ public class JCode {
     	public final String code;
 
     	InvoiceCode(String code) {
+			this.code = code;
+		}
+    }
+	
+	public static enum TraceCode {
+		TRACE_NOT_FOUND("901"),
+        ;
+    	public final String code;
+
+    	TraceCode(String code) {
 			this.code = code;
 		}
     }

@@ -1,4 +1,4 @@
-package vn.paytech.provider.gateway.provider;
+package vn.paytech.provider.gateway.utils;
 
 import com.google.common.base.Strings;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -12,7 +12,7 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Base64;
 
-public class SecurityTools {
+public class EvnbacUtils {
 	private static String salt = "hywebpg5";
 
     private static String mode = "ECB";//"CBC";

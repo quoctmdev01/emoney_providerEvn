@@ -53,6 +53,7 @@ public class Provider implements Serializable {
 	private String status;
 	private boolean isTopup;
 	private boolean isTopupData;
+	private boolean isPartialPayment;
 	
 
 	@OneToMany(fetch = FetchType.EAGER, mappedBy = "provider", cascade = CascadeType.PERSIST)

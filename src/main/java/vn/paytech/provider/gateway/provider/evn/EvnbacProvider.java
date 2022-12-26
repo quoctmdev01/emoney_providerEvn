@@ -1,4 +1,4 @@
-package vn.paytech.provider.gateway.provider;
+package vn.paytech.provider.gateway.provider.evn;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -43,7 +43,9 @@ import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.exception.NotFoundException;
 import vn.paytech.provider.gateway.exception.NotFoundInvoiceException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
+import vn.paytech.provider.gateway.utils.EvnbacUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.OrderVO;
 import vn.paytech.provider.gateway.vo.VO;
@@ -65,7 +67,7 @@ public class EvnbacProvider extends CoreProvider {
 
 	OkHttpClient client;
 	MediaType mediaType;
-	SecurityTools securityTools;
+	EvnbacUtils securityTools;
 	String response;
 	private static String transType = "211201";
 	private static final String desMacType = "DESede";
@@ -122,6 +124,12 @@ public class EvnbacProvider extends CoreProvider {
 	public void approve() throws Exception {
 		if (!enable) {
 			throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
+		}
+		log.info("order.getBillData size: " + order.getBillData().size());
+		log.info("invoiceDetail size: " + invoiceDetail.size());
+		
+		if(invoiceDetail.size() != order.getBillData().size()) {
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
 		}
 		transConfirm();
 		changeStatus(TransactionStatus.APPROVED);
@@ -183,7 +191,7 @@ public class EvnbacProvider extends CoreProvider {
 
 				hasInvoice = true;
 
-				String CustomersID = SecurityTools
+				String CustomersID = EvnbacUtils
 						.DecryptBank(element.getElementsByTagName("F02").item(0).getTextContent(), keyValue);
 				lstVO.add(new VO("Mã KH", CustomersID, "CustomersID"));
 
@@ -192,7 +200,7 @@ public class EvnbacProvider extends CoreProvider {
 
 				lstVO.add(new VO("Số tiền", TotalAmount, "CURRENCY"));
 
-				String AuditNumber = SecurityTools
+				String AuditNumber = EvnbacUtils
 						.DecryptBank(element.getElementsByTagName("F11").item(0).getTextContent(), keyValue);
 				lstVO.add(new VO("Số tham chiếu", AuditNumber, "AuditNumber"));
 
@@ -210,11 +218,11 @@ public class EvnbacProvider extends CoreProvider {
 				String LoaiHD = element.getElementsByTagName("F36").item(0).getTextContent();
 				lstVO.add(new VO("Loại hóa đơn", LoaiHD, "MaLoaiHD"));
 
-				IdHD = SecurityTools.DecryptBank(element.getElementsByTagName("F37").item(0).getTextContent(),
+				IdHD = EvnbacUtils.DecryptBank(element.getElementsByTagName("F37").item(0).getTextContent(),
 						keyValue);
 				lstVO.add(new VO("Mã HĐ", IdHD, "BILLID"));
 
-				maDL = SecurityTools.DecryptBank(element.getElementsByTagName("F47").item(0).getTextContent(),
+				maDL = EvnbacUtils.DecryptBank(element.getElementsByTagName("F47").item(0).getTextContent(),
 						keyValue);
 				lstVO.add(new VO("Mã ĐL", maDL, "MaDL"));
 
@@ -274,7 +282,7 @@ public class EvnbacProvider extends CoreProvider {
 	public void cancel() throws Exception {
 		String invoiceData = invoice.getData();
 		String auditNumberStr = invoice.getId() + "_CANCEL";
-		String auditNumberCancelTransconfirm = SecurityTools.EncryptBank(auditNumberStr, keyValue);
+		String auditNumberCancelTransconfirm = EvnbacUtils.EncryptBank(auditNumberStr, keyValue);
 
 		log.info("Cancel invoice evnbac: " + invoice.getId() + " - auditNumber encrypt: "
 				+ auditNumberCancelTransconfirm);
@@ -300,17 +308,17 @@ public class EvnbacProvider extends CoreProvider {
 			}
 		}
 
-		String mac = SecurityTools.DESMAC(invoice.getCustomerId() + invoice.getAmount() + invoice.getRefId()
+		String mac = EvnbacUtils.DESMAC(invoice.getCustomerId() + invoice.getAmount() + invoice.getRefId()
 				+ auditNumberStr + messageDate + transType + bankid + invoice.getBillId() + maDL, keyValue, desMacType);
 
 		String payload = CANCEL_TRANSCONFIRM_PAYLOAD
-				.replace("CUSTOMER_ID", SecurityTools.EncryptBank(invoice.getCustomerId(), keyValue))
+				.replace("CUSTOMER_ID", EvnbacUtils.EncryptBank(invoice.getCustomerId(), keyValue))
 				.replace("PAYMENT_AMOUNT", String.valueOf(invoice.getAmount()))
-				.replace("MA_GIAODICH", SecurityTools.EncryptBank(invoice.getRefId(), keyValue))
+				.replace("MA_GIAODICH", EvnbacUtils.EncryptBank(invoice.getRefId(), keyValue))
 				.replace("AUDIT_NUMBER", auditNumberCancelTransconfirm).replace("MESSAGE_DATE", messageDate)
 				.replace("TRANS_TYPE", transType).replace("BANK_ID", bankid)
-				.replace("ID_HD", SecurityTools.EncryptBank(invoice.getBillId(), keyValue))
-				.replace("MA_DL", SecurityTools.EncryptBank(maDL, keyValue)).replace("MAC", mac);
+				.replace("ID_HD", EvnbacUtils.EncryptBank(invoice.getBillId(), keyValue))
+				.replace("MA_DL", EvnbacUtils.EncryptBank(maDL, keyValue)).replace("MAC", mac);
 
 		log.info("cancelTransConfirm payload: " + payload);
 		response = requestEvnNPC(payload);
@@ -393,20 +401,20 @@ public class EvnbacProvider extends CoreProvider {
 			String pointOfService = !Utils.isEmpty(order.getChannel()) ? order.getChannel() : "VITAPAY";
 			String seriKyHieu = "0|";
 
-			String mac = SecurityTools.DESMAC(
+			String mac = EvnbacUtils.DESMAC(
 					customerId + paymentAmount + auditNumber + messageDate + transDate + transType + bankid
 							+ invoice.getBillId() + pointOfService + maDL + seriKyHieu + loaiDichVu,
 					keyValue, desMacType);
 
-			payload = payload.replace("CUSTOMER_ID", SecurityTools.EncryptBank(customerId, keyValue))
+			payload = payload.replace("CUSTOMER_ID", EvnbacUtils.EncryptBank(customerId, keyValue))
 					.replace("PAYMENT_AMOUNT", paymentAmount)
-					.replace("AUDIT_NUMBER", SecurityTools.EncryptBank(auditNumber, keyValue))
+					.replace("AUDIT_NUMBER", EvnbacUtils.EncryptBank(auditNumber, keyValue))
 					.replace("MESSAGE_DATE", messageDate).replace("TRANS_DATE", transDate)
 					.replace("TRANS_TYPE", transType).replace("BANK_ID", bankid)
-					.replace("ID_HD", SecurityTools.EncryptBank(invoice.getBillId(), keyValue))
+					.replace("ID_HD", EvnbacUtils.EncryptBank(invoice.getBillId(), keyValue))
 					.replace("POINT_OF_SERVICE", pointOfService)
-					.replace("MA_DL", SecurityTools.EncryptBank(maDL, keyValue))
-					.replace("SERI_KYHIEU", SecurityTools.EncryptBank(seriKyHieu, keyValue))
+					.replace("MA_DL", EvnbacUtils.EncryptBank(maDL, keyValue))
+					.replace("SERI_KYHIEU", EvnbacUtils.EncryptBank(seriKyHieu, keyValue))
 					.replace("LOAI_DICHVU", loaiDichVu).replace("MAC", mac);
 
 			log.info("transConfirm payload: " + payload);
@@ -444,7 +452,7 @@ public class EvnbacProvider extends CoreProvider {
 						changeStatus(TransactionStatus.FAILED);
 						throw new NotFoundException(element.getElementsByTagName("F40").item(0).getTextContent());
 					}
-					String auditNumberResponse = SecurityTools
+					String auditNumberResponse = EvnbacUtils
 							.DecryptBank(element.getElementsByTagName("F11").item(0).getTextContent(), keyValue);
 					invoice.setRefId(auditNumberResponse);
 					changeStatus(TransactionStatus.APPROVED);
@@ -470,7 +478,7 @@ public class EvnbacProvider extends CoreProvider {
 			invoice.setRefId(auditNumber);
 
 			String messageDate = DateUtils.toDateDDMMYYYYHHmmss(new Date());
-			String mac = SecurityTools.DESMAC(customerId + auditNumber + messageDate + transType + bankid, keyValue,
+			String mac = EvnbacUtils.DESMAC(customerId + auditNumber + messageDate + transType + bankid, keyValue,
 					desMacType);
 
 			payload = payload
@@ -478,12 +486,12 @@ public class EvnbacProvider extends CoreProvider {
 					.replace("CCCD_CMTND", "")
 					.replace("TEN_KH", "")
 					.replace("DIA_CHI_KH", "")
-					.replace("CUSTOMER_ID", SecurityTools.EncryptBank(customerId, keyValue))
-					.replace("AUDIT_NUMBER", SecurityTools.EncryptBank(auditNumber, keyValue))
+					.replace("CUSTOMER_ID", EvnbacUtils.EncryptBank(customerId, keyValue))
+					.replace("AUDIT_NUMBER", EvnbacUtils.EncryptBank(auditNumber, keyValue))
 					.replace("MESSAGE_DATE", messageDate)
 					.replace("TRANS_TYPE", transType)
 					.replace("BANK_ID", bankid)
-					.replace("MA_DL", SecurityTools.EncryptBank(maDL, keyValue))
+					.replace("MA_DL", EvnbacUtils.EncryptBank(maDL, keyValue))
 					.replace("MAC", mac);
 
 			log.debug("queryCustomerAddress payload: " + payload);
@@ -507,11 +515,11 @@ public class EvnbacProvider extends CoreProvider {
 			invoice.setRefId(auditNumber);
 
 			String messageDate = DateUtils.toDateDDMMYYYYHHmmss(new Date());
-			String mac = SecurityTools.DESMAC(customerId + auditNumber + messageDate + transType + bankid, keyValue,
+			String mac = EvnbacUtils.DESMAC(customerId + auditNumber + messageDate + transType + bankid, keyValue,
 					desMacType);
 
-			payload = payload.replace("CUSTOMER_ID", SecurityTools.EncryptBank(customerId, keyValue))
-					.replace("AUDIT_NUMBER", SecurityTools.EncryptBank(auditNumber, keyValue))
+			payload = payload.replace("CUSTOMER_ID", EvnbacUtils.EncryptBank(customerId, keyValue))
+					.replace("AUDIT_NUMBER", EvnbacUtils.EncryptBank(auditNumber, keyValue))
 					.replace("MESSAGE_DATE", messageDate).replace("TRANS_TYPE", transType).replace("BANK_ID", bankid)
 					.replace("MAC", mac);
 
@@ -548,13 +556,13 @@ public class EvnbacProvider extends CoreProvider {
 			String auditNumber = order.getKey();
 			invoice.setRefId(auditNumber);
 
-			String mac = SecurityTools.DESMAC(customerId + auditNumber + bankid + idHoaDon, keyValue,
+			String mac = EvnbacUtils.DESMAC(customerId + auditNumber + bankid + idHoaDon, keyValue,
 					desMacType);
 
-			payload = payload.replace("CUSTOMER_ID", SecurityTools.EncryptBank(customerId, keyValue))
-					.replace("AUDIT_NUMBER", SecurityTools.EncryptBank(auditNumber, keyValue))
+			payload = payload.replace("CUSTOMER_ID", EvnbacUtils.EncryptBank(customerId, keyValue))
+					.replace("AUDIT_NUMBER", EvnbacUtils.EncryptBank(auditNumber, keyValue))
 					.replace("BANK_ID", bankid)
-					.replace("ID_HD", SecurityTools.EncryptBank(idHoaDon, keyValue))
+					.replace("ID_HD", EvnbacUtils.EncryptBank(idHoaDon, keyValue))
 					.replace("MAC", mac);
 
 			log.debug("bankRequestHoaDonStatus payload: " + payload);
@@ -577,15 +585,15 @@ public class EvnbacProvider extends CoreProvider {
 			String auditNumber = order.getKey();
 			invoice.setRefId(auditNumber);
 
-			String mac = SecurityTools.DESMAC(customerId + auditNumber + transType + bankid + idHoaDon, keyValue,
+			String mac = EvnbacUtils.DESMAC(customerId + auditNumber + transType + bankid + idHoaDon, keyValue,
 					desMacType);
 
-			payload = payload.replace("CUSTOMER_ID", SecurityTools.EncryptBank(customerId, keyValue))
-					.replace("AUDIT_NUMBER", SecurityTools.EncryptBank(auditNumber, keyValue))
+			payload = payload.replace("CUSTOMER_ID", EvnbacUtils.EncryptBank(customerId, keyValue))
+					.replace("AUDIT_NUMBER", EvnbacUtils.EncryptBank(auditNumber, keyValue))
 					.replace("TRANS_TYPE", transType)
 					.replace("BANK_ID", bankid)
-					.replace("ID_HD", SecurityTools.EncryptBank(idHoaDon, keyValue))
-					.replace("MA_DL", SecurityTools.EncryptBank(maDL, keyValue))
+					.replace("ID_HD", EvnbacUtils.EncryptBank(idHoaDon, keyValue))
+					.replace("MA_DL", EvnbacUtils.EncryptBank(maDL, keyValue))
 					.replace("LOAI_DV", loaiDichVu)
 					.replace("MAC", mac);
 

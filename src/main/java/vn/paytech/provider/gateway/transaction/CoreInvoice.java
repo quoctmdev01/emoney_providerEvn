@@ -67,6 +67,7 @@ public abstract class CoreInvoice {
 	
 	protected boolean repay = false;
 	protected boolean useBackup = false;
+	protected boolean directApprove = false;
 	
 	@Autowired
 	protected ApplicationContext context;
