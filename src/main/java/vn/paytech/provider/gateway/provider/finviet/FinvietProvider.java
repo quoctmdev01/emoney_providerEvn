@@ -119,7 +119,38 @@ public class FinvietProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
-		// TODO Auto-generated method stub
+		switch (order.getProviderCode()) {
+		case "TOPUP":
+			CoreProvider serviceProviderTopup = (CoreProvider) context.getBean(Utils.getBeanProvider("FinvietTopup"));
+			serviceProviderTopup.setOrder(order);
+			serviceProviderTopup.setInvoice(invoice);
+			serviceProviderTopup.setProvider(provider);
+			serviceProviderTopup.inquiry();
+			invoice = serviceProviderTopup.getInvoice();
+			break;
+		case "EVN":
+			switch (order.getServiceCode()) {
+			case "evnhanoi":
+			case "evnhcm":
+			case "evnspc":
+			case "evnbac":
+			case "evncpc":
+				CoreProvider serviceProviderEvn = (CoreProvider) context.getBean(Utils.getBeanProvider("FinvietEvn"));
+				serviceProviderEvn.setOrder(order);
+				serviceProviderEvn.setInvoice(invoice);
+				serviceProviderEvn.setProvider(provider);
+				serviceProviderEvn.setServiceCode(order.getServiceCode());
+				serviceProviderEvn.inquiry();
+				invoice = serviceProviderEvn.getInvoice();
+				invoice.setStatus(TransactionStatus.AUTHORIZED.name());
+				break;
+			default:
+				throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
+			}
+			break;
+		default:
+			throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
+		}
 		
 	}
 
