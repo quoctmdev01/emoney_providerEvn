@@ -116,7 +116,7 @@ public class FinvietevnProvider extends CoreProvider {
 		params.setUsername(username);
 		params.setEncryptPassword(secretKey, password);
 
-		String reqid = Utils.generateTID();
+		String reqid = order.getRefId();
 		params.setReqid(reqid);
 
 		String reqtime = DateUtils.toNow();
@@ -193,7 +193,7 @@ public class FinvietevnProvider extends CoreProvider {
 		params.setUsername(username);
 		params.setEncryptPassword(secretKey, password);
 
-		String reqid = Utils.generateTID();
+		String reqid = order.getRefId();
 		params.setReqid(reqid);
 
 		String reqtime = DateUtils.toNow();
