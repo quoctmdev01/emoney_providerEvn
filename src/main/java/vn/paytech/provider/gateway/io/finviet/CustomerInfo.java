@@ -8,5 +8,5 @@ import lombok.Setter;
 public class CustomerInfo {
 	String code;
 	String name;
-	String asddress;
+	String address;
 }
