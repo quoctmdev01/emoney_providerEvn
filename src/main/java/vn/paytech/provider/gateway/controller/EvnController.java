@@ -249,7 +249,22 @@ public class EvnController extends BaseController {
 			try {
 				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - AuthorizePayment.");
 				taction.authorize();
-				
+			} catch (ProviderPendingResultException e) {
+				order.setStatus(OrderStatus.PENDING.name());
+				orderService.save(order);
+				throw e;
+			} catch (RestException e) {
+				order.setStatus(OrderStatus.FAILED.name());
+				orderService.save(order);
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+			} catch (Exception e) {
+				log.info(e.getMessage(), e);
+				order.setStatus(OrderStatus.FAILED.name());
+				orderService.save(order);
+				throw e;
+			}
+			
+			try {
 				log.info("STEP 3b." + 0 +": Request payBill: " + request + " - ApprovePayment.");
 				taction.approve();
 			} catch (ProviderPendingResultException e) {
@@ -257,6 +272,7 @@ public class EvnController extends BaseController {
 				orderService.save(order);
 				throw e;
 			} catch (RestException e) {
+				
 				order.setStatus(OrderStatus.FAILED.name());
 				orderService.save(order);
 				throw e;

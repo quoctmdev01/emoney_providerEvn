@@ -40,6 +40,7 @@ import okhttp3.logging.HttpLoggingInterceptor;
 import okhttp3.logging.HttpLoggingInterceptor.Level;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.controller.EvnController;
@@ -346,7 +347,7 @@ public class FinvietevnProvider extends CoreProvider {
 		CheckTransRequest params = new CheckTransRequest();
 		params.setUsername(username);
 		if(invoice.getRequestIdApprove() == null) {
-			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		params.setReqid(invoice.getRequestIdApprove());
 		params.setChecksumByHashKey(hashKey);
