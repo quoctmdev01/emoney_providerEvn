@@ -256,7 +256,10 @@ public class EvnController extends BaseController {
 			} catch (RestException e) {
 				order.setStatus(OrderStatus.FAILED.name());
 				orderService.save(order);
-				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+				if(e.getMessage().equals(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code)) {
+					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+				}
+				throw e;
 			} catch (Exception e) {
 				log.info(e.getMessage(), e);
 				order.setStatus(OrderStatus.FAILED.name());
