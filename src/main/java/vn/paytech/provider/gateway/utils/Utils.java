@@ -102,7 +102,7 @@ public class Utils {
 
 	public static String generateTID() {
 		Long random = Long.valueOf(Utils.uniqueNumeric(5));
-		return DateUtils.toDateString(JConstants.TID).substring(1) + random;
+		return DateUtils.toDateString(JConstants.yyyyMMddHHmmss).substring(1) + random;
 	}
 
 	public static boolean isEmpty(CharSequence cs) {
