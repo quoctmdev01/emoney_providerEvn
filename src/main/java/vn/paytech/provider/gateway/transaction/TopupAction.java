@@ -225,5 +225,6 @@ public class TopupAction extends CoreInvoice {
 		serviceProvider.setInvoice(invoice);
 		serviceProvider.setServiceCode("TOPUP");
 		serviceProvider.inquiry();
+		this.setInvoice(serviceProvider.getInvoice());
 	}
 }

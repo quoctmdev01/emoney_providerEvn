@@ -1,6 +1,8 @@
 package vn.paytech.provider.gateway.transaction;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import javax.annotation.PostConstruct;
@@ -32,6 +34,7 @@ import vn.paytech.provider.gateway.service.ProviderService;
 import vn.paytech.provider.gateway.service.RoutingService;
 import vn.paytech.provider.gateway.service.RoutingServiceProviderService;
 import vn.paytech.provider.gateway.utils.Utils;
+import vn.paytech.provider.gateway.vo.VO;
 
 
 @Getter
@@ -68,6 +71,8 @@ public abstract class CoreInvoice {
 	protected boolean repay = false;
 	protected boolean useBackup = false;
 	protected boolean directApprove = false;
+	
+	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
 	@Autowired
 	protected ApplicationContext context;
