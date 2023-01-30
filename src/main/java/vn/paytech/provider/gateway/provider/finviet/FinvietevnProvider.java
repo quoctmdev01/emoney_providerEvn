@@ -289,6 +289,8 @@ public class FinvietevnProvider extends CoreProvider {
 			// reqid tồn tại
 		case "10":
 			// không tìm thấy giao dịch
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" +code + ") " + message);
 		case "11":
 			// hệ thống bị nghẽn
 		default:
