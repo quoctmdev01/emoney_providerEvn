@@ -718,6 +718,9 @@ public class EvnController extends BaseController {
 			orderService.save(order);
 		}
 		
-		return response(lastInvoice);
+		List<Invoice> lstInvoiceByOrder = new ArrayList<Invoice>();
+		lstInvoiceByOrder.add(lastInvoice);
+		EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+		return response(response);
 	}
 }
