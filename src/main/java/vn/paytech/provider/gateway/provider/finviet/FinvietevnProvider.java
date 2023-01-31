@@ -88,6 +88,8 @@ public class FinvietevnProvider extends CoreProvider {
 	OkHttpClient client;
 	MediaType mediaType;
 	private static final Level LEVEL = Level.NONE;
+	
+	String context;
 
 	@PostConstruct
 	public void init() {
@@ -289,8 +291,16 @@ public class FinvietevnProvider extends CoreProvider {
 			// reqid tồn tại
 		case "10":
 			// không tìm thấy giao dịch
-			if(statusChange) changeStatus(TransactionStatus.FAILED);
-			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" +code + ") " + message);
+//			if(statusChange) changeStatus(TransactionStatus.FAILED);
+//			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" +code + ") " + message);
+			switch (context) {
+			case "inquiry":
+				if(statusChange) changeStatus(TransactionStatus.FAILED);
+				throw new RestException(OrderCode.ORDER_NOT_FOUND.code, "(" +code + ") " + message);
+
+			default:
+				break;
+			}
 		case "11":
 			// hệ thống bị nghẽn
 		default:
@@ -346,6 +356,7 @@ public class FinvietevnProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
+		context = "inquiry";
 		CheckTransRequest params = new CheckTransRequest();
 		params.setUsername(username);
 		if(invoice.getRequestIdApprove() == null) {
