@@ -20,6 +20,7 @@ public class OrderRequest {
 	String billId;
 	String channel;
 	Long amount;
+	String kytt;
 	
 //	@NotBlank(message="traceId cannot be Blank")
 //	String traceId;
