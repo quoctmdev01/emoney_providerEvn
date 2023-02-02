@@ -53,6 +53,7 @@ public class ProviderServiceClient {
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
 	public void inquiry(String customerId, String providerCode) throws Exception {
+		log.info("Invoice: " + mapper.writeValueAsString(invoice));
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
 		action.setInvoice(invoice);
 		action.setOrder(order);

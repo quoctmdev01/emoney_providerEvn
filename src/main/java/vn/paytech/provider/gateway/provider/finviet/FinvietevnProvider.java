@@ -356,6 +356,7 @@ public class FinvietevnProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
+		log.info("Inquiry Invoice: " + mapper.writeValueAsString(invoice));
 		context = "inquiry";
 		CheckTransRequest params = new CheckTransRequest();
 		params.setUsername(username);

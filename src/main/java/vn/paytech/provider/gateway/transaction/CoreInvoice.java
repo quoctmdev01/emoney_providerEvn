@@ -15,6 +15,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import lombok.Getter;
 import lombok.Setter;
 import vn.paytech.provider.gateway.entity.Provider;
@@ -50,6 +52,9 @@ public abstract class CoreInvoice {
 	
 	@Autowired
 	Environment env;
+	
+	@Autowired
+	ObjectMapper mapper;
 	
 	@Autowired
 	protected InvoiceService invoiceService;
