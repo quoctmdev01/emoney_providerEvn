@@ -63,6 +63,7 @@ public class JCode {
 		PROVIDER_ERROR_CAUSE_NEW_THUE_BAO("613"), // Thuê bao mới kích hoạt, nạp tiền thất bại
 		PROVIDER_ERROR_CAUSE_LOCKED_THUE_BAO("614"), // Thuê bao bị khóa, nạp tiền thất bại
 		PROVIDER_ERROR_CAUSE_INVALID_THUE_BAO("615"), // Thuê bao không hợp lệ, nạp tiền thất bại
+		PROVIDER_PAYMENT_FAILED_PARTIAL("616"), // Thanh toán 1 phần hóa đơn bị lỗi với nhà cung cấp
 		;
 
 		public final String code;
