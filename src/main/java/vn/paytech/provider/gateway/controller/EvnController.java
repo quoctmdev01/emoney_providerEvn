@@ -686,10 +686,12 @@ public class EvnController extends BaseController {
 			@PathVariable String id) throws Exception {
 		log.info("Request inquiry: " + id);
 		if(Utils.isEmpty(id)) {
+			log.info("order not found!");
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
 		if(!_order.isPresent()) {
+			log.info("order bot found!");
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 
@@ -698,6 +700,7 @@ public class EvnController extends BaseController {
 		List<Invoice> _invoice = invoiceService.findByOrderId(order.getId());
 		
 		if(_invoice.size() == 0) {
+			log.info("invoice not found!");
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		
