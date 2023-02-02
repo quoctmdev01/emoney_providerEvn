@@ -697,7 +697,7 @@ public class EvnController extends BaseController {
 
 		Order order = _order.get();
 		
-		List<Invoice> _invoice = invoiceService.findByOrderId(order.getId());
+		List<Invoice> _invoice = invoiceService.findByOrderIdAndRequestIdNotNull(order.getId());
 		
 		if(_invoice.size() == 0) {
 			log.info("invoice not found!");

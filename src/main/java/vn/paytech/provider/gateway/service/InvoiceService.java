@@ -44,8 +44,8 @@ public class InvoiceService {
 		return invoice;
 	}
 
-	public List<Invoice> findByOrderId(String orderId) {
-		return invoiceRepository.findByOrderId(orderId);
+	public List<Invoice> findByOrderIdAndRequestIdNotNull(String orderId) {
+		return invoiceRepository.findByOrderIdAndRequestIdNotNull(orderId);
 	}
 
 }
