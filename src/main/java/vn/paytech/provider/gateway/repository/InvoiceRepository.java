@@ -15,4 +15,5 @@ public interface InvoiceRepository extends PagingAndSortingRepository<Invoice, S
 	@Query(value="select * from provider_gw_schema.invoice where order_id=? and request_id_approve is not null and request_id_approve != ''", nativeQuery=true)
 	List<Invoice> findByOrderIdAndRequestIdNotNull(String orderId);
 
+	List<Invoice> findByOrderId(String orderId);
 }

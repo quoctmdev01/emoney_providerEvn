@@ -43,6 +43,10 @@ public class InvoiceService {
 		log.debug("create invoice " + invoice.getId());
 		return invoice;
 	}
+	
+	public List<Invoice> findByOrderId(String orderId) {
+		return invoiceRepository.findByOrderId(orderId);
+	}
 
 	public List<Invoice> findByOrderIdAndRequestIdNotNull(String orderId) {
 		return invoiceRepository.findByOrderIdAndRequestIdNotNull(orderId);
