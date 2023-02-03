@@ -188,9 +188,9 @@ public class EvnspcProvider extends CoreProvider {
 			log.info("order.getBillData size: " + order.getBillData().size());
 			log.info("invoiceDetail size: " + invoiceDetail.size());
 			
-			if(invoiceDetail.size() != order.getBillData().size()) {
-				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Số lượng hóa đơn không khớp với lần tra cứu trước");
-			}
+//			if(invoiceDetail.size() != order.getBillData().size()) {
+//				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Số lượng hóa đơn không khớp với lần tra cứu trước");
+//			}
 			
 			for (int i = 0; i < invoiceDetailNode.size(); i++) {
 				for (int j = 0; j < invoiceDetailNode.get(i).size(); j++) {
