@@ -268,6 +268,7 @@ public class EvnController extends BaseController {
 			} 
 		} else {
 			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
+			boolean flagSuccessPartial = false;
 			for (int i = 0; i < lstBillIds.size(); i++) {
 				Map<String, Object> bill = lstBillIds.get(i);
 				String billId = bill.get(FormatType.BILLID.name()).toString();
@@ -286,18 +287,32 @@ public class EvnController extends BaseController {
 					
 					log.info("STEP 3b." + i +": Request payBill: " + request + " - ApprovePayment.");
 					taction.approve();
+					
+					flagSuccessPartial = true;
 				} catch (ProviderPendingResultException e) {
 					order.setStatus(OrderStatus.PENDING.name());
 					orderService.save(order);
 					throw e;
 				} catch (RestException e) {
 					order.setStatus(OrderStatus.FAILED.name());
+					if(flagSuccessPartial) {
+						order.setStatus(OrderStatus.PENDING.name());
+					}
 					orderService.save(order);
+					if(flagSuccessPartial) {
+						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
+					}
 					throw e;
 				} catch (Exception e) {
 					log.info(e.getMessage(), e);
 					order.setStatus(OrderStatus.FAILED.name());
+					if(flagSuccessPartial) {
+						order.setStatus(OrderStatus.PENDING.name());
+					}
 					orderService.save(order);
+					if(flagSuccessPartial) {
+						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
+					}
 					throw e;
 				} 
 			}
@@ -378,6 +393,7 @@ public class EvnController extends BaseController {
 			} 
 		} else {
 			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
+			boolean flagSuccessPartial = false;
 			for (int i = 0; i < lstBillIds.size(); i++) {
 				Map<String, Object> bill = lstBillIds.get(i);
 				String billId = bill.get(FormatType.BILLID.name()).toString();
@@ -396,18 +412,32 @@ public class EvnController extends BaseController {
 					
 					log.info("STEP 3b." + i +": Request payBill: " + request + " - ApprovePayment.");
 					taction.approve();
+
+					flagSuccessPartial = true;
 				} catch (ProviderPendingResultException e) {
 					order.setStatus(OrderStatus.PENDING.name());
 					orderService.save(order);
 					throw e;
 				} catch (RestException e) {
 					order.setStatus(OrderStatus.FAILED.name());
+					if(flagSuccessPartial) {
+						order.setStatus(OrderStatus.PENDING.name());
+					}
 					orderService.save(order);
+					if(flagSuccessPartial) {
+						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
+					}
 					throw e;
 				} catch (Exception e) {
 					log.info(e.getMessage(), e);
 					order.setStatus(OrderStatus.FAILED.name());
+					if(flagSuccessPartial) {
+						order.setStatus(OrderStatus.PENDING.name());
+					}
 					orderService.save(order);
+					if(flagSuccessPartial) {
+						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
+					}
 					throw e;
 				} 
 			}
