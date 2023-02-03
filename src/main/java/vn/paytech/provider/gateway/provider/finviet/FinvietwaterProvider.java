@@ -28,6 +28,7 @@ import okhttp3.logging.HttpLoggingInterceptor;
 import okhttp3.logging.HttpLoggingInterceptor.Level;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
@@ -73,6 +74,8 @@ public class FinvietwaterProvider extends CoreProvider {
 	MediaType mediaType;
 	private static final Level LEVEL = Level.NONE;
 
+	String context;
+	
 	@PostConstruct
 	public void init() {
 		this.rest.setRequestFactory(new HttpComponentsClientHttpRequestWithBodyFactory());
@@ -130,6 +133,30 @@ public class FinvietwaterProvider extends CoreProvider {
 		resultData = rest.exchange(apiEnpoint, HttpMethod.GET, new HttpEntity<>(params), BillInfoResponse.class).getBody();
 		String responseStr = mapper.writeValueAsString(resultData);
 		log.info("response authorize finviet evn: " + responseStr);
+
+		// gia lap du lieu test
+		switch (order.getCustomerId()) {
+		case "19001":
+			// requestId da ton tai
+			resultData.setCode("8");
+			break;
+
+		case "19002":
+			// checksum khong hop le
+			resultData.setCode("1");
+			break;
+		case "19003":
+			// pass khong dung
+			resultData.setCode("2");
+			break;
+		case "19004":
+			// requestId da ton tai
+			resultData.setCode("5");
+			break;
+		default:
+			break;
+		}
+		// gia lap du lieu test
 		
 		invoice.setResponseAuthorize(responseStr);
 		
@@ -191,6 +218,17 @@ public class FinvietwaterProvider extends CoreProvider {
 		
 		invoice.setRefId(result.getTransid());
 		
+		// gia lap du lieu test
+		switch (order.getCustomerId()) {
+		case "333333":
+			// So tien k hop le
+			resultData.setCode("4");
+			break;
+		default:
+			break;
+		}
+		// gia lap du lieu test
+		
 		handleError(result.getCode(), result.getMessage(), true);
 		
 		if(result.getCode().equals("0")) {
@@ -249,6 +287,14 @@ public class FinvietwaterProvider extends CoreProvider {
 			// reqid tồn tại
 		case "10":
 			// không tìm thấy giao dịch
+			switch (context) {
+			case "inquiry":
+				if(statusChange) changeStatus(TransactionStatus.FAILED);
+				throw new RestException(OrderCode.ORDER_NOT_FOUND.code, "(" +code + ") " + message);
+
+			default:
+				break;
+			}
 		case "11":
 			// hệ thống bị nghẽn
 		default:
@@ -304,6 +350,8 @@ public class FinvietwaterProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
+		log.info("Inquiry Invoice: " + mapper.writeValueAsString(invoice));
+		context = "inquiry";
 		CheckTransRequest params = new CheckTransRequest();
 		params.setUsername(username);
 		if(invoice.getRequestIdApprove() == null) {
