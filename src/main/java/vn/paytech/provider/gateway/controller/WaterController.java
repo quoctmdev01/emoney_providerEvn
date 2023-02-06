@@ -194,7 +194,7 @@ public class WaterController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V2 + URI.WATER + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = URI.V1 + URI.FINVIET + URI.WATER + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity inquiryV2(
 			@RequestHeader(name = "traceId", required = true) String traceId,

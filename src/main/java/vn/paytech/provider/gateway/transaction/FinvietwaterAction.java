@@ -114,7 +114,7 @@ public class FinvietwaterAction extends CoreInvoice {
 	@Override
 	public void inquiry() throws Exception {
 		CoreProvider serviceProvider = (CoreProvider) context
-				.getBean(Utils.getBeanProvider(order.getServiceProvider()));
+				.getBean(Utils.getBeanProvider(order.getProviderCode()));
 		serviceProvider.setOrder(order.getVO());
 		serviceProvider.setInvoice(invoice);
 		serviceProvider.setServiceCode("WATER");
