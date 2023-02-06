@@ -52,6 +52,7 @@ public class OrderVO implements Serializable {
 	private String moreInfo;
 	private String url;
 	private String client;
+	private String areaCode;
 	
 	public OrderVO() {
 		

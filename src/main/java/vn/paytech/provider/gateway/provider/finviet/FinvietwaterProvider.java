@@ -99,6 +99,7 @@ public class FinvietwaterProvider extends CoreProvider {
 
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException {
+		context = "billinfo";
 		BillInfoRequest params = new BillInfoRequest();
 
 		params.setUsername(username);
@@ -173,6 +174,7 @@ public class FinvietwaterProvider extends CoreProvider {
 	@Override
 	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException,
 			JsonProcessingException, InterruptedException, Exception {
+		context = "billpay";
 		if(directApprove) {
 			changeStatus(TransactionStatus.APPROVED);
 			return;

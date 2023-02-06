@@ -7,6 +7,7 @@ public class JConstants {
 	public static final String FINVIET_EVN = "FinvietEvn";
 	public static final String EVN_HN = "EVNHaNoi";
 	public static final String FINVIET_WATER = "FinvietWater";
+	public static final String FINVIET_INTERNET = "FinvietInternet";
 	
 	public static final String TOPUP = "TOPUP";
 	public static final String TOPUP_DATA = "TOPUPDATA";
