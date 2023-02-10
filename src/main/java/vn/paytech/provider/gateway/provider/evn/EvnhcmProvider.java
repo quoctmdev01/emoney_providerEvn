@@ -149,6 +149,8 @@ public class EvnhcmProvider extends CoreProvider {
 				invoice.getId(), bankid, token);
 		if (result != 0)
 			throw new RestException("603", "Lỗi nhà cung cấp trả kết quả hủy giao dịch thất bại");
+		
+		changeStatus(TransactionStatus.REFUNDED);
 	}
 
 	private void loadData() throws RemoteException, JsonProcessingException {
