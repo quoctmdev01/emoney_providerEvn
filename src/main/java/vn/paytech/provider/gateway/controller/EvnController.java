@@ -463,13 +463,19 @@ public class EvnController extends BaseController {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
+		
 		if(!_order.isPresent()) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
-		
+				
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
 		
 		EvnPayResponse response = new EvnPayResponse(_order.get().getVO(), lstInvoiceByOrder);
+		
+		if(response.getOrder().getStatus().equals("FAILED")) {
+			
+		}
+		
 		return response(response);
 	}
 	
