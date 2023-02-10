@@ -99,6 +99,7 @@ public class FinvietwaterProvider extends CoreProvider {
 
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException {
+		context = "billinfo";
 		BillInfoRequest params = new BillInfoRequest();
 
 		params.setUsername(username);
@@ -113,7 +114,7 @@ public class FinvietwaterProvider extends CoreProvider {
 		String serviceCode = "water";
 		params.setServiceCode(serviceCode);
 
-		params.setProviderCode(order.getServiceProvider());
+		params.setProviderCode(order.getServiceProvider().toLowerCase());
 
 		params.setCustomerCode(order.getCustomerId());
 
@@ -173,6 +174,7 @@ public class FinvietwaterProvider extends CoreProvider {
 	@Override
 	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException,
 			JsonProcessingException, InterruptedException, Exception {
+		context = "billpay";
 		if(directApprove) {
 			changeStatus(TransactionStatus.APPROVED);
 			return;
@@ -191,7 +193,7 @@ public class FinvietwaterProvider extends CoreProvider {
 		params.setServiceCode(serviceCode);
 
 		//String providerCode = mappingProviderCode(order.getCustomerId());
-		params.setProviderCode(order.getServiceProvider());
+		params.setProviderCode(order.getServiceProvider().toLowerCase());
 
 		params.setCustomerCode(order.getCustomerId());
 		
@@ -208,7 +210,7 @@ public class FinvietwaterProvider extends CoreProvider {
 		
 		invoice.setRequestIdApprove(reqid);
 		invoice.setRequestApprove(requestStr);
-
+		
 		BillPayResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), BillPayResponse.class).getBody();
 		
 		String responseStr = mapper.writeValueAsString(result);
@@ -217,17 +219,6 @@ public class FinvietwaterProvider extends CoreProvider {
 		invoice.setResponseApprove(responseStr);
 		
 		invoice.setRefId(result.getTransid());
-		
-		// gia lap du lieu test
-		switch (order.getCustomerId()) {
-		case "333333":
-			// So tien k hop le
-			resultData.setCode("4");
-			break;
-		default:
-			break;
-		}
-		// gia lap du lieu test
 		
 		handleError(result.getCode(), result.getMessage(), true);
 		
