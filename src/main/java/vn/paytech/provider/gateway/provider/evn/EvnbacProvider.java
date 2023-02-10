@@ -357,7 +357,7 @@ public class EvnbacProvider extends CoreProvider {
 					case "017":
 						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Nhà cung cấp phản hồi giao dịch không hợp lệ (017)");
 					case "025":
-						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Đã thực hiện hủy giao dịch trước đó (017)");
+						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Đã thực hiện hủy giao dịch trước đó (025)");
 					case "033":
 						throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
 					default:
