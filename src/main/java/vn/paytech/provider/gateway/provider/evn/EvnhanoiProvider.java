@@ -640,6 +640,8 @@ public class EvnhanoiProvider extends CoreProvider {
 				throw new RestException("701", "Hết thời gian  hủy chấm");								// case 072
 			case "PD29007317444":
 				throw new RestException("603", "Lỗi");													// case 096
+			case "PD29007317445":
+				throw new RestException("603", "Lỗi");
 			default:
 				throw new RestException("099", "Lỗi không xác định EVN trả về");		
 			}

@@ -325,7 +325,8 @@ public class EvnbacProvider extends CoreProvider {
 		log.info("response cancelTransConfirm: " + response);
 
 		if (Utils.isEmpty(response)) {
-			throw new NotFoundInvoiceException(i18n.msg("merchant_customer_not_found"));
+			throw new RestException("099", "Lỗi nhà cung cấp response rỗng");
+//			throw new NotFoundInvoiceException(i18n.msg("merchant_customer_not_found"));
 		}
 
 		// parse response
