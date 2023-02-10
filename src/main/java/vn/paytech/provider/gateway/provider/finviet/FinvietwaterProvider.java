@@ -210,12 +210,6 @@ public class FinvietwaterProvider extends CoreProvider {
 		
 		invoice.setRequestIdApprove(reqid);
 		invoice.setRequestApprove(requestStr);
-
-		// gia lap du lieu test
-		if (order.getCustomerId().equals("06456512374")) {
-			apiEnpoint = baseUrl + "/billpayy";
-		}
-		// gia lap du lieu test
 		
 		BillPayResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), BillPayResponse.class).getBody();
 		
