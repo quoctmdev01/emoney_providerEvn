@@ -37,10 +37,12 @@ import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.finviet.BillInfo;
 import vn.paytech.provider.gateway.io.finviet.BillInfoInternetRequest;
 import vn.paytech.provider.gateway.io.finviet.BillInfoResponse;
+import vn.paytech.provider.gateway.io.finviet.BillPayInternetRequest;
 import vn.paytech.provider.gateway.io.finviet.BillPayRequest;
 import vn.paytech.provider.gateway.io.finviet.BillPayResponse;
 import vn.paytech.provider.gateway.io.finviet.CheckTransRequest;
 import vn.paytech.provider.gateway.io.finviet.CheckTransResponse;
+import vn.paytech.provider.gateway.io.finviet.CustomerInfo;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -118,7 +120,7 @@ public class FinvietinternetProvider extends CoreProvider {
 
 		params.setCustomerCode(order.getCustomerId());
 		
-		params.setAreaCode(order.getAreaCode());
+		params.setAreaCode(order.getServiceCode());
 
 		params.setChecksumByHashKey(hashKey);
 
@@ -141,7 +143,44 @@ public class FinvietinternetProvider extends CoreProvider {
 		switch (order.getCustomerId()) {
 		case "19001":
 			// requestId da ton tai
-			resultData.setCode("8");
+			responseStr="{\r\n" + 
+					"   \"code\":\"0\",\r\n" + 
+					"   \"message\":\"Thành công\",\r\n" + 
+					"   \"reqid\":\"30207113688005\",\r\n" + 
+					"   \"amount\":952236,\r\n" + 
+					"   \"minAmt\":null,\r\n" + 
+					"   \"billInfos\":[\r\n" + 
+					"      {\r\n" + 
+					"         \"billId\":null,\r\n" + 
+					"         \"billName\":null,\r\n" + 
+					"         \"amount\":952236,\r\n" + 
+					"         \"period\":null\r\n" + 
+					"      }\r\n" + 
+					"   ],\r\n" + 
+					"   \"customerInfo\":{\r\n" + 
+					"      \"code\":\"19001\",\r\n" + 
+					"      \"name\":\"Tran Van Giau\",\r\n" + 
+					"      \"asddress\":null\r\n" + 
+					"   },\r\n" + 
+					"   \"partialPaymentAllowed\":false\r\n" + 
+					"}";
+			resultData.setCode("0");
+			resultData.setMessage("Thành công");
+			CustomerInfo customerInfo = new CustomerInfo();
+			customerInfo.setCode("0");
+			customerInfo.setName("Tran Meo TEST");
+			customerInfo.setAsddress("Ha Noi");
+			resultData.setCustomerInfo(customerInfo);
+			
+			List<BillInfo> lssBillInfos = new ArrayList<BillInfo>();
+			BillInfo billInfo = new BillInfo();
+			billInfo.setAmount(952236L);
+			billInfo.setBillId("TEST");
+			billInfo.setBillName("TEST_BILL_NAME");
+			lssBillInfos.add(billInfo);
+			resultData.setBillInfos(lssBillInfos);
+			
+			resultData.setAmount(190000L);
 			break;
 
 		case "19002":
@@ -181,7 +220,7 @@ public class FinvietinternetProvider extends CoreProvider {
 			changeStatus(TransactionStatus.APPROVED);
 			return;
 		}
-		BillPayRequest params = new BillPayRequest();
+		BillPayInternetRequest params = new BillPayInternetRequest();
 		params.setUsername(username);
 		params.setEncryptPassword(secretKey, password);
 
@@ -191,7 +230,7 @@ public class FinvietinternetProvider extends CoreProvider {
 		String reqtime = DateUtils.toNow();
 		params.setReqtime(reqtime);
 
-		String serviceCode = "water";
+		String serviceCode = "adsl";
 		params.setServiceCode(serviceCode);
 
 		//String providerCode = mappingProviderCode(order.getCustomerId());
@@ -200,7 +239,8 @@ public class FinvietinternetProvider extends CoreProvider {
 		params.setCustomerCode(order.getCustomerId());
 		
 		params.setAmount(order.getAmount());
-//		params.setAmount(123123L);
+		
+		params.setAreaCode(order.getServiceCode());
 		
 		params.setPayAll(true);
 		params.setChecksumByHashKey(hashKey);
@@ -224,9 +264,10 @@ public class FinvietinternetProvider extends CoreProvider {
 		
 		// gia lap du lieu test
 		switch (order.getCustomerId()) {
-		case "333333":
-			// So tien k hop le
-			resultData.setCode("4");
+		case "19001":
+			// thanh con
+			result.setCode("0");
+			result.setMessage("Thành Công");
 			break;
 		default:
 			break;
