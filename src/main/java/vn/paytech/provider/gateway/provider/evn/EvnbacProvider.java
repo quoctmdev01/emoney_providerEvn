@@ -36,6 +36,7 @@ import okhttp3.Response;
 import okhttp3.logging.HttpLoggingInterceptor;
 import okhttp3.logging.HttpLoggingInterceptor.Level;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
+import vn.paytech.provider.gateway.common.JCode.EvnSpcProviderCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
@@ -350,8 +351,20 @@ public class EvnbacProvider extends CoreProvider {
 				String ResponeCode = element.getElementsByTagName("F39").item(0).getTextContent();
 
 				if (!ResponeCode.equals("000")) {
-					changeStatus(TransactionStatus.FAILED);
-					throw new NotFoundException(element.getElementsByTagName("F40").item(0).getTextContent());
+					switch (ResponeCode) {
+					case "006":
+						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Out Off Service (Ngân hàng không gọi được webservice của NPC) (006)");
+					case "017":
+						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Nhà cung cấp phản hồi giao dịch không hợp lệ (017)");
+					case "025":
+						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Đã thực hiện hủy giao dịch trước đó (017)");
+					case "033":
+						throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
+					default:
+						throw new NotFoundException(element.getElementsByTagName("F40").item(0).getTextContent());
+					}
+//					changeStatus(TransactionStatus.FAILED);
+					
 				}
 			}
 		}

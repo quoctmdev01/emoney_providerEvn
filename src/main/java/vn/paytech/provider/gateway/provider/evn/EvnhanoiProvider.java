@@ -18,6 +18,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import evnit.webservice.service.ConnectToEVN;
 import evnit.webservice.service.ConnectToEVNServiceLocator;
+import vn.paytech.provider.gateway.common.JCode.EvnSpcProviderCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
@@ -658,15 +659,15 @@ public class EvnhanoiProvider extends CoreProvider {
 				switch (result[0]) {
 				case "017":
 				case "070":
-					throw new RestException("604", result[1]);
+					throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND.code, result[1]);
 				case "072":
-					throw new RestException("701", result[1]);
+					throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID.code, result[1]);
 				case "018":
 					throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
 				case "071":
 				case "096":
 				default:
-					throw new RestException("603", result[1]);
+					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, result[1]);
 				}
 			}
 			changeStatus(TransactionStatus.REFUNDED);
