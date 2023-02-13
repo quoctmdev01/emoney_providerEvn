@@ -30,6 +30,7 @@ import okhttp3.logging.HttpLoggingInterceptor;
 import okhttp3.logging.HttpLoggingInterceptor.Level;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.Telco;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
@@ -73,6 +74,8 @@ public class FinviettopupProvider extends CoreProvider {
 	OkHttpClient client;
 	MediaType mediaType;
 	private static final Level LEVEL = Level.NONE;
+	
+	String context;
 
 	@PostConstruct
 	public void init() {
@@ -233,6 +236,14 @@ public class FinviettopupProvider extends CoreProvider {
 			// reqid tồn tại
 		case "10":
 			// không tìm thấy giao dịch
+			switch (context) {
+			case "inquiry":
+				if(statusChange) changeStatus(TransactionStatus.FAILED);
+				throw new RestException(OrderCode.ORDER_NOT_FOUND.code, "(" +code + ") " + message);
+
+			default:
+				break;
+			}
 		default:
 			// mã lỗi không xác định
 			changeStatus(TransactionStatus.FAILED);
@@ -254,6 +265,8 @@ public class FinviettopupProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
+		context = "inquiry";
+		
 		CheckTransRequest params = new CheckTransRequest();
 		params.setUsername(username);
 		if(invoice.getRequestIdApprove() == null) {
