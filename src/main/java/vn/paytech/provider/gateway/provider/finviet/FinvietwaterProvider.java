@@ -142,7 +142,7 @@ public class FinvietwaterProvider extends CoreProvider {
 		 * */
 		CustomerInfo customerInfo = new CustomerInfo();
 		List<BillInfo> lssBillInfos = new ArrayList<BillInfo>();
-		BillInfo billInfo = new BillInfo();
+		BillInfo billInfo;
 		switch (order.getCustomerId()) {
 		case "19001":
 			// requestId da ton tai
@@ -171,11 +171,13 @@ public class FinvietwaterProvider extends CoreProvider {
 			customerInfo.setAsddress("Ha Noi");
 			resultData.setCustomerInfo(customerInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(400000L);
 			billInfo.setBillId("31668175");
 			billInfo.setBillName("Nợ cước");
 			lssBillInfos.add(billInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(90000L);
 			billInfo.setBillId("31668176");
 			billInfo.setBillName("Nợ phí");
@@ -194,11 +196,13 @@ public class FinvietwaterProvider extends CoreProvider {
 			customerInfo.setAsddress("Ha Noi");
 			resultData.setCustomerInfo(customerInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(400000L);
 			billInfo.setBillId("31668177");
 			billInfo.setBillName("Nợ cước");
 			lssBillInfos.add(billInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(90000L);
 			billInfo.setBillId("31668178");
 			billInfo.setBillName("Nợ phí");
@@ -217,11 +221,13 @@ public class FinvietwaterProvider extends CoreProvider {
 			customerInfo.setAsddress("Ha Noi");
 			resultData.setCustomerInfo(customerInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(400000L);
 			billInfo.setBillId("31668179");
 			billInfo.setBillName("Nợ cước");
 			lssBillInfos.add(billInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(90000L);
 			billInfo.setBillId("31668180");
 			billInfo.setBillName("Nợ phí");
@@ -240,11 +246,13 @@ public class FinvietwaterProvider extends CoreProvider {
 			customerInfo.setAsddress("Ha Noi");
 			resultData.setCustomerInfo(customerInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(400000L);
 			billInfo.setBillId("31668181");
 			billInfo.setBillName("Nợ cước");
 			lssBillInfos.add(billInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(90000L);
 			billInfo.setBillId("31668182");
 			billInfo.setBillName("Nợ phí");
@@ -263,11 +271,13 @@ public class FinvietwaterProvider extends CoreProvider {
 			customerInfo.setAsddress("Ha Noi");
 			resultData.setCustomerInfo(customerInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(400000L);
 			billInfo.setBillId("31668183");
 			billInfo.setBillName("Nợ cước");
 			lssBillInfos.add(billInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(90000L);
 			billInfo.setBillId("31668184");
 			billInfo.setBillName("Nợ phí");
@@ -286,6 +296,7 @@ public class FinvietwaterProvider extends CoreProvider {
 			customerInfo.setAsddress("Ha Noi");
 			resultData.setCustomerInfo(customerInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(400000L);
 			billInfo.setBillId("31668184");
 			billInfo.setBillName("Nợ cước");
@@ -304,6 +315,7 @@ public class FinvietwaterProvider extends CoreProvider {
 			customerInfo.setAsddress("Ha Noi");
 			resultData.setCustomerInfo(customerInfo);
 			
+			billInfo = new BillInfo();
 			billInfo.setAmount(400000L);
 			billInfo.setBillId("31668185");
 			billInfo.setBillName("Nợ cước");
