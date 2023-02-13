@@ -100,6 +100,7 @@ public class InternetController extends BaseController {
 		order.setCustomerId(request.getCustomerId());
 		order.setType(OrderType.PAYMENT.name());
 		order.setMoreInfo(request.getMoreInfo());
+		order.setServiceCode(request.getServiceCode());
 		order.setProviderCode(JConstants.FINVIET_INTERNET);
 		if(saveOrder)
 			order = orderService.save(order);

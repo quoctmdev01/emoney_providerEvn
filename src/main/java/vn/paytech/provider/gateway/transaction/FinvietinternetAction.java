@@ -28,7 +28,7 @@ public class FinvietinternetAction extends CoreInvoice {
 		String customerId = bean.getOrder().getCustomerId().toUpperCase();
 		bean.getOrder().setCustomerId(customerId);
 
-		Routing routing = routingService.findByRouting(bean.getOrder().getAreaCode());
+		Routing routing = routingService.findByRouting(bean.getOrder().getServiceCode());
 		if (routing == null) {
 			throw new NotFoundInvoiceException(i18n.msg("evnhcm_customer_invalid_format"));
 		}
