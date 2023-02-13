@@ -42,6 +42,7 @@ import vn.paytech.provider.gateway.io.finviet.BillPayResponse;
 import vn.paytech.provider.gateway.io.finviet.CheckTransRequest;
 import vn.paytech.provider.gateway.io.finviet.CheckTransResponse;
 import vn.paytech.provider.gateway.io.finviet.CustomerInfo;
+import vn.paytech.provider.gateway.io.finviet.Trans;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -584,22 +585,39 @@ public class FinvietwaterProvider extends CoreProvider {
 		 * 
 		 *  START gia lap du lieu test  
 		 *   */
+		Trans trans = new Trans();
 		switch (order.getCustomerId()) {
 		case "100003":
 			result.setCode("-1");
 			result.setMessage("Thất bại");
+			
+			trans.setCode("-1");
+			trans.setMessage("Thất bại");
+			result.setTrans(trans);
 			break;
 		case "100005":
 			result.setCode("0");
 			result.setMessage("0 Thành công");
+			
+			trans.setCode("0");
+			trans.setMessage("0 Thành công");
+			result.setTrans(trans);
 			break;
 		case "100006":
 			result.setCode("-1");
 			result.setMessage("Thất bại");
+			
+			trans.setCode("-1");
+			trans.setMessage("Thất bại");
+			result.setTrans(trans);
 			break;
 		case "100007":
 			result.setCode("0");
 			result.setMessage("0 Thành công");
+			
+			trans.setCode("0");
+			trans.setMessage("0 Thành công");
+			result.setTrans(trans);
 			break;
 		default:
 			break;
