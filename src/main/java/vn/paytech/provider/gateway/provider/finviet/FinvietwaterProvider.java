@@ -276,6 +276,42 @@ public class FinvietwaterProvider extends CoreProvider {
 			resultData.setBillInfos(lssBillInfos);
 			resultData.setAmount(490000L);
 			break;
+		case "100006":
+			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668184\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
+			resultData.setCode("0");
+			resultData.setMessage("Thành công");
+			
+			customerInfo.setCode("0");
+			customerInfo.setName("Tran Meo TEST 6");
+			customerInfo.setAsddress("Ha Noi");
+			resultData.setCustomerInfo(customerInfo);
+			
+			billInfo.setAmount(400000L);
+			billInfo.setBillId("31668184");
+			billInfo.setBillName("Nợ cước");
+			lssBillInfos.add(billInfo);
+
+			resultData.setBillInfos(lssBillInfos);
+			resultData.setAmount(400000L);
+			break;
+		case "100007":
+			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"3166815\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
+			resultData.setCode("0");
+			resultData.setMessage("Thành công");
+			
+			customerInfo.setCode("0");
+			customerInfo.setName("Tran Meo TEST 7");
+			customerInfo.setAsddress("Ha Noi");
+			resultData.setCustomerInfo(customerInfo);
+			
+			billInfo.setAmount(400000L);
+			billInfo.setBillId("31668185");
+			billInfo.setBillName("Nợ cước");
+			lssBillInfos.add(billInfo);
+			
+			resultData.setBillInfos(lssBillInfos);
+			resultData.setAmount(400000L);
+			break;
 		default:
 			break;
 		}
@@ -370,6 +406,14 @@ public class FinvietwaterProvider extends CoreProvider {
 		case "100005":
 			result.setCode("9");
 			result.setMessage("Chờ xử lý");
+			break;
+		case "100006":
+			result.setCode("10");
+			result.setMessage("Hệ thống nghẽn");
+			break;
+		case "100007":
+			result.setCode("10");
+			result.setMessage("Hệ thống nghẽn");
 			break;
 		default:
 			break;
@@ -534,7 +578,15 @@ public class FinvietwaterProvider extends CoreProvider {
 			result.setMessage("Thất bại");
 			break;
 		case "100005":
-			result.setCode("9");
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			break;
+		case "100006":
+			result.setCode("-1");
+			result.setMessage("Thất bại");
+			break;
+		case "100007":
+			result.setCode("0");
 			result.setMessage("0 Thành công");
 			break;
 		default:
