@@ -1,0 +1,561 @@
+[33mcommit f8036a9bebbc344b5d8ff052e7d1069c26fbb4f3[m[33m ([m[1;36mHEAD -> [m[1;32mQuocTM_DEV_WaterGW_FinViet[m[33m, [m[1;31morigin/QuocTM_DEV_WaterGW_FinViet[m[33m)[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Mon Feb 13 17:15:15 2023 +0700
+
+    fix loi data test
+
+[33mcommit c01187cb96a9d080fe7d1d1b98c16c69d598e82f[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Mon Feb 13 16:58:44 2023 +0700
+
+    fix data test
+
+[33mcommit 2811c572c8eea5c7837b7cf146f5762e72a20a56[m[33m ([m[1;32mQuocTM_DEV_TruyenHinhGW[m[33m)[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Mon Feb 13 16:39:08 2023 +0700
+
+    fix loi data test finviet water
+
+[33mcommit 5034f0b38f1ad11008ba28152654c441d85a3fcd[m
+Merge: 6b71c86 7610e4b
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Mon Feb 13 15:54:54 2023 +0700
+
+    Merge branch 'QuocTM_DEV_WaterGW_FinViet' into QuocTM_DEV_TruyenHinhGW
+
+[33mcommit 7610e4b748f73c6ab3d3a03f5e70d21006915963[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Mon Feb 13 15:33:51 2023 +0700
+
+    Giả lập dữ liệu test water TH Finviet nghẽn
+
+[33mcommit 4312e1d358f4ae10e0a88a04bda6b4c0cc2217cc[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Mon Feb 13 15:00:19 2023 +0700
+
+    Gia lap data test water finviet nhieu hoa don
+
+[33mcommit fd3d3dbadde462f75e79d00a7241fad57019acad[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Fri Feb 10 14:52:27 2023 +0700
+
+    Revert data test water Finviet
+
+[33mcommit f392201cd1cacd28c96a06d724d87ed06443c917[m
+Merge: 0d9be06 53d527d
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Fri Feb 10 13:44:55 2023 +0700
+
+    Merge branch 'dev' of http://gitlab.i-com.vn/ecollection/ProviderGW_EVN into dev
+
+[33mcommit 0d9be06663c066c10445f084524520f4004ae2c8[m
+Merge: de34d61 40f2275
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Fri Feb 10 13:44:41 2023 +0700
+
+    Merge branch 'QuocTM_DEV_WaterGW_FinViet' into dev
+
+[33mcommit de34d61a622cc01c548e66d5f6ac505ee4a44463[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Fri Feb 10 13:44:29 2023 +0700
+
+    Bo sung data test water
+
+[33mcommit 53d527d73f98842d3f3ffb26dd125749c028706e[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Feb 10 13:38:23 2023 +0700
+
+    update case cancel
+
+[33mcommit 40f227591b0f9f6b1f8deff6dcb9a7935fc97814[m[33m ([m[1;32mQuocTM_DEV_InternetGW[m[33m)[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Fri Feb 10 13:27:20 2023 +0700
+
+    Bổ sung data test Thanh toán hóa đơn internet
+
+[33mcommit 404c83596144dfc314a9571d2756f6c4d4f68b44[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Feb 10 13:23:10 2023 +0700
+
+    cancel evnhcm fix
+
+[33mcommit 1732c95601b17ee5576c403cc9695398ab8d2d09[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Feb 10 11:42:03 2023 +0700
+
+    fix evn handle error code
+
+[33mcommit 148cef90f757a7a520f8ac21a9557cc9b19f3703[m
+Merge: b520d1c 35e9aa5
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Feb 9 09:13:53 2023 +0700
+
+    Merge branch 'master' into dev
+
+[33mcommit 35e9aa5e2a8f0a7c78576d4a05a3d227db81dfe8[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Feb 9 09:13:13 2023 +0700
+
+    update test case for evnhanoi
+
+[33mcommit 6b71c865259ad613dce705dacdd719836932c4a3[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Mon Feb 6 16:58:20 2023 +0700
+
+    bổ sung GW thanh toán hóa đơn truyền hình
+
+[33mcommit 677ce8aa05e322d13a3b989e1654281122fd656c[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Mon Feb 6 16:13:21 2023 +0700
+
+    bổ sung GW thanh toán internet Finviet
+
+[33mcommit b520d1cf31f65904f51d1ba00935b60eac70718d[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Mon Feb 6 10:51:06 2023 +0700
+
+    Fix url inquiry finviet v2->v1
+    Fix inquiry  getServiceProvider -> getProviderCode
+
+[33mcommit b34e5433348df59416ec3fcdc527ba83920329cf[m
+Merge: a7f1ee8 06e4b4a
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Fri Feb 3 10:18:16 2023 +0700
+
+    Merge branch 'dev' into QuocTM_DEV_WaterGW_FinViet
+
+[33mcommit 06e4b4a34af4fef7ddc1cb046cb49e14e3e07db2[m
+Merge: 8dd009a d184e9d
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Fri Feb 3 10:17:03 2023 +0700
+
+    Merge branch 'master' into dev
+
+[33mcommit a7f1ee8fb0fb4062093c12711e1ffd0139e4735d[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Fri Feb 3 10:16:00 2023 +0700
+
+    Bổ sung giả lập case test mã lỗi finviet 8,1,2,5,4
+
+[33mcommit d184e9d784ecc9af8696d643992d0d26f071c468[m[33m ([m[1;32mmaster[m[33m)[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Feb 2 16:30:03 2023 +0700
+
+    add message for error code
+
+[33mcommit fc86ecb4025eef45f49fbaa3363d8798d2519630[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Feb 2 16:29:29 2023 +0700
+
+    response pending when payment failed partial
+
+[33mcommit 6d607faa021dc885324208f8016520fd44374393[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Feb 2 10:30:41 2023 +0700
+
+    remove check bill size evnspc
+
+[33mcommit 8dd009ab2e87a03d38a64499c196c20c5f2d7650[m
+Merge: 5ddc571 3676f06
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Mon Jan 16 09:41:46 2023 +0700
+
+    Merge branch 'dev' into QuocTM_DEV_WaterGW_FinViet
+
+[33mcommit 5ddc5715a1646babe1ed26828bebe6ab28e8c5d7[m
+Author: tranquoc131199 <quoctm@i-com.vn>
+Date:   Thu Jan 12 17:08:29 2023 +0700
+
+    bo sung GW finviet water
+
+[33mcommit 3676f060973f76f4ed096a5b1f3bd122b54fd790[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Tue Jan 10 15:57:13 2023 +0700
+
+    update inquiry topupv2
+
+[33mcommit 157a8893449f67a7b5ae690c30a4c7a144a6c17c[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Dec 26 17:16:50 2022 +0700
+
+    fake again evnspc
+
+[33mcommit a80078adbf2b30a8bccee0546c8f025a28f16323[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Dec 26 16:53:15 2022 +0700
+
+    update evnspc
+
+[33mcommit ef72a947d3af4db9a32089312ddbf7d5f9c2ad47[m
+Merge: e244c7a 27b95dc
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Dec 26 16:12:32 2022 +0700
+
+    Merge branch 'finviet'
+
+[33mcommit 27b95dc15255310ec0ef49743d3300ebde4cc701[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Dec 26 16:11:32 2022 +0700
+
+    update evnspc
+
+[33mcommit 05ee570b9014dc8f401d5ff4faaf0b42fc9f0aad[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Dec 22 09:01:13 2022 +0700
+
+    add mapping provider
+
+[33mcommit 3c28396bb99f26e97f01265101a140de0b27e334[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Dec 22 08:30:11 2022 +0700
+
+    approve mapping
+
+[33mcommit e19269d92e4356b23a23c722242d9d1c726af714[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Dec 22 08:20:56 2022 +0700
+
+    mapping finviet provider
+
+[33mcommit 8b567eb9828cc94b5fcbdde4158b1060c7835137[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Tue Dec 20 09:42:15 2022 +0700
+
+    update finviet
+
+[33mcommit 07d11ca0db91a23f23804916e14e29060018308d[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Wed Dec 14 15:45:49 2022 +0700
+
+    603 failed finviet
+
+[33mcommit af37fd9031c25404199fed54328449234d03ba97[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Wed Dec 14 14:35:11 2022 +0700
+
+    failed case finviet
+
+[33mcommit b47f8bd07fc23d3a759ea4aa39d6557605d6ff23[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Wed Dec 14 14:28:20 2022 +0700
+
+    414 for finviet 12
+
+[33mcommit b8eab99c8c817873595949cf79711404c8da76a6[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Dec 12 14:29:45 2022 +0700
+
+    update payerAddress
+
+[33mcommit d3b3bcdc169e65ebbadb44586cb274407d70fa64[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Dec 12 14:10:39 2022 +0700
+
+    change DOT to KYTT
+
+[33mcommit 99b7dfe2b2ff5099634283356d2f74f36c8b39b0[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Dec 12 13:25:23 2022 +0700
+
+    update for finviet
+
+[33mcommit 40d62e29ae10600affb5b173b58f568ecbfc4a35[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Dec 9 14:10:50 2022 +0700
+
+    update
+
+[33mcommit 7d2bdb2939fab2ea4bf7a9a04901020745e33e5e[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Dec 9 14:01:04 2022 +0700
+
+    update
+
+[33mcommit 4524ef55049a45156f9ed76bc0bceac97332c583[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Dec 9 13:29:42 2022 +0700
+
+    try to back
+
+[33mcommit 457b0397b02d973cbdff49a5c1b66297a8a56281[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Dec 9 11:32:47 2022 +0700
+
+    add evn v2
+
+[33mcommit 3bcb351bb1d0a73b1ac1cbf55761d83b26d38424[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Dec 9 09:00:54 2022 +0700
+
+    update v2
+
+[33mcommit e244c7a698a82c483b35230a162f27ebac66d9df[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Dec 2 11:55:30 2022 +0700
+
+    fix AIDIT
+
+[33mcommit 3a6b733bd20c6f1376b75ff47978bf8655ba26a3[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Dec 2 11:55:12 2022 +0700
+
+    add finviet
+
+[33mcommit 9bd33011b49340bf41c1a66233f8910ed264a6dc[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Dec 1 16:56:06 2022 +0700
+
+    init finviet
+
+[33mcommit 7960ffbe8f39487cb7955f89e2689dd922d972f5[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Dec 1 16:30:18 2022 +0700
+
+    add pending timeout
+
+[33mcommit dfad6e987794e2a995c8b1dac583c8c82977a04d[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Dec 1 15:59:45 2022 +0700
+
+    fix timeout evnbac & add pending evnhcm
+
+[33mcommit b25e29637a4a682a56ba0c90fab884306f200b30[m
+Merge: ae93dca 5cb0e82
+Author: anhlv <anhlv@i-com.vn>
+Date:   Tue Nov 22 09:22:36 2022 +0700
+
+    Merge branch 'master' of http://gitlab.i-com.vn/ecollection/ProviderGW_EVN
+
+[33mcommit ae93dca58c8ee2e363ad1f7eaefd5791867cfc39[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Tue Nov 22 09:22:24 2022 +0700
+
+    check null 096 response & add message missing i18n
+
+[33mcommit 5cb0e829dc7d0ce1c5bc7874b8dce1a48b1100c7[m
+Author: Lê Việt Anh <anhlv@i-com.vn>
+Date:   Fri Nov 18 17:13:03 2022 +0700
+
+    Update XpayChannelV123.java - add "/"
+
+[33mcommit 7b1701989a162abb6fce0e4d940cde4eb6f6a3a9[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Nov 17 17:50:11 2022 +0700
+
+    update
+
+[33mcommit 3d521316ea9a20c5e048076834512b93a342de01[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Wed Nov 9 10:05:23 2022 +0700
+
+    approve fake evnspc
+
+[33mcommit c639f257a7dd50af83a42e1a26df96f0170af2bd[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Wed Nov 9 10:00:13 2022 +0700
+
+    update provider code viettel imedia dev
+
+[33mcommit d6136a339a218e27d278b50cb25034f071c05004[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Wed Nov 9 09:42:22 2022 +0700
+
+    add fake PB
+
+[33mcommit f849dab57bc5a598b9005213c8a075c735066a87[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Tue Nov 8 17:48:14 2022 +0700
+
+    topup data xpay
+
+[33mcommit fe3209bef76cd61a10eeaf1bfd9a4df58c082db2[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Tue Nov 8 15:03:39 2022 +0700
+
+    add line separator for log
+
+[33mcommit a870e69894b7f991f10cc3a8f3041a8c6952e65d[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Tue Nov 8 14:47:57 2022 +0700
+
+    add inquiry topupdata action
+
+[33mcommit 10675eb639896661b18fd4ffcc7ee20eaa169af4[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Tue Nov 8 11:40:05 2022 +0700
+
+    update inquiry topup data
+
+[33mcommit 90771f482946385e93d29230c1336676b14ff2a4[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Nov 7 15:35:40 2022 +0700
+
+    fix topupDataController response correct message
+
+[33mcommit 1f6f3b06ed22b0dac48177226bfed2e2debcd35f[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Nov 7 15:29:43 2022 +0700
+
+    fix topupv2controller response correct message
+
+[33mcommit fdefb440059ed0046548edaf950e69d9490611c7[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Nov 7 15:21:19 2022 +0700
+
+    fix imedia pending not backup
+
+[33mcommit de3f3ce92d1cb7650634136e0c83678bad35bf18[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Nov 7 15:11:22 2022 +0700
+
+    fix default contructor trace entity
+
+[33mcommit d23d711468c7d32b49e3138d8f907d69a20dbcc2[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Nov 7 15:08:31 2022 +0700
+
+    add log inquiry error
+
+[33mcommit 1605c2e85efa2647591891eb4582adb49d90b9f2[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Nov 7 14:38:17 2022 +0700
+
+    add error code
+
+[33mcommit b6aa0756fe2027f75d17ff7153820fba04275dbc[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Nov 7 14:36:32 2022 +0700
+
+    update inquiry message and code
+
+[33mcommit d44a6eeba7b7227b27b74ee1f3edb9d571822289[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Nov 7 13:41:57 2022 +0700
+
+    inquiry topup v2 - imedia ok
+
+[33mcommit 50296b42218de8285e9d9000a5e4e220dcb64db9[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Nov 7 11:47:54 2022 +0700
+
+    inquiry topup v2 - xpay ok
+
+[33mcommit 487bf442ad2341dc7aee94b4630df5df7819b8d4[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Nov 4 13:34:06 2022 +0700
+
+    add customer type for v1 topup
+
+[33mcommit 4c65f590f31bedebb096ad1068bb212e107e14a2[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Nov 4 11:16:28 2022 +0700
+
+    add direct topup
+
+[33mcommit c04b35650bcfbba93e4e716af51115507a2b3533[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Nov 3 17:34:32 2022 +0700
+
+    fix flow topup
+
+[33mcommit ba1661443eece223df1f4747524970a8537da0f1[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Oct 27 16:10:49 2022 +0700
+
+    update topup flow
+
+[33mcommit 641bb416c39f909835f78f77c96ded987d97eff0[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Wed Oct 26 17:35:48 2022 +0700
+
+    add log
+
+[33mcommit f48c99b160b092fad3ad35b2af5ea2372e1d193c[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Wed Oct 26 17:26:49 2022 +0700
+
+    update for reconcilation
+
+[33mcommit 48078c1492091224534d9966198407b9bb5aed4a[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Wed Oct 26 11:26:38 2022 +0700
+
+    update cancel evn spc
+
+[33mcommit db38c146b98741ec68fc6a06bb3dde779ba48fae[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Tue Oct 25 13:47:33 2022 +0700
+
+    return more info for invoice paid 403
+
+[33mcommit 4b4a7e5828b66b86fde55760d9e746849475fa48[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Tue Oct 25 08:21:57 2022 +0700
+
+    update
+
+[33mcommit 0752597c37f6a3d737f6fa733a6516f28a32214a[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Oct 21 11:05:11 2022 +0700
+
+    change invoice detail config
+
+[33mcommit b4299e7e0a79d65349960c78d118242a98401637[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Oct 20 16:08:15 2022 +0700
+
+    update
+
+[33mcommit 7eb14a49118c800475e5f9e99779075d0e5aaffd[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Oct 20 15:48:52 2022 +0700
+
+    change name fake
+
+[33mcommit c17d33576e3dac08da2ed250eefed3e33d156155[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Oct 20 11:40:23 2022 +0700
+
+    update
+
+[33mcommit 0b40d711f0879abd6be653189a566f2f283b245a[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Oct 20 10:59:42 2022 +0700
+
+    change ver
+
+[33mcommit e5af3cf00c0a9194fb3b96052da8770563a225ad[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Oct 20 10:57:18 2022 +0700
+
+    add maven
+
+[33mcommit 2a5d451edba13ef5a70340dad21ccb8cb2d37d10[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Oct 20 10:49:25 2022 +0700
+
+    change version topcat util
+
+[33mcommit c12be889e627b31ee88ab9a89213ca8f826c6958[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Oct 20 10:19:47 2022 +0700
+
+    test for dev
+
+[33mcommit 67ded4c0cb8434058ae9daa2f89804ff333aa5af[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Thu Oct 20 10:15:23 2022 +0700
+
+    update evnspc
+
+[33mcommit a5c2d5502d93247255ebfbb43a15b7b53528fe5c[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Fri Oct 7 10:10:46 2022 +0700
+
+    update topup
+
+[33mcommit 1ea2968b92dc79201cbb1cb2a71cc6674aa77df6[m
+Author: anhlv <anhlv@i-com.vn>
+Date:   Mon Sep 12 09:33:09 2022 +0700
+
+    init

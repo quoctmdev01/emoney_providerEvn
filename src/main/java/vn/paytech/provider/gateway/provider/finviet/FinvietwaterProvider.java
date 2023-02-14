@@ -325,6 +325,25 @@ public class FinvietwaterProvider extends CoreProvider {
 			resultData.setBillInfos(lssBillInfos);
 			resultData.setAmount(400000L);
 			break;
+		case "100008":
+			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668186\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
+			resultData.setCode("0");
+			resultData.setMessage("Thành công");
+			
+			customerInfo.setCode("0");
+			customerInfo.setName("Tran Meo TEST 7");
+			customerInfo.setAsddress("Ha Noi");
+			resultData.setCustomerInfo(customerInfo);
+			
+			billInfo = new BillInfo();
+			billInfo.setAmount(400000L);
+			billInfo.setBillId("31668186");
+			billInfo.setBillName("Nợ cước");
+			lssBillInfos.add(billInfo);
+			
+			resultData.setBillInfos(lssBillInfos);
+			resultData.setAmount(400000L);
+			break;
 		default:
 			break;
 		}
@@ -427,6 +446,10 @@ public class FinvietwaterProvider extends CoreProvider {
 		case "100007":
 			result.setCode("11");
 			result.setMessage("Hệ thống nghẽn");
+			break;
+		case "100008":
+			result.setCode("4");
+			result.setMessage("Số tiền không hợp lệ");
 			break;
 		default:
 			break;
