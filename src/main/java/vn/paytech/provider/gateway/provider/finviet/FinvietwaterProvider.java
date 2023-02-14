@@ -188,7 +188,7 @@ public class FinvietwaterProvider extends CoreProvider {
 			resultData.setAmount(490000L);
 			break;
 		case "100002":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668177\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"},{\"billId\" : \"31668178\",\"billName\" : Nợ phí,\"amount\" : 90000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
+			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668177\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
 			resultData.setCode("0");
 			resultData.setMessage("Thành công");
 			
@@ -203,17 +203,11 @@ public class FinvietwaterProvider extends CoreProvider {
 			billInfo.setBillName("Nợ cước");
 			lssBillInfos.add(billInfo);
 			
-			billInfo = new BillInfo();
-			billInfo.setAmount(90000L);
-			billInfo.setBillId("31668178");
-			billInfo.setBillName("Nợ phí");
-			lssBillInfos.add(billInfo);
-			
 			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(490000L);
+			resultData.setAmount(400000L);
 			break;
 		case "100003":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668179\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"},{\"billId\" : \"31668180\",\"billName\" : Nợ phí,\"amount\" : 90000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
+			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668179\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
 			resultData.setCode("0");
 			resultData.setMessage("Thành công");
 			
@@ -228,17 +222,11 @@ public class FinvietwaterProvider extends CoreProvider {
 			billInfo.setBillName("Nợ cước");
 			lssBillInfos.add(billInfo);
 			
-			billInfo = new BillInfo();
-			billInfo.setAmount(90000L);
-			billInfo.setBillId("31668180");
-			billInfo.setBillName("Nợ phí");
-			lssBillInfos.add(billInfo);
-			
 			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(490000L);
+			resultData.setAmount(400000L);
 			break;
 		case "100004":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668181\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"},{\"billId\" : \"31668182\",\"billName\" : Nợ phí,\"amount\" : 90000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
+			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668181\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
 			resultData.setCode("0");
 			resultData.setMessage("Thành công");
 			
@@ -253,17 +241,11 @@ public class FinvietwaterProvider extends CoreProvider {
 			billInfo.setBillName("Nợ cước");
 			lssBillInfos.add(billInfo);
 			
-			billInfo = new BillInfo();
-			billInfo.setAmount(90000L);
-			billInfo.setBillId("31668182");
-			billInfo.setBillName("Nợ phí");
-			lssBillInfos.add(billInfo);
-			
 			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(490000L);
+			resultData.setAmount(400000L);
 			break;
 		case "100005":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668183\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"},{\"billId\" : \"31668184\",\"billName\" : Nợ phí,\"amount\" : 90000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
+			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668183\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
 			resultData.setCode("0");
 			resultData.setMessage("Thành công");
 			
@@ -276,12 +258,6 @@ public class FinvietwaterProvider extends CoreProvider {
 			billInfo.setAmount(400000L);
 			billInfo.setBillId("31668183");
 			billInfo.setBillName("Nợ cước");
-			lssBillInfos.add(billInfo);
-			
-			billInfo = new BillInfo();
-			billInfo.setAmount(90000L);
-			billInfo.setBillId("31668184");
-			billInfo.setBillName("Nợ phí");
 			lssBillInfos.add(billInfo);
 			
 			resultData.setBillInfos(lssBillInfos);
@@ -519,6 +495,8 @@ public class FinvietwaterProvider extends CoreProvider {
 			// finviet trả maintain
 		case "8":
 			// reqid tồn tại
+		case "11":
+			// hệ thống bị nghẽn
 		case "10":
 			// không tìm thấy giao dịch
 			switch (context) {
@@ -529,8 +507,6 @@ public class FinvietwaterProvider extends CoreProvider {
 			default:
 				break;
 			}
-		case "11":
-			// hệ thống bị nghẽn
 		default:
 			// mã lỗi không xác định
 			if(statusChange) changeStatus(TransactionStatus.FAILED);
@@ -627,11 +603,11 @@ public class FinvietwaterProvider extends CoreProvider {
 			result.setTrans(trans);
 			break;
 		case "100006":
-			result.setCode("-1");
-			result.setMessage("Thất bại");
+			result.setCode("10");
+			result.setMessage("Không tồn tại reqId");
 			
-			trans.setCode("-1");
-			trans.setMessage("Thất bại");
+			trans.setCode("10");
+			trans.setMessage("Không tồn tại reqId");
 			result.setTrans(trans);
 			break;
 		case "100007":
