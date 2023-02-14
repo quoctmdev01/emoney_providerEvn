@@ -249,26 +249,7 @@ public class EvnController extends BaseController {
 			try {
 				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - AuthorizePayment.");
 				taction.authorize();
-			} catch (ProviderPendingResultException e) {
-				order.setStatus(OrderStatus.PENDING.name());
-				orderService.save(order);
-				throw e;
-			} catch (RestException e) {
-				log.info("Mã lỗi: " + e.getMessage());
-				order.setStatus(OrderStatus.FAILED.name());
-				orderService.save(order);
-				if(e.getMessage().equals(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code)) {
-					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
-				}
-				throw e;
-			} catch (Exception e) {
-				log.info(e.getMessage(), e);
-				order.setStatus(OrderStatus.FAILED.name());
-				orderService.save(order);
-				throw e;
-			}
-			
-			try {
+				
 				log.info("STEP 3b." + 0 +": Request payBill: " + request + " - ApprovePayment.");
 				taction.approve();
 			} catch (ProviderPendingResultException e) {
@@ -276,7 +257,6 @@ public class EvnController extends BaseController {
 				orderService.save(order);
 				throw e;
 			} catch (RestException e) {
-				
 				order.setStatus(OrderStatus.FAILED.name());
 				orderService.save(order);
 				throw e;
@@ -432,7 +412,7 @@ public class EvnController extends BaseController {
 					
 					log.info("STEP 3b." + i +": Request payBill: " + request + " - ApprovePayment.");
 					taction.approve();
-					
+
 					flagSuccessPartial = true;
 				} catch (ProviderPendingResultException e) {
 					order.setStatus(OrderStatus.PENDING.name());
@@ -483,17 +463,21 @@ public class EvnController extends BaseController {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
+		
 		if(!_order.isPresent()) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
-		
+				
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
 		
 		EvnPayResponse response = new EvnPayResponse(_order.get().getVO(), lstInvoiceByOrder);
+		
+		if(response.getOrder().getStatus().equals("FAILED")) {
+			
+		}
+		
 		return response(response);
 	}
-	
-	
 	
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.EVN + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -704,56 +688,5 @@ public class EvnController extends BaseController {
 		}
 		
 		return response(lastInvoice);
-	}
-	
-	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V1 + URI.FINVIET + URI.EVN + "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-	@ResponseBody
-	public ResponseEntity inquiryV1Finviet(
-			@RequestHeader(name = "traceId", required = true) String traceId,
-			@RequestHeader(name = "channel", required = true) String channel,
-			@NotBlank(message="id cannot be Blank")
-			@PathVariable String id) throws Exception {
-		log.info("Request inquiry: " + id);
-		if(Utils.isEmpty(id)) {
-			log.info("order not found!");
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
-		if(!_order.isPresent()) {
-			log.info("order bot found!");
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-
-		Order order = _order.get();
-		
-		List<Invoice> _invoice = invoiceService.findByOrderIdAndRequestIdNotNull(order.getId());
-		
-		if(_invoice.size() == 0) {
-			log.info("invoice not found!");
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-		
-		Collections.sort(_invoice, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
-		
-		Invoice lastInvoice = _invoice.get(0);
-		
-		providerServiceClient.setInvoice(lastInvoice);
-		providerServiceClient.setOrder(order);
-		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
-		
-		lastInvoice = providerServiceClient.getInvoice();
-		// để không trả về cho client, response này bảo mật
-		lastInvoice.setResponseData(null);
-		
-		if(!lastInvoice.getStatus().equals(order.getStatus())) {
-			order.setStatus(lastInvoice.getStatus());
-			orderService.save(order);
-		}
-		
-		List<Invoice> lstInvoiceByOrder = new ArrayList<Invoice>();
-		lstInvoiceByOrder.add(lastInvoice);
-		EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
-		return response(response);
 	}
 }
