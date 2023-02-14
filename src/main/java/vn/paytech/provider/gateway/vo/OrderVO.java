@@ -42,6 +42,7 @@ public class OrderVO implements Serializable {
 	private String serviceProvider;
 	private String serviceCode;
 	private String paymentMethod;
+	private String paymentCycle;
 	private String status;
 	private Long fee = 0L;
 	private Date createDate;

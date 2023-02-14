@@ -689,4 +689,50 @@ public class EvnController extends BaseController {
 		
 		return response(lastInvoice);
 	}
+	
+	
+	////////// V3 thanh toán theo kỳ
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V3 + URI.EVN + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity searchBillV3(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@RequestHeader(name = "saveOrder", required = false, defaultValue = "true") boolean saveOrder,
+			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
+		log.info("Request searchBill: " + request);
+		super.validateRequest(request);
+		requestBody = mapper.writeValueAsString(request);
+
+		request.setProviderCode(JConstants.EVN);
+		
+		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
+		
+		Order order = new Order(invoiceVO.getInvoice());
+		
+		ServiceVO serviceVO = invoiceVO.getService();
+		if (serviceVO != null) {
+			order.setServiceCode(serviceVO.getCode());
+		}
+		Long amount = invoiceVO.getAmount();
+		if (amount == null || amount == 0) {
+			throw new RestException(MerchantCode.INVOICE_PAID);
+		}
+		order.setChannel(channel);
+		order.setAmount(amount);
+		order.setRefId(traceId);
+		order.setPayerId(request.getPayerId());
+		order.setServiceProvider(invoiceVO.getProvider().getName());
+		order.setData(invoiceVO.getContent());
+		order.setCustomerId(request.getCustomerId());
+		order.setType(OrderType.PAYMENT.name());
+		order.setMoreInfo(request.getMoreInfo());
+		order.setProviderCode(JConstants.EVN);
+		if(saveOrder)
+			order = orderService.save(order);
+		OrderVO orderVO = order.getVO();
+		
+		return response(orderVO);
+	}
 }

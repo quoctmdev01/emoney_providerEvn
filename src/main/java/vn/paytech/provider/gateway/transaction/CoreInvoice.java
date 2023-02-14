@@ -15,6 +15,10 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import lombok.Getter;
 import lombok.Setter;
 import vn.paytech.provider.gateway.entity.Provider;
@@ -160,4 +164,23 @@ public abstract class CoreInvoice {
 	public abstract void extend();
 
 	public abstract void settle();
+
+	public void doTransformByKYTT() throws JsonMappingException, JsonProcessingException {
+		log.info(invoice.toString());
+		
+		List<List<VO>> dataTransformed = new ArrayList<List<VO>>();
+		
+		List<List<VO>> data = new ObjectMapper().readValue(invoice.getData(), List.class);
+		
+		String paymentCycle = bean.getOrder().getPaymentCycle();
+		
+		for(List<VO> billItem: data) {
+			for(VO item: billItem) {
+				if(item.getType().equals("KYTT") && item.getValue().equals(paymentCycle)) {
+					dataTransformed.add(billItem);
+					return;
+				}
+			}
+		}
+	}
 }
