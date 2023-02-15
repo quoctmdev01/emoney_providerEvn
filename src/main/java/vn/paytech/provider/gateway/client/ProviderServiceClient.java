@@ -75,7 +75,7 @@ public class ProviderServiceClient {
 		action.setInvoice(new Invoice(new InvoiceRequest(request)));
 		log.info("doCheck ==>[" + request + "]");
 		action.doCheck();
-		action.doTransformByKYTT();
+//		action.doTransformByKYTT();
 		Invoice invoice = action.getInvoice();
 		invoice.setStatus(TransactionStatus.CREATED.name());
 		TransactionStatus status = TransactionStatus.valueOf(invoice.getStatus());
