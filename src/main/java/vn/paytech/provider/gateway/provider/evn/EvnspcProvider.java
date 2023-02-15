@@ -78,6 +78,7 @@ public class EvnspcProvider extends CoreProvider {
 	private String GET_PHIEU_THU_TIEN_DIEN = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:GetPhieuThuTienDien><tem:BankID>BANK_ID</tem:BankID><tem:TransactionCode>TRANSACTION_CODE</tem:TransactionCode><tem:HoaDonID>HOADON_ID</tem:HoaDonID><tem:SoTien>SO_TIEN</tem:SoTien></tem:GetPhieuThuTienDien></soapenv:Body></soapenv:Envelope>";
 	private String GET_PHIEU_THU_TIEN_CSPK = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:GetPhieuThuTienCSPK><tem:BankID>BANK_ID</tem:BankID><tem:TransactionCode>TRANSACTION_CODE</tem:TransactionCode><tem:HoaDonID>HOADON_ID</tem:HoaDonID><tem:SoTien>SO_TIEN</tem:SoTien></tem:GetPhieuThuTienCSPK></soapenv:Body></soapenv:Envelope>";
 	private String GET_PHIEU_THU_TIEN_DV = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:GetPhieuThuTienDichVu><tem:BankID>BANK_ID</tem:BankID><tem:TransactionCode>TRANSACTION_CODE</tem:TransactionCode><tem:LoaiHDon>LOAI_HOADON</tem:LoaiHDon><tem:LoaiPSinh>LOAI_PS</tem:LoaiPSinh><tem:HoaDonID>HOADON_ID</tem:HoaDonID><tem:SoTien>SO_TIEN</tem:SoTien></tem:GetPhieuThuTienDichVu></soapenv:Body></soapenv:Envelope>";
+	private String CHECK_BILL = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:CheckBill><tem:CustomerCode>CUSTOMER_CODE</tem:CustomerCode><tem:HoaDonID>HOADON_ID</tem:HoaDonID><tem:BankID>BANK_ID</tem:BankID></tem:CheckBill></soapenv:Body></soapenv:Envelope>";
 	
 	@PostConstruct
 	public void init() {
@@ -114,9 +115,28 @@ public class EvnspcProvider extends CoreProvider {
 		
 		try {
 			switch (order.getCustomerId()) {
+			
+			// case timeout ngay
 			case "PB16000000018":
+				response  = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address> Địa chỉ mã PB16000000009 test</a:Address><a:Bills><a:BillInfo><a:Amount>378465</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1027462627</a:HoaDonID><a:Month>108</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16000000009</a:CustomerCode><a:DanhSo>01301KPY</a:DanhSo><a:MaSoThue/><a:MaTram></a:MaTram><a:Name>Danh Thị Mượn 0</a:Name><a:NganhNghe></a:NganhNghe><a:PhienGCS></a:PhienGCS><a:Session></a:Session><a:SoCongTo>03320619</a:SoCongTo><a:SoGhiChiSo>E2909-025</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
+				break;
+			// case nhiều hóa đơn timeout
+			case "PB16000000019":
 				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address>Tầng 6, tòa nhà Anna, Công viên phần mềm Quang Trung, Phường Tân Chánh Hiệp, Quận 12, Thành phố Hồ Chí Minh, Việt Nam</a:Address><a:Bills><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220710TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1136022757</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220711TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1146116108</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220910TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1156803976</a:HoaDonID><a:Month>9</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1166607193</a:HoaDonID><a:Month>10</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221110TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1175384726</a:HoaDonID><a:Month>11</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221210TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1185597590</a:HoaDonID><a:Month>12</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16010053638</a:CustomerCode><a:DanhSo>20009AQ</a:DanhSo><a:MaSoThue>0310041077</a:MaSoThue><a:MaTram> </a:MaTram><a:Name>Công Ty Cổ Phần Giải Pháp Thanh Toán Điện Lực Và Viễn Thông </a:Name><a:NganhNghe> </a:NganhNghe><a:PhienGCS> </a:PhienGCS><a:Session> </a:Session><a:SoCongTo>001411006314</a:SoCongTo><a:SoGhiChiSo>A0610-780</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
 				break;
+			// case nhiều hóa đơn thành công 1, pending 1
+			case "PB16000000020":
+				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address>Tầng 6, tòa nhà Anna, Công viên phần mềm Quang Trung, Phường Tân Chánh Hiệp, Quận 12, Thành phố Hồ Chí Minh, Việt Nam</a:Address><a:Bills><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220710TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1136022757</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220711TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1146116108</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220910TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1156803976</a:HoaDonID><a:Month>9</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1166607193</a:HoaDonID><a:Month>10</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221110TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1175384726</a:HoaDonID><a:Month>11</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221210TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1185597590</a:HoaDonID><a:Month>12</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16010053638</a:CustomerCode><a:DanhSo>20009AQ</a:DanhSo><a:MaSoThue>0310041077</a:MaSoThue><a:MaTram> </a:MaTram><a:Name>Công Ty Cổ Phần Giải Pháp Thanh Toán Điện Lực Và Viễn Thông </a:Name><a:NganhNghe> </a:NganhNghe><a:PhienGCS> </a:PhienGCS><a:Session> </a:Session><a:SoCongTo>001411006314</a:SoCongTo><a:SoGhiChiSo>A0610-780</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
+				break;
+			// case nhiều hóa đơn thành công 1, failed 1
+			case "PB16000000021":
+				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address>Tầng 6, tòa nhà Anna, Công viên phần mềm Quang Trung, Phường Tân Chánh Hiệp, Quận 12, Thành phố Hồ Chí Minh, Việt Nam</a:Address><a:Bills><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220710TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1136022757</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220711TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1146116108</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220910TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1156803976</a:HoaDonID><a:Month>9</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1166607193</a:HoaDonID><a:Month>10</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221110TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1175384726</a:HoaDonID><a:Month>11</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221210TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1185597590</a:HoaDonID><a:Month>12</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16010053638</a:CustomerCode><a:DanhSo>20009AQ</a:DanhSo><a:MaSoThue>0310041077</a:MaSoThue><a:MaTram> </a:MaTram><a:Name>Công Ty Cổ Phần Giải Pháp Thanh Toán Điện Lực Và Viễn Thông </a:Name><a:NganhNghe> </a:NganhNghe><a:PhienGCS> </a:PhienGCS><a:Session> </a:Session><a:SoCongTo>001411006314</a:SoCongTo><a:SoGhiChiSo>A0610-780</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
+				break;
+			// case nhiều hóa đơn thành công 1, timeout 1
+			case "PB16000000022":
+				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address>Tầng 6, tòa nhà Anna, Công viên phần mềm Quang Trung, Phường Tân Chánh Hiệp, Quận 12, Thành phố Hồ Chí Minh, Việt Nam</a:Address><a:Bills><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220710TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1136022757</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220711TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1146116108</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220910TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1156803976</a:HoaDonID><a:Month>9</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1166607193</a:HoaDonID><a:Month>10</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221110TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1175384726</a:HoaDonID><a:Month>11</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221210TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1185597590</a:HoaDonID><a:Month>12</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16010053638</a:CustomerCode><a:DanhSo>20009AQ</a:DanhSo><a:MaSoThue>0310041077</a:MaSoThue><a:MaTram> </a:MaTram><a:Name>Công Ty Cổ Phần Giải Pháp Thanh Toán Điện Lực Và Viễn Thông </a:Name><a:NganhNghe> </a:NganhNghe><a:PhienGCS> </a:PhienGCS><a:Session> </a:Session><a:SoCongTo>001411006314</a:SoCongTo><a:SoGhiChiSo>A0610-780</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
+				break;
+				
 			case "PB16000000009":
 				// nhieu ky
 				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address>Tầng 6, tòa nhà Anna, Công viên phần mềm Quang Trung, Phường Tân Chánh Hiệp, Quận 12, Thành phố Hồ Chí Minh, Việt Nam</a:Address><a:Bills><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220710TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1136022757</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220711TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1146116108</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220910TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1156803976</a:HoaDonID><a:Month>9</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1166607193</a:HoaDonID><a:Month>10</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221110TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1175384726</a:HoaDonID><a:Month>11</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221210TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1185597590</a:HoaDonID><a:Month>12</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16010053638</a:CustomerCode><a:DanhSo>20009AQ</a:DanhSo><a:MaSoThue>0310041077</a:MaSoThue><a:MaTram> </a:MaTram><a:Name>Công Ty Cổ Phần Giải Pháp Thanh Toán Điện Lực Và Viễn Thông </a:Name><a:NganhNghe> </a:NganhNghe><a:PhienGCS> </a:PhienGCS><a:Session> </a:Session><a:SoCongTo>001411006314</a:SoCongTo><a:SoGhiChiSo>A0610-780</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
@@ -293,11 +313,40 @@ public class EvnspcProvider extends CoreProvider {
 				case "PB16000000017":
 					statusFake = "7";
 					break;
+				
+				// timeout ngay
 				case "PB16000000018":
 					url = urlMockupTimeout;
 					response = requestEvnSPC(payload, "PayBillFeesByCustomerCode");
 					statusFake = "0";
 					break;
+				// case nhiều hóa đơn timeout ngay
+				case "PB16000000019":
+					url = urlMockupTimeout;
+					response = requestEvnSPC(payload, "PayBillFeesByCustomerCode");
+					statusFake = "0";
+					break;
+				// case nhiều hóa đơn thành công 1, pending 1
+				case "PB16000000020":
+					if(billCode.equals("220711TD"))
+						url = urlMockupTimeout;
+					response = requestEvnSPC(payload, "PayBillFeesByCustomerCode");
+					statusFake = "0";
+					break;
+				// case nhiều hóa đơn thành công 1, failed 1
+				case "PB16000000021":
+					statusFake = "0";
+					if(billCode.equals("220711TD"))
+						statusFake = "6";
+					break;
+				// case nhiều hóa đơn thành công 1, timeout 1
+				case "PB16000000022":
+					if(billCode.equals("220711TD"))
+						url = urlMockupTimeout;
+					response = requestEvnSPC(payload, "PayBillFeesByCustomerCode");
+					statusFake = "0";
+					break;
+					
 				default:
 					response = requestEvnSPC(payload, "PayBillFeesByCustomerCode");
 					statusFake = "0";
@@ -1008,9 +1057,25 @@ public class EvnspcProvider extends CoreProvider {
 	}
 
 	@Override
-	public void inquiry() throws RemoteException, JsonProcessingException {
-		// TODO Auto-generated method stub
+	public void inquiry() throws IOException {
+		String idHoaDon = invoice.getBillId();
 		
+		String payload = CHECK_BILL
+				.replace("HOADON_ID", invoice.getBillId())
+				.replace("BANK_ID", bankid)
+				.replace("CUSTOMER_CODE", invoice.getCustomerId());
+		log.info("authorize request: " + payload);
+		
+		response = requestEvnSPC(payload, "CheckBill");
+		
+		JSONObject jsonObjectInquiry = XML.toJSONObject(response);
+		JSONObject jsonEnvelope = jsonObjectInquiry.getJSONObject("s:Envelope").getJSONObject("s:Body")
+				.getJSONObject("CheckBillResponse").getJSONObject("CheckBillResult");
+		
+		// thông tin trả về từ ws của EVN SPC là trắng, không có thông tin nào của khách hàng
+		if(Utils.isEmpty(jsonEnvelope.toString())) {
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
+		}
 	}
 	
 	private String requestEvnSPC(String payload, String action) throws IOException {
