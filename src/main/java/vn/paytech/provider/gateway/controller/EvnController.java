@@ -305,10 +305,10 @@ public class EvnController extends BaseController {
 					throw e;
 				} catch (Exception e) {
 					log.info(e.getMessage(), e);
-					order.setStatus(OrderStatus.FAILED.name());
-					if(flagSuccessPartial) {
+//					order.setStatus(OrderStatus.FAILED.name());
+//					if(flagSuccessPartial) {
 						order.setStatus(OrderStatus.PENDING.name());
-					}
+//					}
 					orderService.save(order);
 					if(flagSuccessPartial) {
 						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");

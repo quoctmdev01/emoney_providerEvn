@@ -264,9 +264,9 @@ public class EvnspcProvider extends CoreProvider {
 				
 				String statusFake = "";
 				switch (order.getCustomerId()) {
-				case "PB16000000009":
-					statusFake = "0";
-					break;
+//				case "PB16000000009":
+//					statusFake = "0";
+//					break;
 				case "PB16000000010":
 					statusFake = "0";
 					break;
