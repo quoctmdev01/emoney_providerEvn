@@ -62,9 +62,6 @@ public class EvnspcProvider extends CoreProvider {
 	@Value("${evnspc.url}")
 	private String url;
 	
-	@Value("${evnspc.url-mock-timeout}")
-	private String urlMockupTimeout;
-	
 	@Value("${evnspc.bankid}")
 	private String bankid;
 
