@@ -178,17 +178,41 @@ public abstract class CoreInvoice {
 		
 		List<List<VO>> data = mapper.readValue(invoice.getData(), new TypeReference<List<List<VO>>>() {});
 		
+		List<List<VO>> dataOrg = new ArrayList(data);
+		
 		String paymentCycle = bean.getOrder().getPaymentCycle();
 		
 		Long amountTransformed = 0L;
 		
+//		log.info(mapper.writeValueAsString(data));
+		
+		// reverse list invoice
+		Collections.reverse(data);
+		
+//		log.info(mapper.writeValueAsString(data));
+		
+		// tìm phần tử đầu tiên
+		int flag = 0;
 		for(List<VO> billItem: data) {
+			boolean needBreak = false;
 			for(VO item: billItem) {
 				if(item.getType().equals("KYTT") && item.getValue().equals(paymentCycle)) {
-					dataTransformed.add(billItem);
-//					break;
+					needBreak = true;
+					break;
 				}
 			}
+			if(needBreak) break;
+			flag++;
+		}
+		
+		// vị trí của item cuối trong list đầu cần lấy dữ liệu đến
+		int index = data.size() - 1 - flag;
+		
+		for(int i = 0; i < dataOrg.size() ; i++) {
+			if(i > index) {
+				break;
+			}
+			dataTransformed.add(dataOrg.get(i));
 		}
 		
 		for(List<VO> billItem: dataTransformed) {
