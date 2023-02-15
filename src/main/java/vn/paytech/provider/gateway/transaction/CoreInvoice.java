@@ -16,6 +16,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -54,6 +55,9 @@ public abstract class CoreInvoice {
 	
 	@Autowired
 	Environment env;
+	
+	@Autowired
+	ObjectMapper mapper;
 	
 	@Autowired
 	protected InvoiceService invoiceService;
@@ -165,22 +169,39 @@ public abstract class CoreInvoice {
 
 	public abstract void settle();
 
-	public void doTransformByKYTT() throws JsonMappingException, JsonProcessingException {
-		log.info(invoice.toString());
+	public void doTransformByPaymentCycle() throws JsonMappingException, JsonProcessingException {
+		if(Utils.isEmpty(bean.getOrder().getPaymentCycle())) {
+			return;
+		}
 		
 		List<List<VO>> dataTransformed = new ArrayList<List<VO>>();
 		
-		List<List<VO>> data = new ObjectMapper().readValue(invoice.getData(), List.class);
+		List<List<VO>> data = mapper.readValue(invoice.getData(), new TypeReference<List<List<VO>>>() {});
 		
 		String paymentCycle = bean.getOrder().getPaymentCycle();
+		
+		Long amountTransformed = 0L;
 		
 		for(List<VO> billItem: data) {
 			for(VO item: billItem) {
 				if(item.getType().equals("KYTT") && item.getValue().equals(paymentCycle)) {
 					dataTransformed.add(billItem);
-					return;
+//					break;
 				}
 			}
 		}
+		
+		for(List<VO> billItem: dataTransformed) {
+			for(VO item: billItem) {
+				if(item.getType().equals("CURRENCY")) {
+					amountTransformed += Long.parseLong(item.getValue());
+				}
+			}
+		}
+		
+		log.info(mapper.writeValueAsString(dataTransformed));
+		
+		invoice.setData(mapper.writeValueAsString(dataTransformed));
+		invoice.setAmount(amountTransformed);
 	}
 }
