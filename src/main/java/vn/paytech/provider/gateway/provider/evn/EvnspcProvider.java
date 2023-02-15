@@ -58,8 +58,13 @@ public class EvnspcProvider extends CoreProvider {
 
 	@Value("${evnspc.enable}")
 	private boolean enable;
+	
 	@Value("${evnspc.url}")
 	private String url;
+	
+	@Value("${evnspc.url-mock-timeout}")
+	private String urlMockupTimeout;
+	
 	@Value("${evnspc.bankid}")
 	private String bankid;
 
@@ -112,6 +117,9 @@ public class EvnspcProvider extends CoreProvider {
 		
 		try {
 			switch (order.getCustomerId()) {
+			case "PB16000000018":
+				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address>Tầng 6, tòa nhà Anna, Công viên phần mềm Quang Trung, Phường Tân Chánh Hiệp, Quận 12, Thành phố Hồ Chí Minh, Việt Nam</a:Address><a:Bills><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220710TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1136022757</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220711TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1146116108</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220910TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1156803976</a:HoaDonID><a:Month>9</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1166607193</a:HoaDonID><a:Month>10</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221110TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1175384726</a:HoaDonID><a:Month>11</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221210TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1185597590</a:HoaDonID><a:Month>12</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16010053638</a:CustomerCode><a:DanhSo>20009AQ</a:DanhSo><a:MaSoThue>0310041077</a:MaSoThue><a:MaTram> </a:MaTram><a:Name>Công Ty Cổ Phần Giải Pháp Thanh Toán Điện Lực Và Viễn Thông </a:Name><a:NganhNghe> </a:NganhNghe><a:PhienGCS> </a:PhienGCS><a:Session> </a:Session><a:SoCongTo>001411006314</a:SoCongTo><a:SoGhiChiSo>A0610-780</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
+				break;
 			case "PB16000000009":
 				// nhieu ky
 				response = "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetCustomerFeeInfoResponse xmlns=\"http://tempuri.org/\"><GetCustomerFeeInfoResult xmlns:a=\"http://schemas.datacontract.org/2004/07/PaymentGatewayEVNSPC\" xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><a:Address>Tầng 6, tòa nhà Anna, Công viên phần mềm Quang Trung, Phường Tân Chánh Hiệp, Quận 12, Thành phố Hồ Chí Minh, Việt Nam</a:Address><a:Bills><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220710TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1136022757</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220711TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1146116108</a:HoaDonID><a:Month>7</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>220910TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1156803976</a:HoaDonID><a:Month>9</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221010TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1166607193</a:HoaDonID><a:Month>10</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221110TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1175384726</a:HoaDonID><a:Month>11</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo><a:BillInfo><a:Amount>2879</a:Amount><a:BillCode>221210TD</a:BillCode><a:DenNgay i:nil=\"true\"/><a:HoaDonID>1185597590</a:HoaDonID><a:Month>12</a:Month><a:SoHo>0</a:SoHo><a:TuNgay i:nil=\"true\"/><a:TyLeGia i:nil=\"true\"/><a:Year>2022</a:Year></a:BillInfo></a:Bills><a:CustomerCode>PB16010053638</a:CustomerCode><a:DanhSo>20009AQ</a:DanhSo><a:MaSoThue>0310041077</a:MaSoThue><a:MaTram> </a:MaTram><a:Name>Công Ty Cổ Phần Giải Pháp Thanh Toán Điện Lực Và Viễn Thông </a:Name><a:NganhNghe> </a:NganhNghe><a:PhienGCS> </a:PhienGCS><a:Session> </a:Session><a:SoCongTo>001411006314</a:SoCongTo><a:SoGhiChiSo>A0610-780</a:SoGhiChiSo></GetCustomerFeeInfoResult></GetCustomerFeeInfoResponse></s:Body></s:Envelope>";
@@ -264,9 +272,9 @@ public class EvnspcProvider extends CoreProvider {
 				
 				String statusFake = "";
 				switch (order.getCustomerId()) {
-//				case "PB16000000009":
-//					statusFake = "0";
-//					break;
+				case "PB16000000009":
+					statusFake = "0";
+					break;
 				case "PB16000000010":
 					statusFake = "0";
 					break;
@@ -287,6 +295,11 @@ public class EvnspcProvider extends CoreProvider {
 					break;
 				case "PB16000000017":
 					statusFake = "7";
+					break;
+				case "PB16000000018":
+					url = urlMockupTimeout;
+					response = requestEvnSPC(payload, "PayBillFeesByCustomerCode");
+					statusFake = "0";
 					break;
 				default:
 					response = requestEvnSPC(payload, "PayBillFeesByCustomerCode");

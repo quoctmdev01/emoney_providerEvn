@@ -14,5 +14,6 @@ public class URI {
 	public static final String CARD 				= "/card";
 	
 	public static final String WATER 				= "/water";
-	public static final String INTERNET 				= "/internet";
+	public static final String INTERNET 			= "/internet";
+	public static final String MOCKUP 				= "/mockup";
 }
