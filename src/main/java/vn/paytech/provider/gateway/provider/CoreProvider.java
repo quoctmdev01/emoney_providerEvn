@@ -58,7 +58,7 @@ public abstract class CoreProvider {
 	@Autowired
 	protected InvoiceService invoiceService;
 	
-	@Value("${mockup.url-mock-timeout}")
+	@Value("${mockup.url-mock-timeout:http://localhost:9090/provider-gw/api/mockup/wait-60s}")
 	protected String urlMockupTimeout;
 	
 	protected OrderVO order;
