@@ -129,9 +129,9 @@ public class EvnbacProvider extends CoreProvider {
 		log.info("order.getBillData size: " + order.getBillData().size());
 		log.info("invoiceDetail size: " + invoiceDetail.size());
 		
-		if(invoiceDetail.size() != order.getBillData().size()) {
-			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
-		}
+//		if(invoiceDetail.size() != order.getBillData().size()) {
+//			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+//		}
 		transConfirm();
 		changeStatus(TransactionStatus.APPROVED);
 	}
