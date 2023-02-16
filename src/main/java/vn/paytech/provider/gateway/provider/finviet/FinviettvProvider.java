@@ -41,6 +41,7 @@ import vn.paytech.provider.gateway.io.finviet.BillPayRequest;
 import vn.paytech.provider.gateway.io.finviet.BillPayResponse;
 import vn.paytech.provider.gateway.io.finviet.CheckTransRequest;
 import vn.paytech.provider.gateway.io.finviet.CheckTransResponse;
+import vn.paytech.provider.gateway.io.finviet.CustomerInfo;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -137,9 +138,32 @@ public class FinviettvProvider extends CoreProvider {
 
 		// gia lap du lieu test
 		switch (order.getCustomerId()) {
-		case "19001":
+		case "TV19001":
 			// requestId da ton tai
-			resultData.setCode("8");
+			responseStr = "{\r\n" + "   \"code\":\"0\",\r\n" + "   \"message\":\"Thành công\",\r\n"
+					+ "   \"reqid\":\"30207113688005\",\r\n" + "   \"amount\":952236,\r\n" + "   \"minAmt\":null,\r\n"
+					+ "   \"billInfos\":[\r\n" + "      {\r\n" + "         \"billId\":null,\r\n"
+					+ "         \"billName\":null,\r\n" + "         \"amount\":952236,\r\n"
+					+ "         \"period\":null\r\n" + "      }\r\n" + "   ],\r\n" + "   \"customerInfo\":{\r\n"
+					+ "      \"code\":\"TV19001\",\r\n" + "      \"name\":\"Tran Meo TEST TV\",\r\n"
+					+ "      \"asddress\":null\r\n" + "   },\r\n" + "   \"partialPaymentAllowed\":false\r\n" + "}";
+			resultData.setCode("0");
+			resultData.setMessage("Thành công");
+			CustomerInfo customerInfo = new CustomerInfo();
+			customerInfo.setCode("0");
+			customerInfo.setName("Tran Meo TEST TV");
+			customerInfo.setAsddress("Ha Noi");
+			resultData.setCustomerInfo(customerInfo);
+
+			List<BillInfo> lssBillInfos = new ArrayList<BillInfo>();
+			BillInfo billInfo = new BillInfo();
+			billInfo.setAmount(952236L);
+			billInfo.setBillId("TEST");
+			billInfo.setBillName("TEST_BILL_NAME");
+			lssBillInfos.add(billInfo);
+			resultData.setBillInfos(lssBillInfos);
+
+			resultData.setAmount(952236L);
 			break;
 
 		case "19002":
@@ -206,7 +230,7 @@ public class FinviettvProvider extends CoreProvider {
 		String apiEnpoint = baseUrl + "/billpay";
 //		apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
 		String requestStr = mapper.writeValueAsString(params);
-		log.info("request approve finviet evn url " + apiEnpoint + ", body: " + requestStr);
+		log.info("request approve finviet tv url " + apiEnpoint + ", body: " + requestStr);
 		
 		invoice.setRequestIdApprove(reqid);
 		invoice.setRequestApprove(requestStr);
@@ -219,17 +243,6 @@ public class FinviettvProvider extends CoreProvider {
 		invoice.setResponseApprove(responseStr);
 		
 		invoice.setRefId(result.getTransid());
-		
-		// gia lap du lieu test
-		switch (order.getCustomerId()) {
-		case "333333":
-			// So tien k hop le
-			resultData.setCode("4");
-			break;
-		default:
-			break;
-		}
-		// gia lap du lieu test
 		
 		handleError(result.getCode(), result.getMessage(), true);
 		
@@ -362,12 +375,12 @@ public class FinviettvProvider extends CoreProvider {
 		String apiEnpoint = baseUrl + "/checktrans";
 //		apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
 		String requestStr = mapper.writeValueAsString(params);
-		log.info("request inquiry finviet topup url " + apiEnpoint + ", body: " + requestStr);
+		log.info("request inquiry finviet tv url " + apiEnpoint + ", body: " + requestStr);
 		
 		CheckTransResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
 		
 		String responseStr = mapper.writeValueAsString(result);
-		log.info("response inquiry finviet evn: " + responseStr);
+		log.info("response inquiry finviet tv: " + responseStr);
 		
 		// handle check trans result
 		handleError(result.getCode(), result.getMessage(), false);
