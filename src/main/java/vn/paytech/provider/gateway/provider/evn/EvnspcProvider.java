@@ -99,9 +99,9 @@ public class EvnspcProvider extends CoreProvider {
 		client = new OkHttpClient()
 					.newBuilder()
 					.connectionPool(new ConnectionPool(30, 5, TimeUnit.MINUTES))
-					.callTimeout(30, TimeUnit.SECONDS)
-					.connectTimeout(30, TimeUnit.SECONDS)
-					.readTimeout(30, TimeUnit.SECONDS)
+					.callTimeout(60, TimeUnit.SECONDS)
+					.connectTimeout(60, TimeUnit.SECONDS)
+					.readTimeout(60, TimeUnit.SECONDS)
 					.addInterceptor(logging).build();
 
 		mediaType = MediaType.parse("text/xml");
