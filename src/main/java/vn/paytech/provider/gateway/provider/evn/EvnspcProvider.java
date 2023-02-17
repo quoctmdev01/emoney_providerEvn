@@ -96,7 +96,13 @@ public class EvnspcProvider extends CoreProvider {
 
 		logging.setLevel(LEVEL);
 
-		client = new OkHttpClient().newBuilder().connectionPool(new ConnectionPool(30, 5, TimeUnit.MINUTES)).addInterceptor(logging).build();
+		client = new OkHttpClient()
+					.newBuilder()
+					.connectionPool(new ConnectionPool(30, 5, TimeUnit.MINUTES))
+					.callTimeout(30, TimeUnit.SECONDS)
+					.connectTimeout(30, TimeUnit.SECONDS)
+					.readTimeout(30, TimeUnit.SECONDS)
+					.addInterceptor(logging).build();
 
 		mediaType = MediaType.parse("text/xml");
 		
