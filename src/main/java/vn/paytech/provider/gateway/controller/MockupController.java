@@ -20,7 +20,7 @@ public class MockupController extends BaseController {
 	@RequestMapping(value = URI.MOCKUP + "/wait-60s", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity mockupTimeout() throws JsonProcessingException, InterruptedException {
-		Thread.sleep(60000);
+		Thread.sleep(29000);
 		return response("test");
 	}
 }
