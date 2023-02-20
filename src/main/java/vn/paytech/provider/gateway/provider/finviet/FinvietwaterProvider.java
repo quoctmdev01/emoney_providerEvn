@@ -587,11 +587,11 @@ public class FinvietwaterProvider extends CoreProvider {
 		Trans trans = new Trans();
 		switch (order.getCustomerId()) {
 		case "100003":
-			result.setCode("-1");
-			result.setMessage("Thất bại");
+			result.setCode("0");
+			result.setMessage("Thành công");
 			
 			trans.setCode("-1");
-			trans.setMessage("Thất bại");
+			trans.setMessage("Giao dịch thất bại");
 			result.setTrans(trans);
 			break;
 		case "100005":
@@ -603,8 +603,8 @@ public class FinvietwaterProvider extends CoreProvider {
 			result.setTrans(trans);
 			break;
 		case "100006":
-			result.setCode("10");
-			result.setMessage("Không tồn tại reqId");
+			result.setCode("0");
+			result.setMessage("Thành công");
 			
 			trans.setCode("10");
 			trans.setMessage("Không tồn tại reqId");
