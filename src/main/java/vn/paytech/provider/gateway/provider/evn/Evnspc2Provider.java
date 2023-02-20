@@ -1,74 +1,28 @@
 package vn.paytech.provider.gateway.provider.evn;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.MalformedURLException;
 import java.net.URL;
-import java.rmi.RemoteException;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
-
 import javax.annotation.PostConstruct;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.rpc.ServiceException;
-
-import org.apache.axis.AxisFault;
-import org.apache.axis.EngineConfiguration;
 import org.datacontract.schemas._2004._07.PaymentGatewayEVNSPC.BillInfo;
 import org.datacontract.schemas._2004._07.PaymentGatewayEVNSPC.CustomerInfo;
 import org.datacontract.schemas._2004._07.PaymentGatewayEVNSPC.PaymentInfo;
-import org.json.JSONArray;
-import org.json.JSONObject;
-import org.json.XML;
-import org.junit.BeforeClass;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tempuri.BasicHttpBinding_IPaymentServiceStub;
-import org.tempuri.IPaymentService;
 import org.tempuri.PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult;
-import org.tempuri.PaymentService;
-import org.tempuri.PaymentServiceLocator;
-import org.tempuri.PaytechServiceLocator;
-import org.tempuri.PaytechServiceSoap;
-import org.tempuri.PaytechServiceSoapStub;
 import org.w3c.dom.DOMException;
-import org.w3c.dom.Document;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-import org.xml.sax.SAXException;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 
 import lombok.extern.slf4j.Slf4j;
-import okhttp3.ConnectionPool;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
-import okhttp3.logging.HttpLoggingInterceptor;
-import okhttp3.logging.HttpLoggingInterceptor.Level;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
-import vn.paytech.provider.gateway.common.JCode.EvnSpcProviderCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
-import vn.paytech.provider.gateway.common.JCode.ProviderCode;
-import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.provider.CoreProvider;
-import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.VO;
 
@@ -76,7 +30,7 @@ import vn.paytech.provider.gateway.vo.VO;
 @Component
 @Scope("prototype")
 @Slf4j
-public class EvnspcProvider extends CoreProvider {
+public class Evnspc2Provider extends CoreProvider {
 
 	@Value("${evnspc.enable}")
 	private boolean enable;
@@ -103,7 +57,7 @@ public class EvnspcProvider extends CoreProvider {
 
 	// hàm tra cứu nợ cước cho một mã khách hàng -> hàm này đã ok với cái soap gen bằng webservice client
 	@Override
-	public void authorize() {
+	public void authorize() throws Exception {
 		if (!enable) {
 			throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
 		}
@@ -219,7 +173,7 @@ public class EvnspcProvider extends CoreProvider {
 			invoice.setStatus(TransactionStatus.AUTHORIZED.name());
 		} catch (Exception e) {
 			log.error(e.getMessage(), e);
-			throw new RestException(MerchantCode.MERCHANT_ERROR);
+			throw e;
 		}
 		
 		invoice.setStatus(TransactionStatus.AUTHORIZED.name());
@@ -232,38 +186,39 @@ public class EvnspcProvider extends CoreProvider {
 		
 		
 		// test
-//		String billCodesTest[] = new String[] {"220110TD"};
-//		long amountsTest[] = new long[] {123123L};
+		String billCodesTest[] = new String[] {"220110TD"};
+		long amountsTest[] = new long[] {123123L};
+		
+		String transactionCodeTest = "IN" + Utils.uniqueNumeric(10) + "123123123";
+		String transactionCodesTest[] = new String[] {transactionCodeTest};
+		
+		Calendar payDateTest = Calendar.getInstance();
+		PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult payResult1 =  evnspcService.payBillFeesByCustomerCode(bankid, order.getCustomerId(), billCodesTest, amountsTest, payDateTest, transactionCodesTest, "", order.getChannel().toUpperCase(), "1");
+		
+		String xmlResult = payResult1.get_any()[0].getElementsByTagName("Status").toString();
+		log.info(mapper.writeValueAsString(payResult1.get_any()[0]));
+		log.info(xmlResult);
+		
+		// test inquiry
+//		Calendar tuNgay = Calendar.getInstance();
+//		tuNgay.add(Calendar.DATE, -1);
+//		tuNgay.set(Calendar.HOUR, 0);
+//		tuNgay.set(Calendar.MINUTE, 0);
+//		tuNgay.set(Calendar.SECOND, 1);
 //		
-//		String transactionCodeTest = "IN" + Utils.uniqueNumeric(10) + "123123123";
-//		String transactionCodesTest[] = new String[] {transactionCodeTest};
+//		Calendar denNgay = Calendar.getInstance();
+//		denNgay.add(Calendar.DATE, -1);
+//		denNgay.set(Calendar.HOUR, 23);
+//		denNgay.set(Calendar.MINUTE, 59);
+//		denNgay.set(Calendar.SECOND, 59);
 //		
-//		Calendar payDateTest = Calendar.getInstance();
-//		PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult payResult1 =  evnspcService.payBillFeesByCustomerCode(bankid, order.getCustomerId(), billCodesTest, amountsTest, payDateTest, transactionCodesTest, "", order.getChannel().toUpperCase(), "1");
+//		// IN13566868711208703648 - failed
+//		// IN10693529611208759279 - success
+//		PaymentInfo[] listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, "IN13566868711208703648");
 //		
-//		String xmlResult = payResult1.get_any()[0].getElementsByTagName("Status").toString();
-//		log.info(mapper.writeValueAsString(payResult1.get_any()[0]));
-//		log.info(xmlResult);
-		
-		Calendar tuNgay = Calendar.getInstance();
-		tuNgay.add(Calendar.DATE, -1);
-		tuNgay.set(Calendar.HOUR, 0);
-		tuNgay.set(Calendar.MINUTE, 0);
-		tuNgay.set(Calendar.SECOND, 1);
-		
-		Calendar denNgay = Calendar.getInstance();
-		denNgay.add(Calendar.DATE, -1);
-		denNgay.set(Calendar.HOUR, 23);
-		denNgay.set(Calendar.MINUTE, 59);
-		denNgay.set(Calendar.SECOND, 59);
-		
-		// IN13566868711208703648 - failed
-		// IN10693529611208759279 - success
-		PaymentInfo[] listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, "IN13566868711208703648");
-		
-		log.info(mapper.writeValueAsString(listPayment));
-		
-		return;
+//		log.info(mapper.writeValueAsString(listPayment));
+//		
+//		return;
 		
 		
 //		if (!enable) {
@@ -331,14 +286,29 @@ public class EvnspcProvider extends CoreProvider {
 	@Override
 	public void cancel() throws IOException, ParseException {
 		
-		
-		
-		
-//		log.info(response);
 	}
 
 	@Override
 	public void inquiry() throws IOException {
+		// test inquiry
+		Calendar tuNgay = Calendar.getInstance();
+		tuNgay.add(Calendar.DATE, -1);
+		tuNgay.set(Calendar.HOUR, 0);
+		tuNgay.set(Calendar.MINUTE, 0);
+		tuNgay.set(Calendar.SECOND, 1);
 		
+		Calendar denNgay = Calendar.getInstance();
+		denNgay.add(Calendar.DATE, -1);
+		denNgay.set(Calendar.HOUR, 23);
+		denNgay.set(Calendar.MINUTE, 59);
+		denNgay.set(Calendar.SECOND, 59);
+		
+		// IN13566868711208703648 - failed
+		// IN10693529611208759279 - success
+		PaymentInfo[] listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, "IN13566868711208703648");
+		
+		log.info(mapper.writeValueAsString(listPayment));
+		
+		return;
 	}
 }
