@@ -320,6 +320,11 @@ public class FinvietwaterProvider extends CoreProvider {
 			resultData.setBillInfos(lssBillInfos);
 			resultData.setAmount(400000L);
 			break;
+			
+		case "100009":
+			resultData.setCode("12");
+			resultData.setMessage("Không tìm thấy hóa đơn");
+			break;
 		default:
 			break;
 		}
@@ -602,22 +607,22 @@ public class FinvietwaterProvider extends CoreProvider {
 			trans.setMessage("0 Thành công");
 			result.setTrans(trans);
 			break;
-		case "100006":
-			result.setCode("0");
-			result.setMessage("Thành công");
-			
-			trans.setCode("10");
-			trans.setMessage("Không tồn tại reqId");
-			result.setTrans(trans);
-			break;
-		case "100007":
-			result.setCode("0");
-			result.setMessage("0 Thành công");
-			
-			trans.setCode("0");
-			trans.setMessage("0 Thành công");
-			result.setTrans(trans);
-			break;
+//		case "100006":
+//			result.setCode("0");
+//			result.setMessage("Thành công");
+//			
+//			trans.setCode("10");
+//			trans.setMessage("Không tồn tại reqId");
+//			result.setTrans(trans);
+//			break;
+//		case "100007":
+//			result.setCode("0");
+//			result.setMessage("0 Thành công");
+//			
+//			trans.setCode("0");
+//			trans.setMessage("0 Thành công");
+//			result.setTrans(trans);
+//			break;
 		default:
 			break;
 		}
