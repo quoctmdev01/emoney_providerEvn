@@ -421,8 +421,8 @@ public class FinvietwaterProvider extends CoreProvider {
 			result.setMessage("Chờ xử lý");
 			break;
 		case "100006":
-			result.setCode("11");
-			result.setMessage("Hệ thống nghẽn");
+			result.setCode("0");
+			result.setMessage("Thành Công");
 			break;
 		case "100007":
 			result.setCode("11");
