@@ -106,10 +106,10 @@ public class EvnspcProvider extends CoreProvider {
 
 		client = new OkHttpClient()
 					.newBuilder()
-					.connectionPool(new ConnectionPool(30, 5, TimeUnit.MINUTES))
-					.callTimeout(60, TimeUnit.SECONDS)
-					.connectTimeout(60, TimeUnit.SECONDS)
-					.readTimeout(60, TimeUnit.SECONDS)
+//					.connectionPool(new ConnectionPool(30, 5, TimeUnit.MINUTES))
+//					.callTimeout(60, TimeUnit.SECONDS)
+//					.connectTimeout(60, TimeUnit.SECONDS)
+//					.readTimeout(60, TimeUnit.SECONDS)
 					.addInterceptor(logging).build();
 
 		mediaType = MediaType.parse("text/xml");
@@ -290,7 +290,7 @@ public class EvnspcProvider extends CoreProvider {
 			}
 			
 			String transactionCode = "IN" + Utils.uniqueNumeric(10) + idHoaDon;
-			
+			invoice.setRefId(transactionCode);
 			invoice.setRequestIdApprove(transactionCode);
 			
 			String payDate = DateUtils.toGlobalFormat(new Date());
@@ -445,11 +445,13 @@ public class EvnspcProvider extends CoreProvider {
 				
 				
 			} catch (Exception e) {
+				changeStatus(TransactionStatus.FAILED);
 				log.error(e.getMessage(), e);
 				throw e;
 			}
 			
 		} catch (Exception e) {
+			changeStatus(TransactionStatus.FAILED);
 			log.error(e.getMessage(), e);
 			throw e;
 		}

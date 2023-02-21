@@ -457,7 +457,7 @@ public class EvnController extends BaseController {
 	public ResponseEntity inquiry(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@PathVariable String id) throws JsonProcessingException {
+			@PathVariable String id) throws Exception {
 		log.info("Request inquiry: " + id);
 		if(Utils.isEmpty(id)) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
@@ -467,14 +467,35 @@ public class EvnController extends BaseController {
 		if(!_order.isPresent()) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
+		
+		Order order = _order.get();
 				
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
+				
+		if(lstInvoiceByOrder.size() == 0) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		
+		Collections.sort(lstInvoiceByOrder, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
+		
+		Invoice lastInvoice = lstInvoiceByOrder.get(0);
+		
+		providerServiceClient.setInvoice(lastInvoice);
+		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+		
+		lastInvoice = providerServiceClient.getInvoice();
+		// để không trả về cho client, response này bảo mật
+		lastInvoice.setResponseData(null);
+		
+		lstInvoiceByOrder.get(0).setStatus(lastInvoice.getStatus());
+		
+		if(!lastInvoice.getStatus().equals(order.getStatus())) {
+			order.setStatus(lastInvoice.getStatus());
+			orderService.save(order);
+		}
 		
 		EvnPayResponse response = new EvnPayResponse(_order.get().getVO(), lstInvoiceByOrder);
-		
-		if(response.getOrder().getStatus().equals("FAILED")) {
-			
-		}
 		
 		return response(response);
 	}
