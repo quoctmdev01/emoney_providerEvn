@@ -185,94 +185,73 @@ public class Evnspc2Provider extends CoreProvider {
 		log.info("start approve invoice customer_id: " + invoice.getCustomerId());
 		
 		
-		// test
-		String billCodesTest[] = new String[] {"220110TD"};
-		long amountsTest[] = new long[] {123123L};
-		
-		String transactionCodeTest = "IN" + Utils.uniqueNumeric(10) + "123123123";
-		String transactionCodesTest[] = new String[] {transactionCodeTest};
-		
-		Calendar payDateTest = Calendar.getInstance();
-		PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult payResult1 =  evnspcService.payBillFeesByCustomerCode(bankid, order.getCustomerId(), billCodesTest, amountsTest, payDateTest, transactionCodesTest, "", order.getChannel().toUpperCase(), "1");
-		
-		String xmlResult = payResult1.get_any()[0].getElementsByTagName("Status").toString();
-		log.info(mapper.writeValueAsString(payResult1.get_any()[0]));
-		log.info(xmlResult);
-		
-		// test inquiry
-//		Calendar tuNgay = Calendar.getInstance();
-//		tuNgay.add(Calendar.DATE, -1);
-//		tuNgay.set(Calendar.HOUR, 0);
-//		tuNgay.set(Calendar.MINUTE, 0);
-//		tuNgay.set(Calendar.SECOND, 1);
+		// test pay for dev
+//		String billCodesTest[] = new String[] {"220110TD"};
+//		long amountsTest[] = new long[] {123123L};
 //		
-//		Calendar denNgay = Calendar.getInstance();
-//		denNgay.add(Calendar.DATE, -1);
-//		denNgay.set(Calendar.HOUR, 23);
-//		denNgay.set(Calendar.MINUTE, 59);
-//		denNgay.set(Calendar.SECOND, 59);
+//		String transactionCodeTest = "IN" + Utils.uniqueNumeric(10) + "123123123";
+//		String transactionCodesTest[] = new String[] {transactionCodeTest};
 //		
-//		// IN13566868711208703648 - failed
-//		// IN10693529611208759279 - success
-//		PaymentInfo[] listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, "IN13566868711208703648");
+//		Calendar payDateTest = Calendar.getInstance();
+//		PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult payResult1 =  evnspcService.payBillFeesByCustomerCode(bankid, order.getCustomerId(), billCodesTest, amountsTest, payDateTest, transactionCodesTest, "", order.getChannel().toUpperCase(), "1");
 //		
-//		log.info(mapper.writeValueAsString(listPayment));
-//		
-//		return;
+//		String xmlResult = payResult1.get_any()[0].getElementsByTagName("Status").toString();
+//		log.info(mapper.writeValueAsString(payResult1.get_any()[0]));
+//		log.info(xmlResult);
 		
 		
-//		if (!enable) {
-//			throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
-//		}
-//		
-//		String data = invoice.getData();
-//		log.info(data);
-//		
-//		String idHoaDon = invoice.getBillId();
-//		log.info(idHoaDon);
-//		
-//		String billCode = null;
-//		for(List<VO> invoiceDetailItem: invoiceDetail) {
-//			for(VO item: invoiceDetailItem) {
-//				if(item.getType().equals("BILLCODE")) {
-//					billCode = item.getValue();
-//				}
-//			}
-//		}
-//		
-//		if(billCode==null) {
-//			changeStatus(TransactionStatus.FAILED);
-//			throw new RestException(CommonCode.SYSTEM_ERROR);
-//		}
-//		
-//		String transactionCode = "IN" + Utils.uniqueNumeric(10) + idHoaDon;
-//				
-//		String billCodes[] = new String[] {billCode};
-//		long amounts[] = new long[] {invoice.getAmount()};
-//		
-//		Calendar payDate = Calendar.getInstance();
-//		
-//		String transactionCodes[] = new String[] {transactionCode};
-//		PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult payResult = null;
-//		try {
-//			// bắt đầu gạch sang evnspc
-//			payResult =  evnspcService.payBillFeesByCustomerCode(bankid, order.getCustomerId(), billCodes, amounts, payDate, transactionCodes, "", order.getChannel().toUpperCase(), "1");
-//		} catch (Exception e) {
-//			// exception này 
-//			payResult = null;
-//			log.error(e.getMessage(), e);
-//		}
-//		
-//		if(payResult==null) {
-//			changeStatus(TransactionStatus.FAILED);
-//			throw new RestException(CommonCode.SYSTEM_ERROR); // mã 099 -> pending
-//		}
-//		
-//		log.info(mapper.writeValueAsString(payResult.get_any()));
-//		log.info(mapper.writeValueAsString(payResult.get_any2()));
-//		
-//		changeStatus(TransactionStatus.FAILED);
-//		throw new RestException(MerchantCode.MERCHANT_ERROR);
+		if (!enable) {
+			throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
+		}
+		
+		String data = invoice.getData();
+		log.info(data);
+		
+		String idHoaDon = invoice.getBillId();
+		log.info(idHoaDon);
+		
+		String billCode = null;
+		for(List<VO> invoiceDetailItem: invoiceDetail) {
+			for(VO item: invoiceDetailItem) {
+				if(item.getType().equals("BILLCODE")) {
+					billCode = item.getValue();
+				}
+			}
+		}
+		
+		if(billCode==null) {
+			changeStatus(TransactionStatus.FAILED);
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
+		
+		String transactionCode = "IN" + Utils.uniqueNumeric(10) + idHoaDon;
+				
+		String billCodes[] = new String[] {billCode};
+		long amounts[] = new long[] {invoice.getAmount()};
+		
+		Calendar payDate = Calendar.getInstance();
+		
+		String transactionCodes[] = new String[] {transactionCode};
+		PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult payResult = null;
+		try {
+			// bắt đầu gạch sang evnspc
+			payResult =  evnspcService.payBillFeesByCustomerCode(bankid, order.getCustomerId(), billCodes, amounts, payDate, transactionCodes, "", order.getChannel().toUpperCase(), "1");
+		} catch (Exception e) {
+			// exception này 
+			payResult = null;
+			log.error(e.getMessage(), e);
+		}
+		
+		if(payResult==null) {
+			changeStatus(TransactionStatus.FAILED);
+			throw new RestException(CommonCode.SYSTEM_ERROR); // mã 099 -> pending
+		}
+		
+		log.info(mapper.writeValueAsString(payResult.get_any()));
+		log.info(mapper.writeValueAsString(payResult.get_any2()));
+		
+		changeStatus(TransactionStatus.FAILED);
+		throw new RestException(MerchantCode.MERCHANT_ERROR);
 		
 		
 	}

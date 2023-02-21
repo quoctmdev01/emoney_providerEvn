@@ -3,9 +3,12 @@ package vn.paytech.provider.gateway.provider.evn;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.rmi.RemoteException;
 import java.text.ParseException;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -15,6 +18,8 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
+import org.apache.axis.AxisFault;
+import org.datacontract.schemas._2004._07.PaymentGatewayEVNSPC.PaymentInfo;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.json.XML;
@@ -23,6 +28,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.tempuri.BasicHttpBinding_IPaymentServiceStub;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
@@ -55,7 +61,7 @@ import vn.paytech.provider.gateway.vo.VO;
 
 @Component
 @Scope("prototype")
-public class EvnspcProviderBAK extends CoreProvider {
+public class EvnspcProvider extends CoreProvider {
 	static Logger log = LoggerFactory.getLogger(Evnspc2Provider.class.getName());
 
 	@Value("${evnspc.enable}")
@@ -66,6 +72,8 @@ public class EvnspcProviderBAK extends CoreProvider {
 	
 	@Value("${evnspc.bankid}")
 	private String bankid;
+	
+	private BasicHttpBinding_IPaymentServiceStub evnspcService = null;	
 
 	OkHttpClient client;
 	MediaType mediaType;
@@ -83,7 +91,7 @@ public class EvnspcProviderBAK extends CoreProvider {
 	private String CHECK_BILL = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:CheckBill><tem:CustomerCode>CUSTOMER_CODE</tem:CustomerCode><tem:HoaDonID>HOADON_ID</tem:HoaDonID><tem:BankID>BANK_ID</tem:BankID></tem:CheckBill></soapenv:Body></soapenv:Envelope>";
 	
 	@PostConstruct
-	public void init() {
+	public void init() throws MalformedURLException, AxisFault {
 		HttpLoggingInterceptor logging = new HttpLoggingInterceptor(
 				new okhttp3.logging.HttpLoggingInterceptor.Logger() {
 
@@ -107,6 +115,13 @@ public class EvnspcProviderBAK extends CoreProvider {
 		mediaType = MediaType.parse("text/xml");
 		
 		lineSeparator = System.getProperty("line.separator");
+		
+		// try soap by webservice client
+		if (evnspcService == null) {
+			URL oUrl = new URL(url);
+			evnspcService = new BasicHttpBinding_IPaymentServiceStub(oUrl, null);
+			evnspcService.setTimeout(60000);
+		}	
 	}
 
 	// xử lý tra cứu nợ cước cho một mã khách hàng
@@ -275,6 +290,8 @@ public class EvnspcProviderBAK extends CoreProvider {
 			}
 			
 			String transactionCode = "IN" + Utils.uniqueNumeric(10) + idHoaDon;
+			
+			invoice.setRequestIdApprove(transactionCode);
 			
 			String payDate = DateUtils.toGlobalFormat(new Date());
 			
@@ -1066,24 +1083,56 @@ public class EvnspcProviderBAK extends CoreProvider {
 
 	@Override
 	public void inquiry() throws IOException {
-		String idHoaDon = invoice.getBillId();
+//		String idHoaDon = invoice.getBillId();
+//		
+//		String payload = CHECK_BILL
+//				.replace("HOADON_ID", invoice.getBillId())
+//				.replace("BANK_ID", bankid)
+//				.replace("CUSTOMER_CODE", invoice.getCustomerId());
+//		log.info("authorize request: " + payload);
+//		
+//		response = requestEvnSPC(payload, "CheckBill");
+//		
+//		JSONObject jsonObjectInquiry = XML.toJSONObject(response);
+//		JSONObject jsonEnvelope = jsonObjectInquiry.getJSONObject("s:Envelope").getJSONObject("s:Body")
+//				.getJSONObject("CheckBillResponse").getJSONObject("CheckBillResult");
+//		
+//		// thông tin trả về từ ws của EVN SPC là trắng, không có thông tin nào của khách hàng
+//		if(Utils.isEmpty(jsonEnvelope.toString())) {
+//			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
+//		}
 		
-		String payload = CHECK_BILL
-				.replace("HOADON_ID", invoice.getBillId())
-				.replace("BANK_ID", bankid)
-				.replace("CUSTOMER_CODE", invoice.getCustomerId());
-		log.info("authorize request: " + payload);
+		// test inquiry
+		Calendar tuNgay = Calendar.getInstance();
+		tuNgay.setTime(invoice.getCreateDate());
+		tuNgay.set(Calendar.HOUR, 0);
+		tuNgay.set(Calendar.MINUTE, 0);
+		tuNgay.set(Calendar.SECOND, 1);
 		
-		response = requestEvnSPC(payload, "CheckBill");
+		Calendar denNgay = Calendar.getInstance();
+		denNgay.setTime(invoice.getUpdateDate()!=null ? invoice.getUpdateDate() : invoice.getCreateDate());
+		denNgay.set(Calendar.HOUR, 23);
+		denNgay.set(Calendar.MINUTE, 59);
+		denNgay.set(Calendar.SECOND, 59);
 		
-		JSONObject jsonObjectInquiry = XML.toJSONObject(response);
-		JSONObject jsonEnvelope = jsonObjectInquiry.getJSONObject("s:Envelope").getJSONObject("s:Body")
-				.getJSONObject("CheckBillResponse").getJSONObject("CheckBillResult");
+		// IN13566868711208703648 - failed
+		// IN10693529611208759279 - success
+		PaymentInfo[] listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, invoice.getRefId());
 		
-		// thông tin trả về từ ws của EVN SPC là trắng, không có thông tin nào của khách hàng
-		if(Utils.isEmpty(jsonEnvelope.toString())) {
-			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
+		log.info(mapper.writeValueAsString(listPayment));
+		
+		if(listPayment.length < 1) {
+			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
 		}
+		
+		for(PaymentInfo paymentInfo: listPayment) {
+			if(String.valueOf(paymentInfo.getHoaDonID()).equals(invoice.getBillId())) {
+				changeStatus(TransactionStatus.APPROVED);
+				break;
+			}
+		}
+		
+		return;
 	}
 	
 	private String requestEvnSPC(String payload, String action) throws IOException {
