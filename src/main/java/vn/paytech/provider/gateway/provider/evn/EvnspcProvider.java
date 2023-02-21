@@ -106,10 +106,10 @@ public class EvnspcProvider extends CoreProvider {
 
 		client = new OkHttpClient()
 					.newBuilder()
-//					.connectionPool(new ConnectionPool(30, 5, TimeUnit.MINUTES))
-//					.callTimeout(60, TimeUnit.SECONDS)
-//					.connectTimeout(60, TimeUnit.SECONDS)
-//					.readTimeout(60, TimeUnit.SECONDS)
+					.connectionPool(new ConnectionPool(30, 5, TimeUnit.MINUTES))
+					.callTimeout(60, TimeUnit.SECONDS)
+					.connectTimeout(60, TimeUnit.SECONDS)
+					.readTimeout(60, TimeUnit.SECONDS)
 					.addInterceptor(logging).build();
 
 		mediaType = MediaType.parse("text/xml");
@@ -1104,6 +1104,10 @@ public class EvnspcProvider extends CoreProvider {
 //			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
 //		}
 		
+		if(Utils.isEmpty(invoice.getRefId())) {
+			throw new RestException(MerchantCode.INVOICE_NOTFOUND);
+		}
+		
 		// test inquiry
 		Calendar tuNgay = Calendar.getInstance();
 		tuNgay.setTime(invoice.getCreateDate());
@@ -1124,7 +1128,9 @@ public class EvnspcProvider extends CoreProvider {
 		log.info(mapper.writeValueAsString(listPayment));
 		
 		if(listPayment.length < 1) {
-			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+			changeStatus(TransactionStatus.FAILED);
+//			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+			return;
 		}
 		
 		for(PaymentInfo paymentInfo: listPayment) {
