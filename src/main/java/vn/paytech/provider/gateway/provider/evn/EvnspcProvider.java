@@ -29,6 +29,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tempuri.BasicHttpBinding_IPaymentServiceStub;
+import org.tempuri.GetHanMucTienThuResponseGetHanMucTienThuResult;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
@@ -62,7 +63,7 @@ import vn.paytech.provider.gateway.vo.VO;
 @Component
 @Scope("prototype")
 public class EvnspcProvider extends CoreProvider {
-	static Logger log = LoggerFactory.getLogger(Evnspc2Provider.class.getName());
+	static Logger log = LoggerFactory.getLogger(EvnspcProvider.class.getName());
 
 	@Value("${evnspc.enable}")
 	private boolean enable;
@@ -137,6 +138,9 @@ public class EvnspcProvider extends CoreProvider {
 		log.info("authorize request: " + payload);
 		
 		try {
+			
+			
+			
 			switch (order.getCustomerId()) {
 			
 			// case timeout ngay
@@ -823,6 +827,40 @@ public class EvnspcProvider extends CoreProvider {
 			}
 			
 			invoice.setAmount(totalAmount);
+			
+			GetHanMucTienThuResponseGetHanMucTienThuResult hanmucResult = evnspcService.getHanMucTienThu(bankid, "ALL");
+			log.info(mapper.writeValueAsString(hanmucResult));
+			
+			NodeList nodeList1 = hanmucResult.get_any()[1].getChildNodes();
+			
+			Node node1 = nodeList1.item(0);
+			
+			NodeList nodeList2 = node1.getChildNodes();
+			
+			NodeList node3 = nodeList2.item(0).getChildNodes();
+			
+			Long tienBaoLanh = 0L;
+			Long tienDuocThu = 0L;
+			for(int i = 0; i < node3.getLength(); i++) {
+				String nodeName = node3.item(i).getNodeName();
+				log.info(node3.item(i).getNodeName());
+				NodeList node4 = node3.item(i).getChildNodes();
+				
+				String nodeValue = node4.item(0).getNodeValue();
+				log.info(nodeValue);
+				if(nodeName.equals("TIEN_BAOLANH")) {
+					tienBaoLanh = Long.parseLong(nodeValue);
+				}
+				if(nodeName.equals("TIEN_DUOCTHU")) {
+					tienDuocThu = Long.parseLong(nodeValue);
+				}
+			}
+			int percent = (int)(tienDuocThu * 100.0 / tienBaoLanh + 0.5);
+			if(percent >= 95) {
+				throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, "Không đủ tiền được phép thu / hết hạn mức EVN SPC");
+			}
+
+			log.info(mapper.writeValueAsString(nodeList1));
 			
 		} catch (Exception e) {
 			log.info(e.getMessage(), e);
