@@ -164,7 +164,6 @@ public class EvnspcProvider extends CoreProvider {
 				throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, "Không đủ tiền được phép thu / hết hạn mức EVN SPC");
 			}
 
-			log.info(mapper.writeValueAsString(nodeList1));
 		} catch (Exception e) {
 			log.error(e.getMessage(), e);
 			throw new RestException(MerchantCode.MERCHANT_ERROR);
