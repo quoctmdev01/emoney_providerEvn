@@ -240,6 +240,58 @@ public class FinviettvProvider extends CoreProvider {
 		String responseStr = mapper.writeValueAsString(result);
 		log.info("response approve finviet tv: " + responseStr);
 		
+		
+		/*
+		 * 
+		 *  START gia lap du lieu test  
+		 *   */
+		switch (order.getCustomerId()) {
+		case "TV19001":
+			// thanh cong
+			result.setCode("0");
+			result.setMessage("Thành Công");
+			break;
+		case "100001":
+			result.setCode("0");
+			result.setMessage("Thành Công");
+			break;
+		case "100002":
+			result.setCode("9");
+			result.setMessage("Chờ xử lý");
+			break;
+		case "100003":
+			result.setCode("9");
+			result.setMessage("Chờ xử lý");
+			break;
+		case "100004":
+			result.setCode("-1");
+			result.setMessage("Thất bại");
+			break;
+		case "100005":
+			result.setCode("9");
+			result.setMessage("Chờ xử lý");
+			break;
+		case "100006":
+			result.setCode("11");
+			result.setMessage("Hệ thống nghẽn");
+			break;
+		case "100007":
+			result.setCode("11");
+			result.setMessage("Hệ thống nghẽn");
+			break;
+		case "100008":
+			result.setCode("4");
+			result.setMessage("Số tiền không hợp lệ");
+			break;
+		default:
+			break;
+		}
+		/*
+		 *  END gia lap du lieu test  
+		 *   
+		 *   */
+		
+		
 		invoice.setResponseApprove(responseStr);
 		
 		invoice.setRefId(result.getTransid());
