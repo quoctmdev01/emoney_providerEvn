@@ -247,8 +247,8 @@ public class EvnController extends BaseController {
 			taction.setAmount(order.getAmount());
 			
 			try {
-				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - AuthorizePayment.");
-				taction.authorize();
+//				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - AuthorizePayment.");
+//				taction.authorize();
 				
 				log.info("STEP 3b." + 0 +": Request payBill: " + request + " - ApprovePayment.");
 				taction.approve();
@@ -285,6 +285,29 @@ public class EvnController extends BaseController {
 					log.info("STEP 3a." + i +": Request payBill: " + request + " - AuthorizePayment.");
 					taction.authorize();
 					
+				} catch (ProviderPendingResultException e) {
+					order.setStatus(OrderStatus.PENDING.name());
+					orderService.save(order);
+					throw e;
+				} catch (RestException e) {
+					order.setStatus(OrderStatus.FAILED.name());
+					orderService.save(order);
+					if(e.getMessage().equals(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code)) {
+						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+					}
+					if(e.getMessage().equals(MerchantCode.MERCHANT_ERROR.code)) {
+						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+					}
+					throw e;
+				} catch (Exception e) {
+					log.info(e.getMessage(), e);
+					order.setStatus(OrderStatus.FAILED.name());
+					orderService.save(order);
+					throw e;
+
+				} 
+				
+				try {
 					log.info("STEP 3b." + i +": Request payBill: " + request + " - ApprovePayment.");
 					taction.approve();
 					
