@@ -168,7 +168,7 @@ public class EvnspcProvider extends CoreProvider {
 			}
 			int percent = (int)(tienDuocThu * 100.0 / tienBaoLanh + 0.5);
 			if(percent <= 5) {
-//				throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, "Không đủ tiền được phép thu / hết hạn mức EVN SPC");
+				throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, "Không đủ tiền được phép thu / hết hạn mức EVN SPC");
 			}
 		} catch (Exception e) {
 			if(Utils.isNotEmpty(invoice.getAmount())) {
