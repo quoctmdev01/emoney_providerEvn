@@ -334,8 +334,8 @@ public class FinvietwaterProvider extends CoreProvider {
 			resultData.setMessage("Tài khoản không đủ tiền");
 			break;
 		case "100012":
-			resultData.setCode("6");
-			resultData.setMessage("Tài khoản không đủ tiền");
+			resultData.setCode("9");
+			resultData.setMessage("Giao dịch đang xử lý");
 			break;
 
 		default:
