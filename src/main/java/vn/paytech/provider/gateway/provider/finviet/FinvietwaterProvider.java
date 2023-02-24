@@ -325,6 +325,14 @@ public class FinvietwaterProvider extends CoreProvider {
 			resultData.setCode("12");
 			resultData.setMessage("Không tìm thấy hóa đơn");
 			break;
+		case "100010":
+			resultData.setCode("11");
+			resultData.setMessage("Hệ thống nghẽn");
+			break;
+		case "100011":
+			resultData.setCode("6");
+			resultData.setMessage("Tài khoản không đủ tiền");
+			break;
 		default:
 			break;
 		}
