@@ -649,12 +649,71 @@ public class FinvietwaterProvider extends CoreProvider {
 		
 		if(result.getTrans() != null)
 			// handle trans status result
-			handleError(result.getTrans().getCode(), result.getTrans().getMessage(), true);
+			handleErrorInquiry(result.getTrans().getCode(), result.getTrans().getMessage(), true);
 		
 		if(result.getTrans().getCode().equals("0")) {
 			changeStatus(TransactionStatus.APPROVED);
 		}
 	}
+	
+	void handleErrorInquiry(String code, String message, boolean statusChange) {
+		switch (code) {
+		case "0":
+			break;
+		case "-1":
+			// finviet trả thất bại
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			break;		
+		case "12":
+			// không tìm thấy hóa đơn => finviet báo đây là trường hợp không tìm thấy mã khách hàng
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			break;		
+		case "6":
+			// tài khoản không đủ tiền??? giống quá hạn mức EVN HN???
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			break;
+		case "9":
+			// pending
+			if(statusChange) changeStatus(TransactionStatus.PENDING);
+			break;
+		case "13":
+			// khách hàng đã hết nợ
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			break;		
+			
+		// các trường hợp này trả 099 lỗi hệ thống để MainApi pending và thử lại
+		case "1":
+			// checksum không hợp lệ
+		case "2":
+			// password không đúng
+		case "4":
+			// số tiền không hợp lệ
+		case "5":
+			// quá số lần sai mật khẩu, tài khoản bị khóa
+		case "7":
+			// finviet trả maintain
+		case "8":
+			// reqid tồn tại
+		case "10":
+			// không tìm thấy giao dịch
+			switch (context) {
+			case "inquiry":
+				if(statusChange) changeStatus(TransactionStatus.FAILED);
+				throw new RestException(OrderCode.ORDER_NOT_FOUND.code, "(" +code + ") " + message);
+
+			default:
+				break;
+			}
+		case "11":
+			// hệ thống bị nghẽn
+		default:
+			// mã lỗi không xác định
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "(" +code + ") " + message);
+		}
+	}
+
+
 
 	private static final class HttpComponentsClientHttpRequestWithBodyFactory
 			extends HttpComponentsClientHttpRequestFactory {
