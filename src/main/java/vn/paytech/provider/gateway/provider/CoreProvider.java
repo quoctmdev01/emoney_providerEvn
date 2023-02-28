@@ -150,22 +150,26 @@ public abstract class CoreProvider {
 		cancel();
 	}
 	
-	public void changeStatus(TransactionStatus status) {
-		changeStatus(status.name());
+	public int changeStatus(TransactionStatus status) {
+		return changeStatus(status.name());
 	}
-	public void changeStatus(String status) {
-		changeStatus(TransactionStatus.valueOf(status), invoice.getStatus() + " => " + status);
+	public int changeStatus(String status) {
+		return changeStatus(TransactionStatus.valueOf(status), invoice.getStatus() + " => " + status);
 	}
-	public void changeStatus(TransactionStatus status, String message) {
+	public int changeStatus(TransactionStatus status, String message) {
 		invoice.setContent(message);
 		invoice.setStatus(status.name());
 		log.info("changeStatus invoice to: "+status.name()+". invoice id : " + invoice.getId());
 		
-		invoiceService.save(invoice);
+		int affected_row = invoiceService.updateStatus(invoice.getId(), status.name(), message);
+		
+		log.info("changeStatus invoice to: "+status.name()+". invoice id : " + invoice.getId() + ", affected_row: " + affected_row);
+		
+		return affected_row;
 	}
 
-	public void changeStatus(String status, String content) {
-		changeStatus(TransactionStatus.valueOf(status), content);
+	public int changeStatus(String status, String content) {
+		return changeStatus(TransactionStatus.valueOf(status), content);
 	}
 	
 }

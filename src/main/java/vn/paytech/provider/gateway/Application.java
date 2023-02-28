@@ -48,11 +48,11 @@ public class Application {
 	public static void main(String[] args) {
 		SpringApplication.run(Application.class, args);
 		
-		try {
-			test2();
-		} catch (ParserConfigurationException e) {
-			e.printStackTrace();
-		}
+//		try {
+//			test2();
+//		} catch (ParserConfigurationException e) {
+//			e.printStackTrace();
+//		}
 	}
 	
 	private static void test() throws ParserConfigurationException {

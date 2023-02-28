@@ -505,12 +505,18 @@ public class EvnspcProvider extends CoreProvider {
 			} catch (Exception e) {
 				changeStatus(TransactionStatus.FAILED);
 				log.error(e.getMessage(), e);
+				if(e.getMessage().equals("timeout")) {
+					changeStatus(TransactionStatus.PENDING);
+				}
 				throw e;
 			}
 			
 		} catch (Exception e) {
 			changeStatus(TransactionStatus.FAILED);
 			log.error(e.getMessage(), e);
+			if(e.getMessage().equals("timeout")) {
+				changeStatus(TransactionStatus.PENDING);
+			}
 			throw e;
 		}
 		
@@ -1195,7 +1201,10 @@ public class EvnspcProvider extends CoreProvider {
 		
 		for(PaymentInfo paymentInfo: listPayment) {
 			if(String.valueOf(paymentInfo.getHoaDonID()).equals(invoice.getBillId())) {
-				changeStatus(TransactionStatus.APPROVED);
+				int result = changeStatus(TransactionStatus.APPROVED);
+				if(result < 1) {
+					changeStatus(TransactionStatus.PENDING);
+				}
 				break;
 			}
 		}
