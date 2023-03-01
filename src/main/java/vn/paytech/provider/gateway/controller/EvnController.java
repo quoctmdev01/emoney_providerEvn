@@ -318,6 +318,9 @@ public class EvnController extends BaseController {
 					throw e;
 				} catch (RestException e) {
 					order.setStatus(OrderStatus.FAILED.name());
+					if(!taction.getInvoice().getStatus().equals(order.getStatus())) {
+						order.setStatus(taction.getInvoice().getStatus());
+					}
 					if(flagSuccessPartial) {
 						order.setStatus(OrderStatus.PENDING.name());
 					}
@@ -517,8 +520,11 @@ public class EvnController extends BaseController {
 			order.setStatus(lastInvoice.getStatus());
 			orderService.save(order);
 		}
-		
-		EvnPayResponse response = new EvnPayResponse(_order.get().getVO(), lstInvoiceByOrder);
+		if(!order.getCustomerId().equals(lstInvoiceByOrder.get(0).getCustomerId())) {
+			order.setStatus("PENDING");
+			orderService.save(order);
+		}
+		EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
 		
 		return response(response);
 	}
