@@ -139,7 +139,8 @@ public class EvnspcProvider extends CoreProvider {
 		}
 
 		// check hạn mức
-		checkHanMuc();
+		if(Utils.isProduct(env))
+			checkHanMuc();
 
 		// check nợ
 		log.info("request getCustomerFeeInfo -> bankid: " + bankid + ", customerCode:" + order.getCustomerId());
