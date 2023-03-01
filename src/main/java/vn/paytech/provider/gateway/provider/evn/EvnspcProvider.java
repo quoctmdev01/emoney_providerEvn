@@ -196,6 +196,7 @@ public class EvnspcProvider extends CoreProvider {
 				break;
 			// case nhiều hóa đơn thành công 1, timeout 1
 			case "PB16000000022":
+			case "PB16000000023":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -528,6 +529,22 @@ public class EvnspcProvider extends CoreProvider {
 		String TransactionCodeRes = "";
 
 		try {
+			if(Utils.isNotProduct(env)) {
+				switch (order.getCustomerId()) {
+				case "PB16000000021":
+				case "PB16000000022":
+				case "PB16000000023":
+					URL oUrl = new URL(urlMockupTimeout);
+					evnspcService = new BasicHttpBinding_IPaymentServiceStub(oUrl, null);
+					evnspcService.setTimeout(10);
+					
+					break;
+	
+				default:
+					break;
+				}
+			}
+			
 			PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult checkBillResponse = evnspcService
 					.payBillFeesByCustomerCode(bankid, invoice.getCustomerId(), billCodes, amounts, payDate,
 							transactionCodes, kyHieuHoaDon, departCode, daInHD);
@@ -634,12 +651,14 @@ public class EvnspcProvider extends CoreProvider {
 				Status = "5";
 				break;
 			case "PB16000000016":
+			case "PB16000000019":
 				Status = "6";
 				break;
 			case "PB16000000017":
 				Status = "7";
 				break;
 			case "PB16000000018":
+			case "PB16000000020":
 				Status = "8"; // mã lỗi khác
 				break;
 			}
@@ -962,6 +981,9 @@ public class EvnspcProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws IOException {
+		
+		
+		
 //		String idHoaDon = invoice.getBillId();
 //		
 //		String payload = CHECK_BILL
@@ -1001,10 +1023,45 @@ public class EvnspcProvider extends CoreProvider {
 		// IN13566868711208703648 - failed
 		// IN10693529611208759279 - success
 		PaymentInfo[] listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, invoice.getRefId());
+		
+		if(Utils.isNotProduct(env)) {
+			switch (invoice.getCustomerId()) {
+			case "PB16000000019":
+			case "PB16000000020":
+			case "PB16000000022":
+				listPayment = new PaymentInfo[] {};
+				break;
+			case "PB16000000023":
+				listPayment = null;
+				break;
+			case "PB16000000021":
+				PaymentInfo temp2 = new PaymentInfo();
+				temp2.setCustomerCode(invoice.getCustomerId());
+				temp2.setAddress(invoice.getPayerAddress());
+				temp2.setName(invoice.getPayerName());
+				temp2.setHoaDonID(123456);
+				listPayment = new PaymentInfo[] {temp2};
+				break;
+			default:
+				PaymentInfo temp1 = new PaymentInfo();
+				temp1.setCustomerCode(invoice.getCustomerId());
+				temp1.setAddress(invoice.getPayerAddress());
+				temp1.setName(invoice.getPayerName());
+				listPayment = new PaymentInfo[] {temp1};
+				break;
+			}
+		}
+		
+		if(listPayment == null) {
+			log.info("listPayment response from EVNSPC null. Verified: " + mapper.writeValueAsString(listPayment));
+			changeStatus(TransactionStatus.PENDING);
+			return;
+		}
 
-		log.info(mapper.writeValueAsString(listPayment));
+		log.info("listPayment response from EVNSPC: " + mapper.writeValueAsString(listPayment));
 
 		if (listPayment.length < 1) {
+			log.info("listPayment response from EVNSPC length = " + listPayment.length + " -> FAILED");
 			changeStatus(TransactionStatus.FAILED);
 //			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
 			return;
@@ -1017,6 +1074,8 @@ public class EvnspcProvider extends CoreProvider {
 					changeStatus(TransactionStatus.PENDING);
 				}
 				break;
+			} else {
+				changeStatus(TransactionStatus.PENDING);
 			}
 		}
 
