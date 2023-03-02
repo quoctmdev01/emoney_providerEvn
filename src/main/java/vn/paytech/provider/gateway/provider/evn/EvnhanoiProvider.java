@@ -643,14 +643,27 @@ public class EvnhanoiProvider extends CoreProvider {
 				throw new RestException("603", "Lỗi");													// case 096
 			case "PD29007317445":
 				throw new RestException("603", "Lỗi");
+			case "PD29007317446":
+				throw new RestException("606", "Nhà cung cấp phản hồi không hợp lệ, cần kiểm tra lại");
 			default:
 				throw new RestException("099", "Lỗi không xác định EVN trả về");		
 			}
 			
 		} else {
-		
-			String[] result = soap.revert(invoice.getCustomerId(), serviceCode, Utils.getRefundId(invoice.getId()),
-					invoice.getRefId(), DateUtils.toNow(), evnProvider);
+			String[] result = null;
+			try {
+				result = soap.revert(invoice.getCustomerId(), serviceCode, Utils.getRefundId(invoice.getId()),
+						invoice.getRefId(), DateUtils.toNow(), evnProvider);
+			} catch (Exception e) {
+				log.error(e.getMessage(), e);
+				result = null;
+			}
+			
+			if(result == null) {
+				changeStatus(TransactionStatus.REFUND_PENDING);
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "Nhà cung cấp phản hồi không hợp lệ, cần kiểm tra lại");
+			}
+			
 			log.info("Revert response: " + mapper.writeValueAsString(result));
 			if (result == null) {
 				throw new NotFoundInvoiceException(i18n.msg("merchant_error"));
