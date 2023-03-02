@@ -26,9 +26,13 @@ public class InvoiceService {
 	}
 	
 	public Invoice save(Invoice invoice) {
-
 		invoice = invoiceRepository.save(invoice);
 		return invoice;
+	}
+	
+	public int updateStatus(String id, String status, String content) {
+		int affected_row = invoiceRepository.updateStatus(id, status, content);
+		return affected_row;
 	}
 	
 	public void delete(String id) {
@@ -47,5 +51,7 @@ public class InvoiceService {
 	public List<Invoice> findByOrderId(String orderId) {
 		return invoiceRepository.findByOrderId(orderId);
 	}
+	
+	
 
 }

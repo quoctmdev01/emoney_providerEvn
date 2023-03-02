@@ -247,8 +247,8 @@ public class EvnController extends BaseController {
 			taction.setAmount(order.getAmount());
 			
 			try {
-				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - AuthorizePayment.");
-				taction.authorize();
+//				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - AuthorizePayment.");
+//				taction.authorize();
 				
 				log.info("STEP 3b." + 0 +": Request payBill: " + request + " - ApprovePayment.");
 				taction.approve();
@@ -285,6 +285,29 @@ public class EvnController extends BaseController {
 					log.info("STEP 3a." + i +": Request payBill: " + request + " - AuthorizePayment.");
 					taction.authorize();
 					
+				} catch (ProviderPendingResultException e) {
+					order.setStatus(OrderStatus.PENDING.name());
+					orderService.save(order);
+					throw e;
+				} catch (RestException e) {
+					order.setStatus(OrderStatus.FAILED.name());
+					orderService.save(order);
+					if(e.getMessage().equals(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code)) {
+						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+					}
+					if(e.getMessage().equals(MerchantCode.MERCHANT_ERROR.code)) {
+						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+					}
+					throw e;
+				} catch (Exception e) {
+					log.info(e.getMessage(), e);
+					order.setStatus(OrderStatus.FAILED.name());
+					orderService.save(order);
+					throw e;
+
+				} 
+				
+				try {
 					log.info("STEP 3b." + i +": Request payBill: " + request + " - ApprovePayment.");
 					taction.approve();
 					
@@ -295,6 +318,9 @@ public class EvnController extends BaseController {
 					throw e;
 				} catch (RestException e) {
 					order.setStatus(OrderStatus.FAILED.name());
+					if(!taction.getInvoice().getStatus().equals(order.getStatus())) {
+						order.setStatus(taction.getInvoice().getStatus());
+					}
 					if(flagSuccessPartial) {
 						order.setStatus(OrderStatus.PENDING.name());
 					}
@@ -457,7 +483,7 @@ public class EvnController extends BaseController {
 	public ResponseEntity inquiry(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@PathVariable String id) throws JsonProcessingException {
+			@PathVariable String id) throws Exception {
 		log.info("Request inquiry: " + id);
 		if(Utils.isEmpty(id)) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
@@ -467,14 +493,38 @@ public class EvnController extends BaseController {
 		if(!_order.isPresent()) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
+		
+		Order order = _order.get();
 				
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
-		
-		EvnPayResponse response = new EvnPayResponse(_order.get().getVO(), lstInvoiceByOrder);
-		
-		if(response.getOrder().getStatus().equals("FAILED")) {
-			
+				
+		if(lstInvoiceByOrder.size() == 0) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
+		
+		Collections.sort(lstInvoiceByOrder, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
+		
+		Invoice lastInvoice = lstInvoiceByOrder.get(0);
+		
+		providerServiceClient.setInvoice(lastInvoice);
+		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+		
+		lastInvoice = providerServiceClient.getInvoice();
+		// để không trả về cho client, response này bảo mật
+		lastInvoice.setResponseData(null);
+		
+		lstInvoiceByOrder.get(0).setStatus(lastInvoice.getStatus());
+		
+		if(!lastInvoice.getStatus().equals(order.getStatus())) {
+			order.setStatus(lastInvoice.getStatus());
+			orderService.save(order);
+		}
+		if(!order.getCustomerId().equals(lstInvoiceByOrder.get(0).getCustomerId())) {
+			order.setStatus("PENDING");
+			orderService.save(order);
+		}
+		EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
 		
 		return response(response);
 	}
