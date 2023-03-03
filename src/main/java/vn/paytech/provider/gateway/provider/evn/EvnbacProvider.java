@@ -433,6 +433,12 @@ public class EvnbacProvider extends CoreProvider {
 
 			log.info("transConfirm payload: " + payload);
 //			url = "https://1b239186c4936ee0febefc701a804ab5.m.pipedream.net"; // for testing
+			
+			if(Utils.isNotProduct(env)) {
+				changeStatus(TransactionStatus.APPROVED);
+				return;
+			}
+			
 			response = requestEvnNPC(payload);
 			log.info("response transConfirm: " + response);
 			invoice.setResponseData(response);
@@ -538,21 +544,231 @@ public class EvnbacProvider extends CoreProvider {
 					.replace("MAC", mac);
 
 			log.debug("queryBillInfo payload: " + payload);
-			if(Utils.isNotProduct(env) && customerId.equals("PA09040012675")) {
-				response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
-						"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" + 
-						"<MESSAGE>" + 
-						"    <DATA>" + 
-						"        <F02>E0BB4D7C7D6CEDAD77FFCFE14395F329</F02>" + 
-						"        <F39>031</F39>" + 
-						"        <F47>B342EC038509F579</F47>" + 
-						"        <F127>1321EA4811F85408FF88C170D5942A9E4CB03633817AA3D3B273FC83028F7273</F127>" + 
-						"    </DATA>" + 
-						"</MESSAGE>" + 
-						"]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+			if(Utils.isNotProduct(env)) {
+				switch (customerId) {
+				case "PA02LTLT40629":
+					response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
+							"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" + 
+							"<MESSAGE>" + 
+							"    <DATA>" + 
+							"        <F02>EA25C0A709C16A65EAF8AE7847638C64</F02>" + 
+							"        <F04>417552</F04>" + 
+							"        <F11>FCF06E88CD59B3CB876AE56009F66B86B273FC83028F7273</F11>" + 
+							"        <F23>Vũ Văn Trường</F23>" + 
+							"        <F29> Khu Tân Trung-TTLT-H.Lâm Thao-T.Phú Thọ</F29>" + 
+							"        <F35>Tiền điện</F35>" + 
+							"        <F36>TD</F36>" + 
+							"        <F37>A4DD9607605A75A4C66F4EC661500C89</F37>" + 
+							"        <F39>000</F39>" + 
+							"        <F47>F60FF92D577CD0FC</F47>" + 
+							"        <F70>1</F70>" + 
+							"        <F78>1</F78>" + 
+							"        <F79>2</F79>" + 
+							"        <F80>2023</F80>" + 
+							"        <F127>915C34FA68BA604028C8DF6B4A4C29B56874F728FBB2BC79B273FC83028F7273</F127>" + 
+							"    </DATA>" + 
+							"</MESSAGE>" + 
+							"]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+					break;
+				case "PA13CL0039826":
+					response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
+							"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n" + 
+							"<MESSAGE>\r\n" + 
+							"    <DATA>\r\n" + 
+							"        <F02>95ED3A85258AC7B2F69758E06FC88EE0</F02>\r\n" + 
+							"        <F04>534732</F04>\r\n" + 
+							"        <F11>FCF06E88CD59B3CB876AE56009F66B86B273FC83028F7273</F11>\r\n" + 
+							"        <F23>Nguyễn Văn Chinh</F23>\r\n" + 
+							"        <F29>Cột 9A, Xóm Thái Hưng, Xã Nghi Thái, Nghi Lộc</F29>\r\n" + 
+							"        <F35>Tiền điện</F35>\r\n" + 
+							"        <F36>TD</F36>\r\n" + 
+							"        <F37>04C40E742B03906CD2E9C662F1626939</F37>\r\n" + 
+							"        <F39>000</F39>\r\n" + 
+							"        <F47>48104A79F72612AA</F47>\r\n" + 
+							"        <F70>1</F70>\r\n" + 
+							"        <F78>1</F78>\r\n" + 
+							"        <F79>2</F79>\r\n" + 
+							"        <F80>2023</F80>\r\n" + 
+							"        <F127>2D70039788F931DC5117470F37442916AD808B44754308FEB273FC83028F7273</F127>\r\n" + 
+							"    </DATA>\r\n" + 
+							"</MESSAGE>\r\n" + 
+							"]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+					break;
+				case "PA17LS0002683":
+					response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
+							"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n" + 
+							"<MESSAGE>\r\n" + 
+							"    <DATA>\r\n" + 
+							"        <F02>C8A813AB85640AB3AB6907D7F3EACBF4</F02>\r\n" + 
+							"        <F04>115179</F04>\r\n" + 
+							"        <F11>FCF06E88CD59B3CB876AE56009F66B86B273FC83028F7273</F11>\r\n" + 
+							"        <F23>Ngô Quang Thành</F23>\r\n" + 
+							"        <F29> Tiểu khu 4  -  TT Lương sơn</F29>\r\n" + 
+							"        <F35>Tiền điện</F35>\r\n" + 
+							"        <F36>TD</F36>\r\n" + 
+							"        <F37>E934FDFB0DD614C7401535B856156B3C</F37>\r\n" + 
+							"        <F39>000</F39>\r\n" + 
+							"        <F47>1A334361B8A096B5</F47>\r\n" + 
+							"        <F70>1</F70>\r\n" + 
+							"        <F78>1</F78>\r\n" + 
+							"        <F79>2</F79>\r\n" + 
+							"        <F80>2023</F80>\r\n" + 
+							"        <F127>21419CB069D726493A0EA47BCEC13D605D9322799988EE9FB273FC83028F7273</F127>\r\n" + 
+							"    </DATA>\r\n" + 
+							"</MESSAGE>\r\n" + 
+							"]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+					break;
+				case "PA20BQ0023725":
+					response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
+							"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n" + 
+							"<MESSAGE>\r\n" + 
+							"    <DATA>\r\n" + 
+							"        <F02>FD855D05EA82523BC7416F925CC1B750</F02>\r\n" + 
+							"        <F04>212890</F04>\r\n" + 
+							"        <F11>FCF06E88CD59B3CB876AE56009F66B86B273FC83028F7273</F11>\r\n" + 
+							"        <F23>Ma Văn Hội</F23>\r\n" + 
+							"        <F29> Thôn Thia Xã Vô Điếm HBQ</F29>\r\n" + 
+							"        <F35>Tiền điện</F35>\r\n" + 
+							"        <F36>TD</F36>\r\n" + 
+							"        <F37>E1FDDD544B81E73B4EF4174CF43456EA</F37>\r\n" + 
+							"        <F39>000</F39>\r\n" + 
+							"        <F47>41B4DBDE24121996</F47>\r\n" + 
+							"        <F70>1</F70>\r\n" + 
+							"        <F78>1</F78>\r\n" + 
+							"        <F79>2</F79>\r\n" + 
+							"        <F80>2023</F80>\r\n" + 
+							"        <F127>4212AADFC18B183C9B90C6EBC93437136AC0A09D50628E2CB273FC83028F7273</F127>\r\n" + 
+							"    </DATA>\r\n" + 
+							"</MESSAGE>\r\n" + 
+							"]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+					break;
+				case "PA22010146106":
+					response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
+							"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n" + 
+							"<MESSAGE>\r\n" + 
+							"    <DATA>\r\n" + 
+							"        <F02>B4CBEBE941CBB7873A283614EC9C9373</F02>\r\n" + 
+							"        <F04>16612</F04>\r\n" + 
+							"        <F11>FCF06E88CD59B3CB876AE56009F66B86B273FC83028F7273</F11>\r\n" + 
+							"        <F23>Vũ Xuân Dũng</F23>\r\n" + 
+							"        <F29> Đạo Chân-Kim Chân-BN </F29>\r\n" + 
+							"        <F35>Tiền điện</F35>\r\n" + 
+							"        <F36>TD</F36>\r\n" + 
+							"        <F37>4A7E39B0F48311C5B643384593DF4369</F37>\r\n" + 
+							"        <F39>000</F39>\r\n" + 
+							"        <F47>A36ED14F7659302D</F47>\r\n" + 
+							"        <F70>1</F70>\r\n" + 
+							"        <F78>1</F78>\r\n" + 
+							"        <F79>2</F79>\r\n" + 
+							"        <F80>2023</F80>\r\n" + 
+							"        <F127>1E1A565342B28F2673173495F63466ED2094CBB63A75FE11B273FC83028F7273</F127>\r\n" + 
+							"    </DATA>\r\n" + 
+							"</MESSAGE>\r\n" + 
+							"]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+					break;
+				case "PA23AT0049198":
+					response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
+							"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n" + 
+							"<MESSAGE>\r\n" + 
+							"    <DATA>\r\n" + 
+							"        <F02>AE7CEC39A83DDF8B1B229E40386B7DAA</F02>\r\n" + 
+							"        <F04>5537</F04>\r\n" + 
+							"        <F11>FCF06E88CD59B3CB876AE56009F66B86B273FC83028F7273</F11>\r\n" + 
+							"        <F23>Vũ Đình Diện</F23>\r\n" + 
+							"        <F29>Thôn Đỗ Mỹ Thôn Đỗ Mỹ - Bãi Sậy - Ân Thi - Hưng Yên</F29>\r\n" + 
+							"        <F35>Tiền điện</F35>\r\n" + 
+							"        <F36>TD</F36>\r\n" + 
+							"        <F37>C8CAFBF3B62432F512BC48C5F95C5DAA</F37>\r\n" + 
+							"        <F39>000</F39>\r\n" + 
+							"        <F47>20F9AB3862E52D52</F47>\r\n" + 
+							"        <F70>1</F70>\r\n" + 
+							"        <F78>1</F78>\r\n" + 
+							"        <F79>2</F79>\r\n" + 
+							"        <F80>2023</F80>\r\n" + 
+							"        <F127>3763D966026112BAE877D7DCED6F9F98D1CCF07B2E4C4458B273FC83028F7273</F127>\r\n" + 
+							"    </DATA>\r\n" + 
+							"</MESSAGE>\r\n" + 
+							"]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+					break;
+				case "PA24LN4002814":
+					response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
+							"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n" + 
+							"<MESSAGE>\r\n" + 
+							"    <DATA>\r\n" + 
+							"        <F02>CB5D5DB468B1E0C31882DF30639BB51F</F02>\r\n" + 
+							"        <F04>713099</F04>\r\n" + 
+							"        <F11>FCF06E88CD59B3CB876AE56009F66B86B273FC83028F7273</F11>\r\n" + 
+							"        <F23>Trần Đình Chọt</F23>\r\n" + 
+							"        <F29>   Thôn 2 Nhân Thắng - Xã Tiến Thắng - Huyện Lý Nhân - Tỉnh Hà Nam</F29>\r\n" + 
+							"        <F35>Tiền điện</F35>\r\n" + 
+							"        <F36>TD</F36>\r\n" + 
+							"        <F37>3E7FCE738909B1312AC648AA189D6443</F37>\r\n" + 
+							"        <F39>000</F39>\r\n" + 
+							"        <F47>829A320BA928322A</F47>\r\n" + 
+							"        <F70>1</F70>\r\n" + 
+							"        <F78>1</F78>\r\n" + 
+							"        <F79>2</F79>\r\n" + 
+							"        <F80>2023</F80>\r\n" + 
+							"        <F127>674D1EABA5B65C13E271303E3BACE298A509B916F97FD594B273FC83028F7273</F127>\r\n" + 
+							"    </DATA>\r\n" + 
+							"</MESSAGE>\r\n" + 
+							"]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+					break;
+				case "PA25VY0061621":
+					response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
+							"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n" + 
+							"<MESSAGE>\r\n" + 
+							"    <DATA>\r\n" + 
+							"        <F02>C9037751BB5C915BB92968AE934F7E3B</F02>\r\n" + 
+							"        <F04>734921</F04>\r\n" + 
+							"        <F11>FCF06E88CD59B3CB876AE56009F66B86B273FC83028F7273</F11>\r\n" + 
+							"        <F23>Dương Thị Hồng Hiệp</F23>\r\n" + 
+							"        <F29> Phường Khai Quang, TP Vĩnh Yên, Tỉnh Vĩnh Phúc -Tủ TC 2.4 - TBA Khai Quang 8</F29>\r\n" + 
+							"        <F35>Tiền điện</F35>\r\n" + 
+							"        <F36>TD</F36>\r\n" + 
+							"        <F37>55B4348BD007648C5CCBE1CCB9CC3296</F37>\r\n" + 
+							"        <F39>000</F39>\r\n" + 
+							"        <F47>814BAA6A140E00EE</F47>\r\n" + 
+							"        <F70>1</F70>\r\n" + 
+							"        <F78>1</F78>\r\n" + 
+							"        <F79>2</F79>\r\n" + 
+							"        <F80>2023</F80>\r\n" + 
+							"        <F127>27196121D624F908C25E3B2915BE4D60BACF3954485D6E70B273FC83028F7273</F127>\r\n" + 
+							"    </DATA>\r\n" + 
+							"</MESSAGE>\r\n" + 
+							"]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+					break;
+				case "PA18CD0014011":
+					response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
+							"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n" + 
+							"<MESSAGE>\r\n" + 
+							"    <DATA>\r\n" + 
+							"        <F02>D20D8E6DB84D4C3DADA027D704FAEDA2</F02>\r\n" + 
+							"        <F04>996783</F04>\r\n" + 
+							"        <F11>FCF06E88CD59B3CB876AE56009F66B86B273FC83028F7273</F11>\r\n" + 
+							"        <F23>Bùi Bậc Ba</F23>\r\n" + 
+							"        <F29> (C10-Vật Liệu)Tổ 30 -Pom Hán</F29>\r\n" + 
+							"        <F35>Tiền điện</F35>\r\n" + 
+							"        <F36>TD</F36>\r\n" + 
+							"        <F37>B9F37AA98E1269F3C66F4EC661500C89</F37>\r\n" + 
+							"        <F39>000</F39>\r\n" + 
+							"        <F47>E1413A626E6D2322</F47>\r\n" + 
+							"        <F70>1</F70>\r\n" + 
+							"        <F78>1</F78>\r\n" + 
+							"        <F79>2</F79>\r\n" + 
+							"        <F80>2023</F80>\r\n" + 
+							"        <F127>A010A351BAB298FC11C3F81969AD242BCDE4C2EBC1DC232AB273FC83028F7273</F127>\r\n" + 
+							"    </DATA>\r\n" + 
+							"</MESSAGE>\r\n" + 
+							"]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+					break;
+				default:
+					break;
+				}
 			} else {
 				response = requestEvnNPC(payload);
 			}
+			
 			invoice.setResponseData(response);
 
 			log.info("response queryBillInfo: " + response);
