@@ -588,7 +588,7 @@ public class EvnspcProvider extends CoreProvider {
 				case "PB16000000007":
 					Status = "0";
 					if (invoice.getBillId().equals("456789")) {
-						Status = "6";
+						Status = "1";
 					}
 					break;
 				case "PB16000000008":
@@ -1126,6 +1126,11 @@ public class EvnspcProvider extends CoreProvider {
 			log.info("listPayment response from EVNSPC length = " + listPayment.length + " -> FAILED");
 			changeStatus(TransactionStatus.FAILED);
 //			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+			return;
+		}
+		
+		if(listPayment.length != order.getBillData().size()) {
+			changeStatus(TransactionStatus.PENDING);
 			return;
 		}
 
