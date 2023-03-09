@@ -184,7 +184,7 @@ public class EvnspcProvider extends CoreProvider {
 				customerInfo.setAddress("Address test KH 1111");
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(200000L, "230120VC", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(200000L, "230115VC", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
 
 				 billsTemp = new BillInfo[] { bill1,bill2 };
 				customerInfo.setBills(billsTemp);
@@ -195,7 +195,7 @@ public class EvnspcProvider extends CoreProvider {
 				customerInfo.setAddress("Address test KH 3");
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123456, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(110000L, "230210TD", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(110000L, "230110TD", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
 
 				billsTemp = new BillInfo[] { bill1, bill2 };
 				customerInfo.setBills(billsTemp);
@@ -206,7 +206,7 @@ public class EvnspcProvider extends CoreProvider {
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123456, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(110000L, "230210TD", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(110000L, "230110TD", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
 
 				billsTemp = new BillInfo[] { bill1, bill2 };
 				customerInfo.setBills(billsTemp);
@@ -224,7 +224,7 @@ public class EvnspcProvider extends CoreProvider {
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123456, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(110000L, "230210TD", tempNgay, 456789, 2, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(110000L, "230110TD", tempNgay, 456789, 2, 1, tempNgay, "1", 2023);
 
 				billsTemp = new BillInfo[] { bill1, bill2 };
 				customerInfo.setBills(billsTemp);
