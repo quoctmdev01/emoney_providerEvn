@@ -592,17 +592,17 @@ public class EvnspcProvider extends CoreProvider {
 					.payBillFeesByCustomerCode(bankid, invoice.getCustomerId(), billCodes, amounts, payDate,
 							transactionCodes, kyHieuHoaDon, departCode, daInHD);
 			
-			if(Utils.isNotProduct(env)) {
-				switch (order.getCustomerId()) {
-				case "PB16000000009":
-					checkBillResponse = null;
-					break;
-					
-				default:
-					
-					break;
-				}
-			}
+//			if(Utils.isNotProduct(env)) {
+//				switch (order.getCustomerId()) {
+//				case "PB16000000009":
+//					checkBillResponse = null;
+//					break;
+//					
+//				default:
+//					
+//					break;
+//				}
+//			}
 			
 			// nếu response về từ evnspc null -> cập nhật pending
 			if (checkBillResponse == null) {
@@ -708,7 +708,7 @@ public class EvnspcProvider extends CoreProvider {
 				break;
 			case "PB16000000013":
 				Status = "0";
-				if (invoice.getBillId().equals("456789")) {
+				if (invoice.getBillId().equals("123123")) {
 					Status = "1";
 				}
 				break;
