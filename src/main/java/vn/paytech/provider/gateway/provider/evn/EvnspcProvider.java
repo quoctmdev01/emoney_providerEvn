@@ -1129,10 +1129,6 @@ public class EvnspcProvider extends CoreProvider {
 			return;
 		}
 		
-		if(listPayment.length != order.getBillData().size()) {
-			changeStatus(TransactionStatus.PENDING);
-			return;
-		}
 
 		for (PaymentInfo paymentInfo : listPayment) {
 			if (String.valueOf(paymentInfo.getHoaDonID()).equals(invoice.getBillId())) {
