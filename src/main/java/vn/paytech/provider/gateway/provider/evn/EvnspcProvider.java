@@ -261,6 +261,10 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000015":
 			case "PB16000000016":
 			case "PB16000000017":
+			case "PB16000000220":
+			case "PB16000000221":
+			case "PB16000000222":
+				
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -631,19 +635,19 @@ public class EvnspcProvider extends CoreProvider {
 				}
 			}
 			
-			if(Utils.isNotProduct(env)) {
-				switch (order.getCustomerId()) {
-				case "PB16000000008":
-					Status = "";
-					break;
-				case "PB16000000007":
-					TransactionCodeRes = "";
-					break;
-				default:
-					
-					break;
-				}
-			}
+//			if(Utils.isNotProduct(env)) {
+//				switch (order.getCustomerId()) {
+//				case "PB16000000008":
+//					Status = "";
+//					break;
+//				case "PB16000000007":
+//					TransactionCodeRes = "";
+//					break;
+//				default:
+//					
+//					break;
+//				}
+//			}
 			
 			if (Utils.isEmpty(Status) || Utils.isEmpty(TransactionCodeRes)) {
 				changeStatus(TransactionStatus.PENDING);
@@ -651,16 +655,16 @@ public class EvnspcProvider extends CoreProvider {
 						"Nhà cung cấp phản hồi không hợp lệ -> Status hoặc TransactionCode rỗng");
 			}
 			
-			if(Utils.isNotProduct(env)) {
-				switch (order.getCustomerId()) {
-				case "PB16000000006":
-					TransactionCodeRes = "123";
-					break;
-				default:
-					
-					break;
-				}
-			}
+//			if(Utils.isNotProduct(env)) {
+//				switch (order.getCustomerId()) {
+//				case "PB16000000006":
+//					TransactionCodeRes = "123";
+//					break;
+//				default:
+//					
+//					break;
+//				}
+//			}
 
 			if (!TransactionCodeRes.equals(transactionCode)) {
 				changeStatus(TransactionStatus.PENDING);
@@ -678,28 +682,86 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000010":
 				Status = "0";
 				break;
-			case "PB16000000011":
-				Status = "1";
+			case "PB16000000006":
+				Status = "0";
+				if (invoice.getBillId().equals("123456")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000007":
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000008":
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000009":
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "6";
+				}
 				break;
 			case "PB16000000013":
-				Status = "3";
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "1";
+				}
 				break;
 			case "PB16000000014":
-				Status = "4";
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "1";
+				}
 				break;
 			case "PB16000000015":
-				Status = "5";
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "6";
+				}
 				break;
 			case "PB16000000016":
+				Status = "0";
+				if (invoice.getBillId().equals("123456")) {
+					Status = "6";
+				}
+				if (invoice.getBillId().equals("456789")) {
+					Status = "1";
+				}
+				break;
 			case "PB16000000019":
-				Status = "6";
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "1";
+				}
 				break;
 			case "PB16000000017":
-				Status = "7";
+				Status = "0";
+				if (invoice.getBillId().equals("123456")) {
+					Status = "6";
+				}
 				break;
-			case "PB16000000018":
-			case "PB16000000020":
-				Status = "8"; // mã lỗi khác
+			case "PB16000000221":
+				Status = "0";
+				if (invoice.getBillId().equals("123456")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000222":
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000220":
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "6";
+				}
 				break;
 			}
 		}
