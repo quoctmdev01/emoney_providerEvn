@@ -271,7 +271,7 @@ public class EvnspcProvider extends CoreProvider {
 				billsTemp = new BillInfo[] { bill1, bill3, bill2 };
 				customerInfo.setBills(billsTemp);
 				
-				
+				break;
 				/*
 				 * case 2 kỳ
 				 * 
