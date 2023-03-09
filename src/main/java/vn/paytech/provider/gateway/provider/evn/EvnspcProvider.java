@@ -184,7 +184,7 @@ public class EvnspcProvider extends CoreProvider {
 				customerInfo.setAddress("Address test KH 1111");
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(200000L, "230210VC", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(200000L, "230120VC", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
 
 				 billsTemp = new BillInfo[] { bill1,bill2 };
 				customerInfo.setBills(billsTemp);
