@@ -151,7 +151,6 @@ public class EvnspcProvider extends CoreProvider {
 			Calendar tempNgay = Calendar.getInstance();
 
 			switch (order.getCustomerId()) {
-			
 			// case timeout ngay
 			case "PB16000000018":
 				customerInfo.setName("Test KH 1");
@@ -173,29 +172,13 @@ public class EvnspcProvider extends CoreProvider {
 				billsTemp = new BillInfo[] { bill1, bill2 };
 				customerInfo.setBills(billsTemp);
 				break;
-				
-			/*
-			 * case 2 hóa đơn
-			 * 
-			 */
-			// case 2 hóa đơn thành công
-			case "PB16000001111":
-				customerInfo.setName("Test KH 1111");
-				customerInfo.setAddress("Address test KH 1111");
-
-				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(200000L, "230210VC", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
-
-				 billsTemp = new BillInfo[] { bill1,bill2 };
-				customerInfo.setBills(billsTemp);
-				break;	
 			// case nhiều hóa đơn thành công 1, pending 1
 			case "PB16000000020":
 				customerInfo.setName("Test KH 3");
 				customerInfo.setAddress("Address test KH 3");
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123456, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(110000L, "230210TD", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(110000L, "230210TD", tempNgay, 456789, 2, 1, tempNgay, "1", 2023);
 
 				billsTemp = new BillInfo[] { bill1, bill2 };
 				customerInfo.setBills(billsTemp);
@@ -206,18 +189,12 @@ public class EvnspcProvider extends CoreProvider {
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123456, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(110000L, "230210TD", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(110000L, "230210TD", tempNgay, 456789, 2, 1, tempNgay, "1", 2023);
 
 				billsTemp = new BillInfo[] { bill1, bill2 };
 				customerInfo.setBills(billsTemp);
 				break;
-				
-				
-				
-				
-				
 			// case nhiều hóa đơn thành công 1, timeout 1
-			case "PB16000000024":
 			case "PB16000000022":
 			case "PB16000000023":
 				customerInfo.setName("Test KH " + order.getCustomerId());
@@ -270,22 +247,6 @@ public class EvnspcProvider extends CoreProvider {
 
 				billsTemp = new BillInfo[] { bill1, bill3, bill2 };
 				customerInfo.setBills(billsTemp);
-				
-				
-				/*
-				 * case 2 kỳ
-				 * 
-				 */
-			case "PB16000001112":
-				customerInfo.setName("Test KH 3");
-				customerInfo.setAddress("Address test KH 3");
-
-				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123456, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(140000L, "230210TD", tempNgay, 456789, 2, 1, tempNgay, "2", 2023);
-
-				billsTemp = new BillInfo[] { bill1, bill2 };
-				customerInfo.setBills(billsTemp);
-				break;
 
 			default:
 				break;
@@ -348,8 +309,8 @@ public class EvnspcProvider extends CoreProvider {
 
 			List<VO> lstVO = new ArrayList<VO>();
 
-//			if (billInfo.getMonth().equals(billInfoXaNhat.getMonth())
-//					&& billInfo.getYear().equals(billInfoXaNhat.getYear())) {
+			if (billInfo.getMonth().equals(billInfoXaNhat.getMonth())
+					&& billInfo.getYear().equals(billInfoXaNhat.getYear())) {
 				if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(billInfo.getHoaDonID()))) {
 					totalAmount += billInfo.getAmount();
 					lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getAmount()), "CURRENCY"));
@@ -374,7 +335,7 @@ public class EvnspcProvider extends CoreProvider {
 	
 					invoiceDetail.add(lstVO);
 				}
-			//}
+			}
 		}
 
 		log.info("invoice list response for client: " + mapper.writeValueAsString(invoiceDetail));
@@ -674,7 +635,6 @@ public class EvnspcProvider extends CoreProvider {
 
 		if(Utils.isNotProduct(env)) {
 			switch (order.getCustomerId()) {
-			case "PB16000001111":
 			case "PB16000000010":
 				Status = "0";
 				break;
