@@ -72,6 +72,19 @@ public class ImediaProvider extends CoreProvider {
 		case "0940101011":
 			result = -13;
 			break;
+			
+		// -23
+		case "0940101012":
+			result = -23;
+			break;
+		// -24
+		case "0940101013":
+			result = -24;
+			break;
+		// -25
+		case "0940101014":
+			result = -25;
+			break;
 
 		default:
 			imediaChannel.process(); 	// sử dụng lại token và username để topup
@@ -158,19 +171,6 @@ public class ImediaProvider extends CoreProvider {
 			result = -6;
 			break;
 			
-		// -23
-		case "0940101012":
-			result = -23;
-			break;
-		// -24
-		case "0940101013":
-			result = -24;
-			break;
-		// -25
-		case "0940101014":
-			result = -25;
-			break;
-
 		default:
 			imediaChannel.loginGetToken(); 	// gán token và username đang topup vào imediaChannel
 			imediaChannel.inquiry();
