@@ -59,6 +59,13 @@ public class ProviderServiceClient {
 		action.inquiry();
 	}
 	
+	public void inquiryFinviet(String customerId, String providerCode,Invoice invoiceFinviet, Order orderFinviet) throws Exception {
+		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
+		action.setInvoice(invoiceFinviet);
+		action.setOrder(orderFinviet);
+		action.inquiry();
+	}
+	
 	public InvoiceVO checkInvoice(OrderRequest request) throws Exception {
 		String providerCode = request.getProviderCode();
 		

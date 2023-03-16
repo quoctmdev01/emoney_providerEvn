@@ -4,8 +4,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.stereotype.Component;
 
+import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Routing;
@@ -26,14 +28,17 @@ public class FinvietwaterAction extends CoreInvoice {
 	@Override
 	public void loadProvider() {
 		String customerId = bean.getOrder().getCustomerId().toUpperCase();
+		String router = bean.getOrder().getServiceCode().toUpperCase();
+		String ecollectTxnIssuer = bean.getOrder().getServiceProvider().toUpperCase();
+		
 		bean.getOrder().setCustomerId(customerId);
 
-		Routing routing = routingService.findByRouting(bean.getOrder().getServiceProvider().toLowerCase());
+		Routing routing = routingService.findByRouterAndEcollectTxnIssuer(router,ecollectTxnIssuer);
 		if (routing == null) {
 			throw new NotFoundInvoiceException(i18n.msg("evnhcm_customer_invalid_format"));
 		}
 		
-		provider = providerService.findByName("FinvietWater");
+		provider = routing.getProvider();
 		if (provider == null) {
 			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
 		}
@@ -41,7 +46,7 @@ public class FinvietwaterAction extends CoreInvoice {
 
 	@Override
 	public void check() throws Exception {
-		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(JConstants.FINVIET_WATER));
 		serviceProvider.setOrder(bean.getOrder());
 		serviceProvider.setProvider(provider);
 		serviceProvider.setInvoice(invoice);

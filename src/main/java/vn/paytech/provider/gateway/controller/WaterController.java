@@ -69,7 +69,7 @@ public class WaterController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.FINVIET + URI.WATER + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity searchBillFinvietEvn(
+	public ResponseEntity searchBillFinvietWater(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestHeader(name = "saveOrder", required = false, defaultValue = "true") boolean saveOrder,
@@ -112,7 +112,7 @@ public class WaterController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.FINVIET + URI.WATER + "/pay", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity payOneFinvietEvn(
+	public ResponseEntity payOneFinvietWater(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestBody ApproveOrderRequest request) throws Exception {
@@ -269,9 +269,9 @@ public class WaterController extends BaseController {
 		
 		Invoice lastInvoice = _invoice.get(0);
 		
-		providerServiceClient.setInvoice(lastInvoice);
-		providerServiceClient.setOrder(order);
-		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+		//providerServiceClient.setInvoice(lastInvoice);
+		//providerServiceClient.setOrder(order);
+		providerServiceClient.inquiryFinviet(order.getCustomerId(), order.getProviderCode(), lastInvoice, order);
 		
 		lastInvoice = providerServiceClient.getInvoice();
 		// để không trả về cho client, response này bảo mật
