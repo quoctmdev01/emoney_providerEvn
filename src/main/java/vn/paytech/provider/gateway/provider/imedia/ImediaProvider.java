@@ -57,8 +57,8 @@ public class ImediaProvider extends CoreProvider {
 //		ImediaChannel imediaChannel = (ImediaChannel)context.getBean(ImediaChannel.class);
 		imediaChannel.setOrder(order);
 		imediaChannel.setInvoice(invoice);
-		imediaChannel.loginGetToken(); 	// gán token và username đang topup vào imediaChannel
-		int result = imediaChannel.process(); 	// sử dụng lại token và username để topup
+		
+		int result = 0;
 		
 		// Giả lập data test
 		switch (order.getCustomerId()) {
@@ -74,6 +74,8 @@ public class ImediaProvider extends CoreProvider {
 			break;
 
 		default:
+			imediaChannel.process(); 	// sử dụng lại token và username để topup
+			imediaChannel.loginGetToken(); 	// gán token và username đang topup vào imediaChannel
 			break;
 		}
 		
@@ -140,8 +142,7 @@ public class ImediaProvider extends CoreProvider {
 	public void inquiry() throws Exception {
 		imediaChannel.setOrder(order);
 		imediaChannel.setInvoice(invoice);
-		imediaChannel.loginGetToken(); 	// gán token và username đang topup vào imediaChannel
-		int result = imediaChannel.inquiry();
+		int result = 0;
 		
 		// Giả lập data test
 		switch (order.getCustomerId()) {
@@ -157,6 +158,8 @@ public class ImediaProvider extends CoreProvider {
 			break;
 
 		default:
+			imediaChannel.loginGetToken(); 	// gán token và username đang topup vào imediaChannel
+			imediaChannel.inquiry();
 			break;
 		}
 		
@@ -172,7 +175,7 @@ public class ImediaProvider extends CoreProvider {
 		case -7:
 		case -14:
 			changeStatus(TransactionStatus.FAILED);
-			throw new ImediaTopupException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
 		case -13:
 			changeStatus(TransactionStatus.PENDING);
 			throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
