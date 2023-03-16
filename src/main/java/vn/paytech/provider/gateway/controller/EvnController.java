@@ -690,9 +690,9 @@ public class EvnController extends BaseController {
 		
 		Invoice lastInvoice = _invoice.get(0);
 		
-		providerServiceClient.setInvoice(lastInvoice);
-		providerServiceClient.setOrder(order);
-		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+//		providerServiceClient.setInvoice(lastInvoice);
+//		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
 		
 		lastInvoice = providerServiceClient.getInvoice();
 		// để không trả về cho client, response này bảo mật
@@ -738,9 +738,9 @@ public class EvnController extends BaseController {
 		
 		Invoice lastInvoice = _invoice.get(0);
 		
-		providerServiceClient.setInvoice(lastInvoice);
-		providerServiceClient.setOrder(order);
-		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+//		providerServiceClient.setInvoice(lastInvoice);
+//		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
 		
 		lastInvoice = providerServiceClient.getInvoice();
 		// để không trả về cho client, response này bảo mật
