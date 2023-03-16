@@ -743,7 +743,7 @@ public class EvnController extends BaseController {
 	
 	// to-do: V3: truy vấn theo paymentCycle
 	@CrossOrigin(origins = "*")
-	@PostMapping(value = URI.V3 + URI.EVN + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(value = URI.V1 + URI.EVN + "/check-v3", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity searchBillV3(
 			@RequestHeader(name = "traceId", required = true) String traceId,
