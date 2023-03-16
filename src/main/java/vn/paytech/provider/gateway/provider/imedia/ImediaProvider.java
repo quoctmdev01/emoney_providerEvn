@@ -60,6 +60,23 @@ public class ImediaProvider extends CoreProvider {
 		imediaChannel.loginGetToken(); 	// gán token và username đang topup vào imediaChannel
 		int result = imediaChannel.process(); 	// sử dụng lại token và username để topup
 		
+		// Giả lập data test
+		switch (order.getCustomerId()) {
+		
+		// TH pending => Thành công
+		case "0940101010":
+			result = -13;
+			break;
+			
+		// TH pending => Thất bại
+		case "0940101011":
+			result = -13;
+			break;
+
+		default:
+			break;
+		}
+		
 		if (result == 0) {
 			log.info("topup Approve order id: " + invoice.getId());
 			changeStatus(TransactionStatus.APPROVED);
@@ -125,6 +142,23 @@ public class ImediaProvider extends CoreProvider {
 		imediaChannel.setInvoice(invoice);
 		imediaChannel.loginGetToken(); 	// gán token và username đang topup vào imediaChannel
 		int result = imediaChannel.inquiry();
+		
+		// Giả lập data test
+		switch (order.getCustomerId()) {
+
+		// TH pending => Thành công
+		case "0940101010":
+			result = 0;
+			break;
+
+		// TH pending => Thất bại
+		case "0940101011":
+			result = -6;
+			break;
+
+		default:
+			break;
+		}
 		
 		switch (result) {
 		case 0:
