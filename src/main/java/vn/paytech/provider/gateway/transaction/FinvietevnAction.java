@@ -117,6 +117,7 @@ public class FinvietevnAction extends CoreInvoice {
 		serviceProvider.setInvoice(invoice);
 		serviceProvider.setServiceCode("EVN");
 		serviceProvider.inquiry();
+		invoice = serviceProvider.getInvoice();
 	}
 
 }
