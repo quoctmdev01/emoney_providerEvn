@@ -75,9 +75,10 @@ public class ImediaProvider extends CoreProvider {
 				case -6:
 				case -7:
 				case -14:
+				case -25:
 					needRetryTask = true;
 					changeStatus(TransactionStatus.FAILED);
-					throw new ImediaTopupException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
 				case -13:
 					changeStatus(TransactionStatus.PENDING);
 					throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
@@ -93,6 +94,7 @@ public class ImediaProvider extends CoreProvider {
 				case -6:
 				case -7:
 				case -14:
+				case -25:
 					needRetryTask = false;
 					changeStatus(TransactionStatus.FAILED);
 					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
@@ -138,7 +140,7 @@ public class ImediaProvider extends CoreProvider {
 		case -7:
 		case -14:
 			changeStatus(TransactionStatus.FAILED);
-			throw new ImediaTopupException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
 		case -13:
 			changeStatus(TransactionStatus.PENDING);
 			throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
