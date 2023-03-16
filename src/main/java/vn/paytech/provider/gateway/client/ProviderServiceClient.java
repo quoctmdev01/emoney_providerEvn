@@ -52,7 +52,7 @@ public class ProviderServiceClient {
 	Order order;
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
-	public void inquiry(String customerId, String providerCode) throws Exception {
+	public void inquiry(String customerId, String providerCode, Order order, Invoice invoice) throws Exception {
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
 		action.setInvoice(invoice);
 		action.setOrder(order);
