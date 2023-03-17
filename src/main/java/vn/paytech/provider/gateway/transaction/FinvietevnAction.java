@@ -111,10 +111,11 @@ public class FinvietevnAction extends CoreInvoice {
 
 	@Override
 	public void inquiry() throws Exception {
-		log.info("Invoice: " + mapper.writeValueAsString(invoice));
+		log.info("Invoice 2: " + mapper.writeValueAsString(invoice));
 		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(order.getServiceProvider()));
 		serviceProvider.setOrder(order.getVO());
 		serviceProvider.setInvoice(invoice);
+		log.info("Invoice 2 customerId: " + invoice.getCustomerId());
 		serviceProvider.setServiceCode("EVN");
 		serviceProvider.inquiry();
 	}

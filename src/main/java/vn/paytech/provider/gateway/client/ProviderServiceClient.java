@@ -52,7 +52,7 @@ public class ProviderServiceClient {
 	Order order;
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
-	public void inquiry(String customerId, String providerCode, Order order, Invoice invoice) throws Exception {
+	public void inquiry(String customerId, String providerCode) throws Exception {
 		log.info("Invoice: " + mapper.writeValueAsString(invoice));
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
 		action.setInvoice(invoice);
@@ -60,6 +60,18 @@ public class ProviderServiceClient {
 		action.inquiry();
 	}
 	
+	public void inquiry(String customerId, String providerCode, Invoice invoice, Order order) throws Exception {
+		log.info("Invoice 1: " + mapper.writeValueAsString(invoice));
+		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
+		action.setInvoice(invoice);
+		log.info("Invoice 1 customerId: " + invoice.getCustomerId());
+		action.setOrder(order);
+		action.inquiry();
+
+		this.invoice = action.getInvoice();
+		this.order = action.getOrder();
+	}
+
 	public InvoiceVO checkInvoice(OrderRequest request) throws Exception {
 		String providerCode = request.getProviderCode();
 		
