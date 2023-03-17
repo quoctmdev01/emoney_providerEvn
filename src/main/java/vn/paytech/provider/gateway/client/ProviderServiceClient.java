@@ -10,6 +10,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.context.annotation.RequestScope;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
@@ -53,18 +54,25 @@ public class ProviderServiceClient {
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
 	public void inquiry(String customerId, String providerCode) throws Exception {
+		log.info("Invoice: " + mapper.writeValueAsString(invoice));
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
 		action.setInvoice(invoice);
 		action.setOrder(order);
 		action.inquiry();
 	}
 	
-	public void inquiryFinviet(String customerId, String providerCode,Invoice invoiceFinviet, Order orderFinviet) throws Exception {
+	public void inquiry(String customerId, String providerCode, Invoice invoiceFinviet, Order orderFinviet) throws Exception {
+		log.info("Invoice 1: " + mapper.writeValueAsString(invoiceFinviet));
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
-		action.setInvoice(invoiceFinviet);
+		action.setInvoice(invoiceFinviet); 
+		log.info("Invoice 1 customerId: " + invoiceFinviet.getCustomerId());
 		action.setOrder(orderFinviet);
 		action.inquiry();
+		
+		this.invoice = action.getInvoice();
+		this.order = action.getOrder();
 	}
+	
 	
 	public InvoiceVO checkInvoice(OrderRequest request) throws Exception {
 		String providerCode = request.getProviderCode();

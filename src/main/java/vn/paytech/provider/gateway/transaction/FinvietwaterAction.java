@@ -4,9 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
-import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.stereotype.Component;
-
+import com.fasterxml.jackson.databind.ObjectMapper;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
@@ -24,6 +23,9 @@ public class FinvietwaterAction extends CoreInvoice {
 	static Logger log = LoggerFactory.getLogger(FinvietwaterAction.class);
 	@Autowired
 	I18nService i18n;
+	
+	@Autowired
+	ObjectMapper mapper;
 
 	@Override
 	public void loadProvider() {
@@ -118,10 +120,11 @@ public class FinvietwaterAction extends CoreInvoice {
 
 	@Override
 	public void inquiry() throws Exception {
-		CoreProvider serviceProvider = (CoreProvider) context
-				.getBean(Utils.getBeanProvider(order.getProviderCode()));
+		log.info("Invoice 2 : " + mapper.writeValueAsString(invoice));
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(order.getProviderCode()));
 		serviceProvider.setOrder(order.getVO());
 		serviceProvider.setInvoice(invoice);
+		log.info("Invoice 2 customerId: " + invoice.getCustomerId());
 		serviceProvider.setServiceCode("WATER");
 		serviceProvider.inquiry();
 	}
