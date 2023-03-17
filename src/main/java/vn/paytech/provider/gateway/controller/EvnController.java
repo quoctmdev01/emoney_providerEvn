@@ -740,7 +740,7 @@ public class EvnController extends BaseController {
 		
 		//providerServiceClient.setInvoice(lastInvoice);
 		//providerServiceClient.setOrder(order);
-		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(),lastInvoice, order);		
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(),order, lastInvoice);		
 		lastInvoice = providerServiceClient.getInvoice();
 		// để không trả về cho client, response này bảo mật
 		lastInvoice.setResponseData(null);

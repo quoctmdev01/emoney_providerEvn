@@ -60,7 +60,7 @@ public class ProviderServiceClient {
 		action.inquiry();
 	}
 	
-	public void inquiry(String customerId, String providerCode, Invoice invoice, Order order) throws Exception {
+	public void inquiry(String customerId, String providerCode, Order order, Invoice invoice) throws Exception {
 		log.info("Invoice 1: " + mapper.writeValueAsString(invoice));
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
 		action.setInvoice(invoice);
