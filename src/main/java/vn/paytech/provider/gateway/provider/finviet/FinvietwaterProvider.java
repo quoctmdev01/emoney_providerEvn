@@ -130,7 +130,7 @@ public class FinvietwaterProvider extends CoreProvider {
 //		String responseStr = mapper.writeValueAsString(resultData);
 //		log.info("response authorize finviet evn: " + responseStr);
 		
-		resultData = null;
+		resultData = new BillInfoResponse();
 		String responseStr = "";
 
 		/* 
@@ -395,7 +395,7 @@ public class FinvietwaterProvider extends CoreProvider {
 //		String responseStr = mapper.writeValueAsString(result);
 //		log.info("response approve finviet evn: " + responseStr);
 		
-		BillPayResponse result = null;
+		BillPayResponse result = new BillPayResponse();;
 		
 		String responseStr = "";
 
@@ -597,7 +597,7 @@ public class FinvietwaterProvider extends CoreProvider {
 //		String responseStr = mapper.writeValueAsString(result);
 //		log.info("response inquiry finviet evn: " + responseStr);
 		
-		CheckTransResponse result = null;
+		CheckTransResponse result = new CheckTransResponse();
 		
 		String responseStr = "";
 
