@@ -571,6 +571,7 @@ public class EvnspcProvider extends CoreProvider {
 		PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult checkBillResponse = null;
 		try {
 			if(Utils.isNotProduct(env)) {
+				TransactionCodeRes = transactionCode;
 				checkBillResponse = new PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult();
 				
 				// fake for test here
@@ -1084,7 +1085,10 @@ public class EvnspcProvider extends CoreProvider {
 
 		// IN13566868711208703648 - failed
 		// IN10693529611208759279 - success
-		PaymentInfo[] listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, invoice.getRefId());
+		PaymentInfo[] listPayment = new PaymentInfo[] {};
+		if(Utils.isProduct(env)) {
+			listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, invoice.getRefId());
+		}
 		
 		if(Utils.isNotProduct(env)) {
 			switch (invoice.getCustomerId()) {
@@ -1093,6 +1097,7 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000022":
 				listPayment = new PaymentInfo[] {};
 				break;
+			case "PB16000000223":
 			case "PB16000000023":
 				listPayment = null;
 				break;

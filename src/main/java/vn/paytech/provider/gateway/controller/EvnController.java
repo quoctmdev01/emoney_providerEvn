@@ -497,9 +497,22 @@ public class EvnController extends BaseController {
 		Order order = _order.get();
 				
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
-				
+		
 		if(lstInvoiceByOrder.size() == 0) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		
+		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
+		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
+		if(lstBillIds.size() != lstInvoiceByOrder.size()) {
+			if(!order.getStatus().equals("PENDING")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+			}
+			
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+			
+			return response(response);
 		}
 		
 		Collections.sort(lstInvoiceByOrder, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
@@ -520,7 +533,10 @@ public class EvnController extends BaseController {
 			order.setStatus(lastInvoice.getStatus());
 			orderService.save(order);
 		}
-		if(!order.getCustomerId().equals(lstInvoiceByOrder.get(0).getCustomerId())) {
+		
+		// Nếu mã khách hàng ở order không khớp với giá trị mã khách hàng trả về khi xử lý truy vấn lại thanh toán
+		// thì cho về pending order
+		if(!order.getCustomerId().equals(lstInvoiceByOrder.get(0).getCustomerId()) && !order.getStatus().equals("PENDING")) {
 			order.setStatus("PENDING");
 			orderService.save(order);
 		}
