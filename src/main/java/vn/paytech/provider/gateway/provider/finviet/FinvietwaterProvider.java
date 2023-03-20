@@ -117,25 +117,21 @@ public class FinvietwaterProvider extends CoreProvider {
 		params.setServiceCode(serviceCode);
 
 		params.setProviderCode(provider.getName());
-
 		params.setCustomerCode(order.getCustomerId());
-
 		params.setChecksumByHashKey(hashKey);
-
 		String apiEnpoint = baseUrl + "/billinfo";
-		
-//		if(Utils.isNotProduct(env))
-//			apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
-		
 		String requestStr = mapper.writeValueAsString(params);
 		log.info("request authorize finviet water url " + apiEnpoint + ", body: " + requestStr);
 		
 		invoice.setRequestIdAuthorize(reqid);
 		invoice.setRequestAuthorize(requestStr);
 
-		resultData = rest.exchange(apiEnpoint, HttpMethod.GET, new HttpEntity<>(params), BillInfoResponse.class).getBody();
-		String responseStr = mapper.writeValueAsString(resultData);
-		log.info("response authorize finviet evn: " + responseStr);
+//		resultData = rest.exchange(apiEnpoint, HttpMethod.GET, new HttpEntity<>(params), BillInfoResponse.class).getBody();
+//		String responseStr = mapper.writeValueAsString(resultData);
+//		log.info("response authorize finviet evn: " + responseStr);
+		
+		resultData = null;
+		String responseStr = "";
 
 		/* 
 		 * START gia lap du lieu test 
@@ -339,6 +335,9 @@ public class FinvietwaterProvider extends CoreProvider {
 			break;
 
 		default:
+			resultData = rest.exchange(apiEnpoint, HttpMethod.GET, new HttpEntity<>(params), BillInfoResponse.class).getBody();
+			responseStr = mapper.writeValueAsString(resultData);
+			log.info("response authorize finviet evn: " + responseStr);
 			break;
 		}
 		/* 
@@ -369,40 +368,37 @@ public class FinvietwaterProvider extends CoreProvider {
 		BillPayRequest params = new BillPayRequest();
 		params.setUsername(username);
 		params.setEncryptPassword(secretKey, password);
-
+		
 		String reqid = Utils.generateTID();
 		params.setReqid(reqid);
-
+		
 		String reqtime = DateUtils.toNow();
 		params.setReqtime(reqtime);
-
+		
 		String serviceCode = "water";
 		params.setServiceCode(serviceCode);
-
-		//String providerCode = mappingProviderCode(order.getCustomerId());
+		
 		params.setProviderCode(order.getServiceProvider().toLowerCase());
-
 		params.setCustomerCode(order.getCustomerId());
-		
 		params.setAmount(order.getAmount());
-//		params.setAmount(123123L);
-		
 		params.setPayAll(true);
 		params.setChecksumByHashKey(hashKey);
 		
 		String apiEnpoint = baseUrl + "/billpay";
-//		apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
 		String requestStr = mapper.writeValueAsString(params);
 		log.info("request approve finviet evn url " + apiEnpoint + ", body: " + requestStr);
 		
 		invoice.setRequestIdApprove(reqid);
 		invoice.setRequestApprove(requestStr);
 		
-		BillPayResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), BillPayResponse.class).getBody();
+//		BillPayResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), BillPayResponse.class).getBody();	
+//		String responseStr = mapper.writeValueAsString(result);
+//		log.info("response approve finviet evn: " + responseStr);
 		
-		String responseStr = mapper.writeValueAsString(result);
-		log.info("response approve finviet evn: " + responseStr);
+		BillPayResponse result = null;
 		
+		String responseStr = "";
+
 		/*
 		 * 
 		 *  START gia lap du lieu test  
@@ -446,6 +442,11 @@ public class FinvietwaterProvider extends CoreProvider {
 			result.setMessage("Số tiền không hợp lệ");
 			break;
 		default:
+			result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), BillPayResponse.class).getBody();
+			
+			responseStr = mapper.writeValueAsString(result);
+			log.info("response approve finviet evn: " + responseStr);
+
 			break;
 		}
 		/*
@@ -589,14 +590,17 @@ public class FinvietwaterProvider extends CoreProvider {
 		params.setChecksumByHashKey(hashKey);
 		
 		String apiEnpoint = baseUrl + "/checktrans";
-//		apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
 		String requestStr = mapper.writeValueAsString(params);
 		log.info("request inquiry finviet topup url " + apiEnpoint + ", body: " + requestStr);
 		
-		CheckTransResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
+//		CheckTransResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
+//		String responseStr = mapper.writeValueAsString(result);
+//		log.info("response inquiry finviet evn: " + responseStr);
 		
-		String responseStr = mapper.writeValueAsString(result);
-		log.info("response inquiry finviet evn: " + responseStr);
+		CheckTransResponse result = null;
+		
+		String responseStr = "";
+
 		
 		/*
 		 * 
@@ -637,6 +641,11 @@ public class FinvietwaterProvider extends CoreProvider {
 //			result.setTrans(trans);
 //			break;
 		default:
+			result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
+			
+			responseStr = mapper.writeValueAsString(result);
+			log.info("response inquiry finviet evn: " + responseStr);
+
 			break;
 		}
 		/*
