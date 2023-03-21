@@ -264,6 +264,10 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000220":
 			case "PB16000000221":
 			case "PB16000000222":
+			case "PB16000000224":
+			case "PB16000000225":
+			case "PB16000000226":
+			case "PB16000000227":
 			case "PB16000000223":
 				
 				customerInfo.setName("Test KH " + order.getCustomerId());
@@ -723,6 +727,108 @@ public class EvnspcProvider extends CoreProvider {
 			throw e;
 		}
 
+<<<<<<< HEAD
+=======
+		if(Utils.isNotProduct(env)) {
+			switch (order.getCustomerId()) {
+			case "PB16000001111":
+			case "PB16000000010":
+				Status = "0";
+				break;
+			case "PB16000000006":
+				Status = "0";
+				if (invoice.getBillId().equals("123456")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000007":
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000008":
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000009":
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000013":
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "1";
+				}
+				break;
+			case "PB16000000014":
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "1";
+				}
+				break;
+			case "PB16000000015":
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000016":
+				Status = "0";
+				if (invoice.getBillId().equals("123456")) {
+					Status = "6";
+				}
+				if (invoice.getBillId().equals("456789")) {
+					Status = "1";
+				}
+				break;
+			case "PB16000000019":
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "1";
+				}
+				break;
+			case "PB16000000017":
+				Status = "0";
+				if (invoice.getBillId().equals("123456")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000221":
+				Status = "0";
+				if (invoice.getBillId().equals("123456")) {
+					Status = "1";
+				}
+				break;
+			case "PB16000000222":
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000220":
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000224":
+			case "PB16000000225":
+			case "PB16000000226":
+			case "PB16000000227":
+				Status = "0";
+				if (invoice.getBillId().equals("123456")) {
+					Status = "6";
+				}
+				break;
+			}
+		}
+
+>>>>>>> ee5b37bfe93e384837705f6fd55baa6fa5d1bf80
 		switch (Status) {
 		case "0":
 			if (Utils.isProduct(env))
@@ -1091,6 +1197,9 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000019":
 			case "PB16000000020":
 			case "PB16000000022":
+			case "PB16000000224":
+			case "PB16000000227":
+			case "PB16000000220":
 				listPayment = new PaymentInfo[] {};
 				break;
 			case "PB16000000223":
@@ -1105,6 +1214,13 @@ public class EvnspcProvider extends CoreProvider {
 				temp2.setHoaDonID(123456);
 				listPayment = new PaymentInfo[] {temp2};
 				break;
+			case "PB16000000222":
+				PaymentInfo temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(456789);
+				listPayment = new PaymentInfo[] {temp3};
 			case "PB16000000014":
 				listPayment = null;
 				break;
