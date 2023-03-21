@@ -266,7 +266,7 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000222":
 			case "PB16000000224":
 			case "PB16000000225":
-			case "PB16000000226":
+			
 			case "PB16000000227":
 			case "PB16000000223":
 				
@@ -278,6 +278,18 @@ public class EvnspcProvider extends CoreProvider {
 				bill2 = new BillInfo(110000L, "230210TD", tempNgay, 456789, 2, 1, tempNgay, "1", 2023);
 
 				billsTemp = new BillInfo[] { bill1, bill3, bill2 };
+				customerInfo.setBills(billsTemp);
+				
+				break;
+			case "PB16000000226":
+				customerInfo.setName("Test KH " + order.getCustomerId());
+				customerInfo.setAddress("Address test KH " + order.getCustomerId());
+
+				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(100000L, "230120TD", tempNgay, 456456, 1, 1, tempNgay, "1", 2023);
+				bill3 = new BillInfo(100000L, "230130TD", tempNgay, 789789, 1, 1, tempNgay, "1", 2023);
+
+				billsTemp = new BillInfo[] { bill1, bill2, bill3 };
 				customerInfo.setBills(billsTemp);
 				
 				break;
@@ -671,6 +683,12 @@ public class EvnspcProvider extends CoreProvider {
 						Status = "6";
 					}
 					break;
+				case "PB16000000226":
+					Status = "0";
+					if (invoice.getBillId().equals("456456")) {
+						Status = "6";
+					}
+					break;
 				}
 				
 			} else {
@@ -816,10 +834,15 @@ public class EvnspcProvider extends CoreProvider {
 				break;
 			case "PB16000000224":
 			case "PB16000000225":
-			case "PB16000000226":
 			case "PB16000000227":
 				Status = "0";
 				if (invoice.getBillId().equals("123456")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000226":
+				Status = "0";
+				if (invoice.getBillId().equals("456456")) {
 					Status = "6";
 				}
 				break;
@@ -1241,7 +1264,13 @@ public class EvnspcProvider extends CoreProvider {
 				temp1.setAddress(invoice.getPayerAddress());
 				temp1.setName(invoice.getPayerName());
 				temp1.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp1};
+
+//				temp2 = new PaymentInfo();
+//				temp2.setCustomerCode(invoice.getCustomerId());
+//				temp2.setAddress(invoice.getPayerAddress());
+//				temp2.setName(invoice.getPayerName());
+//				temp2.setHoaDonID(456456);
+//				listPayment = new PaymentInfo[] {temp1,temp2};
 				break;
 			default:
 				temp1 = new PaymentInfo();
