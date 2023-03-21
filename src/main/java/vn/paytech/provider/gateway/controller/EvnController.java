@@ -503,11 +503,13 @@ public class EvnController extends BaseController {
 		}
 		
 		// fake for test
-		String[] testList = new String[] {"PB16000000014"};
+//		String[] testList = new String[] {"PB16000000014"};
 		
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
 		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
-		if(lstBillIds.size() != lstInvoiceByOrder.size() && testList) {
+		if(lstBillIds.size() != lstInvoiceByOrder.size() 
+//				&& testList
+				) {
 			if(!order.getStatus().equals("PENDING")) {
 				order.setStatus("PENDING");
 				orderService.save(order);
