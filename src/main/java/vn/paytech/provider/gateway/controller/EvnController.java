@@ -3,6 +3,7 @@ package vn.paytech.provider.gateway.controller;
 
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -503,12 +504,13 @@ public class EvnController extends BaseController {
 		}
 		
 		// fake for test
-//		String[] testList = new String[] {"PB16000000014"};
+		String[] testList = new String[] {"PB16000000014"};
+		List<String> stringList = Arrays.asList(testList);
 		
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
 		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
 		if(lstBillIds.size() != lstInvoiceByOrder.size() 
-//				&& testList
+				&& !stringList.contains(order.getCustomerId())
 				) {
 			if(!order.getStatus().equals("PENDING")) {
 				order.setStatus("PENDING");

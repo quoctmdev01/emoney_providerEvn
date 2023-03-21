@@ -1219,7 +1219,7 @@ public class EvnspcProvider extends CoreProvider {
 				temp3.setHoaDonID(456789);
 				listPayment = new PaymentInfo[] {temp3};
 			case "PB16000000014":
-				listPayment = null;
+				listPayment = new PaymentInfo[] {};
 				break;
 			default:
 				PaymentInfo temp1 = new PaymentInfo();
