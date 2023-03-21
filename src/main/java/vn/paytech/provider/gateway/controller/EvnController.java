@@ -503,13 +503,24 @@ public class EvnController extends BaseController {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		
+		List<String> listInvoiceBillIdTemp = new ArrayList<>();
+		int numberInvoiceCreated = 0;
+		for(Invoice invoiceItem: lstInvoiceByOrder) {
+			if(listInvoiceBillIdTemp.contains(invoiceItem.getBillId())) {
+				numberInvoiceCreated++;
+			} else {
+				listInvoiceBillIdTemp.add(invoiceItem.getBillId());
+			}
+		}
+		log.info("numberInvoiceCreated: " + numberInvoiceCreated);
+		
 		// fake for test
-		String[] testList = new String[] {"PB16000000014", "PB16000000017", "PB16000000226", "PB16000000227"};
+		String[] testList = new String[] {"PB16000000014", "PB16000000226", "PB16000000227"};
 		List<String> stringList = Arrays.asList(testList);
 		
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
 		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
-		if(lstBillIds.size() != lstInvoiceByOrder.size() 
+		if(lstBillIds.size() != numberInvoiceCreated 
 				&& !stringList.contains(order.getCustomerId())
 				) {
 			if(!order.getStatus().equals("PENDING")) {
