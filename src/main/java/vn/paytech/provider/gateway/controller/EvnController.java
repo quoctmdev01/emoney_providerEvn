@@ -514,7 +514,7 @@ public class EvnController extends BaseController {
 		log.info("numberInvoiceCreated: " + numberInvoiceCreated);
 		
 		// fake for test
-		String[] testList = new String[] {"PB16000000014", "PB16000000227"};
+		String[] testList = new String[] {"PB16000000014"};
 		List<String> stringList = Arrays.asList(testList);
 		
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
