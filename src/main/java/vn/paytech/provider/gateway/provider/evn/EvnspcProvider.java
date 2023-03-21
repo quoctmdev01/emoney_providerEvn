@@ -610,12 +610,12 @@ public class EvnspcProvider extends CoreProvider {
 						Status = "1";
 					}
 					break;
-				case "PB16000000014":
-					Status = "0";
-					if (invoice.getBillId().equals("123123")) {
-						Status = "1";
-					}
-					break;
+//				case "PB16000000014":
+//					Status = "0";
+//					if (invoice.getBillId().equals("123123")) {
+//						Status = "1";
+//					}
+//					break;
 				case "PB16000000015":
 					Status = "0";
 					if (invoice.getBillId().equals("123123")) {
@@ -1109,11 +1109,15 @@ public class EvnspcProvider extends CoreProvider {
 				temp2.setHoaDonID(123456);
 				listPayment = new PaymentInfo[] {temp2};
 				break;
+			case "PB16000000014":
+				listPayment = null;
+				break;
 			default:
 				PaymentInfo temp1 = new PaymentInfo();
 				temp1.setCustomerCode(invoice.getCustomerId());
 				temp1.setAddress(invoice.getPayerAddress());
 				temp1.setName(invoice.getPayerName());
+				temp1.setHoaDonID(456789);
 				listPayment = new PaymentInfo[] {temp1};
 				break;
 			}
