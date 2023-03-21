@@ -727,8 +727,6 @@ public class EvnspcProvider extends CoreProvider {
 			throw e;
 		}
 
-<<<<<<< HEAD
-=======
 		if(Utils.isNotProduct(env)) {
 			switch (order.getCustomerId()) {
 			case "PB16000001111":
@@ -828,7 +826,6 @@ public class EvnspcProvider extends CoreProvider {
 			}
 		}
 
->>>>>>> ee5b37bfe93e384837705f6fd55baa6fa5d1bf80
 		switch (Status) {
 		case "0":
 			if (Utils.isProduct(env))
