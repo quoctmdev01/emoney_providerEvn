@@ -57,6 +57,7 @@ public class ProviderServiceClient {
 		action.setInvoice(invoice);
 		action.setOrder(order);
 		action.inquiry();
+		invoice = action.getInvoice();
 	}
 	
 	public InvoiceVO checkInvoice(OrderRequest request) throws Exception {

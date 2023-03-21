@@ -504,7 +504,7 @@ public class EvnController extends BaseController {
 		}
 		
 		// fake for test
-		String[] testList = new String[] {"PB16000000014", "PB16000000017", "PB16000000224", "PB16000000226"};
+		String[] testList = new String[] {"PB16000000014", "PB16000000017", "PB16000000226", "PB16000000227"};
 		List<String> stringList = Arrays.asList(testList);
 		
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
