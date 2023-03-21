@@ -723,10 +723,6 @@ public class EvnspcProvider extends CoreProvider {
 			throw e;
 		}
 
-		if(Utils.isNotProduct(env)) {
-			
-		}
-
 		switch (Status) {
 		case "0":
 			if (Utils.isProduct(env))
