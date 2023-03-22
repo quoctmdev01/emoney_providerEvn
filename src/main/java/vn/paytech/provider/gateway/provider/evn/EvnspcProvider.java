@@ -255,7 +255,6 @@ public class EvnspcProvider extends CoreProvider {
 				
 			case "PB16000000011":
 			case "PB16000000012":
-			case "PB16000000013":
 			case "PB16000000014":
 			case "PB16000000015":
 			case "PB16000000016":
@@ -288,6 +287,7 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000008":
 			case "PB16000000009":
 			case "PB16000000223":
+			case "PB16000000013":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
