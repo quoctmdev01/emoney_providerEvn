@@ -282,6 +282,7 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000221":
 			case "PB16000000222":
 			case "PB16000000220":
+			case "PB16000000228":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -692,6 +693,12 @@ public class EvnspcProvider extends CoreProvider {
 					Status = "0";
 					if (invoice.getBillId().equals("789789")) {
 						Status = "6";
+					}
+					break;
+				case "PB16000000228":
+					Status = "0";
+					if (invoice.getBillId().equals("123123")) {
+						Status = "1";
 					}
 					break;
 				}
