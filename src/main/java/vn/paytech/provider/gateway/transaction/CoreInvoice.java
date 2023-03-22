@@ -120,7 +120,8 @@ public abstract class CoreInvoice {
 		approve();
 	}
 	
-	private void create() {
+	private void create() throws InterruptedException {
+		Thread.sleep(100);
 		this.invoice = new Invoice(bean);
 		invoice.setBillId(bean.getBillId());
 		invoice.setProvider(provider);

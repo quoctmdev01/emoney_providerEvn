@@ -249,7 +249,7 @@ public class EvnspcProvider extends CoreProvider {
 				break;
 				
 			
-			case "PB16000000007":
+			
 			case "PB16000000008":
 			case "PB16000000009":
 				
@@ -284,6 +284,7 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000228":
 			case "PB16000000010":
 			case "PB16000000006":
+			case "PB16000000007":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -605,7 +606,7 @@ public class EvnspcProvider extends CoreProvider {
 					break;
 				case "PB16000000007":
 					Status = "0";
-					if (invoice.getBillId().equals("456789")) {
+					if (invoice.getBillId().equals("789789")) {
 						Status = "1";
 					}
 					break;
@@ -772,8 +773,8 @@ public class EvnspcProvider extends CoreProvider {
 				break;
 			case "PB16000000007":
 				Status = "0";
-				if (invoice.getBillId().equals("456789")) {
-					Status = "6";
+				if (invoice.getBillId().equals("789789")) {
+					Status = "1";
 				}
 				break;
 			case "PB16000000008":
@@ -1314,6 +1315,20 @@ public class EvnspcProvider extends CoreProvider {
 				listPayment = new PaymentInfo[] {temp1,temp2};
 				break;
 			case "PB16000000220":
+				temp1 = new PaymentInfo();
+				temp1.setCustomerCode(invoice.getCustomerId());
+				temp1.setAddress(invoice.getPayerAddress());
+				temp1.setName(invoice.getPayerName());
+				temp1.setHoaDonID(123123);
+
+				temp2 = new PaymentInfo();
+				temp2.setCustomerCode(invoice.getCustomerId());
+				temp2.setAddress(invoice.getPayerAddress());
+				temp2.setName(invoice.getPayerName());
+				temp2.setHoaDonID(456456);
+				listPayment = new PaymentInfo[] {temp1, temp2};
+				break;
+			case "PB16000000007":
 				temp1 = new PaymentInfo();
 				temp1.setCustomerCode(invoice.getCustomerId());
 				temp1.setAddress(invoice.getPayerAddress());

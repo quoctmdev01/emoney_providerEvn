@@ -43,6 +43,8 @@ public class Invoice implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private String id;
+	
+	private int subId;
 //	private String parentId;
 
 	private Long amount;

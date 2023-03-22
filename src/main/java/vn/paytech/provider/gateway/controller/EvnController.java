@@ -5,6 +5,7 @@ package vn.paytech.provider.gateway.controller;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -533,7 +534,17 @@ public class EvnController extends BaseController {
 			return response(response);
 		}
 		
-		Collections.sort(lstInvoiceByOrder, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
+//		Collections.sort(lstInvoiceByOrder, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
+		Collections.sort(lstInvoiceByOrder, new Comparator<Invoice>() {
+            @Override
+            public int compare(Invoice o1, Invoice o2) {
+                int result = o2.getCreateDate().compareTo(o1.getCreateDate());
+                if (result == 0) {
+                	return Integer.compare(o2.getSubId(), o1.getSubId());
+                }
+                return result;
+            }
+        });
 		
 		Invoice lastInvoice = lstInvoiceByOrder.get(0);
 		
