@@ -534,7 +534,6 @@ public class EvnController extends BaseController {
 			return response(response);
 		}
 		
-//		Collections.sort(lstInvoiceByOrder, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
 		Collections.sort(lstInvoiceByOrder, new Comparator<Invoice>() {
             @Override
             public int compare(Invoice o1, Invoice o2) {
