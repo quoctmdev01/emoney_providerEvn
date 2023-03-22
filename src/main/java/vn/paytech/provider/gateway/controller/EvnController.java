@@ -519,6 +519,7 @@ public class EvnController extends BaseController {
 		
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
 		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
+		log.info("lstBillIds.size = " + lstBillIds.size());
 		if(lstBillIds.size() != 1 && lstBillIds.size() != numberInvoiceCreated 
 				&& !stringList.contains(order.getCustomerId())
 				) {

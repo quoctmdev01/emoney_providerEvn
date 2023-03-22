@@ -1240,7 +1240,6 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000020":
 			case "PB16000000022":
 			case "PB16000000224":
-			case "PB16000000227":
 			case "PB16000000220":
 				listPayment = new PaymentInfo[] {};
 				break;
@@ -1286,6 +1285,7 @@ public class EvnspcProvider extends CoreProvider {
 				temp1.setAddress(invoice.getPayerAddress());
 				temp1.setName(invoice.getPayerName());
 				temp1.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp1};
 
 //				temp2 = new PaymentInfo();
 //				temp2.setCustomerCode(invoice.getCustomerId());
@@ -1293,6 +1293,15 @@ public class EvnspcProvider extends CoreProvider {
 //				temp2.setName(invoice.getPayerName());
 //				temp2.setHoaDonID(456456);
 //				listPayment = new PaymentInfo[] {temp1,temp2};
+				break;
+			case "PB16000000227":
+				temp1 = new PaymentInfo();
+				temp1.setCustomerCode(invoice.getCustomerId());
+				temp1.setAddress(invoice.getPayerAddress());
+				temp1.setName(invoice.getPayerName());
+				temp1.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp1};
+				
 				break;
 			default:
 				temp1 = new PaymentInfo();
