@@ -98,7 +98,10 @@ public class WaterController extends BaseController {
 		order.setCustomerId(request.getCustomerId());
 		order.setType(OrderType.PAYMENT.name());
 		order.setMoreInfo(request.getMoreInfo());
-		order.setProviderCode(JConstants.WATER);
+		order.setProviderCode(JConstants.FINVIET_WATER);
+		order.setServiceProviderRequest(request.getServiceCode());
+		order.setServiceCode(request.getServiceCode());
+
 		if(saveOrder)
 			order = orderService.save(order);
 		OrderVO orderVO = order.getVO();

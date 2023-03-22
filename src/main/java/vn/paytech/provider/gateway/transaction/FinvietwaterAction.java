@@ -62,7 +62,7 @@ public class FinvietwaterAction extends CoreInvoice {
 	public void authorize() throws Exception {
 		log.info("authorize " + invoice);
 		TransactionStatus status = TransactionStatus.valueOf(invoice.getStatus());
-		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(JConstants.FINVIET_WATER));
 		serviceProvider.setOrder(bean.getOrder());
 		serviceProvider.setInvoice(invoice);
 		serviceProvider.setProvider(provider);
@@ -86,7 +86,7 @@ public class FinvietwaterAction extends CoreInvoice {
 	@Override
 	public void approve() throws Exception {
 		log.info("customerId " + bean.getOrder().getCustomerId() + " init approve invoice: " + invoice);
-		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(JConstants.FINVIET_WATER));
 		bean.getOrder().setCustomerId(bean.getOrder().getCustomerId().toUpperCase());
 		serviceProvider.setOrder(bean.getOrder());
 		serviceProvider.setInvoice(invoice);
@@ -101,7 +101,7 @@ public class FinvietwaterAction extends CoreInvoice {
 
 	@Override
 	public void cancel() throws Exception {
-		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(JConstants.FINVIET_WATER));
 		serviceProvider.setInvoice(invoice);
 		serviceProvider.cancel();
 	}
