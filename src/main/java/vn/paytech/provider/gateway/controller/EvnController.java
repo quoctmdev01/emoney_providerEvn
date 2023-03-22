@@ -557,6 +557,17 @@ public class EvnController extends BaseController {
 		
 		lstInvoiceByOrder.get(0).setStatus(lastInvoice.getStatus());
 		
+		if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED")) {
+			if(!order.getStatus().equals("PENDING")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+			}
+			
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+			
+			return response(response);
+		}
+		
 		if(!lastInvoice.getStatus().equals(order.getStatus())) {
 			order.setStatus(lastInvoice.getStatus());
 			orderService.save(order);
