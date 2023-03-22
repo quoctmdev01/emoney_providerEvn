@@ -256,8 +256,8 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000011":
 			case "PB16000000012":
 			
-			case "PB16000000015":
-			case "PB16000000016":
+			
+			
 			case "PB16000000017":
 			case "PB16000000224":
 			case "PB16000000225":
@@ -289,6 +289,8 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000223":
 			case "PB16000000013":
 			case "PB16000000014":
+			case "PB16000000015":
+			case "PB16000000016":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -646,11 +648,8 @@ public class EvnspcProvider extends CoreProvider {
 					break;
 				case "PB16000000016":
 					Status = "0";
-					if (invoice.getBillId().equals("123456")) {
+					if (invoice.getBillId().equals("123123")) {
 						Status = "6";
-					}
-					if (invoice.getBillId().equals("456789")) {
-						Status = "1";
 					}
 					break;
 				case "PB16000000019":
@@ -813,11 +812,8 @@ public class EvnspcProvider extends CoreProvider {
 				break;
 			case "PB16000000016":
 				Status = "0";
-				if (invoice.getBillId().equals("123456")) {
+				if (invoice.getBillId().equals("123123")) {
 					Status = "6";
-				}
-				if (invoice.getBillId().equals("456789")) {
-					Status = "1";
 				}
 				break;
 			case "PB16000000019":
@@ -1352,6 +1348,22 @@ public class EvnspcProvider extends CoreProvider {
 				break;
 			case "PB16000000223":
 				listPayment = new PaymentInfo[] {};
+				break;
+			case "PB16000000015":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000016":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
 				break;
 			default:
 				temp1 = new PaymentInfo();
