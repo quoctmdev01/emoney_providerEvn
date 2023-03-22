@@ -540,7 +540,7 @@ public class EvnController extends BaseController {
             public int compare(Invoice o1, Invoice o2) {
                 int result = o2.getCreateDate().compareTo(o1.getCreateDate());
                 if (result == 0) {
-                	return Integer.compare(o2.getSubId(), o1.getSubId());
+                	return Long.compare(o2.getSubId(), o1.getSubId());
                 }
                 return result;
             }
