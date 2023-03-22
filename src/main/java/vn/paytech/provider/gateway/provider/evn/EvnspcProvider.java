@@ -248,12 +248,11 @@ public class EvnspcProvider extends CoreProvider {
 				customerInfo.setBills(billsTemp);
 				break;
 				
-			case "PB16000000006":
+			
 			case "PB16000000007":
 			case "PB16000000008":
 			case "PB16000000009":
 				
-			case "PB16000000010":
 			case "PB16000000011":
 			case "PB16000000012":
 			case "PB16000000013":
@@ -283,6 +282,8 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000222":
 			case "PB16000000220":
 			case "PB16000000228":
+			case "PB16000000010":
+			case "PB16000000006":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -598,7 +599,7 @@ public class EvnspcProvider extends CoreProvider {
 					break;
 				case "PB16000000006":
 					Status = "0";
-					if (invoice.getBillId().equals("123456")) {
+					if (invoice.getBillId().equals("456456")) {
 						Status = "1";
 					}
 					break;
@@ -765,8 +766,8 @@ public class EvnspcProvider extends CoreProvider {
 				break;
 			case "PB16000000006":
 				Status = "0";
-				if (invoice.getBillId().equals("123456")) {
-					Status = "6";
+				if (invoice.getBillId().equals("456456")) {
+					Status = "1";
 				}
 				break;
 			case "PB16000000007":
