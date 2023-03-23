@@ -739,14 +739,14 @@ public class EvnspcProvider extends CoreProvider {
 				case "PB16000000242":
 					Status = "0";
 					if(invoice.getBillId().equals("123123")) {
-						Status = "6";
+						throw new RestException("099", "Timeout NCC");
 					}
 					break;
 				case "PB16000000232":
 				case "PB16000000233":
 					Status = "0";
 					if(invoice.getBillId().equals("456456")) {
-						Status = "6";
+						throw new RestException("099", "Timeout NCC");
 					}
 					break;
 				case "PB16000000235":
