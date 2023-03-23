@@ -281,6 +281,9 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000015":
 			case "PB16000000016":
 			case "PB16000000019":
+			case "PB16000000244":
+			case "PB16000000245":
+			case "PB16000000246":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -300,6 +303,7 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000240":
 			case "PB16000000241":
 			case "PB16000000242":
+			
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -337,7 +341,16 @@ public class EvnspcProvider extends CoreProvider {
 				billsTemp = new BillInfo[] { bill1, bill2 };
 				customerInfo.setBills(billsTemp);
 				break;
-				
+			case "PB16000000247":
+				customerInfo.setName("Test KH 3");
+				customerInfo.setAddress("Address test KH 3");
+
+				billsTemp = new BillInfo[] {  };
+				customerInfo.setBills(billsTemp);
+				break;
+			case "PB16000000248":
+				customerInfo =null;
+				break;
 			default:
 				break;
 			}
@@ -746,7 +759,7 @@ public class EvnspcProvider extends CoreProvider {
 				case "PB16000000240":
 					Status = "0";
 					if(invoice.getBillId().equals("123123")) {
-						Status = "1";
+						Status = "6";
 					}
 					break;
 				case "PB16000000241":
@@ -766,6 +779,9 @@ public class EvnspcProvider extends CoreProvider {
 				case "PB16000000235":
 					Status = "0";
 					break;
+				case "PB16000000236":
+					Status = "1";
+					break;
 				case "PB16000000237":
 				case "PB16000000238":
 					Status = "6";
@@ -773,6 +789,24 @@ public class EvnspcProvider extends CoreProvider {
 				case "PB16000000239":
 				case "PB16000000243":
 					throw new RestException("099", "Timeout NCC");
+				case "PB16000000244":
+					Status="0";
+					if(invoice.getBillId().equals("123123")) {
+						Status = "5";
+					}
+					break;
+				case "PB16000000245":
+					Status="0";
+					if(invoice.getBillId().equals("456456")) {
+						Status = "5";
+					}
+					break;
+				case "PB16000000246":
+					Status="0";
+					if(invoice.getBillId().equals("789789")) {
+						Status = "5";
+					}
+					break;
 				}
 				
 			} else {
@@ -956,7 +990,7 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000240":
 				Status = "0";
 				if(invoice.getBillId().equals("123123")) {
-					Status = "1";
+					Status = "6";
 				}
 				break;
 			case "PB16000000241":
@@ -982,6 +1016,24 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000237":
 			case "PB16000000238":
 				Status = "6";
+				break;
+			case "PB16000000244":
+				Status="0";
+				if(invoice.getBillId().equals("123123")) {
+					Status = "5";
+				}
+				break;
+			case "PB16000000245":
+				Status="0";
+				if(invoice.getBillId().equals("456456")) {
+					Status = "5";
+				}
+				break;
+			case "PB16000000246":
+				Status="0";
+				if(invoice.getBillId().equals("789789")) {
+					Status = "5";
+				}
 				break;
 			}
 			
