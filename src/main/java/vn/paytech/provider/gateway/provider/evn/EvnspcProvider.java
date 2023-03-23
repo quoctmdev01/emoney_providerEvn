@@ -283,6 +283,18 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000019":
 			case "PB16000000229":
 			case "PB16000000230":
+			case "PB16000000231":
+			case "PB16000000232":
+			case "PB16000000233":
+			case "PB16000000234":
+			case "PB16000000235":
+			case "PB16000000236":
+			case "PB16000000237":
+			case "PB16000000238":
+			case "PB16000000239":
+			case "PB16000000240":
+			case "PB16000000241":
+			case "PB16000000242":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -707,6 +719,26 @@ public class EvnspcProvider extends CoreProvider {
 						Status = "1";
 					}
 					break;
+				case "PB16000000231":
+				case "PB16000000240":
+					Status = "0";
+					if(invoice.getBillId().equals("123123")) {
+						Status = "1";
+					}
+					break;
+				case "PB16000000241":
+				case "PB16000000242":
+					Status = "0";
+					if(invoice.getBillId().equals("123123")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000232":
+					Status = "0";
+					if(invoice.getBillId().equals("456456")) {
+						Status = "6";
+					}
+					break;
 				}
 				
 			} else {
@@ -879,6 +911,26 @@ public class EvnspcProvider extends CoreProvider {
 				Status = "0";
 				if(invoice.getBillId().equals("456456")) {
 					Status = "1";
+				}
+				break;
+			case "PB16000000231":
+			case "PB16000000240":
+				Status = "0";
+				if(invoice.getBillId().equals("123123")) {
+					Status = "1";
+				}
+				break;
+			case "PB16000000241":
+			case "PB16000000242":
+				Status = "0";
+				if(invoice.getBillId().equals("123123")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000232":
+				Status = "0";
+				if(invoice.getBillId().equals("456456")) {
+					Status = "6";
 				}
 				break;
 			}
@@ -1389,6 +1441,36 @@ public class EvnspcProvider extends CoreProvider {
 				temp3.setAddress(invoice.getPayerAddress());
 				temp3.setName(invoice.getPayerName());
 				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000231":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000240":
+				listPayment = new PaymentInfo[] {};
+				break;
+			case "PB16000000241":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000242":
+				listPayment = new PaymentInfo[] {};
+				break;
+			case "PB16000000232":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(456456);
 				listPayment = new PaymentInfo[] {temp3};
 				break;
 			default:
