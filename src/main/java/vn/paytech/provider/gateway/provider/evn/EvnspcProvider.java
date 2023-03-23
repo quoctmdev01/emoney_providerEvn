@@ -281,25 +281,27 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000015":
 			case "PB16000000016":
 			case "PB16000000019":
+			
+			
 			case "PB16000000229":
 			case "PB16000000230":
 			case "PB16000000231":
-			case "PB16000000232":
-			case "PB16000000233":
-			case "PB16000000234":
 			case "PB16000000240":
 			case "PB16000000241":
 			case "PB16000000242":
+			case "PB16000000232":
+			case "PB16000000233":
+			case "PB16000000234":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
 				bill2 = new BillInfo(100000L, "230120TD", tempNgay, 456456, 1, 1, tempNgay, "1", 2023);
-				bill3 = new BillInfo(100000L, "230210TD", tempNgay, 789789, 2, 1, tempNgay, "1", 2023);
 
-				billsTemp = new BillInfo[] { bill1, bill2, bill3 };
+				billsTemp = new BillInfo[] { bill1, bill2 };
 				customerInfo.setBills(billsTemp);
 				break;
+			
 			case "PB16000000235":
 			case "PB16000000236":
 			case "PB16000000237":
