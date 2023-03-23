@@ -1413,7 +1413,7 @@ public class EvnspcProvider extends CoreProvider {
 				temp2.setCustomerCode(invoice.getCustomerId());
 				temp2.setAddress(invoice.getPayerAddress());
 				temp2.setName(invoice.getPayerName());
-				temp2.setHoaDonID(456456);
+				temp2.setHoaDonID(789789);
 				listPayment = new PaymentInfo[] {temp2};
 				break;
 			case "PB16000000220":
