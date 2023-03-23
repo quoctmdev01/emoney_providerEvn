@@ -948,6 +948,11 @@ public class EvnspcProvider extends CoreProvider {
 				}
 				break;
 			case "PB16000000231":
+				Status = "0";
+				if(invoice.getBillId().equals("123123")) {
+					Status = "6";
+				}
+				break;
 			case "PB16000000240":
 				Status = "0";
 				if(invoice.getBillId().equals("123123")) {
