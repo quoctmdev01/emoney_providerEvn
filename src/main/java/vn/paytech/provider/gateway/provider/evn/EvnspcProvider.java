@@ -1444,7 +1444,7 @@ public class EvnspcProvider extends CoreProvider {
 				temp1.setCustomerCode(invoice.getCustomerId());
 				temp1.setAddress(invoice.getPayerAddress());
 				temp1.setName(invoice.getPayerName());
-				temp1.setHoaDonID(123123);
+				temp1.setHoaDonID(456456);
 				listPayment = new PaymentInfo[] {temp1};
 
 //				temp2 = new PaymentInfo();
