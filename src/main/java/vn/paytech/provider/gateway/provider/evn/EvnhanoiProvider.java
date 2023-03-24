@@ -18,6 +18,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import evnit.webservice.service.ConnectToEVN;
 import evnit.webservice.service.ConnectToEVNServiceLocator;
+import vn.paytech.provider.gateway.common.JCode.CommonCode;
+import vn.paytech.provider.gateway.common.JCode.EvnCode;
 import vn.paytech.provider.gateway.common.JCode.EvnSpcProviderCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
@@ -632,17 +634,17 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "PD0100T18706":																		// case 018
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
 			case "PD25007605358":
-				throw new RestException("604", "Không tồn tại hóa đơn hủy chấm nợ");					// case 017
+				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND.code, "Không tồn tại hóa đơn hủy chấm nợ");	// case 017
 			case "PD29007317441":
-				throw new RestException("604", "Chỉ có thể hủy hóa đơn tiền điện");						// case 070
+				throw new RestException(EvnCode.EVN_ONLY_CANCEL_ELECTRIC.code, "Chỉ có thể hủy hóa đơn tiền điện");	// case 070
 			case "PD29007317442":
-				throw new RestException("603", "Hoá đơn đã xoá nợ không được phép huỷ chấm nợ");		// case 071
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Hoá đơn đã xoá nợ không được phép huỷ chấm nợ");		// case 071
 			case "PD29007317443":
-				throw new RestException("701", "Hết thời gian  hủy chấm");								// case 072
+				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID.code, "Hết thời gian  hủy chấm");	// case 072
 			case "PD29007317444":
-				throw new RestException("603", "Lỗi");													// case 096
+				throw new RestException("602", "Lỗi");													// case 096
 			case "PD29007317445":
-				throw new RestException("603", "Lỗi");
+				throw new RestException("602", "Lỗi");
 			case "PD29007317446":
 				throw new RestException("606", "Nhà cung cấp phản hồi không hợp lệ, cần kiểm tra lại");
 			default:
@@ -671,16 +673,19 @@ public class EvnhanoiProvider extends CoreProvider {
 			if (!result[0].equals("000")) {
 				switch (result[0]) {
 				case "017":
-				case "070":
 					throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND.code, result[1]);
+				case "070":
+					throw new RestException(EvnCode.EVN_ONLY_CANCEL_ELECTRIC.code, "Chỉ có thể hủy hóa đơn tiền điện");
 				case "072":
 					throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID.code, result[1]);
 				case "018":
 					throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
 				case "071":
-				case "096":
-				default:
 					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, result[1]);
+				case "096":
+					throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, result[1]);
+				default:
+					throw new RestException(CommonCode.SYSTEM_ERROR.code, result[1]);
 				}
 			}
 			changeStatus(TransactionStatus.REFUNDED);

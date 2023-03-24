@@ -47,6 +47,17 @@ public class JCode {
 		}
 	}
 	
+	public static enum EvnCode {
+		EVN_ONLY_CANCEL_ELECTRIC("1001"),
+		;
+		
+		public final String code;
+
+		EvnCode(String code) {
+			this.code = code;
+		}
+	}
+	
 	public static enum ProviderCode {
 		PROVIDER_NOT_FOUND("601"),
 		PROVIDER_RESPONSE_ERROR("602"),
