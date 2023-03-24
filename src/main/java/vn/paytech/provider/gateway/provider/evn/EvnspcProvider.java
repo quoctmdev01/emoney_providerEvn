@@ -151,6 +151,7 @@ public class EvnspcProvider extends CoreProvider {
 			Calendar tempNgay = Calendar.getInstance();
 
 			switch (order.getCustomerId()) {
+			
 			// case timeout ngay
 			case "PB16000000018":
 				customerInfo.setName("Test KH 1");
@@ -161,24 +162,29 @@ public class EvnspcProvider extends CoreProvider {
 				BillInfo[] billsTemp = new BillInfo[] { bill1 };
 				customerInfo.setBills(billsTemp);
 				break;
-			// case nhiều hóa đơn timeout
-			case "PB16000000019":
-				customerInfo.setName("Test KH 2");
-				customerInfo.setAddress("Address test KH 2");
+				
+			/*
+			 * case 2 hóa đơn
+			 * 
+			 */
+			// case 2 hóa đơn thành công
+			case "PB16000001111":
+				customerInfo.setName("Test KH 1111");
+				customerInfo.setAddress("Address test KH 1111");
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
-				BillInfo bill2 = new BillInfo(110000L, "230210TD", tempNgay, 123123, 2, 1, tempNgay, "1", 2023);
+				BillInfo bill2 = new BillInfo(200000L, "230115VC", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
 
-				billsTemp = new BillInfo[] { bill1, bill2 };
+				 billsTemp = new BillInfo[] { bill1,bill2 };
 				customerInfo.setBills(billsTemp);
-				break;
+				break;	
 			// case nhiều hóa đơn thành công 1, pending 1
 			case "PB16000000020":
 				customerInfo.setName("Test KH 3");
 				customerInfo.setAddress("Address test KH 3");
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123456, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(110000L, "230210TD", tempNgay, 456789, 2, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(110000L, "230110TD", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
 
 				billsTemp = new BillInfo[] { bill1, bill2 };
 				customerInfo.setBills(billsTemp);
@@ -189,19 +195,25 @@ public class EvnspcProvider extends CoreProvider {
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123456, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(110000L, "230210TD", tempNgay, 456789, 2, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(110000L, "230110TD", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
 
 				billsTemp = new BillInfo[] { bill1, bill2 };
 				customerInfo.setBills(billsTemp);
 				break;
+				
+				
+				
+				
+				
 			// case nhiều hóa đơn thành công 1, timeout 1
+			case "PB16000000024":
 			case "PB16000000022":
 			case "PB16000000023":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
 				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123456, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(110000L, "230210TD", tempNgay, 456789, 2, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(110000L, "230110TD", tempNgay, 456789, 2, 1, tempNgay, "1", 2023);
 
 				billsTemp = new BillInfo[] { bill1, bill2 };
 				customerInfo.setBills(billsTemp);
@@ -225,19 +237,22 @@ public class EvnspcProvider extends CoreProvider {
 				customerInfo.setBills(billsTemp);
 				break;
 				
-			case "PB16000000006":
-			case "PB16000000007":
-			case "PB16000000008":
-			case "PB16000000009":
+			
+			
+			
+			
 				
-			case "PB16000000010":
 			case "PB16000000011":
 			case "PB16000000012":
-			case "PB16000000013":
-			case "PB16000000014":
-			case "PB16000000015":
-			case "PB16000000016":
+			
+			
+			
 			case "PB16000000017":
+			case "PB16000000224":
+			case "PB16000000225":
+			
+			
+				
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -247,7 +262,95 @@ public class EvnspcProvider extends CoreProvider {
 
 				billsTemp = new BillInfo[] { bill1, bill3, bill2 };
 				customerInfo.setBills(billsTemp);
+				
+				break;
+			case "PB16000000226":
+			case "PB16000000227":
+			case "PB16000000221":
+			case "PB16000000222":
+			case "PB16000000220":
+			case "PB16000000228":
+			case "PB16000000010":
+			case "PB16000000006":
+			case "PB16000000007":
+			case "PB16000000008":
+			case "PB16000000009":
+			case "PB16000000223":
+			case "PB16000000013":
+			case "PB16000000014":
+			case "PB16000000015":
+			case "PB16000000016":
+			case "PB16000000019":
+			case "PB16000000244":
+			case "PB16000000245":
+			case "PB16000000246":
+				customerInfo.setName("Test KH " + order.getCustomerId());
+				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
+				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(100000L, "230120TD", tempNgay, 456456, 1, 1, tempNgay, "1", 2023);
+				bill3 = new BillInfo(100000L, "230210TD", tempNgay, 789789, 2, 1, tempNgay, "1", 2023);
+
+				billsTemp = new BillInfo[] { bill1, bill2, bill3 };
+				customerInfo.setBills(billsTemp);
+				break;
+			case "PB16000000229":
+			case "PB16000000230":
+			case "PB16000000231":
+			case "PB16000000232":
+			case "PB16000000233":
+			case "PB16000000234":
+			case "PB16000000240":
+			case "PB16000000241":
+			case "PB16000000242":
+			
+				customerInfo.setName("Test KH " + order.getCustomerId());
+				customerInfo.setAddress("Address test KH " + order.getCustomerId());
+
+				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(100000L, "230120TD", tempNgay, 456456, 1, 1, tempNgay, "1", 2023);
+
+				billsTemp = new BillInfo[] { bill1, bill2 };
+				customerInfo.setBills(billsTemp);
+				break;
+			case "PB16000000235":
+			case "PB16000000236":
+			case "PB16000000237":
+			case "PB16000000238":
+			case "PB16000000239":
+			case "PB16000000243":
+				customerInfo.setName("Test KH " + order.getCustomerId());
+				customerInfo.setAddress("Address test KH " + order.getCustomerId());
+
+				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+
+				billsTemp = new BillInfo[] { bill1 };
+				customerInfo.setBills(billsTemp);
+				break;
+				/*
+				 * case 2 kỳ
+				 * 
+				 */
+			case "PB16000001112":
+				customerInfo.setName("Test KH 3");
+				customerInfo.setAddress("Address test KH 3");
+
+				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123456, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(140000L, "230210TD", tempNgay, 456789, 2, 1, tempNgay, "2", 2023);
+
+				billsTemp = new BillInfo[] { bill1, bill2 };
+				customerInfo.setBills(billsTemp);
+				break;
+			case "PB16000000247":
+				customerInfo.setName("Test KH 3");
+				customerInfo.setAddress("Address test KH 3");
+
+				billsTemp = new BillInfo[] {  };
+				customerInfo.setBills(billsTemp);
+				break;
+			case "PB16000000248":
+				customerInfo =null;
+				break;
 			default:
 				break;
 			}
@@ -308,9 +411,37 @@ public class EvnspcProvider extends CoreProvider {
 //			billInfo.getDenNgay();
 
 			List<VO> lstVO = new ArrayList<VO>();
-
-			if (billInfo.getMonth().equals(billInfoXaNhat.getMonth())
-					&& billInfo.getYear().equals(billInfoXaNhat.getYear())) {
+			
+			if(order.isKyXaNhat()) {
+				if (billInfo.getMonth().equals(billInfoXaNhat.getMonth())
+						&& billInfo.getYear().equals(billInfoXaNhat.getYear())
+				) {
+					if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(billInfo.getHoaDonID()))) {
+						totalAmount += billInfo.getAmount();
+						lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getAmount()), "CURRENCY"));
+		
+						lstVO.add(new VO("ID HĐ", String.valueOf(billInfo.getHoaDonID()), "BILLID"));
+		
+						lstVO.add(new VO("Mã HĐ", billInfo.getBillCode(), "BILLCODE"));
+		
+						lstVO.add(new VO("Tháng", String.valueOf(billInfo.getMonth()), "Thang"));
+						lstVO.add(new VO("Năm", String.valueOf(billInfo.getYear()), "Nam"));
+		
+						String dot = billInfo.getBillCode().substring(4, 5);
+						lstVO.add(new VO("Đợt", dot, "DOT"));
+		
+						lstVO.add(new VO("Kỳ", billInfo.getBillCode().substring(2, 4) + "/" + billInfo.getYear(), "KYTT"));
+		
+						String maLoaiHoaDon = billInfo.getBillCode().substring(5, 6);
+						lstVO.add(new VO("Loại phát sinh", maLoaiHoaDon, "LoaiPS"));
+		
+						String maLoaiDichVu = billInfo.getBillCode().substring(6, 8);
+						lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
+		
+						invoiceDetail.add(lstVO);
+					}
+				}
+			} else {
 				if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(billInfo.getHoaDonID()))) {
 					totalAmount += billInfo.getAmount();
 					lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getAmount()), "CURRENCY"));
@@ -336,6 +467,36 @@ public class EvnspcProvider extends CoreProvider {
 					invoiceDetail.add(lstVO);
 				}
 			}
+
+//			if (billInfo.getMonth().equals(billInfoXaNhat.getMonth())
+//					&& billInfo.getYear().equals(billInfoXaNhat.getYear())
+//					&& order.isKyXaNhat()
+//			) {
+//				if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(billInfo.getHoaDonID()))) {
+//					totalAmount += billInfo.getAmount();
+//					lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getAmount()), "CURRENCY"));
+//	
+//					lstVO.add(new VO("ID HĐ", String.valueOf(billInfo.getHoaDonID()), "BILLID"));
+//	
+//					lstVO.add(new VO("Mã HĐ", billInfo.getBillCode(), "BILLCODE"));
+//	
+//					lstVO.add(new VO("Tháng", String.valueOf(billInfo.getMonth()), "Thang"));
+//					lstVO.add(new VO("Năm", String.valueOf(billInfo.getYear()), "Nam"));
+//	
+//					String dot = billInfo.getBillCode().substring(4, 5);
+//					lstVO.add(new VO("Đợt", dot, "DOT"));
+//	
+//					lstVO.add(new VO("Kỳ", billInfo.getBillCode().substring(2, 4) + "/" + billInfo.getYear(), "KYTT"));
+//	
+//					String maLoaiHoaDon = billInfo.getBillCode().substring(5, 6);
+//					lstVO.add(new VO("Loại phát sinh", maLoaiHoaDon, "LoaiPS"));
+//	
+//					String maLoaiDichVu = billInfo.getBillCode().substring(6, 8);
+//					lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
+//	
+//					invoiceDetail.add(lstVO);
+//				}
+//			}
 		}
 
 		log.info("invoice list response for client: " + mapper.writeValueAsString(invoiceDetail));
@@ -503,10 +664,6 @@ public class EvnspcProvider extends CoreProvider {
 					"transactionCode null -> chưa thể request sang EVN SPC -> vui lòng liên hệ AnhLV");
 		}
 
-		// trước khi request sang EVN SPC: fake số tiền request sang
-//		if (Utils.isNotProduct(env)) {
-//			invoice.setAmount(1L);
-//		}
 
 		String[] billCodes = new String[] { billCode };
 		long[] amounts = new long[] { invoice.getAmount() };
@@ -527,82 +684,223 @@ public class EvnspcProvider extends CoreProvider {
 
 		String Status = "";
 		String TransactionCodeRes = "";
-
+		
+		PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult checkBillResponse = null;
 		try {
 			if(Utils.isNotProduct(env)) {
+				TransactionCodeRes = transactionCode;
+				checkBillResponse = new PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult();
+				
+				// fake for test here
 				switch (order.getCustomerId()) {
-				case "PB16000000021":
-				case "PB16000000022":
-				case "PB16000000023":
-					URL oUrl = new URL(urlMockupTimeout);
-					evnspcService = new BasicHttpBinding_IPaymentServiceStub(oUrl, null);
-					evnspcService.setTimeout(10);
-					
+				case "PB16000001111":
+				case "PB16000000010":
+					Status = "0";
 					break;
-	
-				default:
-					break;
-				}
-			}
-			
-			PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult checkBillResponse = evnspcService
-					.payBillFeesByCustomerCode(bankid, invoice.getCustomerId(), billCodes, amounts, payDate,
-							transactionCodes, kyHieuHoaDon, departCode, daInHD);
-			
-			if(Utils.isNotProduct(env)) {
-				switch (order.getCustomerId()) {
-				case "PB16000000009":
-					checkBillResponse = null;
-					break;
-					
-				default:
-					
-					break;
-				}
-			}
-			
-			// nếu response về từ evnspc null -> cập nhật pending
-			if (checkBillResponse == null) {
-				changeStatus(TransactionStatus.PENDING);
-				throw new RestException("099",
-						"Nhà cung cấp phản hồi không hợp lệ -> Response from payBillFeesByCustomerCode null");
-			}
-//			log.info(mapper.writeValueAsString(checkBillResponse));
-
-			NodeList nodeList1 = checkBillResponse.get_any()[1].getChildNodes();
-
-			Node node1 = nodeList1.item(0);
-
-			NodeList nodeList2 = node1.getChildNodes();
-
-			NodeList node3 = nodeList2.item(0).getChildNodes();
-
-			for (int i = 0; i < node3.getLength(); i++) {
-				String nodeName = node3.item(i).getNodeName();
-				log.info(node3.item(i).getNodeName());
-				NodeList node4 = node3.item(i).getChildNodes();
-
-				String nodeValue = node4.item(0).getNodeValue();
-				log.info(nodeValue);
-				if (nodeName.equals("Status")) {
-					Status = String.valueOf(nodeValue);
-				}
-				if (nodeName.equals("TransactionCode")) {
-					TransactionCodeRes = nodeValue;
-				}
-			}
-			
-			if(Utils.isNotProduct(env)) {
-				switch (order.getCustomerId()) {
-				case "PB16000000008":
-					Status = "";
+				case "PB16000000006":
+					Status = "0";
+					if (invoice.getBillId().equals("456456")) {
+						Status = "1";
+					}
 					break;
 				case "PB16000000007":
-					TransactionCodeRes = "";
+					Status = "0";
+					if (invoice.getBillId().equals("789789")) {
+						Status = "1";
+					}
 					break;
-				default:
-					
+				case "PB16000000008":
+					Status = "0";
+					if (invoice.getBillId().equals("789789")) {
+						Status = "6";
+					}
 					break;
+				case "PB16000000009":
+					Status = "0";
+					if (invoice.getBillId().equals("789789")) {
+						throw new RestException("099", "Timeout NCC");
+					}
+					break;
+				case "PB16000000013":
+					Status = "0";
+					if (invoice.getBillId().equals("123123")) {
+						Status = "1";
+					}
+					break;
+				case "PB16000000014":
+					Status = "0";
+					if (invoice.getBillId().equals("123123")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000015":
+					Status = "0";
+					if (invoice.getBillId().equals("123123")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000016":
+					Status = "0";
+					if (invoice.getBillId().equals("123123")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000019":
+					Status = "0";
+					if (invoice.getBillId().equals("123123")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000017":
+					Status = "0";
+					if (invoice.getBillId().equals("123456")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000221":
+					Status = "0";
+					if (invoice.getBillId().equals("456456")) {
+						Status = "1";
+					}
+					break;
+				case "PB16000000220":
+					Status = "0";
+					if (invoice.getBillId().equals("789789")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000223":
+					Status = "0";
+					if (invoice.getBillId().equals("789789")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000226":
+					Status = "0";
+					if (invoice.getBillId().equals("456456")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000227":
+					Status = "0";
+					if (invoice.getBillId().equals("456456")) {
+						throw new RestException("099", "Timeout NCC");
+					}
+					break;
+				case "PB16000000222":
+					Status = "0";
+					if (invoice.getBillId().equals("789789")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000228":
+					Status = "0";
+					if (invoice.getBillId().equals("123123")) {
+						Status = "1";
+					}
+					break;
+				case "PB16000000229":
+					Status = "0";
+					break;
+				case "PB16000000230":
+					Status = "0";
+					if(invoice.getBillId().equals("456456")) {
+						Status = "1";
+					}
+					break;
+				case "PB16000000231":
+					Status = "0";
+					if(invoice.getBillId().equals("123123")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000240":
+					Status = "0";
+					if(invoice.getBillId().equals("123123")) {
+						Status = "6";
+					}
+					break;
+				case "PB16000000241":
+				case "PB16000000242":
+					Status = "0";
+					if(invoice.getBillId().equals("123123")) {
+						throw new RestException("099", "Timeout NCC");
+					}
+					break;
+				case "PB16000000232":
+				case "PB16000000233":
+					Status = "0";
+					if(invoice.getBillId().equals("456456")) {
+						throw new RestException("099", "Timeout NCC");
+					}
+					break;
+				case "PB16000000235":
+					Status = "0";
+					break;
+				case "PB16000000236":
+					Status = "1";
+					break;
+				case "PB16000000237":
+				case "PB16000000238":
+					Status = "6";
+					break;
+				case "PB16000000239":
+				case "PB16000000243":
+					throw new RestException("099", "Timeout NCC");
+				case "PB16000000244":
+					Status="0";
+					if(invoice.getBillId().equals("123123")) {
+						Status = "5";
+					}
+					break;
+				case "PB16000000245":
+					Status="0";
+					if(invoice.getBillId().equals("456456")) {
+						Status = "5";
+					}
+					break;
+				case "PB16000000246":
+					Status="0";
+					if(invoice.getBillId().equals("789789")) {
+						Status = "5";
+					}
+					break;
+				}
+				
+			} else {
+			
+				checkBillResponse = evnspcService
+					.payBillFeesByCustomerCode(bankid, invoice.getCustomerId(), billCodes, amounts, payDate,
+							transactionCodes, kyHieuHoaDon, departCode, daInHD);
+				
+				// nếu response về từ evnspc null -> cập nhật pending
+				if (checkBillResponse == null) {
+					changeStatus(TransactionStatus.PENDING);
+					throw new RestException("099",
+							"Nhà cung cấp phản hồi không hợp lệ -> Response from payBillFeesByCustomerCode null");
+				}
+
+				NodeList nodeList1 = checkBillResponse.get_any()[1].getChildNodes();
+
+				Node node1 = nodeList1.item(0);
+
+				NodeList nodeList2 = node1.getChildNodes();
+
+				NodeList node3 = nodeList2.item(0).getChildNodes();
+
+				for (int i = 0; i < node3.getLength(); i++) {
+					String nodeName = node3.item(i).getNodeName();
+					log.info(node3.item(i).getNodeName());
+					NodeList node4 = node3.item(i).getChildNodes();
+
+					String nodeValue = node4.item(0).getNodeValue();
+					log.info(nodeValue);
+					if (nodeName.equals("Status")) {
+						Status = String.valueOf(nodeValue);
+					}
+					if (nodeName.equals("TransactionCode")) {
+						TransactionCodeRes = nodeValue;
+					}
 				}
 			}
 			
@@ -611,22 +909,12 @@ public class EvnspcProvider extends CoreProvider {
 				throw new RestException("099",
 						"Nhà cung cấp phản hồi không hợp lệ -> Status hoặc TransactionCode rỗng");
 			}
-			
-			if(Utils.isNotProduct(env)) {
-				switch (order.getCustomerId()) {
-				case "PB16000000006":
-					TransactionCodeRes = "123";
-					break;
-				default:
-					
-					break;
-				}
-			}
 
 			if (!TransactionCodeRes.equals(transactionCode)) {
 				changeStatus(TransactionStatus.PENDING);
 				throw new RestException("099", "Nhà cung cấp phản hồi không hợp lệ -> TransactionCode không khớp");
 			}
+			
 		} catch (Exception e) {
 			changeStatus(TransactionStatus.PENDING);
 			log.error(e.getMessage(), e);
@@ -635,33 +923,178 @@ public class EvnspcProvider extends CoreProvider {
 
 		if(Utils.isNotProduct(env)) {
 			switch (order.getCustomerId()) {
+			case "PB16000001111":
 			case "PB16000000010":
 				Status = "0";
 				break;
-			case "PB16000000011":
-				Status = "1";
+			case "PB16000000006":
+				Status = "0";
+				if (invoice.getBillId().equals("456456")) {
+					Status = "1";
+				}
+				break;
+			case "PB16000000007":
+				Status = "0";
+				if (invoice.getBillId().equals("789789")) {
+					Status = "1";
+				}
+				break;
+			case "PB16000000008":
+				Status = "0";
+				if (invoice.getBillId().equals("789789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000009":
+				Status = "0";
+				if (invoice.getBillId().equals("456789")) {
+					Status = "6";
+				}
 				break;
 			case "PB16000000013":
-				Status = "3";
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "1";
+				}
 				break;
 			case "PB16000000014":
-				Status = "4";
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "6";
+				}
 				break;
 			case "PB16000000015":
-				Status = "5";
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "6";
+				}
 				break;
 			case "PB16000000016":
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "6";
+				}
+				break;
 			case "PB16000000019":
-				Status = "6";
+				Status = "0";
+				if (invoice.getBillId().equals("123123")) {
+					Status = "6";
+				}
 				break;
 			case "PB16000000017":
-				Status = "7";
+				Status = "0";
+				if (invoice.getBillId().equals("123456")) {
+					Status = "6";
+				}
 				break;
-			case "PB16000000018":
-			case "PB16000000020":
-				Status = "8"; // mã lỗi khác
+			case "PB16000000221":
+				Status = "0";
+				if (invoice.getBillId().equals("456456")) {
+					Status = "1";
+				}
+				break;
+			case "PB16000000220":
+				Status = "0";
+				if (invoice.getBillId().equals("789789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000224":
+			case "PB16000000225":
+				Status = "0";
+				if (invoice.getBillId().equals("123456")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000226":
+				Status = "0";
+				if (invoice.getBillId().equals("456456")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000227":
+				Status = "0";
+				if (invoice.getBillId().equals("456456")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000222":
+				Status = "0";
+				if (invoice.getBillId().equals("789789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000223":
+				Status = "0";
+				if (invoice.getBillId().equals("789789")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000229":
+				Status = "0";
+				break;
+			case "PB16000000230":
+				Status = "0";
+				if(invoice.getBillId().equals("456456")) {
+					Status = "1";
+				}
+				break;
+			case "PB16000000231":
+				Status = "0";
+				if(invoice.getBillId().equals("123123")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000240":
+				Status = "0";
+				if(invoice.getBillId().equals("123123")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000241":
+			case "PB16000000242":
+				Status = "0";
+				if(invoice.getBillId().equals("123123")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000232":
+			case "PB16000000233":
+				Status = "0";
+				if(invoice.getBillId().equals("456456")) {
+					Status = "6";
+				}
+				break;
+			case "PB16000000235":
+				Status = "0";
+				break;
+			case "PB16000000236":
+				Status = "1";
+				break;
+			case "PB16000000237":
+			case "PB16000000238":
+				Status = "6";
+				break;
+			case "PB16000000244":
+				Status="0";
+				if(invoice.getBillId().equals("123123")) {
+					Status = "5";
+				}
+				break;
+			case "PB16000000245":
+				Status="0";
+				if(invoice.getBillId().equals("456456")) {
+					Status = "5";
+				}
+				break;
+			case "PB16000000246":
+				Status="0";
+				if(invoice.getBillId().equals("789789")) {
+					Status = "5";
+				}
 				break;
 			}
+			
 		}
 
 		switch (Status) {
@@ -688,7 +1121,7 @@ public class EvnspcProvider extends CoreProvider {
 					"Xóa nợ không thành công, không đủ tiền được phép thu / hết hạn mức EVN SPC");
 		case "6":
 		default:
-			changeStatus(TransactionStatus.FAILED);
+			changeStatus(TransactionStatus.PENDING);
 			throw new RestException(MerchantCode.MERCHANT_ERROR);
 		}
 	}
@@ -1022,15 +1455,20 @@ public class EvnspcProvider extends CoreProvider {
 
 		// IN13566868711208703648 - failed
 		// IN10693529611208759279 - success
-		PaymentInfo[] listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, invoice.getRefId());
+		PaymentInfo[] listPayment = new PaymentInfo[] {};
+		if(Utils.isProduct(env)) {
+			listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, invoice.getRefId());
+		}
 		
 		if(Utils.isNotProduct(env)) {
 			switch (invoice.getCustomerId()) {
-			case "PB16000000019":
+			
 			case "PB16000000020":
 			case "PB16000000022":
+			case "PB16000000224":
 				listPayment = new PaymentInfo[] {};
 				break;
+			
 			case "PB16000000023":
 				listPayment = null;
 				break;
@@ -1042,11 +1480,190 @@ public class EvnspcProvider extends CoreProvider {
 				temp2.setHoaDonID(123456);
 				listPayment = new PaymentInfo[] {temp2};
 				break;
-			default:
+			case "PB16000000014":
+				listPayment = new PaymentInfo[] {};
+				break;
+			case "PB16000000017":
 				PaymentInfo temp1 = new PaymentInfo();
 				temp1.setCustomerCode(invoice.getCustomerId());
 				temp1.setAddress(invoice.getPayerAddress());
 				temp1.setName(invoice.getPayerName());
+				temp1.setHoaDonID(123456);
+				
+				temp2 = new PaymentInfo();
+				temp2.setCustomerCode(invoice.getCustomerId());
+				temp2.setAddress(invoice.getPayerAddress());
+				temp2.setName(invoice.getPayerName());
+				temp2.setHoaDonID(456789);
+				listPayment = new PaymentInfo[] {temp1, temp2};
+				break;
+			case "PB16000000226":
+				temp1 = new PaymentInfo();
+				temp1.setCustomerCode(invoice.getCustomerId());
+				temp1.setAddress(invoice.getPayerAddress());
+				temp1.setName(invoice.getPayerName());
+				temp1.setHoaDonID(456456);
+				listPayment = new PaymentInfo[] {temp1};
+
+//				temp2 = new PaymentInfo();
+//				temp2.setCustomerCode(invoice.getCustomerId());
+//				temp2.setAddress(invoice.getPayerAddress());
+//				temp2.setName(invoice.getPayerName());
+//				temp2.setHoaDonID(456456);
+//				listPayment = new PaymentInfo[] {temp1,temp2};
+				break;
+			case "PB16000000227":
+				temp1 = new PaymentInfo();
+				temp1.setCustomerCode(invoice.getCustomerId());
+				temp1.setAddress(invoice.getPayerAddress());
+				temp1.setName(invoice.getPayerName());
+				temp1.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp1};
+				
+				break;
+			case "PB16000000221":
+				temp1 = new PaymentInfo();
+				temp1.setCustomerCode(invoice.getCustomerId());
+				temp1.setAddress(invoice.getPayerAddress());
+				temp1.setName(invoice.getPayerName());
+				temp1.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp1};
+			case "PB16000000222":
+				temp2 = new PaymentInfo();
+				temp2.setCustomerCode(invoice.getCustomerId());
+				temp2.setAddress(invoice.getPayerAddress());
+				temp2.setName(invoice.getPayerName());
+				temp2.setHoaDonID(789789);
+				listPayment = new PaymentInfo[] {temp2};
+				break;
+			case "PB16000000220":
+				temp2 = new PaymentInfo();
+				temp2.setCustomerCode(invoice.getCustomerId());
+				temp2.setAddress(invoice.getPayerAddress());
+				temp2.setName(invoice.getPayerName());
+				temp2.setHoaDonID(456456);
+				listPayment = new PaymentInfo[] {temp2};
+				break;
+			case "PB16000000007":
+				temp2 = new PaymentInfo();
+				temp2.setCustomerCode(invoice.getCustomerId());
+				temp2.setAddress(invoice.getPayerAddress());
+				temp2.setName(invoice.getPayerName());
+				temp2.setHoaDonID(456456);
+				listPayment = new PaymentInfo[] { temp2};
+				break;
+			case "PB16000000008":
+				temp2 = new PaymentInfo();
+				temp2.setCustomerCode(invoice.getCustomerId());
+				temp2.setAddress(invoice.getPayerAddress());
+				temp2.setName(invoice.getPayerName());
+				temp2.setHoaDonID(456456);
+				listPayment = new PaymentInfo[] { temp2};
+				break;
+			case "PB16000000009":
+				PaymentInfo temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(789789);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000223":
+				listPayment = new PaymentInfo[] {};
+				break;
+			case "PB16000000015":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000016":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000019":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000230":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000231":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000240":
+				listPayment = new PaymentInfo[] {};
+				break;
+			case "PB16000000241":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000242":
+				listPayment = new PaymentInfo[] {};
+				break;
+			case "PB16000000232":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(456456);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000233":
+				listPayment = new PaymentInfo[] {};
+				break;
+			case "PB16000000237":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000238":
+				listPayment = new PaymentInfo[] {};
+				break;
+			case "PB16000000239":
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
+				break;
+			case "PB16000000243":
+				listPayment = new PaymentInfo[] {};
+				break;
+			default:
+				temp1 = new PaymentInfo();
+				temp1.setCustomerCode(invoice.getCustomerId());
+				temp1.setAddress(invoice.getPayerAddress());
+				temp1.setName(invoice.getPayerName());
+				temp1.setHoaDonID(456789);
 				listPayment = new PaymentInfo[] {temp1};
 				break;
 			}
@@ -1066,6 +1683,7 @@ public class EvnspcProvider extends CoreProvider {
 //			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
 			return;
 		}
+		
 
 		for (PaymentInfo paymentInfo : listPayment) {
 			if (String.valueOf(paymentInfo.getHoaDonID()).equals(invoice.getBillId())) {

@@ -21,6 +21,7 @@ public class OrderRequest {
 	Long amount;
 	String areaCode;
 	String paymentCycle;
+	boolean kyXaNhat = false;
 	
 //	@NotBlank(message="traceId cannot be Blank")
 //	String traceId;

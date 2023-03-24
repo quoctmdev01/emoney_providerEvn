@@ -80,6 +80,7 @@ public abstract class CoreInvoice {
 	protected boolean repay = false;
 	protected boolean useBackup = false;
 	protected boolean directApprove = false;
+	protected boolean kyXaNhat = false;
 	
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
@@ -120,7 +121,7 @@ public abstract class CoreInvoice {
 		approve();
 	}
 	
-	private void create() {
+	private void create() throws InterruptedException {
 		this.invoice = new Invoice(bean);
 		invoice.setBillId(bean.getBillId());
 		invoice.setProvider(provider);
