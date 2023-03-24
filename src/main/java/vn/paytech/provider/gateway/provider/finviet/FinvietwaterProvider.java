@@ -6,6 +6,8 @@ import java.rmi.RemoteException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+
 import javax.annotation.PostConstruct;
 import javax.xml.parsers.ParserConfigurationException;
 import org.apache.http.client.methods.HttpEntityEnclosingRequestBase;
@@ -22,6 +24,7 @@ import org.w3c.dom.DOMException;
 import org.xml.sax.SAXException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.extern.slf4j.Slf4j;
+import okhttp3.ConnectionPool;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
@@ -94,7 +97,9 @@ public class FinvietwaterProvider extends CoreProvider {
 
 		logging.setLevel(LEVEL);
 
-		client = new OkHttpClient().newBuilder().addInterceptor(logging).build();
+		client = new OkHttpClient().newBuilder()
+				.callTimeout(5, TimeUnit.SECONDS).connectTimeout(5, TimeUnit.SECONDS)
+				.readTimeout(5, TimeUnit.SECONDS).addInterceptor(logging).build();
 
 		mediaType = MediaType.parse("application/json");
 	}
@@ -257,7 +262,7 @@ public class FinvietwaterProvider extends CoreProvider {
 			lssBillInfos.add(billInfo);
 			
 			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(490000L);
+			resultData.setAmount(400000L);
 			break;
 		case "100006":
 			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668184\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
