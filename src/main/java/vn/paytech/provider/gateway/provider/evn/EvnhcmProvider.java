@@ -103,10 +103,11 @@ public class EvnhcmProvider extends CoreProvider {
 			// return;
 			// }
 
-			if (Utils.isNotProduct(env)) {
-				changeStatus(TransactionStatus.APPROVED);
-				return;
-			}
+			// comment for use fake case instead of always success
+//			if (Utils.isNotProduct(env)) {
+//				changeStatus(TransactionStatus.APPROVED);
+//				return;
+//			}
 
 			Calendar calendar = Calendar.getInstance();
 			calendar.setTime(new Date());
