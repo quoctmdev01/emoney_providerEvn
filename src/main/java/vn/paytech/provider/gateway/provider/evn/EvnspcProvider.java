@@ -1685,8 +1685,8 @@ public class EvnspcProvider extends CoreProvider {
 		if (listPayment.length < 1) {
 			log.info("listPayment response from EVNSPC length = " + listPayment.length + " -> FAILED");
 			changeStatus(TransactionStatus.FAILED);
-//			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
-			return;
+			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+//			return;
 		}
 		
 
