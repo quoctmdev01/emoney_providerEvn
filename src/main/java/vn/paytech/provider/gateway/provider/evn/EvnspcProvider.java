@@ -411,9 +411,37 @@ public class EvnspcProvider extends CoreProvider {
 //			billInfo.getDenNgay();
 
 			List<VO> lstVO = new ArrayList<VO>();
-
-//			if (billInfo.getMonth().equals(billInfoXaNhat.getMonth())
-//					&& billInfo.getYear().equals(billInfoXaNhat.getYear())) {
+			
+			if(order.isKyXaNhat()) {
+				if (billInfo.getMonth().equals(billInfoXaNhat.getMonth())
+						&& billInfo.getYear().equals(billInfoXaNhat.getYear())
+				) {
+					if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(billInfo.getHoaDonID()))) {
+						totalAmount += billInfo.getAmount();
+						lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getAmount()), "CURRENCY"));
+		
+						lstVO.add(new VO("ID HĐ", String.valueOf(billInfo.getHoaDonID()), "BILLID"));
+		
+						lstVO.add(new VO("Mã HĐ", billInfo.getBillCode(), "BILLCODE"));
+		
+						lstVO.add(new VO("Tháng", String.valueOf(billInfo.getMonth()), "Thang"));
+						lstVO.add(new VO("Năm", String.valueOf(billInfo.getYear()), "Nam"));
+		
+						String dot = billInfo.getBillCode().substring(4, 5);
+						lstVO.add(new VO("Đợt", dot, "DOT"));
+		
+						lstVO.add(new VO("Kỳ", billInfo.getBillCode().substring(2, 4) + "/" + billInfo.getYear(), "KYTT"));
+		
+						String maLoaiHoaDon = billInfo.getBillCode().substring(5, 6);
+						lstVO.add(new VO("Loại phát sinh", maLoaiHoaDon, "LoaiPS"));
+		
+						String maLoaiDichVu = billInfo.getBillCode().substring(6, 8);
+						lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
+		
+						invoiceDetail.add(lstVO);
+					}
+				}
+			} else {
 				if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(billInfo.getHoaDonID()))) {
 					totalAmount += billInfo.getAmount();
 					lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getAmount()), "CURRENCY"));
@@ -438,7 +466,37 @@ public class EvnspcProvider extends CoreProvider {
 	
 					invoiceDetail.add(lstVO);
 				}
-			//}
+			}
+
+//			if (billInfo.getMonth().equals(billInfoXaNhat.getMonth())
+//					&& billInfo.getYear().equals(billInfoXaNhat.getYear())
+//					&& order.isKyXaNhat()
+//			) {
+//				if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(billInfo.getHoaDonID()))) {
+//					totalAmount += billInfo.getAmount();
+//					lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getAmount()), "CURRENCY"));
+//	
+//					lstVO.add(new VO("ID HĐ", String.valueOf(billInfo.getHoaDonID()), "BILLID"));
+//	
+//					lstVO.add(new VO("Mã HĐ", billInfo.getBillCode(), "BILLCODE"));
+//	
+//					lstVO.add(new VO("Tháng", String.valueOf(billInfo.getMonth()), "Thang"));
+//					lstVO.add(new VO("Năm", String.valueOf(billInfo.getYear()), "Nam"));
+//	
+//					String dot = billInfo.getBillCode().substring(4, 5);
+//					lstVO.add(new VO("Đợt", dot, "DOT"));
+//	
+//					lstVO.add(new VO("Kỳ", billInfo.getBillCode().substring(2, 4) + "/" + billInfo.getYear(), "KYTT"));
+//	
+//					String maLoaiHoaDon = billInfo.getBillCode().substring(5, 6);
+//					lstVO.add(new VO("Loại phát sinh", maLoaiHoaDon, "LoaiPS"));
+//	
+//					String maLoaiDichVu = billInfo.getBillCode().substring(6, 8);
+//					lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
+//	
+//					invoiceDetail.add(lstVO);
+//				}
+//			}
 		}
 
 		log.info("invoice list response for client: " + mapper.writeValueAsString(invoiceDetail));

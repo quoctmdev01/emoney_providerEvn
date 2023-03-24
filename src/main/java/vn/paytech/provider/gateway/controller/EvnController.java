@@ -97,6 +97,9 @@ public class EvnController extends BaseController {
 			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
 		log.info("Request searchBill: " + request);
 		super.validateRequest(request);
+		
+		request.setKyXaNhat(true);
+		
 		requestBody = mapper.writeValueAsString(request);
 
 		request.setProviderCode(JConstants.EVN);
