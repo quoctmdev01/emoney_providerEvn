@@ -1634,7 +1634,12 @@ public class EvnspcProvider extends CoreProvider {
 				listPayment = new PaymentInfo[] {temp3};
 				break;
 			case "PB16000000233":
-				listPayment = new PaymentInfo[] {};
+				temp3 = new PaymentInfo();
+				temp3.setCustomerCode(invoice.getCustomerId());
+				temp3.setAddress(invoice.getPayerAddress());
+				temp3.setName(invoice.getPayerName());
+				temp3.setHoaDonID(123123);
+				listPayment = new PaymentInfo[] {temp3};
 				break;
 			case "PB16000000237":
 				temp3 = new PaymentInfo();
