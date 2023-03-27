@@ -27,4 +27,7 @@ public class RoutingService {
 		return routingRepository.findByRouterAndChannel(router, channel);
 	}
 	
+	public Routing findByRouterAndEcollectTxnIssuer(String router, String ecollectTxnIssuer) {
+		return routingRepository.findByRouterAndEcollectTxnIssuer(router, ecollectTxnIssuer);
+	}
 }

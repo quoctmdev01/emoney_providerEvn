@@ -58,6 +58,8 @@ public class Routing implements Serializable {
 	private String status;
 	
 	private String maintainData;
+	private String ecollectTxnType ;
+	private String ecollectTxnIssuer ;
 	
 	public RoutingStatus getStatus() {
 		return RoutingStatus.valueOf(this.status);

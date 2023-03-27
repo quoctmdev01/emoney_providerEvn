@@ -1,5 +1,6 @@
 package vn.paytech.provider.gateway.controller;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -17,9 +18,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
@@ -68,7 +66,7 @@ public class WaterController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.FINVIET + URI.WATER + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity searchBillFinvietEvn(
+	public ResponseEntity searchBillFinvietWater(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestHeader(name = "saveOrder", required = false, defaultValue = "true") boolean saveOrder,
@@ -101,6 +99,9 @@ public class WaterController extends BaseController {
 		order.setType(OrderType.PAYMENT.name());
 		order.setMoreInfo(request.getMoreInfo());
 		order.setProviderCode(JConstants.FINVIET_WATER);
+		order.setServiceProviderRequest(request.getServiceCode());
+		order.setServiceCode(request.getServiceCode());
+
 		if(saveOrder)
 			order = orderService.save(order);
 		OrderVO orderVO = order.getVO();
@@ -111,7 +112,7 @@ public class WaterController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.FINVIET + URI.WATER + "/pay", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity payOneFinvietEvn(
+	public ResponseEntity payOneFinvietWater(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestBody ApproveOrderRequest request) throws Exception {
@@ -174,24 +175,54 @@ public class WaterController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@GetMapping(value = URI.V1 + URI.FINVIET + "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity inquiry(
+	public ResponseEntity inquiryV1Finviet(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@PathVariable String id) throws JsonProcessingException {
+			@NotBlank(message="id cannot be Blank")
+			@PathVariable String id) throws Exception {
 		log.info("Request inquiry: " + id);
 		if(Utils.isEmpty(id)) {
+			log.info("order not found!");
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
 		if(!_order.isPresent()) {
+			log.info("order bot found!");
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+
+		Order order = _order.get();
+		
+		List<Invoice> _invoice = invoiceService.findByOrderIdAndRequestIdNotNull(order.getId());
+		
+		if(_invoice.size() == 0) {
+			log.info("invoice not found!");
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		
-		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
+		Collections.sort(_invoice, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
 		
-		EvnPayResponse response = new EvnPayResponse(_order.get().getVO(), lstInvoiceByOrder);
+		Invoice lastInvoice = _invoice.get(0);
+		
+		providerServiceClient.setInvoice(lastInvoice);
+		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+		
+		lastInvoice = providerServiceClient.getInvoice();
+		// để không trả về cho client, response này bảo mật
+		lastInvoice.setResponseData(null);
+		
+		if(!lastInvoice.getStatus().equals(order.getStatus())) {
+			order.setStatus(lastInvoice.getStatus());
+			orderService.save(order);
+		}
+		
+		List<Invoice> lstInvoiceByOrder = new ArrayList<Invoice>();
+		lstInvoiceByOrder.add(lastInvoice);
+		EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
 		return response(response);
 	}
+
 	
 	@CrossOrigin(origins = "*")
 	@GetMapping(value = URI.V1 + URI.FINVIET + URI.WATER + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -238,9 +269,9 @@ public class WaterController extends BaseController {
 		
 		Invoice lastInvoice = _invoice.get(0);
 		
-		providerServiceClient.setInvoice(lastInvoice);
-		providerServiceClient.setOrder(order);
-		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+//		providerServiceClient.setInvoice(lastInvoice);
+//		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(),lastInvoice, order);
 		
 		lastInvoice = providerServiceClient.getInvoice();
 		// để không trả về cho client, response này bảo mật

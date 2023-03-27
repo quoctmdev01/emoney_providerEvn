@@ -41,8 +41,6 @@ import vn.paytech.provider.gateway.io.finviet.BillPayRequest;
 import vn.paytech.provider.gateway.io.finviet.BillPayResponse;
 import vn.paytech.provider.gateway.io.finviet.CheckTransRequest;
 import vn.paytech.provider.gateway.io.finviet.CheckTransResponse;
-import vn.paytech.provider.gateway.io.finviet.CustomerInfo;
-import vn.paytech.provider.gateway.io.finviet.Trans;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -116,227 +114,28 @@ public class FinvietwaterProvider extends CoreProvider {
 		String serviceCode = "water";
 		params.setServiceCode(serviceCode);
 
-		params.setProviderCode(order.getServiceProvider().toLowerCase());
-
+		params.setProviderCode(provider.getName());
 		params.setCustomerCode(order.getCustomerId());
-
 		params.setChecksumByHashKey(hashKey);
-
 		String apiEnpoint = baseUrl + "/billinfo";
-		
-//		if(Utils.isNotProduct(env))
-//			apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
-		
 		String requestStr = mapper.writeValueAsString(params);
 		log.info("request authorize finviet water url " + apiEnpoint + ", body: " + requestStr);
 		
 		invoice.setRequestIdAuthorize(reqid);
 		invoice.setRequestAuthorize(requestStr);
 
+		// Request Finviet
 		resultData = rest.exchange(apiEnpoint, HttpMethod.GET, new HttpEntity<>(params), BillInfoResponse.class).getBody();
 		String responseStr = mapper.writeValueAsString(resultData);
 		log.info("response authorize finviet evn: " + responseStr);
-
-		/* 
-		 * START gia lap du lieu test 
-		 * 
-		 * */
-		CustomerInfo customerInfo = new CustomerInfo();
-		List<BillInfo> lssBillInfos = new ArrayList<BillInfo>();
-		BillInfo billInfo;
-		switch (order.getCustomerId()) {
-		case "19001":
-			// requestId da ton tai
-			resultData.setCode("8");
-			break;
-
-		case "19002":
-			// checksum khong hop le
-			resultData.setCode("1");
-			break;
-		case "19003":
-			// pass khong dung
-			resultData.setCode("2");
-			break;
-		case "19004":
-			// requestId da ton tai
-			resultData.setCode("5");
-			break;
-		case "100001":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668175\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"},{\"billId\" : \"31668176\",\"billName\" : Nợ phí,\"amount\" : 90000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
-			resultData.setCode("0");
-			resultData.setMessage("Thành công");
-			
-			customerInfo.setCode("0");
-			customerInfo.setName("Tran Meo TEST 1");
-			customerInfo.setAsddress("Ha Noi");
-			resultData.setCustomerInfo(customerInfo);
-			
-			billInfo = new BillInfo();
-			billInfo.setAmount(400000L);
-			billInfo.setBillId("31668175");
-			billInfo.setBillName("Nợ cước");
-			lssBillInfos.add(billInfo);
-			
-			billInfo = new BillInfo();
-			billInfo.setAmount(90000L);
-			billInfo.setBillId("31668176");
-			billInfo.setBillName("Nợ phí");
-			lssBillInfos.add(billInfo);
-			
-			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(490000L);
-			break;
-		case "100002":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668177\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
-			resultData.setCode("0");
-			resultData.setMessage("Thành công");
-			
-			customerInfo.setCode("0");
-			customerInfo.setName("Tran Meo TEST 2");
-			customerInfo.setAsddress("Ha Noi");
-			resultData.setCustomerInfo(customerInfo);
-			
-			billInfo = new BillInfo();
-			billInfo.setAmount(400000L);
-			billInfo.setBillId("31668177");
-			billInfo.setBillName("Nợ cước");
-			lssBillInfos.add(billInfo);
-			
-			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(400000L);
-			break;
-		case "100003":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668179\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
-			resultData.setCode("0");
-			resultData.setMessage("Thành công");
-			
-			customerInfo.setCode("0");
-			customerInfo.setName("Tran Meo TEST 3");
-			customerInfo.setAsddress("Ha Noi");
-			resultData.setCustomerInfo(customerInfo);
-			
-			billInfo = new BillInfo();
-			billInfo.setAmount(400000L);
-			billInfo.setBillId("31668179");
-			billInfo.setBillName("Nợ cước");
-			lssBillInfos.add(billInfo);
-			
-			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(400000L);
-			break;
-		case "100004":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668181\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
-			resultData.setCode("0");
-			resultData.setMessage("Thành công");
-			
-			customerInfo.setCode("0");
-			customerInfo.setName("Tran Meo TEST 4");
-			customerInfo.setAsddress("Ha Noi");
-			resultData.setCustomerInfo(customerInfo);
-			
-			billInfo = new BillInfo();
-			billInfo.setAmount(400000L);
-			billInfo.setBillId("31668181");
-			billInfo.setBillName("Nợ cước");
-			lssBillInfos.add(billInfo);
-			
-			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(400000L);
-			break;
-		case "100005":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668183\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
-			resultData.setCode("0");
-			resultData.setMessage("Thành công");
-			
-			customerInfo.setCode("0");
-			customerInfo.setName("Tran Meo TEST 5");
-			customerInfo.setAsddress("Ha Noi");
-			resultData.setCustomerInfo(customerInfo);
-			
-			billInfo = new BillInfo();
-			billInfo.setAmount(400000L);
-			billInfo.setBillId("31668183");
-			billInfo.setBillName("Nợ cước");
-			lssBillInfos.add(billInfo);
-			
-			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(490000L);
-			break;
-		case "100006":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668184\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
-			resultData.setCode("0");
-			resultData.setMessage("Thành công");
-			
-			customerInfo.setCode("0");
-			customerInfo.setName("Tran Meo TEST 6");
-			customerInfo.setAsddress("Ha Noi");
-			resultData.setCustomerInfo(customerInfo);
-			
-			billInfo = new BillInfo();
-			billInfo.setAmount(400000L);
-			billInfo.setBillId("31668184");
-			billInfo.setBillName("Nợ cước");
-			lssBillInfos.add(billInfo);
-
-			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(400000L);
-			break;
-		case "100007":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"3166815\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
-			resultData.setCode("0");
-			resultData.setMessage("Thành công");
-			
-			customerInfo.setCode("0");
-			customerInfo.setName("Tran Meo TEST 7");
-			customerInfo.setAsddress("Ha Noi");
-			resultData.setCustomerInfo(customerInfo);
-			
-			billInfo = new BillInfo();
-			billInfo.setAmount(400000L);
-			billInfo.setBillId("31668185");
-			billInfo.setBillName("Nợ cước");
-			lssBillInfos.add(billInfo);
-			
-			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(400000L);
-			break;
-		case "100008":
-			responseStr="{\"code\" : \"0\",\"message\" : \"Thành công\",\"reqid\" : \"30213135982588\",\"amount\" : 400000,\"minAmt\" : null,\"billInfos\" : [ {\"billId\" : \"31668186\",\"billName\" :nợ cước,\"amount\" : 400000,\"period\" : \"1/2023\"} ],\"customerInfo\" : {\"code\" : \"06456512374\",\"name\" : \"Lương Xuân Trường\",\"asddress\" : null},\"partialPaymentAllowed\" : false}\r\n" +"";
-			resultData.setCode("0");
-			resultData.setMessage("Thành công");
-			
-			customerInfo.setCode("0");
-			customerInfo.setName("Tran Meo TEST 7");
-			customerInfo.setAsddress("Ha Noi");
-			resultData.setCustomerInfo(customerInfo);
-			
-			billInfo = new BillInfo();
-			billInfo.setAmount(400000L);
-			billInfo.setBillId("31668186");
-			billInfo.setBillName("Nợ cước");
-			lssBillInfos.add(billInfo);
-			
-			resultData.setBillInfos(lssBillInfos);
-			resultData.setAmount(400000L);
-			break;
-		default:
-			break;
-		}
-		/* 
-		 * END gia lap du lieu test 
-		 * 
-		 * */
 		
 		invoice.setResponseAuthorize(responseStr);
-		
 		handleError(resultData.getCode(), resultData.getMessage(), false);
-
 		invoice.setPayerAddress(Utils.isNotEmpty(resultData.getCustomerInfo().getAsddress()) ? resultData.getCustomerInfo().getAsddress() : "Unknown");
 		invoice.setPayerName(resultData.getCustomerInfo().getName());
-
 		invoice.setAmount(resultData.getAmount());
 		
+		// Update status Invoice
 		changeStatus(TransactionStatus.AUTHORIZED);
 	}
 
@@ -351,92 +150,35 @@ public class FinvietwaterProvider extends CoreProvider {
 		BillPayRequest params = new BillPayRequest();
 		params.setUsername(username);
 		params.setEncryptPassword(secretKey, password);
-
+		
 		String reqid = Utils.generateTID();
 		params.setReqid(reqid);
-
+		
 		String reqtime = DateUtils.toNow();
 		params.setReqtime(reqtime);
-
+		
 		String serviceCode = "water";
 		params.setServiceCode(serviceCode);
-
-		//String providerCode = mappingProviderCode(order.getCustomerId());
+		
 		params.setProviderCode(order.getServiceProvider().toLowerCase());
-
 		params.setCustomerCode(order.getCustomerId());
-		
 		params.setAmount(order.getAmount());
-//		params.setAmount(123123L);
-		
 		params.setPayAll(true);
 		params.setChecksumByHashKey(hashKey);
 		
 		String apiEnpoint = baseUrl + "/billpay";
-//		apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
 		String requestStr = mapper.writeValueAsString(params);
 		log.info("request approve finviet evn url " + apiEnpoint + ", body: " + requestStr);
 		
 		invoice.setRequestIdApprove(reqid);
 		invoice.setRequestApprove(requestStr);
 		
-		BillPayResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), BillPayResponse.class).getBody();
-		
+		//request Finviet
+		BillPayResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), BillPayResponse.class).getBody();	
 		String responseStr = mapper.writeValueAsString(result);
 		log.info("response approve finviet evn: " + responseStr);
 		
-		/*
-		 * 
-		 *  START gia lap du lieu test  
-		 *   */
-		switch (order.getCustomerId()) {
-		case "19001":
-			// thanh cong
-			result.setCode("0");
-			result.setMessage("Thành Công");
-			break;
-		case "100001":
-			result.setCode("0");
-			result.setMessage("Thành Công");
-			break;
-		case "100002":
-			result.setCode("9");
-			result.setMessage("Chờ xử lý");
-			break;
-		case "100003":
-			result.setCode("9");
-			result.setMessage("Chờ xử lý");
-			break;
-		case "100004":
-			result.setCode("-1");
-			result.setMessage("Thất bại");
-			break;
-		case "100005":
-			result.setCode("9");
-			result.setMessage("Chờ xử lý");
-			break;
-		case "100006":
-			result.setCode("11");
-			result.setMessage("Hệ thống nghẽn");
-			break;
-		case "100007":
-			result.setCode("11");
-			result.setMessage("Hệ thống nghẽn");
-			break;
-		case "100008":
-			result.setCode("4");
-			result.setMessage("Số tiền không hợp lệ");
-			break;
-		default:
-			break;
-		}
-		/*
-		 *  END gia lap du lieu test  
-		 *   
-		 *   */
-		
 		invoice.setResponseApprove(responseStr);
-		
 		invoice.setRefId(result.getTransid());
 		
 		handleError(result.getCode(), result.getMessage(), true);
@@ -571,70 +313,80 @@ public class FinvietwaterProvider extends CoreProvider {
 		params.setChecksumByHashKey(hashKey);
 		
 		String apiEnpoint = baseUrl + "/checktrans";
-//		apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
 		String requestStr = mapper.writeValueAsString(params);
 		log.info("request inquiry finviet topup url " + apiEnpoint + ", body: " + requestStr);
 		
+		// Request Finviet
 		CheckTransResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
-		
 		String responseStr = mapper.writeValueAsString(result);
 		log.info("response inquiry finviet evn: " + responseStr);
-		
-		/*
-		 * 
-		 *  START gia lap du lieu test  
-		 *   */
-		Trans trans = new Trans();
-		switch (order.getCustomerId()) {
-		case "100003":
-			result.setCode("-1");
-			result.setMessage("Thất bại");
-			
-			trans.setCode("-1");
-			trans.setMessage("Thất bại");
-			result.setTrans(trans);
-			break;
-		case "100005":
-			result.setCode("0");
-			result.setMessage("0 Thành công");
-			
-			trans.setCode("0");
-			trans.setMessage("0 Thành công");
-			result.setTrans(trans);
-			break;
-		case "100006":
-			result.setCode("10");
-			result.setMessage("Không tồn tại reqId");
-			
-			trans.setCode("10");
-			trans.setMessage("Không tồn tại reqId");
-			result.setTrans(trans);
-			break;
-		case "100007":
-			result.setCode("0");
-			result.setMessage("0 Thành công");
-			
-			trans.setCode("0");
-			trans.setMessage("0 Thành công");
-			result.setTrans(trans);
-			break;
-		default:
-			break;
-		}
-		/*
-		 *  END gia lap du lieu test  
-		 *   
-		 *   */
 		
 		// handle check trans result
 		handleError(result.getCode(), result.getMessage(), false);
 		
 		if(result.getTrans() != null)
 			// handle trans status result
-			handleError(result.getTrans().getCode(), result.getTrans().getMessage(), true);
+			handleErrorInquiry(result.getTrans().getCode(), result.getTrans().getMessage(), true);
 		
 		if(result.getTrans().getCode().equals("0")) {
 			changeStatus(TransactionStatus.APPROVED);
+		}
+	}
+	
+	void handleErrorInquiry(String code, String message, boolean statusChange) {
+		switch (code) {
+		case "0":
+			break;
+		case "-1":
+			// finviet trả thất bại
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			break;		
+		case "12":
+			// không tìm thấy hóa đơn => finviet báo đây là trường hợp không tìm thấy mã khách hàng
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			break;		
+		case "6":
+			// tài khoản không đủ tiền??? giống quá hạn mức EVN HN???
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			break;
+		case "9":
+			// pending
+			if(statusChange) changeStatus(TransactionStatus.PENDING);
+			break;
+		case "13":
+			// khách hàng đã hết nợ
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			break;		
+			
+		// các trường hợp này trả 099 lỗi hệ thống để MainApi pending và thử lại
+		case "1":
+			// checksum không hợp lệ
+		case "2":
+			// password không đúng
+		case "4":
+			// số tiền không hợp lệ
+		case "5":
+			// quá số lần sai mật khẩu, tài khoản bị khóa
+		case "7":
+			// finviet trả maintain
+		case "8":
+			// reqid tồn tại
+		case "10":
+			// không tìm thấy giao dịch
+			switch (context) {
+			case "inquiry":
+				if(statusChange) changeStatus(TransactionStatus.FAILED);
+				throw new RestException(OrderCode.ORDER_NOT_FOUND.code, "(" +code + ") " + message);
+
+			default:
+				break;
+			}
+		case "11":
+			// hệ thống bị nghẽn
+		default:
+			// mã lỗi không xác định
+			if(statusChange) changeStatus(TransactionStatus.FAILED);
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "(" +code + ") " + message);
 		}
 	}
 
