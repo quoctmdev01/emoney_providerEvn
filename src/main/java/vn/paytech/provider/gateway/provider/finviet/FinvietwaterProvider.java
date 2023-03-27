@@ -383,7 +383,7 @@ public class FinvietwaterProvider extends CoreProvider {
 		String serviceCode = "water";
 		params.setServiceCode(serviceCode);
 		
-		params.setProviderCode(order.getServiceProvider().toLowerCase());
+		params.setProviderCode(provider.getName());
 		params.setCustomerCode(order.getCustomerId());
 		params.setAmount(order.getAmount());
 		params.setPayAll(true);
