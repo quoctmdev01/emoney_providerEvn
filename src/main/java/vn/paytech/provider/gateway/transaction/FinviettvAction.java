@@ -23,10 +23,10 @@ import vn.paytech.provider.gateway.utils.Utils;
 @Scope("prototype")
 public class FinviettvAction extends CoreInvoice {
 	static Logger log = LoggerFactory.getLogger(FinviettvAction.class);
-	
+
 	@Autowired
 	ObjectMapper mapper;
-	
+
 	@Autowired
 	I18nService i18n;
 
@@ -35,15 +35,15 @@ public class FinviettvAction extends CoreInvoice {
 		String customerId = bean.getOrder().getCustomerId().toUpperCase();
 		String router = bean.getOrder().getServiceCode().toUpperCase();
 		String ecollectTxnIssuer = bean.getOrder().getServiceProvider().toUpperCase();
-		
+
 		bean.getOrder().setCustomerId(customerId);
 
-		Routing routing = routingService.findByRouterAndEcollectTxnIssuer(router,ecollectTxnIssuer);
+		Routing routing = routingService.findByRouterAndEcollectTxnIssuer(router, ecollectTxnIssuer);
 		if (routing == null) {
 			throw new NotFoundInvoiceException(i18n.msg("evnhcm_customer_invalid_format"));
 		}
-		
-		provider = providerService.findByName("FinvietTv");
+
+		provider = routing.getProvider();
 		if (provider == null) {
 			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
 		}

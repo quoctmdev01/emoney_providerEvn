@@ -214,7 +214,7 @@ public class FinviettvProvider extends CoreProvider {
 
 		String serviceCode = "tv";
 		params.setServiceCode(serviceCode);
-		params.setProviderCode(order.getServiceProvider());
+		params.setProviderCode(provider.getName());
 		params.setCustomerCode(order.getCustomerId());
 		params.setAmount(order.getAmount());
 		params.setPayAll(true);
