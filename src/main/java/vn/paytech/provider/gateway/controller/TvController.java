@@ -64,7 +64,7 @@ public class TvController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.FINVIET + URI.TV + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity<OrderVO> searchBillFinvietEvn(
+	public ResponseEntity searchBillFinvietEvn(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestHeader(name = "saveOrder", required = false, defaultValue = "true") boolean saveOrder,
@@ -103,13 +103,13 @@ public class TvController extends BaseController {
 			order = orderService.save(order);
 		OrderVO orderVO = order.getVO();
 		
-		return ResponseEntity.ok(orderVO);
+		return response(orderVO);
 	}
 	
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.FINVIET + URI.TV + "/pay", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity<OrderVO> payOneFinvietEvn(
+	public ResponseEntity payOneFinvietEvn(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestBody ApproveOrderRequest request) throws Exception {
@@ -166,13 +166,13 @@ public class TvController extends BaseController {
 		orderService.save(order);
 		
 		
-		return ResponseEntity.ok(order.getVO());
+		return response(order.getVO());
 	}
 	
 	@CrossOrigin(origins = "*")
 	@GetMapping(value = URI.V1+ URI.FINVIET + URI.TV + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity<Invoice> inquiryV2(
+	public ResponseEntity inquiryV2(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@NotBlank(message="traceIdRequest cannot be Blank")
@@ -222,6 +222,6 @@ public class TvController extends BaseController {
 			orderService.save(order);
 		}
 		
-		return ResponseEntity.ok(lastInvoice);
+		return response(lastInvoice);
 	}
 }
