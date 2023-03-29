@@ -3,7 +3,9 @@ package vn.paytech.provider.gateway.controller;
 
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -95,6 +97,9 @@ public class EvnController extends BaseController {
 			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
 		log.info("Request searchBill: " + request);
 		super.validateRequest(request);
+		
+		request.setKyXaNhat(true);
+		
 		requestBody = mapper.writeValueAsString(request);
 
 		request.setProviderCode(JConstants.EVN);
@@ -497,18 +502,57 @@ public class EvnController extends BaseController {
 		Order order = _order.get();
 				
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
-				
+		
 		if(lstInvoiceByOrder.size() == 0) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		
-		Collections.sort(lstInvoiceByOrder, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
+		List<String> listInvoiceBillIdTemp = new ArrayList<>();
+		int numberInvoiceCreated = 0;
+		for(Invoice invoiceItem: lstInvoiceByOrder) {
+			if(!listInvoiceBillIdTemp.contains(invoiceItem.getBillId())) {
+				listInvoiceBillIdTemp.add(invoiceItem.getBillId());
+				numberInvoiceCreated++;
+			}
+		}
+		log.info("numberInvoiceCreated: " + numberInvoiceCreated);
+		
+		// fake for test
+		String[] testList = new String[] {"PB16000000014"};
+		List<String> stringList = Arrays.asList(testList);
+		
+		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
+		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
+		log.info("lstBillIds.size = " + lstBillIds.size());
+		if(lstBillIds.size() != 1 && lstBillIds.size() != numberInvoiceCreated 
+				&& !stringList.contains(order.getCustomerId())
+				) {
+			if(!order.getStatus().equals("PENDING")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+			}
+			
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+			
+			return response(response);
+		}
+		
+		Collections.sort(lstInvoiceByOrder, new Comparator<Invoice>() {
+            @Override
+            public int compare(Invoice o1, Invoice o2) {
+                int result = o2.getCreateDate().compareTo(o1.getCreateDate());
+                if (result == 0) {
+                	return Long.compare(o2.getSubId(), o1.getSubId());
+                }
+                return result;
+            }
+        });
 		
 		Invoice lastInvoice = lstInvoiceByOrder.get(0);
 		
-		providerServiceClient.setInvoice(lastInvoice);
-		providerServiceClient.setOrder(order);
-		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+//		providerServiceClient.setInvoice(lastInvoice);
+//		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
 		
 		lastInvoice = providerServiceClient.getInvoice();
 		// để không trả về cho client, response này bảo mật
@@ -516,11 +560,25 @@ public class EvnController extends BaseController {
 		
 		lstInvoiceByOrder.get(0).setStatus(lastInvoice.getStatus());
 		
+		if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED")) {
+			if(!order.getStatus().equals("PENDING")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+			}
+			
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+			
+			return response(response);
+		}
+		
 		if(!lastInvoice.getStatus().equals(order.getStatus())) {
 			order.setStatus(lastInvoice.getStatus());
 			orderService.save(order);
 		}
-		if(!order.getCustomerId().equals(lstInvoiceByOrder.get(0).getCustomerId())) {
+		
+		// Nếu mã khách hàng ở order không khớp với giá trị mã khách hàng trả về khi xử lý truy vấn lại thanh toán
+		// thì cho về pending order
+		if(!order.getCustomerId().equals(lstInvoiceByOrder.get(0).getCustomerId()) && !order.getStatus().equals("PENDING")) {
 			order.setStatus("PENDING");
 			orderService.save(order);
 		}
@@ -724,9 +782,9 @@ public class EvnController extends BaseController {
 		
 		Invoice lastInvoice = _invoice.get(0);
 		
-		providerServiceClient.setInvoice(lastInvoice);
-		providerServiceClient.setOrder(order);
-		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+//		providerServiceClient.setInvoice(lastInvoice);
+//		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
 		
 		lastInvoice = providerServiceClient.getInvoice();
 		// để không trả về cho client, response này bảo mật

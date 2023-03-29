@@ -48,15 +48,16 @@ public class ProviderServiceClient {
 	@Autowired
 	ObjectMapper mapper;
 	
-	Invoice invoice;
-	Order order;
+	protected Invoice invoice;
+	protected Order order;
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
-	public void inquiry(String customerId, String providerCode) throws Exception {
+	public void inquiry(String customerId, String providerCode, Order order, Invoice invoice) throws Exception {
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
 		action.setInvoice(invoice);
 		action.setOrder(order);
 		action.inquiry();
+		this.invoice = action.getInvoice();
 	}
 	
 	public InvoiceVO checkInvoice(OrderRequest request) throws Exception {

@@ -10,7 +10,6 @@ import lombok.Setter;
 public class OrderRequest {
 	@NotBlank(message="customerId cannot be Blank")
 	String customerId;
-	
 	String providerCode;
 //	@NotBlank(message="serviceProvider cannot be Blank")
 	String serviceProvider;		// imedia, xpay
@@ -22,6 +21,7 @@ public class OrderRequest {
 	Long amount;
 	String areaCode;
 	String paymentCycle;
+	boolean kyXaNhat = false;
 	
 //	@NotBlank(message="traceId cannot be Blank")
 //	String traceId;
