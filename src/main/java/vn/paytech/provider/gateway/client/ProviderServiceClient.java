@@ -48,8 +48,8 @@ public class ProviderServiceClient {
 	@Autowired
 	ObjectMapper mapper;
 	
-	protected Invoice invoice;
-	protected Order order;
+	Invoice invoice;
+	Order order;
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
 	public void inquiry(String customerId, String providerCode, Order order, Invoice invoice) throws Exception {
@@ -57,7 +57,7 @@ public class ProviderServiceClient {
 		action.setInvoice(invoice);
 		action.setOrder(order);
 		action.inquiry();
-		this.invoice = action.getInvoice();
+		invoice = action.getInvoice();
 	}
 	
 	public InvoiceVO checkInvoice(OrderRequest request) throws Exception {
