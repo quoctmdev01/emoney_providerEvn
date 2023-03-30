@@ -134,6 +134,7 @@ public class InternetController extends BaseController {
 		log.info("STEP 2: Request payBill: " + request + " - lstBillIds (" + lstBillIds.size() + "): " + lstBillIds);
 		
 		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
+		order.setAreaCode(order.getServiceProviderRequest());
 		taction.setOrder(order);
 		
 		log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
