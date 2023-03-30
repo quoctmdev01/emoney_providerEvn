@@ -72,6 +72,16 @@ public class JCode {
 		}
 	}
 	
+	public static enum AreaCode {
+		AREA_NOT_FOUND("616");
+
+		public final String code;
+
+		AreaCode(String code) {
+			this.code = code;
+		}
+	}
+	
 	public static enum OrderType {
 		PAYMENT, AUTO_PAYMENT;
 

@@ -21,6 +21,7 @@ import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.entity.Routing;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
+import vn.paytech.provider.gateway.entity.Area;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.InvoiceDetailConfig;
 import vn.paytech.provider.gateway.entity.Order;
@@ -29,6 +30,7 @@ import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
+import vn.paytech.provider.gateway.service.AreaService;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.ProviderService;
 import vn.paytech.provider.gateway.service.RoutingService;
@@ -63,6 +65,9 @@ public abstract class CoreInvoice {
 	@Autowired
 	protected ProviderService providerService;
 	
+	@Autowired
+	protected AreaService areaService;
+	
 	protected InvoiceRequest bean;
 	
 	protected Provider provider;
@@ -71,6 +76,8 @@ public abstract class CoreInvoice {
 	protected boolean repay = false;
 	protected boolean useBackup = false;
 	protected boolean directApprove = false;
+	
+	protected Area area;
 	
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	

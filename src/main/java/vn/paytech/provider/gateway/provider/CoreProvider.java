@@ -24,6 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Getter;
 import lombok.Setter;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
+import vn.paytech.provider.gateway.entity.Area;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.entity.Provider;
@@ -62,6 +63,8 @@ public abstract class CoreProvider {
 	protected String serviceCode;
 	
 	protected Provider provider;
+	
+	protected Area area;
 	
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
