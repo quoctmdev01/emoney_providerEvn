@@ -18,9 +18,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
@@ -104,6 +101,7 @@ public class WaterController extends BaseController {
 		order.setProviderCode(JConstants.FINVIET_WATER);
 		order.setServiceProviderRequest(request.getServiceCode());
 		order.setServiceCode(request.getServiceCode());
+
 		if(saveOrder)
 			order = orderService.save(order);
 		OrderVO orderVO = order.getVO();

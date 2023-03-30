@@ -45,7 +45,6 @@ import vn.paytech.provider.gateway.io.finviet.BillPayResponse;
 import vn.paytech.provider.gateway.io.finviet.CheckTransRequest;
 import vn.paytech.provider.gateway.io.finviet.CheckTransResponse;
 import vn.paytech.provider.gateway.io.finviet.CustomerInfo;
-import vn.paytech.provider.gateway.io.finviet.Trans;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -351,14 +350,12 @@ public class FinvietwaterProvider extends CoreProvider {
 		 * */
 		
 		invoice.setResponseAuthorize(responseStr);
-		
 		handleError(resultData.getCode(), resultData.getMessage(), false);
-
 		invoice.setPayerAddress(Utils.isNotEmpty(resultData.getCustomerInfo().getAsddress()) ? resultData.getCustomerInfo().getAsddress() : "Unknown");
 		invoice.setPayerName(resultData.getCustomerInfo().getName());
-
 		invoice.setAmount(resultData.getAmount());
 		
+		// Update status Invoice
 		changeStatus(TransactionStatus.AUTHORIZED);
 	}
 
@@ -460,7 +457,6 @@ public class FinvietwaterProvider extends CoreProvider {
 		 *   */
 		
 		invoice.setResponseApprove(responseStr);
-		
 		invoice.setRefId(result.getTransid());
 		
 		handleError(result.getCode(), result.getMessage(), true);
@@ -598,65 +594,10 @@ public class FinvietwaterProvider extends CoreProvider {
 		String requestStr = mapper.writeValueAsString(params);
 		log.info("request inquiry finviet topup url " + apiEnpoint + ", body: " + requestStr);
 		
-//		CheckTransResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
-//		String responseStr = mapper.writeValueAsString(result);
-//		log.info("response inquiry finviet evn: " + responseStr);
-		
-		CheckTransResponse result = new CheckTransResponse();
-		
-		String responseStr = "";
-
-		
-		/*
-		 * 
-		 *  START gia lap du lieu test  
-		 *   */
-		Trans trans = new Trans();
-		switch (order.getCustomerId()) {
-		case "100003":
-			result.setCode("0");
-			result.setMessage("Thành công");
-			
-			trans.setCode("-1");
-			trans.setMessage("Giao dịch thất bại");
-			result.setTrans(trans);
-			break;
-		case "100005":
-			result.setCode("0");
-			result.setMessage("0 Thành công");
-			
-			trans.setCode("0");
-			trans.setMessage("0 Thành công");
-			result.setTrans(trans);
-			break;
-//		case "100006":
-//			result.setCode("0");
-//			result.setMessage("Thành công");
-//			
-//			trans.setCode("10");
-//			trans.setMessage("Không tồn tại reqId");
-//			result.setTrans(trans);
-//			break;
-//		case "100007":
-//			result.setCode("0");
-//			result.setMessage("0 Thành công");
-//			
-//			trans.setCode("0");
-//			trans.setMessage("0 Thành công");
-//			result.setTrans(trans);
-//			break;
-		default:
-			result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
-			
-			responseStr = mapper.writeValueAsString(result);
-			log.info("response inquiry finviet evn: " + responseStr);
-
-			break;
-		}
-		/*
-		 *  END gia lap du lieu test  
-		 *   
-		 *   */
+		// Request Finviet
+		CheckTransResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
+		String responseStr = mapper.writeValueAsString(result);
+		log.info("response inquiry finviet evn: " + responseStr);
 		
 		// handle check trans result
 		handleError(result.getCode(), result.getMessage(), false);
@@ -726,8 +667,6 @@ public class FinvietwaterProvider extends CoreProvider {
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "(" +code + ") " + message);
 		}
 	}
-
-
 
 	private static final class HttpComponentsClientHttpRequestWithBodyFactory
 			extends HttpComponentsClientHttpRequestFactory {

@@ -17,9 +17,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
@@ -36,7 +33,6 @@ import vn.paytech.provider.gateway.exception.NotFoundOrderException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.ApproveOrderRequest;
-import vn.paytech.provider.gateway.io.EvnPayResponse;
 import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
@@ -101,6 +97,8 @@ public class TvController extends BaseController {
 		order.setType(OrderType.PAYMENT.name());
 		order.setMoreInfo(request.getMoreInfo());
 		order.setProviderCode(JConstants.FINVIET_TV);
+		order.setServiceProviderRequest(request.getServiceCode());
+		order.setServiceCode(request.getServiceCode());
 		if(saveOrder)
 			order = orderService.save(order);
 		OrderVO orderVO = order.getVO();
@@ -172,29 +170,7 @@ public class TvController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V1 + URI.TV + "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-	@ResponseBody
-	public ResponseEntity inquiry(
-			@RequestHeader(name = "traceId", required = true) String traceId,
-			@RequestHeader(name = "channel", required = true) String channel,
-			@PathVariable String id) throws JsonProcessingException {
-		log.info("Request inquiry: " + id);
-		if(Utils.isEmpty(id)) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
-		if(!_order.isPresent()) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-		
-		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
-		
-		EvnPayResponse response = new EvnPayResponse(_order.get().getVO(), lstInvoiceByOrder);
-		return response(response);
-	}
-	
-	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V1 + URI.TV + URI.WATER + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = URI.V1+ URI.FINVIET + URI.TV + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity inquiryV2(
 			@RequestHeader(name = "traceId", required = true) String traceId,
@@ -205,11 +181,6 @@ public class TvController extends BaseController {
 		if(Utils.isEmpty(traceIdRequest)) {
 			throw new RestException(TraceCode.TRACE_NOT_FOUND);
 		}
-		
-//		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
-//		if(!_order.isPresent()) {
-//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-//		}
 		
 		Optional<Trace> _trace = traceService.findByRequestTraceId(traceIdRequest);
 		if(!_trace.isPresent()) {
@@ -238,9 +209,9 @@ public class TvController extends BaseController {
 		
 		Invoice lastInvoice = _invoice.get(0);
 		
-		providerServiceClient.setInvoice(lastInvoice);
-		providerServiceClient.setOrder(order);
-		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+//		providerServiceClient.setInvoice(lastInvoice);
+//		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(),lastInvoice, order);
 		
 		lastInvoice = providerServiceClient.getInvoice();
 		// để không trả về cho client, response này bảo mật
