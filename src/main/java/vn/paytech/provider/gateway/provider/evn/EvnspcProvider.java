@@ -369,7 +369,7 @@ public class EvnspcProvider extends CoreProvider {
 				BillInfo bill7 	= new BillInfo(10000L, "221010TC", tempNgay, 0007, 1, 1, tempNgay, "1", 2022);
 				
 				BillInfo bill8 	= new BillInfo(20000L, "221120TD", tempNgay, 1111, 1, 1, tempNgay, "1", 2022);
-				BillInfo bill9 	= new BillInfo(20000L, "221130TC", tempNgay, 1111, 1, 1, tempNgay, "1", 2022);
+				BillInfo bill9 	= new BillInfo(20000L, "221130TC", tempNgay, 1112, 1, 1, tempNgay, "1", 2022);
 				
 				BillInfo bill10 = new BillInfo(10000L, "221220TD", tempNgay, 0010, 1, 1, tempNgay, "1", 2022);
 				BillInfo bill11 = new BillInfo(5000L,  "221220TC", tempNgay, 0011, 1, 1, tempNgay, "1", 2022);
