@@ -898,6 +898,9 @@ public class EvnspcProvider extends CoreProvider {
 						Status = "5";
 					}
 					break;
+				case "PB16000000250":
+					Status="0";
+					break;
 				}
 				
 			} else {
