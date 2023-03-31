@@ -380,7 +380,7 @@ public class EvnspcProvider extends CoreProvider {
 				
 				BillInfo bill14 = new BillInfo(10000L, "230320TD", tempNgay, 0014, 1, 1, tempNgay, "1", 2023);
 				
-				billsTemp = new BillInfo[] { bill1, bill2, bill4, bill5, bill6, bill7, bill8, bill9, bill10, bill11, bill12, bill13, bill14 };
+				billsTemp = new BillInfo[] { bill1, bill2, bill3, bill4, bill5, bill6, bill7, bill8, bill9, bill10, bill11, bill12, bill13, bill14 };
 				customerInfo.setBills(billsTemp);
 				break;
 
