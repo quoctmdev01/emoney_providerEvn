@@ -17,9 +17,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
@@ -36,7 +33,6 @@ import vn.paytech.provider.gateway.exception.NotFoundOrderException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.ApproveOrderRequest;
-import vn.paytech.provider.gateway.io.EvnPayResponse;
 import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
@@ -68,7 +64,7 @@ public class InternetController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.FINVIET + URI.INTERNET + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity searchBillFinvietEvn(
+	public ResponseEntity searchBillFinvietInternet(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestHeader(name = "saveOrder", required = false, defaultValue = "true") boolean saveOrder,
@@ -100,8 +96,9 @@ public class InternetController extends BaseController {
 		order.setCustomerId(request.getCustomerId());
 		order.setType(OrderType.PAYMENT.name());
 		order.setMoreInfo(request.getMoreInfo());
-		order.setServiceCode(request.getServiceCode());
 		order.setProviderCode(JConstants.FINVIET_INTERNET);
+		order.setServiceProviderRequest(request.getAreaCode());
+		order.setServiceCode(request.getServiceCode());
 		if(saveOrder)
 			order = orderService.save(order);
 		OrderVO orderVO = order.getVO();
@@ -112,7 +109,7 @@ public class InternetController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.FINVIET + URI.INTERNET + "/pay", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity payOneFinvietEvn(
+	public ResponseEntity payOneFinvietInternet(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestBody ApproveOrderRequest request) throws Exception {
@@ -137,6 +134,7 @@ public class InternetController extends BaseController {
 		log.info("STEP 2: Request payBill: " + request + " - lstBillIds (" + lstBillIds.size() + "): " + lstBillIds);
 		
 		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
+		order.setAreaCode(order.getServiceProviderRequest());
 		taction.setOrder(order);
 		
 		log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
@@ -168,34 +166,11 @@ public class InternetController extends BaseController {
 		order.setStatus(OrderStatus.APPROVED.name());
 		orderService.save(order);
 		
-		
 		return response(order.getVO());
 	}
 	
 	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V1 + URI.INTERNET + "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-	@ResponseBody
-	public ResponseEntity inquiry(
-			@RequestHeader(name = "traceId", required = true) String traceId,
-			@RequestHeader(name = "channel", required = true) String channel,
-			@PathVariable String id) throws JsonProcessingException {
-		log.info("Request inquiry: " + id);
-		if(Utils.isEmpty(id)) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
-		if(!_order.isPresent()) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-		
-		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
-		
-		EvnPayResponse response = new EvnPayResponse(_order.get().getVO(), lstInvoiceByOrder);
-		return response(response);
-	}
-	
-	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V1 + URI.INTERNET + URI.WATER + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = URI.V1 + URI.FINVIET + URI.INTERNET + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity inquiryV2(
 			@RequestHeader(name = "traceId", required = true) String traceId,
@@ -239,9 +214,9 @@ public class InternetController extends BaseController {
 		
 		Invoice lastInvoice = _invoice.get(0);
 		
-		providerServiceClient.setInvoice(lastInvoice);
-		providerServiceClient.setOrder(order);
-		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+//		providerServiceClient.setInvoice(lastInvoice);
+//		providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(),lastInvoice, order);
 		
 		lastInvoice = providerServiceClient.getInvoice();
 		// để không trả về cho client, response này bảo mật

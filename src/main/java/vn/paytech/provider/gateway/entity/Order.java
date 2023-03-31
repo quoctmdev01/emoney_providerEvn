@@ -17,6 +17,7 @@ import javax.persistence.NamedQuery;
 import javax.persistence.PrePersist;
 import javax.persistence.PreUpdate;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 import javax.persistence.UniqueConstraint;
 import javax.validation.constraints.NotBlank;
 
@@ -77,6 +78,9 @@ public class Order {
 	private String moreInfo;
 	private Date createDate;
 	private Date updateDate;
+	
+	@Transient
+	private String areaCode;
 	
 	public String toString() {
 		return this.id + "," + this.customerId ;
