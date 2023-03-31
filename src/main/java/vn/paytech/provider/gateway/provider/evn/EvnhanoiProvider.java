@@ -1,6 +1,8 @@
 package vn.paytech.provider.gateway.provider.evn;
 
+import java.lang.reflect.Field;
 import java.rmi.RemoteException;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -10,6 +12,7 @@ import javax.xml.rpc.ServiceException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -18,6 +21,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import evnit.webservice.service.ConnectToEVN;
 import evnit.webservice.service.ConnectToEVNServiceLocator;
+import vn.paytech.provider.gateway.channel.EvnhanoiChannel;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.EvnCode;
 import vn.paytech.provider.gateway.common.JCode.EvnSpcProviderCode;
@@ -30,6 +34,16 @@ import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.ProviderResponseException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.evnhn.BillDetailDataResponse;
+import vn.paytech.provider.gateway.io.evnhn.BillDetailResponse;
+import vn.paytech.provider.gateway.io.evnhn.DailyPaymentDataResponse;
+import vn.paytech.provider.gateway.io.evnhn.DailyPaymentResponse;
+import vn.paytech.provider.gateway.io.evnhn.DoPaymentResponse;
+import vn.paytech.provider.gateway.io.evnhn.GetBillDataResponse;
+import vn.paytech.provider.gateway.io.evnhn.GetBillResponse;
+import vn.paytech.provider.gateway.io.evnhn.RevertResponse;
+import vn.paytech.provider.gateway.io.evnhn.SearchCustomerDataResponse;
+import vn.paytech.provider.gateway.io.evnhn.SearchCustomerResponse;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -40,666 +54,527 @@ import vn.paytech.provider.gateway.vo.VO;
 @Scope("prototype")
 public class EvnhanoiProvider extends CoreProvider {
 	static Logger log = LoggerFactory.getLogger(EvnhanoiProvider.class.getName());
-
-	private String[] response = null;
+	
+	@Autowired
+	EvnhanoiChannel evnhanoi;
 
 	private List<InvoiceDetailConfigVO> invoiceDetailConfig = new ArrayList<InvoiceDetailConfigVO>();
-
-	private ConnectToEVN soap;
-
-	@Value("${evnhn.serviceCode}")
-	private String serviceCode;
-
-	@Value("${evnhn.provider}")
-	private String evnProvider;
-
-	@Value("${evnhn.bankcode}")
-	private String bankcode;
-
-	@Value("${evnhn.baseUrl}")
-	private String baseUrl;
+	
+	String transCode;
 
 	@PostConstruct
 	private void connectENVService() throws ServiceException {
-		ConnectToEVNServiceLocator connectToEVNService = new ConnectToEVNServiceLocator();
-		connectToEVNService.setConnectToEVNPortEndpointAddress(baseUrl);
-		soap = connectToEVNService.getConnectToEVNPort();
 
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("BILLID", "Mã hóa đơn", "0"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("CURRENCY", "Số tiền", "2"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("KYTT", "Kỳ thanh toán", "1"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("MaLoaiHD", "Loại hóa đơn", "3"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Mã khách hàng", "4"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("TENKH", "Tên khách hàng", "5"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("DCKH", "Tên khách hàng", "6"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Ngày đầu kỳ", "7"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Ngày cuối kỳ", "8"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Số công tơ", "9"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Số hộ", "10"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Điện tiêu thụ", "11"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chỉ số đầu kỳ", "12"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chỉ số cuối kỳ", "13"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chi tiết giá", "14"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chi tiết DNTT", "15"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chi tiết tiền", "16"));
-		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "SĐT", "17"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("BILLID", "Mã hóa đơn", "billId"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("CURRENCY", "Số tiền", "totalAmount"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("KYTT", "Kỳ thanh toán", "KYTT"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("MaLoaiHD", "Loại hóa đơn", "custType"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Mã khách hàng", "custCode"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("TENKH", "Tên khách hàng", "custName"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("DCKH", "Tên khách hàng", "custAddress"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Ngày đầu kỳ", "firstDatePeriod"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Ngày cuối kỳ", "lastDatePeriod"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Số công tơ", "meterNumber"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Số hộ", "hoNumber"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Điện tiêu thụ", "consumeElectricity"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chỉ số đầu kỳ", "firstIndexPeriod"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chỉ số cuối kỳ", "lastIndexPeriod"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chi tiết giá", "detailPrice"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chi tiết DNTT", "detailConsumeElectricity"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chi tiết tiền", "detailAmount"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("PHONE", "SĐT", "custPhone"));
 	}
 
 	@Override
-	public void authorize() throws RemoteException, InterruptedException {
-		// TODO Tra cứu hóa đơn còn nợ
+	public void authorize() throws JsonProcessingException, NoSuchAlgorithmException {
+		SearchCustomerResponse getCustomerResponse = evnhanoi.searchCustomer("null", order.getCustomerId(), "null", "null", 50);
+		// timeout or any exception
+		if(getCustomerResponse == null) {
+			log.error("searchCustomer response null! >> ERROR!");
+			throw new RestException(MerchantCode.MERCHANT_ERROR);
+		}
+		if(!getCustomerResponse.getCode().equals("000")) {
+			switch (getCustomerResponse.getCode()) {
+			case "010":
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi thất bại khi searchCustomer: (" + getCustomerResponse.getCode() + ") " + getCustomerResponse.getMessage());
+			case "004":
+			case "007":
+			case "050":
+			case "056":
+			case "013":
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi thất bại, cần kiểm tra lại request khi searchCustomer: (" + getCustomerResponse.getCode() + ") " + getCustomerResponse.getMessage());
 
-		/*
-		 * Phục vụ test
-		 */
-		if (Utils.isDev(env) || Utils.isLocal(env)) {
-			switch (order.getCustomerId()) {
-			case "PD06000038350":
-				response = new String[] { "000", "Thành công", "PD06000038350", "300000", "122815736", "970434",
-						"PD0600", "",
-						"PD06000038350|Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Nhuệ|Số 14 đường Phùng Hưng, phường Phúc La, quận Hà Đông, thành phố Hà Nội|D06846311",
-						"", "",
-						"[][][16/10/2021 15/11/2021][16/10/2021 15/11/2021][16/11/2021 15/12/2021][16/11/2021 15/12/2021][16/12/2021 15/01/2022][16/12/2021 15/01/2022]",
-						"[1259644862 10/2021 56229084 TD PD06000038350 Công_ty_TNHH_MTV_đầu_tư_phát_triển_thủy_lợi_Sông_Nhuệ _Số_14_đường_Phùng_Hưng,_phường_Phúc_La,_quận_Hà_Đông,_thành_phố_Hà_Nội 0 0 0 0 0      ][1250478339 10/2021 311940 VC][1262647438 11/2021 38273725 TD PD06000038350 Công_ty_TNHH_MTV_đầu_tư_phát_triển_thủy_lợi_Sông_Nhuệ _Số_14_đường_Phùng_Hưng,_phường_Phúc_La,_quận_Hà_Đông,_thành_phố_Hà_Nội 16/10/2021 15/11/2021 19463543 0 18605 30;94;25;62;31;108;116;332;0;1;88;269;0;0;7049;21;7;11;83;0;188;232;802;1;2;36 47;135;25;68;50;124;134;375;0;1;92;279;1;2;7644;21;7;11;86;0;195;249;855;1;2;39 1685;3076;1100;1685;1685;3076;1100;1685;3076;1685;3076;1100;1685;3076;1100;1685;1100 2120;680;280;595;400;160;120;80;40;4100;1700;1900;3440;1440;1280;180;90 3572200;2091680;308000;1002575;674000;492160;132000;134800;123040;6908500;5229200;2090000;5796400;4429440;1408000;303300;99000 0973300576][1253498567 11/2021 532668 VC][1265762575 12/2021 10360174 TD PD06000038350 Công_ty_TNHH_MTV_đầu_tư_phát_triển_thủy_lợi_Sông_Nhuệ _Số_14_đường_Phùng_Hưng,_phường_Phúc_La,_quận_Hà_Đông,_thành_phố_Hà_Nội 16/11/2021 15/12/2021 19463543 0 4842 86;92;195;249;855;7644;279;124;134;375;0;2;1;0;2;1;1;135;47;50;25;68;39 89;95;201;266;911;7746;288;125;138;380;0;4;1;1;2;1;1;135;47;50;25;69;40 1685;3076;1100;1685;1685;3076;1100;1685;1100;1685;3076;1100;1685;1100 2240;680;240;102;360;120;120;80;40;400;320;80;30;30 3774400;2091680;264000;171870;606600;369120;132000;134800;44000;674000;984320;88000;50550;33000 0973300576][1256594300 12/2021 68834 VC][1268863533 1/2022 16902232 TD PD06000038350 Công_ty_TNHH_MTV_đầu_tư_phát_triển_thủy_lợi_Sông_Nhuệ _Số_14_đường_Phùng_Hưng,_phường_Phúc_La,_quận_Hà_Đông,_thành_phố_Hà_Nội 16/12/2021 15/01/2022 19463543 0 7841 2;1;0;1;135;1;266;201;47;50;1;4;40;25;69;125;138;380;911;7746;95;288;89;0;0;0;0;0;0 3;1;0;3;135;1;278;205;47;50;5;9;41;26;69;125;140;386;946;8207;109;335;95;0;0;0;4;11;22 1685;3076;1100;1685;1685;3076;1100;1685;3076;1100;1685;1685;3076;3076;1100 2280;920;320;461;1880;560;240;200;160;80;40;480;160;30;30 3841800;2829920;352000;776785;3167800;1722560;264000;337000;492160;88000;67400;808800;492160;92280;33000 0973300576][1259644868 1/2022 137079 VC][1271898989 2/2022 16902232 TD PD06000038350 Công_ty_TNHH_MTV_đầu_tư_phát_triển_thủy_lợi_Sông_Nhuệ _Số_14_đường_Phùng_Hưng,_phường_Phúc_La,_quận_Hà_Đông,_thành_phố_Hà_Nội 16/12/2021 15/02/2022 19463543 0 7841 2;1;0;1;135;1;266;201;47;50;1;4;40;25;69;125;138;380;911;7746;95;288;89;0;0;0;0;0;0 3;1;0;3;135;1;278;205;47;50;5;9;41;26;69;125;140;386;946;8207;109;335;95;0;0;0;4;11;22 1685;3076;1100;1685;1685;3076;1100;1685;3076;1100;1685;1685;3076;3076;1100 2280;920;320;461;1880;560;240;200;160;80;40;480;160;30;30 3841800;2829920;352000;776785;3167800;1722560;264000;337000;492160;88000;67400;808800;492160;92280;33000 0973300576]" };
-				break;
-			case "PD02T316265":
-				response = new String[] { "000", "Thành công", "PD02T316265", "300000", "2146312", "970434", "PD0200",
-						"", "PD02T316265|Nguyễn Tất Tá|300 Lương Yên|PD0233413", "", "", "[09/01/2022 08/02/2022]",
-						"[1261116222 2/2022 2146312 TD PD02T316265 Nguyễn_Tất_Tá __300_Lương_Yên 09/01/2022 08/02/2022 19241418 3 939 24196 25135 1678;1734;2014;2536;2834 150;150;300;300;39 251700;260100;604200;760800;110526 0966835888]" };
-				break;
-			case "PD0100T18706":
-				response = new String[] { "000", "Thành công", order.getCustomerId(), "300000", "174308", "970434",
-						"PD2900", "", "PD0100T18706|Đặng Thị Thới C4N3|Nội Xá - Xã Vạn Thái|PD0100T1", "", "",
-						"[07/09/2021 06/10/2021]", "[1248006238 10/2021 174308 TD]" };
-				break;
-			case "PD25007605358":
-				response = new String[] { "000", "Thành công", "PD25007605358", "300000", "1751048", "970434", "PD2500",
-						"", "PD25007605358|Trần Quang Thọ|Thôn Kim Quy M1 C 4B.13 - Xã Minh Tân|PD2535611", null, null,
-						"[17/02/2022 16/03/2022][][][]",
-						"[1265906370 3/2022 61616 TD PD25007605358 Trần_Quang_Thọ _Thôn_Kim_Quy_M1_C_4B.13_-_Xã_Minh_Tân 17/02/2022 16/03/2022 18290483 1 34 4324 4358 1678 34 57052 0383122936][1518  563144 DD][1524  563144 DD][1525  563144 DD]" };
-				break;
-			case "PD29007317422":
-				response = new String[] { "017", "Hóa đơn đã hết nợ EVN trả về", order.getCustomerId(), "300000",
-						"174309", "970434", "PD2900", "",
-						"PD29007317422|Đặng Thị Thới Test 1|Nội Xá - Xã Vạn Thái Test 1|PD2926911", "", "",
-						"[07/09/2021 06/10/2021]", "[1248006238 10/2021 174308 TD]" };
-				break;
-			case "PD29007317423":
-				response = new String[] { "096", "Lỗi hết hạn mức EVN trả về", order.getCustomerId(), "300000",
-						"174310", "970434", "PD2900", "",
-						"PD29007317423|Đặng Thị Thới Test 2|Nội Xá - Xã Vạn Thái Test 1|PD2926911", "", "",
-						"[07/09/2021 06/10/2021]", "[1248006238 10/2021 174308 TD]" };
-				break;
-			case "PD29007317424":
-				response = new String[] { "001", "Lỗi khác từ EVN trả về", order.getCustomerId(), "300000", "174311",
-						"970434", "PD2900", "",
-						"PD29007317424|Đặng Thị Thới Test 3|Nội Xá - Xã Vạn Thái Test 1|PD2926911", "", "",
-						"[07/09/2021 06/10/2021]", "[1248006238 10/2021 174308 TD]" };
-				break;
-			case "PD29007317425":
-			case "PD29007317426":
-				response = new String[] { "096", "Lỗi hết hạn mức EVN trả về", order.getCustomerId(), "300000",
-						"174311", "970434", "PD2900", "",
-						order.getCustomerId() + "|Đặng Thị Thới Test 4|Nội Xá - Xã Vạn Thái Test 1|PD2926911", "", "",
-						"[07/09/2021 06/10/2021]", "[1248006238 10/2021 174308 TD]" };
-				break;
-			case "PD29007317427":
-			case "PD29007317428":
-			case "PD29007317429":
-				response = new String[] { "017", "Hóa đơn đã hết nợ EVN trả về", order.getCustomerId(), "300000",
-						"174311", "970434", "PD2900", "",
-						order.getCustomerId() + "|Đặng Thị Thới Test 4|Nội Xá - Xã Vạn Thái Test 1|PD2926911", "", "",
-						"[07/09/2021 06/10/2021]", "[1248006238 10/2021 174308 TD]" };
-				break;
-			case "PD29007317433": // test check timeout
-				Thread.sleep(6000);
-				response = new String[] { "000", "Thành công", order.getCustomerId(), "300000", "174311", "970434",
-						"PD2900", "",
-						order.getCustomerId() + "|Đặng Thị Thới Test 4|Nội Xá - Xã Vạn Thái Test 1|PD2926911", "", "",
-						"[07/09/2021 06/10/2021]", "[1248006238 10/2021 174308 TD]" };
-				break;
-			case "PD29007317430": // test check ok -> payment timeout
-			case "PD29007317431": // test check ok -> payment ok
-			case "PD29007317432": // test check ok -> payment fail
-//				response = new String[] {"017","Hóa đơn đã hết nợ EVN trả về",order.getCustomerId(),"300000","174311","970434","PD2900","", order.getCustomerId() + "|Đặng Thị Thới Test 4|Nội Xá - Xã Vạn Thái Test 1|PD2926911","","","[07/09/2021 06/10/2021]","[1248006238 10/2021 174308 TD]"};
-//				break;
-			
-			case "PD29007317434":
-			case "PD29007317435":
-			case "PD29007317436":
-			case "PD29007317437":
-			case "PD29007317438":
-			case "PD29007317439":
-//				response = new String[] { "017", "Hóa đơn đã hết nợ EVN trả về", order.getCustomerId(), "300000",
-//						"174311", "970434", "PD2900", "",
-//						order.getCustomerId() + "|Đặng Thị Thới Test 4|Nội Xá - Xã Vạn Thái Test 1|PD2926911", "", "",
-//						"[07/09/2021 06/10/2021]", "[1248006238 10/2021 174308 TD]" };
-//				break;
-			case "PD29007317440":
-			case "PD29007317441":
-			case "PD29007317442":
-			case "PD29007317443":
-			case "PD29007317444":
-			case "PD29007317445":
-			case "PD29007317446":
-			case "PD29007317447":
-			case "PD29007317448":
-			case "PD29007317449":
-				response = new String[] { "000", "Thành công", order.getCustomerId(), "300000", "123456", "970434",
-						"PD2900", "",
-						order.getCustomerId() + "|Đặng Thị Thới Test 49|Nội Xá - Xã Vạn Thái Test 49|PD2926911", "", "",
-						"[07/09/2022 06/10/2022]", "[1248006449 10/2022 123456 TD]" };
-				break;
-			case "PD29007317450":
-				response = new String[] { "000", "Thành công", order.getCustomerId(), "300000", "456789", "970434",
-						"PD2900", "",
-						order.getCustomerId() + "|Đặng Thị Thới Test 50|Nội Xá - Xã Vạn Thái Test 50|PD2926911", "", "",
-						"[07/09/2022 06/10/2022]", "[1248006450 10/2022 456789 TD]" };
-				break;
-			case "PD29007317451":
-			case "PD29007317452":
-			case "PD29007317453":
-			case "PD29007317454":
-			case "PD29007317455":
-				response = new String[] { "000", "Thành công", order.getCustomerId(), "300000", "13579", "970434",
-						"PD2900", "",
-						order.getCustomerId() + "|Đặng Thị Thới Test 55|Nội Xá - Xã Vạn Thái Test 55|PD2926911", "", "",
-						"[07/09/2022 06/10/2022]", "[1248006455 10/2022 13579 TD]" };
-				break;
-			case "PD29007317456":
-			case "PD29007317457":
-			case "PD29007317458":
-			case "PD29007317459":
-			case "PD29007317460":
-			case "PD29007317461":
-			case "PD29007317462":
-			case "PD29007317463":
-			case "PD29007317464":
-			case "PD29007317465":
-			case "PD29007317466":
-			case "PD29007317467":
-			case "PD29007317468":
-			case "PD29007317469":
-			case "PD29007317470":
-			case "PD29007317471":
-			case "PD29007317472":
-			case "PD29007317473":
-			case "PD29007317474":
-				response = new String[] { "000", "Thành công", order.getCustomerId(), "300000", "174311", "970434",
-						"PD2900", "",
-						order.getCustomerId() + "|Đặng Thị Thới Test 4|Nội Xá - Xã Vạn Thái Test 1|PD2926911", "", "",
-						"[07/09/2021 06/10/2021]", "[1248006238 10/2021 174308 TD]" };
-				break;
-			case "PD25007645014": // for test dont use
-				response = soap.getBillV2(order.getCustomerId(), serviceCode, bankcode, "", "", evnProvider);
-				break;
 			default:
-//				response = new String[] {"017","Hóa đơn đã hết nợ EVN trả về",order.getCustomerId(),"300000","174308","970434","PD2900","","PD29007317421|Đặng Thị Thới C4N3|Nội Xá - Xã Vạn Thái|PD2926911","","","[07/09/2021 06/10/2021]","[1248006238 10/2021 174308 TD]"};
-				response = soap.getBillV2(order.getCustomerId(), serviceCode, bankcode, "", "", evnProvider);
-				break;
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi mã lỗi không xác định khi request searchCustomer: (" + getCustomerResponse.getCode() + ") " + getCustomerResponse.getMessage());
 			}
-//			return;
+		}
+		List<SearchCustomerDataResponse> listCustomerData = getCustomerResponse.getData();
+		if(listCustomerData.size() < 1) {
+			log.error("searchCustomer response data empty list! >> ERROR!");
+			throw new RestException(MerchantCode.MERCHANT_ERROR);
+		}
+		String custCode = "";
+		String custAddress = "";
+		String custName = "";
+		if(listCustomerData.size() == 1) {
+			SearchCustomerDataResponse customerData = listCustomerData.get(0);
+			custCode = customerData.getCustCode();
+			custAddress = customerData.getCustAddress();
+			custName = customerData.getCustName();
 		} else {
-			response = soap.getBillV2(order.getCustomerId(), serviceCode, bankcode, "", "", evnProvider);
+			for(SearchCustomerDataResponse customerData: listCustomerData) {
+				if(Utils.isEmpty(custCode) || Utils.isEmpty(custName) || Utils.isEmpty(custAddress)) {
+					custCode = customerData.getCustCode();
+					custAddress = customerData.getCustAddress();
+					custName = customerData.getCustName();
+					continue;
+				} else {
+					if(!custCode.equals(customerData.getCustCode()) || !custAddress.equals(customerData.getCustAddress()) || !custName.equals(customerData.getCustName())) {
+						throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Một mã khách hàng có nhiều thông tin khác nhau khi searchCustomer >> ERROR!");
+					}
+				}
+			}
 		}
 		
-		if (response == null) {
+		if(!custCode.equals(order.getCustomerId())) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Mã khách hàng khi searchCustomer không khớp với đơn hàng!");
+		}
+		
+		
+		GetBillResponse response = evnhanoi.getBill(order.getCustomerId());
+		// timeout or any exception
+		if(response == null) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR);
+		}
+		long totalAmount = 0L;
+		invoice.setPayerAddress(custAddress);
+		invoice.setPayerName(custName);
+		
+		if ("000".equals(response.getCode())) {
+			//thành công
+			List<GetBillDataResponse> listBill = response.getData();
+			if(listBill.size() < 1) {
+				throw new RestException(MerchantCode.INVOICE_PAID.code, "EVN HN phản hồi thành công tuy nhiên không có item hóa đơn nào!");
+			}
+			
+			// hóa đơn xa nhất là hóa đơn đầu tiên trong danh sách
+			GetBillDataResponse billXaNhat = listBill.get(0);
+			
+			// xử lý các bill
+			for(GetBillDataResponse bill: listBill) {
+				// so sánh lại mã khách hàng nếu không khớp với đơn hàng thì reject
+				if(!bill.getCustCode().equals(order.getCustomerId())) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				
+				if(order.isKyXaNhat()) {
+					if (bill.getMonth().equals(billXaNhat.getMonth())
+							&& bill.getYear().equals(billXaNhat.getYear())
+					) {
+						String idHoaDon = invoice.getBillId();
+						if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(bill.getBillId()))) {
+							bill = addBillDetailToGetBillResponse(bill);
+							
+							totalAmount += Long.parseLong(bill.getTotalAmount());
+							
+							List<VO> lstVO = new ArrayList<VO>();
+							for (InvoiceDetailConfigVO item: invoiceDetailConfig) {
+								String type = item.getType();
+								String key = item.getKey();
+								String data = null;
+								if(type.equals("KYTT")) {
+									data = bill.getMonth() + "/" + bill.getYear();
+								} else {
+									try {
+										Field fieldBill = bill.getClass().getDeclaredField(item.getMapKey());
+										fieldBill.setAccessible(true);
+									    data = (String) fieldBill.get(bill);
+									} catch (Exception e) {
+										log.warn(e.getMessage(), e);
+										continue;
+									}
+								}
+								
+								
+								VO detail = new VO(key, data, type);
+							    lstVO.add(detail);
+							}
+							
+							invoiceDetail.add(lstVO);
+						}
+					}
+				} else {
+					bill = addBillDetailToGetBillResponse(bill);
+					
+					totalAmount += Long.parseLong(bill.getTotalAmount());
+					
+					List<VO> lstVO = new ArrayList<VO>();
+					for (InvoiceDetailConfigVO item: invoiceDetailConfig) {
+						String type = item.getType();
+						String key = item.getKey();
+						String data = null;
+						if(type.equals("KYTT")) {
+							data = bill.getMonth() + "/" + bill.getYear();
+						} else {
+							try {
+								Field field = bill.getClass().getDeclaredField(item.getMapKey());
+							    field.setAccessible(true);
+							    data = (String) field.get(bill);
+							} catch (Exception e) {
+								log.warn(e.getMessage(), e);
+								continue;
+							}
+						}
+						
+						
+						VO detail = new VO(key, data, type);
+					    lstVO.add(detail);
+					}
+					
+					invoiceDetail.add(lstVO);
+				}
+			}
+			
+			
+			invoice.setAmount(totalAmount);
+			
+		} else {
+			switch (response.getCode()) {
+			case "026":
+				throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, response.getMessage());  // 409
+			case "017":
+				throw new RestException(MerchantCode.INVOICE_PAID);
+			case "018":
+				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
+				
+			// to-do: bổ sung mã lỗi này trả về cho MainAPI hay không?
+			case "009":
+//				throw new RestException(EvnCode.EVN_MGR_CODE_DOES_NOT_MATCH);
+			case "050":
+			case "004":
+			case "007":
+			case "027":
+			case "021":
+			case "002":
+			case "023":
+			case "024":
+			case "028":
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi thất bại. ErrorCode = " + response.getCode());
+			
+			case "096":
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + response.getMessage());
+				
+			default:
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi mã lỗi không xác định. ErrorCode = " + response.getCode());
+			}
+		}
+	}
+	
+	private GetBillDataResponse addBillDetailToGetBillResponse(GetBillDataResponse bill) {
+		BillDetailResponse billDetailResponse = evnhanoi.billDetail(bill.getCustCode(), bill.getBillId());
+		if(billDetailResponse == null) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR);
+		}
+		if(!billDetailResponse.getCode().equals("000")) {
+			switch (billDetailResponse.getCode()) {
+			case "010":
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi thất bại khi request billDetail: (" + billDetailResponse.getCode() + ") " + billDetailResponse.getMessage());
+			case "002":
+			case "003":
+			case "004":
+			case "007":
+			case "050":
+			case "009":
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi thất bại, cần kiểm tra lại request khi billDetail: (" + billDetailResponse.getCode() + ") " + billDetailResponse.getMessage());
+
+			default:
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi mã lỗi không xác định khi request billDetail: (" + billDetailResponse.getCode() + ") " + billDetailResponse.getMessage());
+			}
+		}
+		List<BillDetailDataResponse> listBillDetailData = billDetailResponse.getData();
+		if(listBillDetailData.size() < 1) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN trả về danh sách billDetail rỗng!");
+		}
+		// cấu hình các key cần lấy value nhét vào bill trả về order
+		String[] listKeyNeeded = new String[] {
+				"firstDatePeriod",
+				"lastDatePeriod",
+				"meterNumber",
+				"hoNumber",
+				"consumeElectricity",
+				"firstIndexPeriod",
+				"lastIndexPeriod",
+				"detailPrice",
+				"detailConsumeElectricity",
+				"detailAmount",
+				"custPhone"
+		};
+		BillDetailDataResponse billDetailData = listBillDetailData.get(listBillDetailData.size() - 1);
+		for(String key: listKeyNeeded) {
+			try {
+				Field fieldBillDetailData = billDetailData.getClass().getDeclaredField(key);
+				fieldBillDetailData.setAccessible(true);
+			    String data = (String) fieldBillDetailData.get(billDetailData);
+			    
+			    Field fieldBill = bill.getClass().getDeclaredField(key);
+			    fieldBill.setAccessible(true);
+			    fieldBill.set(bill, data);
+			    
+			} catch (Exception e) {
+				log.warn(e.getMessage(), e);
+				continue;
+			}
+		}
+		
+		
+//		bill.setCustPhone(billDetailData.getCustPhone());
+//		bill.setFirstDatePeriod(billDetailData.getFirstDatePeriod());
+//		bill.setLastDatePeriod(billDetailData.getLastDatePeriod());
+//		bill.setMeterNumber(billDetailData.getMeterNumber());
+//		bill.setHoNumber(billDetailData.getHoNumber());
+//		bill.setConsumeElectricity(billDetailData.getConsumeElectricity());
+//		bill.setFirstIndexPeriod(billDetailData.getFirstIndexPeriod());
+//		bill.setLastIndexPeriod(billDetailData.getLastIndexPeriod());
+//		bill.setDetailPrice(billDetailData.getDetailPrice());
+//		bill.setDetailConsumeElectricity(billDetailData.getDetailConsumeElectricity());
+//		bill.setDetailAmount(billDetailData.getDetailAmount());
+		
+		return bill;
+	}
+
+	@Override
+	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, NoSuchAlgorithmException, JsonProcessingException {
+//		transCode = invoice.getRequestIdApprove();
+//		if (Utils.isEmpty(transCode)) {
+//			transCode = Utils.generateTransactionCode();
+//		}
+		
+		transCode = Utils.generateTransactionCode();
+
+		invoice.setRequestIdApprove(transCode);
+		
+		int affectedRow = changeStatus(TransactionStatus.PENDING);
+		if(affectedRow < 1) {
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
+		
+		DoPaymentResponse response = evnhanoi.doPayment(order.getCustomerId(), transCode, invoice.getAmount(), order.getChannel(), invoice.getBillId());
+		
+		log.info("DoPaymentResponse: " + mapper.writeValueAsString(response));
+		// timeout or any exception
+		if(response == null) {
 			throw new RestException(MerchantCode.MERCHANT_ERROR);
 		}
 		
-		try {
-			log.info(mapper.writeValueAsString(response));
-		} catch (JsonProcessingException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		if(Utils.isNotEmpty(response[8])) {
-			String[] totalInfo = response[8].split("\\|");
-			String userName = totalInfo[1];
-			String userAddress = totalInfo[2];
-			order.setPayerName(userName);
-			order.setPayerAddress(userAddress);
-		}
-		
-		
-		if(response!=null) {
-				switch (response[0]) {
-				case "017":
-					throw new RestException(MerchantCode.INVOICE_PAID);
-				case "018":
-					throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
-				case "096":
-					throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, response[1]);
-				default:
-					if(!response[0].equals("000"))
-						throw new RestException(MerchantCode.MERCHANT_ERROR.code, response[1]);
-					break;
-				}
-				
-//				if (!(response[0].equals("017") || response[0].equals("000"))) {
-//					if (response[0].equals("017")) {
-//						throw new RestException(MerchantCode.INVOICE_PAID);
-//					} else if (response[0].equals("018")) {
-//						throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
-//					}
-//					else if (response[0].equals("096")) {
-//						throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, response[1]);
-//					}
-//
-//					throw new RestException(MerchantCode.MERCHANT_ERROR.code, response[1]);
-//				}
-			
-			String listDeptInvoice = response[12];
-			String[] lstInvoices = null;
-			lstInvoices = listDeptInvoice.split("]\\[");
-			
-			if (lstInvoices.length == 0) {
-				throw new NotFoundInvoiceException(i18n.msg("merchant_customer_not_found"));
+		if ("000".equals(response.getCode())) {
+			invoice.setRefId(response.getData().get(0).getTransId());
+			affectedRow = changeStatus(TransactionStatus.APPROVED);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
-		}
-		
-		if (response[0].equals("017")) {
-			throw new RestException(MerchantCode.INVOICE_PAID);
-		}
-	}
+		} else {
+			switch (response.getCode()) {
+			case "026": // 409: Quá hạn mức
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, response.getMessage());
 
-	@Override
-	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, JsonProcessingException, InterruptedException, RemoteException {
-		try {
-			String customerId = order.getCustomerId();
-			
-			log.info("order.getBillData size: " + order.getBillData().size());
-			log.info("invoiceDetail size: " + invoiceDetail.size());
-			
-//			if(invoiceDetail.size() != order.getBillData().size()) {
-//				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
-//			}
-			
-			String channel = "EPOINT";
-			Long amount = invoice.getAmount();
-			
-			log.info("customerId: " + customerId + ", serviceCode: " + serviceCode + ", amount: " + String.valueOf(amount) + ", invoiceID: " + invoice.getId() + 
-					", bankcode: " + bankcode + ", billID: " + invoice.getBillId() + ", evnProvider: " + evnProvider);
-			if ((Utils.isDev(env) || Utils.isLocal(env)) && invoice != null){
-				String[] paymentResult = null;
-				paymentResult = new String[] {"000", "Thành công"};
-				
-//				paymentResult[0] = "111";
-//				paymentResult[1] = "Thất bại";
-				
-				switch (customerId) {
-				case "PD29007317430":
-					Thread.sleep(30000);
-					break;
-				case "PD29007317432":
-					paymentResult[0] = "017";
-					paymentResult[1] = "Test mã lỗi 017";
-					break;
-				case "PD29007317433":
-					paymentResult[0] = "018";
-					paymentResult[1] = "Test mã lỗi 018";
-					break;
-				case "PD29007317434":
-					paymentResult[0] = "019";
-					paymentResult[1] = "Test mã lỗi 019";
-					break;
-				case "PD29007317435":
-					paymentResult[0] = "020";
-					paymentResult[1] = "Test mã lỗi 020";
-					break;
-				case "PD29007317436":
-					paymentResult[0] = "021";
-					paymentResult[1] = "Test mã lỗi 021";
-					break;
-				case "PD29007317437":
-					paymentResult[0] = "022";
-					paymentResult[1] = "Test mã lỗi 022";
-					break;
-				case "PD29007317438":
-					paymentResult[0] = "071";
-					paymentResult[1] = "Test mã lỗi 071";
-					break;
-				case "PD29007317439":
-					paymentResult[0] = "096";
-					paymentResult[1] = "Test mã lỗi 096";
-					break;
-				case "PD29007317440":
-					paymentResult[0] = "025";
-					paymentResult[1] = "Test mã lỗi 025";
-					break;
-				default:
-					break;
+			case "017": // 403: HẾt nợ
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
-				
-				String response = mapper.writeValueAsString(paymentResult);
-				if (paymentResult == null) {
-					changeStatus(TransactionStatus.FAILED);
-					throw new ProviderResponseException(i18n.msg("provider_payment_response_null", response));
-				}
-				
-				
-				/**
-				 * FAILED
-				 * 017: hết nợ
-				 * 018: không tồn tại khách hàng
-				 * 019: không tồn tại hóa đơn
-				 * 020: phải thanh toán hóa đơn xa nhất
-				 * 021: thanh toán phí đóng cắt trước
-				 * 022: thanh toán tiền điện và vô công trước khi thanh toán phí này
-				 * 071: tổng nợ khác tổng trả
-				 * 096: lỗi hạn mức / lỗi khác
-				 * 
-				 * PENDING
-				 * 025: Hoá đơn đã được chấm bởi đơn vị khác / Hoá đơn đã được chấm trước đó. / Hoá đơn đã được chấm nhưng chưa xoá.
-				 */
-				if (!paymentResult[0].equals("000")) {
-					switch (paymentResult[0]) {
-					case "017":
-						changeStatus(TransactionStatus.FAILED);
-						throw new RestException(MerchantCode.INVOICE_PAID); // 403 
-//					case "018":
-//						changeStatus(TransactionStatus.FAILED);
-//						throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND); // 414
-//					case "019":
-//						changeStatus(TransactionStatus.FAILED);
-//						throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND); // 604
-//					case "020":
-//					case "021":
-//					case "022":
-//					case "071":
-//						changeStatus(TransactionStatus.FAILED);
-//						throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID);
-					case "096":
-						changeStatus(TransactionStatus.FAILED);
-						throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, paymentResult[1]);  // 409
-					case "025":
-						changeStatus(TransactionStatus.PENDING);
-						throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, paymentResult[1]); 	// 606
-						
-					case "018":
-					case "019":
-					case "020":
-					case "021":
-					case "022":
-					case "071":
-					default:
-						changeStatus(TransactionStatus.FAILED);
-						throw new ProviderFailedResultException(paymentResult[1]);			// 603
-					}
-				}
-				
-				
-				changeStatus(TransactionStatus.APPROVED);
-				return;
-			}
-			log.info("Request payBill " + customerId + " START doPaymentV2");
-			// TODO Gạch nợ hóa đơn
-			String[] paymentResult = soap.doPaymentV2(customerId, serviceCode, String.valueOf(amount), invoice.getId()// ma
-					, DateUtils.toNow(), channel, null // "ma khu vuc giao dich"
-					, null// "user address"
-					, bankcode// "ma ngan hang"
-					, invoice.getBillId(), null// "back up code"
-					, evnProvider);
-			String response = mapper.writeValueAsString(paymentResult);
-			invoice.setResponseData(response);
-			log.info(response);
-			log.info("customerId " + customerId + " END doPaymentV2");
-			log.info("doPaymentV2 - customerId: " + customerId + ", serviceCode: " + serviceCode + ", amount: " + amount + ", invoiceId: " + invoice.getId()
-									+ ", channel: " + channel + ", bankcode: " + bankcode + ", billId: " + invoice.getBillId()
-									+ ", evnProvider: " + evnProvider
-					);
-			invoice.setResponseDate(new Date());
-			
-			if (paymentResult == null) {
-				changeStatus(TransactionStatus.FAILED);
-				throw new ProviderResponseException(i18n.msg("provider_payment_response_error", response));
-			}
-			/**
-			 * FAILED
-			 * 017: hết nợ
-			 * 018: không tồn tại khách hàng
-			 * 019: không tồn tại hóa đơn
-			 * 020: phải thanh toán hóa đơn xa nhất
-			 * 021: thanh toán phí đóng cắt trước
-			 * 022: thanh toán tiền điện và vô công trước khi thanh toán phí này
-			 * 071: tổng nợ khác tổng trả
-			 * 096: lỗi hạn mức / lỗi khác
-			 * 
-			 * PENDING
-			 * 025: Hoá đơn đã được chấm bởi đơn vị khác / Hoá đơn đã được chấm trước đó. / Hoá đơn đã được chấm nhưng chưa xoá.
-			 */
-			if (!paymentResult[0].equals("000")) {
-				switch (paymentResult[0]) {
-				case "017":
-					
-					// check xem có phải bên mình chấm nợ hay ko
-					
-					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(MerchantCode.INVOICE_PAID); // 403 
-//				case "018":
-//					changeStatus(TransactionStatus.FAILED);
-//					throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND); // 414
-//				case "019":
-//					changeStatus(TransactionStatus.FAILED);
-//					throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND); // 604
-//				case "020":
-//				case "021":
-//				case "022":
-//				case "071":
-//					changeStatus(TransactionStatus.FAILED);
-//					throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID);
-				case "096":
-					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, paymentResult[1]);  // 409
-				case "025":
-					changeStatus(TransactionStatus.PENDING);
-					throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, paymentResult[1]); 	// 606
-					
-				case "018":
-				case "019":
-				case "020":
-				case "021":
-				case "022":
-				case "071":
-				default:
-					changeStatus(TransactionStatus.FAILED);
-					throw new ProviderFailedResultException(paymentResult[1]);			// 603
-				}
-			}
+				throw new RestException(MerchantCode.INVOICE_PAID); 
 
-			invoice.setRefId(paymentResult[2]);
-			changeStatus(TransactionStatus.APPROVED);
-		} catch (RemoteException e) {
-			log.info(e.getMessage(), e);
-			changeStatus(TransactionStatus.PENDING);
-			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT);
+			case "037": // 1003: Đã bị gạch bởi đơn vị khác
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new RestException(EvnCode.EVN_INVOICE_PAID_BY_OTHER_PROVIDER.code, "(" + response.getCode() + ")" + response.getMessage());
+				
+			case "025": // 606: Pending - trường hợp này bên EVN trả lời là nếu thanh toán lại thì sẽ bị tình trạng này -> chưa rõ ràng -> ko tin nên cho pending
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, response.getMessage());
+
+			case "018": // 414: Không tìm thấy mã khách hàng
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + response.getCode() + ")" + response.getMessage());
+				
+			case "020":
+			case "071":
+			case "019":
+			case "088":
+			case "050":
+			case "004":
+			case "007":
+			case "089":
+			case "090":
+			case "002":
+			case "107":
+			case "010": // ???? Không có kết quả trả về
+			case "009":
+			case "021":
+			case "022":
+			case "023":
+			case "024":
+			case "031":
+			case "032":
+			case "033":
+			case "091":
+			case "027":
+			case "028":
+			case "098": // 603: theo tài liệu thì là do request không hợp lệ
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new ProviderFailedResultException("Nhà cung cấp phản hồi mã lỗi: " + response.getCode());
+				
+			case "096":
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + response.getMessage());
+				
+			default: // 606: Mã lỗi không xác định -> pending
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new ProviderPendingResultException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ")" + response.getMessage());
+			}
 		}
 	}
 
 	@Override
 	public void parse() {
-		if (response == null) {
-			log.info("response null");
-		}
-		// TODO parse response từ api của provider
-		String[] totalInfo = response[8].split("\\|");
-
-		String userCode = response[2];
-		invoice.setCustomerId(userCode);
-		String totalDept = response[4];
-		String maDviQly = response[6];
-		String userName = totalInfo[1];
-		String userAddress = totalInfo[2];
-		String listDeptInvoice = response[12];
-		if (listDeptInvoice != null) {
-			String[] lstInvoices = listDeptInvoice.split("]\\[");
-
-			if (lstInvoices.length == 0) {
-				throw new NotFoundInvoiceException(i18n.msg("merchant_customer_not_found"));
-			}
-
-			for (String invoice : lstInvoices) {
-				List<VO> lstVO = new ArrayList<VO>();
-				invoice = invoice.replace("[", "").replace("]", "");
-				String[] arrInvoice = invoice.split(" ");
-				for (InvoiceDetailConfigVO item : invoiceDetailConfig) {
-					int index = Integer.parseInt(item.getMapKey());
-					if (arrInvoice.length <= index) {
-						continue;
-					}
-					String type = item.getType();
-					String key = item.getKey();
-					String data = arrInvoice[index];
-					if (type.equals("DATE") && data.contains("T00:00:00+07:00")) {
-						// 2019-02-08T00:00:00+07:00
-						data = data.replace("T00:00:00+07:00", "");
-						Date date = DateUtils.toDate(data, JConstants.YYYY_MM_DD);
-						data = DateUtils.toString(date, JConstants.DD_MM_YYYY);
-					}
-					VO detail = new VO(key, data, type); // Mã hóa đơn
-					if (Utils.isNotEmpty(data))
-						lstVO.add(detail);
-				}
-				invoiceDetail.add(lstVO);
-			}
-
-			// custom add thêm mã đơn vị quản lý
-			List<VO> lstVO = new ArrayList<VO>();
-			VO detail = new VO("Mã ĐVQL", maDviQly, "STRING");
-			lstVO.add(detail);
-			invoiceDetail.add(lstVO);
-		}
 		
-		removeBillNotTD();
-		
-		Long totalAmountSumByBill = sumTotalAmount();
-		
-		invoice.setPayerAddress(userAddress);
-		invoice.setPayerName(userName);
-		// update khi so tien dang chua xac dinh
-		if (invoice.getAmount() == null && response[0].equals("000")) {
-			if (totalDept == null) {
-				totalDept = "0";
-			} else {
-				totalDept = String.valueOf(totalAmountSumByBill);
-			}
-			Long totalAmount = Long.parseLong(totalDept);
-			invoice.setAmount(totalAmount);
-		}
 	}
 	
-	private Long sumTotalAmount() {
-		Long totalAmountSumByBill = 0L;
-		for(int i = invoiceDetail.size() - 1; i >= 0; i--) {
-			List<VO> invoiceItem = invoiceDetail.get(i);
-			for(VO item: invoiceItem) {
-				if(item.getType().equals("CURRENCY")) {
-					totalAmountSumByBill += Long.parseLong(item.getValue());
-				}
-			}
-		}
-		return totalAmountSumByBill;
-	}
-	
-	// loại bỏ các bill ko phải TD
-	private void removeBillNotTD() {
-		for(int i = invoiceDetail.size() - 1; i >= 0; i--) {
-			List<VO> invoiceItem = invoiceDetail.get(i);
-			boolean hasAmount = false;
-			for(VO item: invoiceItem) {
-				if((item.getType().equals("LOAIHD") && !item.getValue().equals("TD"))) {
-					invoiceDetail.remove(i);
-					break;
-				}
-			
-				if(item.getType().equals("CURRENCY")) {
-					hasAmount = true;
-				}
-			}
-			if(!hasAmount) {
-				invoiceDetail.remove(i);
-			}
-		}
-	}
-
 	@Override
-	public void cancel() throws RemoteException, JsonProcessingException {
-		// TODO hủy gạch nợ nếu provider hỗ trợ
-		log.info("Cancel request: " + Utils.getRefundId(invoice.getId()) + " " + invoice.getCustomerId());
-		if(Utils.isNotProduct(env)) {
-			switch (invoice.getCustomerId()) {
-			case "PD02T316265": 																		// thành công 000
-				changeStatus(TransactionStatus.REFUNDED);
-				return;
-			case "PD0100T18706":																		// case 018
+	public void cancel() throws NoSuchAlgorithmException, JsonProcessingException {
+		RevertResponse response = evnhanoi.revert(invoice.getCustomerId(), invoice.getRefId());
+		log.info("RevertResponse: " + mapper.writeValueAsString(response));
+		// timeout or any exception
+		if(response == null) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR); // bổ sung mã lỗi này khi phản hồi từ EVN là không hợp lệ
+		}
+		int affectedRow = 0;
+		if ("000".equals(response.getCode())) {
+			affectedRow = changeStatus(TransactionStatus.REFUNDED);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+		} else {
+			switch (response.getCode()) {
+			case "096": // 404 - EVN trả message Lỗi chưa xác định
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + response.getMessage());
+				
+			case "004": // 		 			  Chữ ký không khớp
+			case "007": // 		 			  Chưa nhập 'apiAccountId' hoặc 'apiAccountId' là không chính xác
+			case "089": // 		 			  Chưa nhập Ngày giao dịch
+			case "090": // 		 			  Thời gian không đúng định dạng
+			case "106": // 		 			  Mã giao dịch thanh toán chưa được nhập
+			case "108": // 		 			  Mã hủy giao dịch phải có độ dài bằng 10
+			case "012": // 		 			  Không có kết quả trả về từ server
+			case "021": // 		 			  Mã khách hàng chưa được nhập
+			case "022": // 		 			  Mã dịch vụ chưa được nhập
+			case "023": // 		 			  Mã ngân hàng chưa được nhập
+			case "031": // 		 			  Mã số giao dịch chưa được nhập
+			case "033": // 099 - Lỗi request: ngày giao dịch không đúng định dạng
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + response.getCode() + ") " + response.getMessage());
+				
+			case "018": // 414-  Khách hàng không tồn tại
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
-			case "PD25007605358":
-				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND.code, "Không tồn tại hóa đơn hủy chấm nợ");	// case 017
-			case "PD29007317441":
-				throw new RestException(EvnCode.EVN_ONLY_CANCEL_ELECTRIC.code, "Chỉ có thể hủy hóa đơn tiền điện");	// case 070
-			case "PD29007317442":
-				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Hoá đơn đã xoá nợ không được phép huỷ chấm nợ");		// case 071
-			case "PD29007317443":
-				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID.code, "Hết thời gian  hủy chấm");	// case 072
-			case "PD29007317444":
-				throw new RestException("602", "Lỗi");													// case 096
-			case "PD29007317445":
-				throw new RestException("602", "Lỗi");
-			case "PD29007317446":
-				throw new RestException("606", "Nhà cung cấp phản hồi không hợp lệ, cần kiểm tra lại");
-			default:
-				throw new RestException("099", "Lỗi không xác định EVN trả về");		
+				
+			case "070": // 1001 - Chỉ có thể hủy hóa đơn tiền điện
+				throw new RestException(EvnCode.EVN_ONLY_CANCEL_ELECTRIC.code, "Chỉ có thể hủy hóa đơn tiền điện");
+				
+			case "017": // 604 - Không tồn tại hóa đơn hủy
+				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND.code, "(" + response.getCode() + ") " + response.getMessage());
+				
+//			case "072":
+//				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID.code, "(" + response.getCode() + ") " + response.getMessage());
+			
+			//	bổ sung mã lỗi này cho MainAPI
+			case "071": // 1004: Hoá đơn đã xoá nợ không được phép huỷ
+				throw new RestException(EvnCode.EVN_INVOICE_DEBT_CANCELED); 
+				
+			default: // 404 - EVN trả mã lỗi không xác định
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
+			}
+		}
+	}
+	
+	@Override
+	public void inquiry() throws JsonProcessingException {
+		if(!invoice.getCustomerId().equals(order.getCustomerId())) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR);
+		}
+		String dateFrom = DateUtils.toString(invoice.getCreateDate(), JConstants.YYYYMMDD);
+		String dateTo = DateUtils.toString(invoice.getUpdateDate(), JConstants.YYYYMMDD);
+		DailyPaymentResponse response = evnhanoi.dailyPayment(dateFrom, dateTo, invoice.getCustomerId(), invoice.getBillId());
+		log.info("DailyPaymentResponse: " + mapper.writeValueAsString(response));
+		// timeout or any exception
+		if(response == null) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR); // bổ sung mã lỗi này khi phản hồi từ EVN là không hợp lệ
+		}
+		
+		int affectedRow = 0;
+		if ("000".equals(response.getCode())) {
+			if(response.getData().size() < 1) {
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi thành công nhưng danh sách hóa đơn rỗng!");
+			}
+			List<DailyPaymentDataResponse> listBill = response.getData();
+			for(DailyPaymentDataResponse bill: listBill) {
+				if(bill.getCustCode().equals(invoice.getCustomerId())) {
+					if(bill.getTransId().equals(invoice.getRefId()) && bill.getBillId().equals(invoice.getBillId())) {
+						affectedRow = changeStatus(TransactionStatus.APPROVED);
+						if(affectedRow < 1) {
+							changeStatus(TransactionStatus.PENDING);
+							throw new RestException(CommonCode.SYSTEM_ERROR);
+						}
+					}
+				} else {
+					throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp trả về danh sách hóa đơn trong trong đó có hóa đơn mà mã khách hàng không khớp với hệ thống!");
+				}
 			}
 			
 		} else {
-			String[] result = null;
-			try {
-				result = soap.revert(invoice.getCustomerId(), serviceCode, Utils.getRefundId(invoice.getId()),
-						invoice.getRefId(), DateUtils.toNow(), evnProvider);
-			} catch (Exception e) {
-				log.error(e.getMessage(), e);
-				result = null;
+			switch (response.getCode()) {
+			case "008":
+			case "010":
+			case "096":
+			case "017":
+				changeStatus(TransactionStatus.FAILED);
+				break;
+				
+			case "099":
+			case "100":
+			case "023":
+			case "050":
+			case "004":
+			case "007":
+			case "067":
+				changeStatus(TransactionStatus.PENDING);
+				break;
+			case "105":
+				changeStatus(TransactionStatus.PENDING);
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + "Nhà cung cấp phản hồi truy vấn không hợp lệ, cần kiểm tra lại request");
+//			case "096": // 404 - EVN trả message Lỗi chưa xác định
+//				changeStatus(TransactionStatus.PENDING);
+//				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + response.getMessage());
+			default:
+				changeStatus(TransactionStatus.PENDING);
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
 			}
-			
-			if(result == null) {
-				changeStatus(TransactionStatus.REFUND_PENDING);
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "Nhà cung cấp phản hồi không hợp lệ, cần kiểm tra lại");
-			}
-			
-			log.info("Revert response: " + mapper.writeValueAsString(result));
-			if (result == null) {
-				throw new NotFoundInvoiceException(i18n.msg("merchant_error"));
-			}
-			if (!result[0].equals("000")) {
-				switch (result[0]) {
-				case "017":
-					throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND.code, result[1]);
-				case "070":
-					throw new RestException(EvnCode.EVN_ONLY_CANCEL_ELECTRIC.code, "Chỉ có thể hủy hóa đơn tiền điện");
-				case "072":
-					throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID.code, result[1]);
-				case "018":
-					throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
-				case "071":
-					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, result[1]);
-				case "096":
-					throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, result[1]);
-				default:
-					throw new RestException(CommonCode.SYSTEM_ERROR.code, result[1]);
-				}
-			}
-			changeStatus(TransactionStatus.REFUNDED);
 		}
-	}
-	
-	@Override
-	public void inquiry() throws RemoteException, JsonProcessingException {
-		log.info("inquiry EVN");
-//		response = soap.getBillV2("PE09000028604", serviceCode, bankcode, "", "", evnProvider);
-		response = soap.dailyPayment("18/07/2022", "18/07/2022", bankcode, "PD21007772158", null);
-		
-//		String[][] response = soap.billDetail2("PD2000", "PD20007525393", null);
-		log.info(mapper.writeValueAsString(response));
 	}
 
 }

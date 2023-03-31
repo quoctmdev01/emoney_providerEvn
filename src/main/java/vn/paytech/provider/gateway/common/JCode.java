@@ -49,6 +49,9 @@ public class JCode {
 	
 	public static enum EvnCode {
 		EVN_ONLY_CANCEL_ELECTRIC("1001"),
+		EVN_MGR_CODE_DOES_NOT_MATCH("1002"),
+		EVN_INVOICE_PAID_BY_OTHER_PROVIDER("1003"),
+		EVN_INVOICE_DEBT_CANCELED("1004"),
 		;
 		
 		public final String code;

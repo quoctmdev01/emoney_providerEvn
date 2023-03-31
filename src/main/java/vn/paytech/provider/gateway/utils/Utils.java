@@ -1,9 +1,12 @@
 package vn.paytech.provider.gateway.utils;
 
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.text.DecimalFormat;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -97,6 +100,42 @@ public class Utils {
         } catch (NoSuchAlgorithmException e) {
             e.printStackTrace();
             return null;
+        }
+    }
+	
+	private static final Object lock = new Object();
+    private static boolean generating = false;
+	public static String generateTransactionCode() throws NoSuchAlgorithmException {
+        synchronized (lock) {
+            while (generating) {
+                try {
+                    lock.wait();
+                } catch (InterruptedException e) {
+                    // Xử lý ngoại lệ
+                    // ...
+                }
+            }
+
+            generating = true;
+
+            // Tạo chuỗi salt ngẫu nhiên
+            String salt = Long.toString(Instant.now().toEpochMilli());
+
+            // Tạo đối tượng MessageDigest với thuật toán SHA-256
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+
+            // Tính toán mã băm từ thời gian hiện tại và salt
+            byte[] hash = digest.digest((Instant.now().toString() + salt).getBytes());
+
+            // Chuyển đổi mã băm thành chuỗi transCode có 10 ký tự bằng cách sử dụng Base64 encoding
+            String transCode = Base64.getEncoder().encodeToString(hash);
+            transCode = transCode.replaceAll("[^A-Za-z0-9]", ""); // Loại bỏ các ký tự đặc biệt
+            transCode = transCode.substring(0, 10); // Lấy 10 ký tự đầu tiên
+
+            generating = false;
+            lock.notifyAll();
+
+            return transCode;
         }
     }
 

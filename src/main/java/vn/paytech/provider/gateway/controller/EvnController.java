@@ -97,8 +97,9 @@ public class EvnController extends BaseController {
 			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
 		log.info("Request searchBill: " + request);
 		super.validateRequest(request);
+		boolean kyXaNhat = true;
 		
-		request.setKyXaNhat(true);
+		request.setKyXaNhat(kyXaNhat);
 		
 		requestBody = mapper.writeValueAsString(request);
 
@@ -129,6 +130,7 @@ public class EvnController extends BaseController {
 		if(saveOrder)
 			order = orderService.save(order);
 		OrderVO orderVO = order.getVO();
+		orderVO.setKyXaNhat(kyXaNhat);
 		
 		return response(orderVO);
 	}

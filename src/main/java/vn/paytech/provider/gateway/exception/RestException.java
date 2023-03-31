@@ -62,4 +62,8 @@ public class RestException extends RuntimeException{
 	public RestException(EvnSpcProviderCode message) {
 		super(message.code);
 	}
+
+	public RestException(EvnCode message) {
+		super(message.code);
+	}
 }
