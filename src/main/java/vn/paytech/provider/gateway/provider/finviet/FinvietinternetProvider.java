@@ -422,7 +422,7 @@ public class FinvietinternetProvider extends CoreProvider {
 		 *   */
 		Trans trans = new Trans();
 		switch (order.getCustomerId()) {
-		case "vnpt19001":
+		case "VNPT19001":
 			result.setCode("0");
 			result.setMessage("Thành công");
 			
