@@ -351,6 +351,39 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000248":
 				customerInfo =null;
 				break;
+				
+			// TH rất nhiều kỳ và nhiều hóa đơn
+			case "PB16000000250":
+				
+				customerInfo.setName("Test KH " + order.getCustomerId());
+				customerInfo.setAddress("Address test KH " + order.getCustomerId());
+
+				bill1		   	= new BillInfo(10000L, "220810TD", tempNgay, 0001, 1, 1, tempNgay, "1", 2022);
+				bill2 		   	= new BillInfo(20000L, "220820TD", tempNgay, 0002, 1, 1, tempNgay, "1", 2022);
+				bill3		   	= new BillInfo(30000L, "220830TC", tempNgay, 0003, 1, 1, tempNgay, "1", 2022);
+				
+				BillInfo bill4 	= new BillInfo(20000L, "220920TD", tempNgay, 0004, 1, 1, tempNgay, "1", 2022);
+				BillInfo bill5 	= new BillInfo(10000L, "220910TC", tempNgay, 0005, 1, 1, tempNgay, "1", 2022);
+				
+				BillInfo bill6	= new BillInfo(10000L, "221020TD", tempNgay, 0006, 1, 1, tempNgay, "1", 2022);
+				BillInfo bill7 	= new BillInfo(10000L, "221010TC", tempNgay, 0007, 1, 1, tempNgay, "1", 2022);
+				
+				BillInfo bill8 	= new BillInfo(20000L, "221120TD", tempNgay, 1111, 1, 1, tempNgay, "1", 2022);
+				BillInfo bill9 	= new BillInfo(20000L, "221130TC", tempNgay, 1111, 1, 1, tempNgay, "1", 2022);
+				
+				BillInfo bill10 = new BillInfo(10000L, "221220TD", tempNgay, 0010, 1, 1, tempNgay, "1", 2022);
+				BillInfo bill11 = new BillInfo(5000L,  "221220TC", tempNgay, 0011, 1, 1, tempNgay, "1", 2022);
+			
+				BillInfo bill12 = new BillInfo(10000L, "230120TD", tempNgay, 0012, 1, 1, tempNgay, "1", 2023);
+				
+				BillInfo bill13 = new BillInfo(10000L, "230220TD", tempNgay, 0013, 1, 1, tempNgay, "1", 2023);
+				
+				BillInfo bill14 = new BillInfo(10000L, "230320TD", tempNgay, 0014, 1, 1, tempNgay, "1", 2023);
+				
+				billsTemp = new BillInfo[] { bill1, bill2, bill4, bill5, bill6, bill7, bill8, bill9, bill10, bill11, bill12, bill13, bill14 };
+				customerInfo.setBills(billsTemp);
+				break;
+
 			default:
 				break;
 			}
