@@ -31,6 +31,7 @@ import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.service.I18nService;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.vo.InvoiceVO;
@@ -79,6 +80,8 @@ public abstract class CoreProvider {
 	protected String failedReason;
 	
 	public boolean needRetryTask = false;
+	
+	protected List<GuaranteeData> listGuaranteeData = new ArrayList<>();
 	
 	public abstract void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception;
 	public abstract void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, JsonProcessingException, InterruptedException, Exception;
@@ -171,5 +174,7 @@ public abstract class CoreProvider {
 	public int changeStatus(String status, String content) {
 		return changeStatus(TransactionStatus.valueOf(status), content);
 	}
+	
+	public abstract void guarantee() throws JsonProcessingException;
 	
 }

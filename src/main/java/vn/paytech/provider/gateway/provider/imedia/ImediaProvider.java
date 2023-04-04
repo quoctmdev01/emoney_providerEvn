@@ -149,4 +149,10 @@ public class ImediaProvider extends CoreProvider {
 		}
 	}
 
+	@Override
+	public void guarantee() throws JsonProcessingException {
+		// TODO Auto-generated method stub
+		
+	}
+
 }

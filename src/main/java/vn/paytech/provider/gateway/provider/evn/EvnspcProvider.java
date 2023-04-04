@@ -1714,4 +1714,10 @@ public class EvnspcProvider extends CoreProvider {
 
 		return response.body().string();
 	}
+
+	@Override
+	public void guarantee() throws JsonProcessingException {
+		// TODO Auto-generated method stub
+		
+	}
 }

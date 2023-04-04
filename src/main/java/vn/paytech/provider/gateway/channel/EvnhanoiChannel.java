@@ -32,6 +32,8 @@ import vn.paytech.provider.gateway.io.evnhn.DoPaymentRequest;
 import vn.paytech.provider.gateway.io.evnhn.DoPaymentResponse;
 import vn.paytech.provider.gateway.io.evnhn.GetBillRequest;
 import vn.paytech.provider.gateway.io.evnhn.GetBillResponse;
+import vn.paytech.provider.gateway.io.evnhn.GuaranteeRequest;
+import vn.paytech.provider.gateway.io.evnhn.GuaranteeResponse;
 import vn.paytech.provider.gateway.io.evnhn.RevertRequest;
 import vn.paytech.provider.gateway.io.evnhn.RevertResponse;
 import vn.paytech.provider.gateway.io.evnhn.SearchCustomerRequest;
@@ -405,8 +407,8 @@ public class EvnhanoiChannel extends CoreChannel {
         String url = baseUrl + "/ws2/evng2/V1/payments";
         
         try {
-        	log.info("getBill URL : " + url);
-			log.info("getBill Request: " + mapper.writeValueAsString(request));
+        	log.info("doPayment URL : " + url);
+			log.info("doPayment Request: " + mapper.writeValueAsString(request));
 		} catch (JsonProcessingException e1) {
 			// TODO Auto-generated catch block
 			e1.printStackTrace();
@@ -502,6 +504,15 @@ public class EvnhanoiChannel extends CoreChannel {
         
         RevertResponse response = null;
         String responseStr = null;
+        
+        try {
+        	log.info("revert URL : " + url);
+			log.info("revert Request: " + mapper.writeValueAsString(request));
+		} catch (JsonProcessingException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+        
         try {
             ResponseEntity<RevertResponse> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, RevertResponse.class);
 
@@ -547,7 +558,7 @@ public class EvnhanoiChannel extends CoreChannel {
         return response;
 	}
 	
-	public DailyPaymentResponse dailyPayment(String dateFrom, String dateTo, String custCode, String billId) throws JsonMappingException {
+	public DailyPaymentResponse dailyPayment(String dateFind, String custCode, String billId, String transCode) throws JsonMappingException {
 		DailyPaymentResponse response = null;
 		String responseStr = null;
 		String url = baseUrl + "/ws2/evng2/V1/daily-payments";
@@ -556,10 +567,10 @@ public class EvnhanoiChannel extends CoreChannel {
 		request.setBankCode(bankCode);
 		request.setTime(System.currentTimeMillis());
 		
-		request.setDateFrom(dateFrom);
-		request.setDateTo(dateTo);
+		request.setDateFind(dateFind);
 		request.setCustCode(custCode);
 		request.setBillId(billId);
+		request.setTransCode(transCode);
 		
 		// Create HMAC instance with SHA-512 algorithm and API key
         Mac hmac = null;
@@ -573,7 +584,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		}
 		
 		// Create plain text
-		String plainText = dateFrom + "_" + dateTo + "_" + bankCode + "_" + billId + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(apiAccId);
+		String plainText = dateFind + "_" + bankCode + "_" + billId + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(apiAccId);
 		
 		// Encode plain text with HMAC and Base64
         byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
@@ -584,6 +595,14 @@ public class EvnhanoiChannel extends CoreChannel {
         
         // Create request entity
         HttpEntity<DailyPaymentRequest> requestEntity = new HttpEntity<>(request, headers);
+        
+        try {
+        	log.info("dailyPayment URL : " + url);
+			log.info("dailyPayment Request: " + mapper.writeValueAsString(request));
+		} catch (JsonProcessingException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
 		
 		try {
             ResponseEntity<DailyPaymentResponse> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, DailyPaymentResponse.class);
@@ -630,4 +649,94 @@ public class EvnhanoiChannel extends CoreChannel {
 		return response;
 	}
 	
+	public GuaranteeResponse guarantee(String dateFrom, String dateTo) throws JsonMappingException {
+		GuaranteeResponse response = null;
+		String responseStr = null;
+		String mgrCode = "null";
+		String url = baseUrl + "/ws2/evng2/V1/notify-guarantee";
+		
+		GuaranteeRequest request = new GuaranteeRequest();
+		request.setApiAccId(apiAccId);
+		request.setBankCode(bankCode);
+		request.setTime(System.currentTimeMillis());
+		
+		request.setDateFrom(dateFrom);
+		request.setDateTo(dateTo);
+		
+		// Create HMAC instance with SHA-512 algorithm and API key
+        Mac hmac = null;
+		try {
+			hmac = Mac.getInstance("HmacSHA512");
+			SecretKeySpec keySpec = new SecretKeySpec(apiKey.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
+			hmac.init(keySpec);
+		} catch (Exception e) {
+			log.error(e.getMessage(), e);
+			return null;
+		}
+		
+		// Create plain text
+		String plainText = bankCode + "_" + mgrCode + "_" + dateFrom + "_" + dateTo + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(apiAccId);
+		
+		// Encode plain text with HMAC and Base64
+        byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
+        String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
+        
+        // Set encoded signature to request
+        request.setSignature(encodedResult);
+        
+        // Create request entity
+        HttpEntity<GuaranteeRequest> requestEntity = new HttpEntity<>(request, headers);
+        
+        try {
+        	log.info("guarantee URL : " + url);
+			log.info("guarantee Request: " + mapper.writeValueAsString(request));
+		} catch (JsonProcessingException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+		
+		try {
+            ResponseEntity<GuaranteeResponse> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, GuaranteeResponse.class);
+
+            // Get response
+            response = responseEntity.getBody();
+            
+            log.info("guarantee response: " + mapper.writeValueAsString(response));
+            
+            return response;
+        } catch (HttpClientErrorException e) {
+        	responseStr = e.getResponseBodyAsString();
+            // Handle HTTP client error
+            log.error("HTTP client error: {}", e.getMessage());
+        } catch (HttpServerErrorException e) {
+        	responseStr = e.getResponseBodyAsString();
+            // Handle HTTP server error
+            log.error("HTTP server error: {}", e.getMessage());
+        } catch (ResourceAccessException e) {
+            // Handle resource access error
+        	response = null;
+            log.error("Resource access error: {}", e.getMessage());
+        } catch (HttpMessageNotReadableException e) {
+            // Handle message not readable error
+        	response = null;
+            log.error("Message not readable error: {}", e.getMessage());
+        } catch (Exception e) {
+        	response = null;
+            // Handle error
+            log.error(e.getMessage(), e);
+        }
+		
+        log.info("guarantee response: " + responseStr);
+        
+        if(responseStr != null) {
+        	try {
+				response = mapper.readValue(responseStr, GuaranteeResponse.class);
+			} catch (JsonProcessingException e) {
+				response = null;
+				log.error(e.getMessage(), e);
+			}
+        }
+		
+		return response;
+	}
 }

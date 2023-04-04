@@ -27,8 +27,10 @@ import vn.paytech.provider.gateway.exception.ImediaTopupException;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
+import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.transaction.CoreInvoice;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.InvoiceVO;
@@ -51,6 +53,8 @@ public class ProviderServiceClient {
 	protected Invoice invoice;
 	protected Order order;
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
+	
+	protected List<GuaranteeData> listGuaranteeData = new ArrayList<>();
 	
 	public void inquiry(String customerId, String providerCode, Order order, Invoice invoice) throws Exception {
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
@@ -166,5 +170,11 @@ public class ProviderServiceClient {
 		order = action.getOrder();
 		
 		return invoice;
+	}
+
+	public void checkGuarantee(String providerName) throws JsonProcessingException {
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(providerName));
+		serviceProvider.guarantee();
+		listGuaranteeData = serviceProvider.getListGuaranteeData();
 	}
 }

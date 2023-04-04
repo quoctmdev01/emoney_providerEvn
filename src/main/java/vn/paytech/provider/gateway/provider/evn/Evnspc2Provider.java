@@ -17,6 +17,8 @@ import org.tempuri.BasicHttpBinding_IPaymentServiceStub;
 import org.tempuri.PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult;
 import org.w3c.dom.DOMException;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
@@ -289,5 +291,11 @@ public class Evnspc2Provider extends CoreProvider {
 		log.info(mapper.writeValueAsString(listPayment));
 		
 		return;
+	}
+
+	@Override
+	public void guarantee() throws JsonProcessingException {
+		// TODO Auto-generated method stub
+		
 	}
 }

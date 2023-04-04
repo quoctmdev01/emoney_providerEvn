@@ -863,4 +863,10 @@ public class EvnbacProvider extends CoreProvider {
 		// TODO Auto-generated method stub
 		
 	}
+
+	@Override
+	public void guarantee() {
+		// TODO Auto-generated method stub
+		
+	}
 }

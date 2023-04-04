@@ -8,18 +8,18 @@ import lombok.Setter;
 @Getter
 @Setter
 public class DailyPaymentRequest extends BaseRequest {
-	String dateFrom;
-    String dateTo;
+	String dateFind;
     String bankCode;
     String custCode;
     String billId;
+    String transCode;
         
-    public DailyPaymentRequest(String dateFrom, String dateTo, String bankCode, String custCode, String billId, long time, int apiAccId, String signature) {
+    public DailyPaymentRequest(String dateFind, String bankCode, String custCode, String billId, String transCode, long time, int apiAccId, String signature) {
         super(time, apiAccId, signature);
-    	this.dateFrom = dateFrom;
-        this.dateTo = dateTo;
+    	this.dateFind = dateFind;
         this.bankCode = bankCode;
         this.custCode = custCode;
         this.billId = billId;
+        this.transCode = transCode;
     }
 }

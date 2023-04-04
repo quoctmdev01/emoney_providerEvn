@@ -394,4 +394,10 @@ public class FinvietevnProvider extends CoreProvider {
 			return HttpMethod.GET.name();
 		}
 	}
+
+	@Override
+	public void guarantee() throws JsonProcessingException {
+		// TODO Auto-generated method stub
+		
+	}
 }

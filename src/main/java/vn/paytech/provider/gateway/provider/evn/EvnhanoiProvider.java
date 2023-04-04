@@ -3,6 +3,8 @@ package vn.paytech.provider.gateway.provider.evn;
 import java.lang.reflect.Field;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -15,6 +17,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 
 import vn.paytech.provider.gateway.channel.EvnhanoiChannel;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
@@ -26,6 +29,8 @@ import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.GuaranteeBase;
+import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.evnhn.BillDetailDataResponse;
 import vn.paytech.provider.gateway.io.evnhn.BillDetailResponse;
 import vn.paytech.provider.gateway.io.evnhn.DailyPaymentDataResponse;
@@ -33,6 +38,8 @@ import vn.paytech.provider.gateway.io.evnhn.DailyPaymentResponse;
 import vn.paytech.provider.gateway.io.evnhn.DoPaymentResponse;
 import vn.paytech.provider.gateway.io.evnhn.GetBillDataResponse;
 import vn.paytech.provider.gateway.io.evnhn.GetBillResponse;
+import vn.paytech.provider.gateway.io.evnhn.GuaranteeDataResponse;
+import vn.paytech.provider.gateway.io.evnhn.GuaranteeResponse;
 import vn.paytech.provider.gateway.io.evnhn.RevertResponse;
 import vn.paytech.provider.gateway.io.evnhn.SearchCustomerDataResponse;
 import vn.paytech.provider.gateway.io.evnhn.SearchCustomerResponse;
@@ -509,9 +516,8 @@ public class EvnhanoiProvider extends CoreProvider {
 		if(!invoice.getCustomerId().equals(order.getCustomerId())) {
 			throw new RestException(MerchantCode.MERCHANT_ERROR);
 		}
-		String dateFrom = DateUtils.toString(invoice.getCreateDate(), JConstants.YYYYMMDD);
-		String dateTo = DateUtils.toString(invoice.getUpdateDate(), JConstants.YYYYMMDD);
-		DailyPaymentResponse response = evnhanoi.dailyPayment(dateFrom, dateTo, invoice.getCustomerId(), invoice.getBillId());
+		String dateFind = DateUtils.toString(invoice.getCreateDate(), JConstants.YYYYMMDD);
+		DailyPaymentResponse response = evnhanoi.dailyPayment(dateFind, invoice.getCustomerId(), invoice.getBillId(), invoice.getRequestIdApprove());
 		log.info("DailyPaymentResponse: " + mapper.writeValueAsString(response));
 		// timeout or any exception
 		if(response == null) {
@@ -544,7 +550,11 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "010":
 			case "096":
 			case "017":
-				changeStatus(TransactionStatus.FAILED);
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if(affectedRow < 1) {
+					changeStatus(TransactionStatus.PENDING);
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
 				break;
 				
 			case "099":
@@ -554,18 +564,74 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "004":
 			case "007":
 			case "067":
-				changeStatus(TransactionStatus.PENDING);
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if(affectedRow < 1) {
+					changeStatus(TransactionStatus.PENDING);
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
 				break;
 			case "105":
-				changeStatus(TransactionStatus.PENDING);
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if(affectedRow < 1) {
+					changeStatus(TransactionStatus.PENDING);
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + "Nhà cung cấp phản hồi truy vấn không hợp lệ, cần kiểm tra lại request");
 //			case "096": // 404 - EVN trả message Lỗi chưa xác định
 //				changeStatus(TransactionStatus.PENDING);
 //				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + response.getMessage());
 			default:
-				changeStatus(TransactionStatus.PENDING);
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if(affectedRow < 1) {
+					changeStatus(TransactionStatus.PENDING);
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
 			}
+		}
+	}
+	
+	@Override
+	public void guarantee() throws JsonProcessingException {
+		Date now = DateUtils.getNowGMT();
+		
+		Calendar tuNgay = Calendar.getInstance();
+		tuNgay.setTime(now);
+		tuNgay.set(Calendar.HOUR, 0);
+		tuNgay.set(Calendar.MINUTE, 0);
+		tuNgay.set(Calendar.SECOND, 1);
+
+		Calendar denNgay = Calendar.getInstance();
+		denNgay.setTime(now);
+		denNgay.set(Calendar.HOUR, 23);
+		denNgay.set(Calendar.MINUTE, 59);
+		denNgay.set(Calendar.SECOND, 59);
+		
+		String dateFrom = DateUtils.formatDate(tuNgay.getTime(), JConstants.YYYYMMDD);
+		String dateTo = DateUtils.formatDate(denNgay.getTime(), JConstants.YYYYMMDD);
+		GuaranteeResponse response = evnhanoi.guarantee(dateFrom, dateTo);
+		
+		log.info("GuaranteeResponse: " + mapper.writeValueAsString(response));
+		// timeout or any exception
+		if(response == null) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN trả về null !"); // bổ sung mã lỗi này khi phản hồi từ EVN là không hợp lệ
+		}
+		
+		switch (response.getCode()) {
+		case "000":
+			List<GuaranteeDataResponse> listGuaranteeDataResponse = response.getData();
+			if(listGuaranteeDataResponse.size() < 1) {
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN trả về danh sách bảo lãnh rỗng!");
+			}
+			for(GuaranteeDataResponse data: listGuaranteeDataResponse) {
+				GuaranteeData guaranteeData = new GuaranteeData(data.getBankCode(), data.getMgrCode(), data.getDebtAmount(), data.getGuaranteeAmount(), data.getRate(), data.getStatus(), data.getReportDate());
+				listGuaranteeData.add(guaranteeData);
+			}
+			
+			break;
+
+		default:
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN trả về thất bại: (" + response.getCode() + ") " + response.getMessage());
 		}
 	}
 

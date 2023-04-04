@@ -55,6 +55,7 @@ import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.ApproveOrderRequest;
 import vn.paytech.provider.gateway.io.EvnPayResponse;
 import vn.paytech.provider.gateway.io.EvnRevertRequest;
+import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.io.OrderBatchRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
@@ -843,5 +844,19 @@ public class EvnController extends BaseController {
 		OrderVO orderVO = order.getVO();
 		
 		return response(orderVO);
+	}
+	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = URI.V1 + URI.EVN + "/guarantee/{providerName}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity guaranteeNotify(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@PathVariable String providerName
+			) throws Exception {
+		providerServiceClient.checkGuarantee(providerName);
+		List<GuaranteeData> listGuaranteeData = providerServiceClient.getListGuaranteeData();
+		
+		return response(listGuaranteeData);
 	}
 }
