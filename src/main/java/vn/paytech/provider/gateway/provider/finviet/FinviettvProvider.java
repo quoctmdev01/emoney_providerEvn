@@ -179,13 +179,39 @@ public class FinviettvProvider extends CoreProvider {
 			resultData.setCode("9");
 			break;
 		case "TV19008":
-			// pendding
+			// Hệ thống bị nghẽn
 			resultData.setCode("11");
 			break;
 		case "TV19009":
-			// pendding
+			// Tai khoan khong du tien
 			resultData.setCode("6");
 			break;
+		case "TV19010":
+		case "TV19011":
+		case "TV19012":
+		case "TV19013":
+		case "TV19014":
+		case "TV19015":
+		case "TV19016":
+			responseStr = "{\r\n" + " \"code\":\"0\",\r\n" + "   \"message\":\"Thành công\",\r\n \"reqid\":\"30207113688005\",\r\n" + "   \"amount\":100000,\r\n" + "   \"minAmt\":null,\r\n \"billInfos\":[\r\n" + "  {\r\n" + " \"billId\":null,\r\n \"billName\":null,\r\n" + "  \"amount\":100000,\r\n \"period\":null\r\n" + "      }\r\n" + "   ],\r\n" + "   \"customerInfo\":{\r\n \"code\":\"TV19001\",\r\n" + "      \"name\":\"Tran Meo TEST TV\",\r\n \"asddress\":null\r\n" + "   },\r\n" + "   \"partialPaymentAllowed\":false\r\n" + "}";
+			resultData.setCode("0");
+			resultData.setMessage("Thành công");
+			customerInfo = new CustomerInfo();
+			customerInfo.setCode("0");
+			customerInfo.setName("Tran Meo TEST TV");
+			customerInfo.setAsddress("Ha Noi");
+			resultData.setCustomerInfo(customerInfo);
+			
+			lssBillInfos = new ArrayList<BillInfo>();
+			billInfo = new BillInfo();
+			billInfo.setAmount(100000L);
+			billInfo.setBillId("TEST");
+			billInfo.setBillName("TEST_BILL_NAME");
+			lssBillInfos.add(billInfo);
+			resultData.setBillInfos(lssBillInfos);
+			resultData.setAmount(100000L);
+			break;
+
 		default:
 			responseStr = mapper.writeValueAsString(resultData);
 			resultData = rest.exchange(apiEnpoint, HttpMethod.GET, new HttpEntity<>(params), BillInfoResponse.class).getBody();
@@ -257,37 +283,33 @@ public class FinviettvProvider extends CoreProvider {
 			result.setCode("0");
 			result.setMessage("Thành Công");
 			break;
-		case "100001":
-			result.setCode("0");
-			result.setMessage("Thành Công");
-			break;
-		case "100002":
+		case "TV19010":
 			result.setCode("9");
-			result.setMessage("Chờ xử lý");
+			result.setMessage("Đang xử lý");
 			break;
-		case "100003":
-			result.setCode("9");
-			result.setMessage("Chờ xử lý");
-			break;
-		case "100004":
-			result.setCode("-1");
-			result.setMessage("Thất bại");
-			break;
-		case "100005":
-			result.setCode("9");
-			result.setMessage("Chờ xử lý");
-			break;
-		case "100006":
-			result.setCode("11");
-			result.setMessage("Hệ thống nghẽn");
-			break;
-		case "100007":
-			result.setCode("11");
-			result.setMessage("Hệ thống nghẽn");
-			break;
-		case "100008":
+		case "TV19011":
 			result.setCode("4");
 			result.setMessage("Số tiền không hợp lệ");
+			break;
+		case "TV19012":
+			result.setCode("11");
+			result.setMessage("Hệ thống nghẽn");
+			break;
+		case "TV19013":
+			result.setCode("11");
+			result.setMessage("Hệ thống nghẽn");
+			break;
+		case "TV19014":
+			result.setCode("-1");
+			result.setMessage("Thất Bại");
+			break;
+		case "TV19015":
+			result.setCode("9");
+			result.setMessage("Pendding");
+			break;
+		case "TV19016":
+			result.setCode("9");
+			result.setMessage("Pendding");
 			break;
 		default:
 			result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), BillPayResponse.class).getBody();
@@ -506,7 +528,7 @@ public class FinviettvProvider extends CoreProvider {
 		 *   */
 		Trans trans = new Trans();
 		switch (order.getCustomerId()) {
-		case "TV19001":
+		case "TV19012":
 			result.setCode("0");
 			result.setMessage("Thành công");
 			
@@ -514,12 +536,28 @@ public class FinviettvProvider extends CoreProvider {
 			trans.setMessage("Thành công");
 			result.setTrans(trans);
 			break;
-		case "100005":
+		case "TV19013":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("-1");
+			trans.setMessage("Thất bại");
+			result.setTrans(trans);
+			break;
+		case "TV19015":
 			result.setCode("0");
 			result.setMessage("0 Thành công");
 			
 			trans.setCode("0");
-			trans.setMessage("0 Thành công");
+			trans.setMessage("Thành Công");
+			result.setTrans(trans);
+			break;
+		case "TV19016":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("-1");
+			trans.setMessage("Thất bại");
 			result.setTrans(trans);
 			break;
 		default:
