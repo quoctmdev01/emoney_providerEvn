@@ -161,9 +161,12 @@ public class FinviettvProvider extends CoreProvider {
 		case "TV19003":
 			// pass khong dung
 			resultData.setCode("2");
-			break;
 		case "TV19004":
 			// requestId da ton tai
+			resultData.setCode("8");
+			break;
+		case "TV19018":
+			// quá số lần sai pass
 			resultData.setCode("5");
 			break;
 		case "TV19005":
@@ -211,7 +214,31 @@ public class FinviettvProvider extends CoreProvider {
 			resultData.setBillInfos(lssBillInfos);
 			resultData.setAmount(100000L);
 			break;
-
+		case "TV19017":
+			responseStr = "{\r\n" + " \"code\":\"0\",\r\n" + "   \"message\":\"Thành công\",\r\n \"reqid\":\"30207113688005\",\r\n" + "   \"amount\":100000,\r\n" + "   \"minAmt\":null,\r\n \"billInfos\":[\r\n" + "  {\r\n" + " \"billId\":null,\r\n \"billName\":null,\r\n" + "  \"amount\":100000,\r\n \"period\":null\r\n" + "      }\r\n" + "   ],\r\n" + "   \"customerInfo\":{\r\n \"code\":\"TV19001\",\r\n" + "      \"name\":\"Tran Meo TEST TV\",\r\n \"asddress\":null\r\n" + "   },\r\n" + "   \"partialPaymentAllowed\":false\r\n" + "}";
+			resultData.setCode("0");
+			resultData.setMessage("Thành công");
+			customerInfo = new CustomerInfo();
+			customerInfo.setCode("0");
+			customerInfo.setName("Tran Meo TEST TV");
+			customerInfo.setAsddress("Ha Noi");
+			resultData.setCustomerInfo(customerInfo);
+			
+			lssBillInfos = new ArrayList<BillInfo>();
+			billInfo = new BillInfo();
+			billInfo.setAmount(100000L);
+			billInfo.setBillId("TEST1");
+			billInfo.setBillName("TEST_BILL_NAME1");
+			lssBillInfos.add(billInfo);
+			
+			BillInfo billInfo1 = new BillInfo();
+			billInfo1.setAmount(200000L);
+			billInfo1.setBillId("TEST2");
+			billInfo1.setBillName("TEST_BILL_NAME2");
+			lssBillInfos.add(billInfo1);
+			resultData.setBillInfos(lssBillInfos);
+			resultData.setAmount(200000L);
+			break;
 		default:
 			responseStr = mapper.writeValueAsString(resultData);
 			resultData = rest.exchange(apiEnpoint, HttpMethod.GET, new HttpEntity<>(params), BillInfoResponse.class).getBody();
