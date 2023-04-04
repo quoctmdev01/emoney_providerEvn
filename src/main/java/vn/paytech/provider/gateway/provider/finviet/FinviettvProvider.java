@@ -135,14 +135,7 @@ public class FinviettvProvider extends CoreProvider {
 		// gia lap du lieu test
 		switch (order.getCustomerId()) {
 		case "TV19001":
-			// requestId da ton tai
-			responseStr = "{\r\n" + "   \"code\":\"0\",\r\n" + "   \"message\":\"Thành công\",\r\n"
-					+ "   \"reqid\":\"30207113688005\",\r\n" + "   \"amount\":952236,\r\n" + "   \"minAmt\":null,\r\n"
-					+ "   \"billInfos\":[\r\n" + "      {\r\n" + "         \"billId\":null,\r\n"
-					+ "         \"billName\":null,\r\n" + "         \"amount\":952236,\r\n"
-					+ "         \"period\":null\r\n" + "      }\r\n" + "   ],\r\n" + "   \"customerInfo\":{\r\n"
-					+ "      \"code\":\"TV19001\",\r\n" + "      \"name\":\"Tran Meo TEST TV\",\r\n"
-					+ "      \"asddress\":null\r\n" + "   },\r\n" + "   \"partialPaymentAllowed\":false\r\n" + "}";
+			responseStr = "{\r\n" + " \"code\":\"0\",\r\n" + "   \"message\":\"Thành công\",\r\n \"reqid\":\"30207113688005\",\r\n" + "   \"amount\":952236,\r\n" + "   \"minAmt\":null,\r\n \"billInfos\":[\r\n" + "  {\r\n" + " \"billId\":null,\r\n \"billName\":null,\r\n" + "  \"amount\":952236,\r\n \"period\":null\r\n" + "      }\r\n" + "   ],\r\n" + "   \"customerInfo\":{\r\n \"code\":\"TV19001\",\r\n" + "      \"name\":\"Tran Meo TEST TV\",\r\n \"asddress\":null\r\n" + "   },\r\n" + "   \"partialPaymentAllowed\":false\r\n" + "}";
 			resultData.setCode("0");
 			resultData.setMessage("Thành công");
 			CustomerInfo customerInfo = new CustomerInfo();
@@ -150,29 +143,48 @@ public class FinviettvProvider extends CoreProvider {
 			customerInfo.setName("Tran Meo TEST TV");
 			customerInfo.setAsddress("Ha Noi");
 			resultData.setCustomerInfo(customerInfo);
-
+			
 			List<BillInfo> lssBillInfos = new ArrayList<BillInfo>();
 			BillInfo billInfo = new BillInfo();
-			billInfo.setAmount(952236L);
+			billInfo.setAmount(100000L);
 			billInfo.setBillId("TEST");
 			billInfo.setBillName("TEST_BILL_NAME");
 			lssBillInfos.add(billInfo);
 			resultData.setBillInfos(lssBillInfos);
-
-			resultData.setAmount(952236L);
+			resultData.setAmount(100000L);
 			break;
 
-		case "19002":
+		case "TV19002":
 			// checksum khong hop le
 			resultData.setCode("1");
 			break;
-		case "19003":
+		case "TV19003":
 			// pass khong dung
 			resultData.setCode("2");
 			break;
-		case "19004":
+		case "TV19004":
 			// requestId da ton tai
 			resultData.setCode("5");
+			break;
+		case "TV19005":
+			// KH hết nợ
+			resultData.setCode("13");
+			break;
+		case "TV19006":
+			// mã KH không tồn tại
+			resultData.setCode("12");
+			break;
+		case "TV19007":
+			// pendding
+			resultData.setCode("9");
+			break;
+		case "TV19008":
+			// pendding
+			resultData.setCode("11");
+			break;
+		case "TV19009":
+			// pendding
+			resultData.setCode("6");
 			break;
 		default:
 			responseStr = mapper.writeValueAsString(resultData);
