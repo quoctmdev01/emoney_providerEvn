@@ -19,8 +19,16 @@ public class MockupController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@RequestMapping(value = URI.MOCKUP + "/wait-60s", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity mockupTimeout() throws JsonProcessingException, InterruptedException {
-		Thread.sleep(29000);
+	public ResponseEntity mockup60s() throws JsonProcessingException, InterruptedException {
+		Thread.sleep(60000);
+		return response("test");
+	}
+	
+	@CrossOrigin(origins = "*")
+	@RequestMapping(value = URI.MOCKUP + "/wait-120s", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity mockup120s() throws JsonProcessingException, InterruptedException {
+		Thread.sleep(120000);
 		return response("test");
 	}
 }

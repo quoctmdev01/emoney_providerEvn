@@ -22,6 +22,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import vn.paytech.provider.gateway.channel.EvnhanoiChannel;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.EvnCode;
+import vn.paytech.provider.gateway.common.JCode.EvnSpcProviderCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
@@ -161,6 +162,11 @@ public class EvnhanoiProvider extends CoreProvider {
 			
 			// xử lý các bill
 			for(GetBillDataResponse bill: listBill) {
+				
+				// chỉ lấy các bill là TD
+				if(!bill.getCustType().equals("TD")) {
+					continue;
+				}
 				// so sánh lại mã khách hàng nếu không khớp với đơn hàng thì reject
 				if(!bill.getCustCode().equals(order.getCustomerId())) {
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -256,10 +262,6 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "021":
 			case "002":
 			case "023":
-			case "024":
-			case "028":
-				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi thất bại. ErrorCode = " + response.getCode());
-			
 			case "096":
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + response.getMessage());
 				
@@ -422,15 +424,12 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "010": // ???? Không có kết quả trả về
 			case "009":
 			case "021":
-			case "022":
 			case "023":
-			case "024":
 			case "031":
 			case "032":
 			case "033":
 			case "091":
 			case "027":
-			case "028":
 			case "098": // 603: theo tài liệu thì là do request không hợp lệ
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if(affectedRow < 1) {
@@ -498,8 +497,8 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "017": // 604 - Không tồn tại hóa đơn hủy
 				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND.code, "(" + response.getCode() + ") " + response.getMessage());
 				
-//			case "072":
-//				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID.code, "(" + response.getCode() + ") " + response.getMessage());
+			case "072":
+				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID.code, "(" + response.getCode() + ") " + response.getMessage());
 			
 			//	bổ sung mã lỗi này cho MainAPI
 			case "071": // 1004: Hoá đơn đã xoá nợ không được phép huỷ

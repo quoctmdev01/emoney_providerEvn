@@ -543,7 +543,7 @@ public class EvnbacProvider extends CoreProvider {
 					.replace("MESSAGE_DATE", messageDate).replace("TRANS_TYPE", transType).replace("BANK_ID", bankid)
 					.replace("MAC", mac);
 
-			log.debug("queryBillInfo payload: " + payload);
+			log.info("queryBillInfo payload: " + payload);
 			if(Utils.isNotProduct(env)) {
 				switch (customerId) {
 				case "PA02LTLT40629":
