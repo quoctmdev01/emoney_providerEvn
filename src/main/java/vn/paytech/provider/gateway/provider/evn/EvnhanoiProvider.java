@@ -96,7 +96,8 @@ public class EvnhanoiProvider extends CoreProvider {
 		if(!getCustomerResponse.getCode().equals("000")) {
 			switch (getCustomerResponse.getCode()) {
 			case "010":
-				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi thất bại khi searchCustomer: (" + getCustomerResponse.getCode() + ") " + getCustomerResponse.getMessage());
+				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
+//				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi thất bại khi searchCustomer: (" + getCustomerResponse.getCode() + ") " + getCustomerResponse.getMessage());
 			case "004":
 			case "007":
 			case "050":
