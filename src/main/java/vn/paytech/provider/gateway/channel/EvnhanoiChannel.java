@@ -1256,7 +1256,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		
 		// Create plain text
 		String plainText = String.valueOf(custCode) + "_" + String.valueOf(bankCode) + "_" + String.valueOf(request.getTransId()) + "_" + String.valueOf(request.getTransCancelCode()) + "_" + String.valueOf(request.getCancelDate()) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
-		
+		log.info("plainText: " + plainText);
 		// Encode plain text with HMAC and Base64
         byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
         String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
@@ -1385,8 +1385,8 @@ public class EvnhanoiChannel extends CoreChannel {
 		}
 		
 		// Create plain text
-		String plainText = String.valueOf(request.getDateFind()) + "_" + String.valueOf(bankCode) + "_" + String.valueOf(request.getBillId()) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
-		
+		String plainText = String.valueOf(request.getDateFind()) + "_" + String.valueOf(bankCode) + "_" + String.valueOf(custCode) + "_" + String.valueOf(request.getBillId()) + "_" + String.valueOf(transCode) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
+		log.info("plainText: " + plainText);
 		// Encode plain text with HMAC and Base64
         byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
         String encodedResult = Base64.getEncoder().encodeToString(hmacResult);

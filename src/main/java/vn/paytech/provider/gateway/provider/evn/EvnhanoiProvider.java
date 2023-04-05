@@ -542,7 +542,11 @@ public class EvnhanoiProvider extends CoreProvider {
 					throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp trả về danh sách hóa đơn trong trong đó có hóa đơn mà mã khách hàng không khớp với hệ thống!");
 				}
 			}
-			
+			affectedRow = changeStatus(TransactionStatus.APPROVED);
+			if(affectedRow < 1) {
+				changeStatus(TransactionStatus.PENDING);
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
 		} else {
 			switch (response.getCode()) {
 			case "008":

@@ -30,8 +30,8 @@ public class InvoiceService {
 		return invoice;
 	}
 	
-	public int updateStatus(String id, String status, String content) {
-		int affected_row = invoiceRepository.updateStatus(id, status, content);
+	public int updateStatus(String id, String status, String content, String refId, String requestIdApprove) {
+		int affected_row = invoiceRepository.updateStatus(id, status, content, refId, requestIdApprove);
 		return affected_row;
 	}
 	
