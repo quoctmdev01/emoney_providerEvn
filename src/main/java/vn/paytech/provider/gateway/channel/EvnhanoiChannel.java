@@ -591,7 +591,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setData(data);
 				resp.setCode("000");
 				resp.setMessage("success");
-				break;
+				return resp;
 				
 			case "PD01000000045":
 				data = new ArrayList<>();
@@ -687,13 +687,13 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setData(data);
 				resp.setCode("000");
 				resp.setMessage("success");
-				break;
+				return resp;
 
 			default:
 				break;
 			}
 			
-			return resp;
+			
 		}
 		
 		
@@ -823,8 +823,6 @@ public class EvnhanoiChannel extends CoreChannel {
 			default:
 				break;
 			}
-			
-			
 		}
 		
 		String paymentDate = "";
