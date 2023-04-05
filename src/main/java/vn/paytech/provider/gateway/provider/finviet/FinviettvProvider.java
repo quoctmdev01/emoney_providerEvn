@@ -135,6 +135,10 @@ public class FinviettvProvider extends CoreProvider {
 		// gia lap du lieu test
 		switch (order.getCustomerId()) {
 		case "TV19001":
+			if (!params.getProviderCode().equals("mobitv")) {
+				resultData.setCode("12");
+				break;
+			}
 			responseStr = "{\r\n" + " \"code\":\"0\",\r\n" + "   \"message\":\"Thành công\",\r\n \"reqid\":\"30207113688005\",\r\n" + "   \"amount\":952236,\r\n" + "   \"minAmt\":null,\r\n \"billInfos\":[\r\n" + "  {\r\n" + " \"billId\":null,\r\n \"billName\":null,\r\n" + "  \"amount\":952236,\r\n \"period\":null\r\n" + "      }\r\n" + "   ],\r\n" + "   \"customerInfo\":{\r\n \"code\":\"TV19001\",\r\n" + "      \"name\":\"Tran Meo TEST TV\",\r\n \"asddress\":null\r\n" + "   },\r\n" + "   \"partialPaymentAllowed\":false\r\n" + "}";
 			resultData.setCode("0");
 			resultData.setMessage("Thành công");
