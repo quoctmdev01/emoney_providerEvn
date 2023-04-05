@@ -94,6 +94,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		// setup testcase
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
+			case "PD01000000001":
 			case "PD01000000011":
 			case "PD01000000012":
 			case "PD01000000013":
@@ -252,6 +253,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			GetBillResponse resp = new GetBillResponse();
 			switch (custCode) {
+			case "PD01000000001":
 			case "PD01000000011":
 			case "PD01000000012":
 			case "PD01000000013":
