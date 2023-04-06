@@ -211,6 +211,7 @@ public class FinviettvProvider extends CoreProvider {
 		case "TV19027":
 		case "TV19028":
 		case "TV19029":
+		case "TV19030":
 			responseStr = "{\r\n" + " \"code\":\"0\",\r\n" + "   \"message\":\"Thành công\",\r\n \"reqid\":\"30207113688005\",\r\n" + "   \"amount\":100000,\r\n" + "   \"minAmt\":null,\r\n \"billInfos\":[\r\n" + "  {\r\n" + " \"billId\":null,\r\n \"billName\":null,\r\n" + "  \"amount\":100000,\r\n \"period\":null\r\n" + "      }\r\n" + "   ],\r\n" + "   \"customerInfo\":{\r\n \"code\":\"TV19001\",\r\n" + "      \"name\":\"Tran Meo TEST TV\",\r\n \"asddress\":null\r\n" + "   },\r\n" + "   \"partialPaymentAllowed\":false\r\n" + "}";
 			resultData.setCode("0");
 			resultData.setMessage("Thành công");
@@ -378,22 +379,11 @@ public class FinviettvProvider extends CoreProvider {
 			result.setMessage("Hóa đơn không còn nợ");
 			break;
 		case "TV19025":
-			result.setCode("9");
-			result.setMessage("Pendding");
-			break;
 		case "TV19026":
-			result.setCode("9");
-			result.setMessage("Pendding");
-			break;
 		case "TV19027":
-			result.setCode("9");
-			result.setMessage("Pendding");
-			break;
 		case "TV19028":
-			result.setCode("9");
-			result.setMessage("Pendding");
-			break;
 		case "TV19029":
+		case "TV19030":
 			result.setCode("9");
 			result.setMessage("Pendding");
 			break;
@@ -692,6 +682,14 @@ public class FinviettvProvider extends CoreProvider {
 			
 			trans.setCode("4");
 			trans.setMessage("Số tiền không hợp lệ");
+			result.setTrans(trans);
+			break;
+		case "TV19030":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("8");
+			trans.setMessage("ReqId đã tồn tại");
 			result.setTrans(trans);
 			break;
 		default:
