@@ -94,6 +94,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		// setup testcase
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
+			case "PD06009999999":
 			case "PD01000000001":
 			case "PD01000000011":
 			case "PD01000000012":
@@ -405,7 +406,9 @@ public class EvnhanoiChannel extends CoreChannel {
   		if(Utils.isNotProduct(env)) {
   			switch (custCode) {
   			case "PD01000000006":
-  				request.setBankCode("123");
+  			case "PD06000063881":
+  				bankCode= "123";
+  				request.setBankCode(bankCode);
   				break;
   			case "PD01000000009":
   				// không truyền bankCode
