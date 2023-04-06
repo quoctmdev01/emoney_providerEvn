@@ -669,6 +669,7 @@ public class FinviettvProvider extends CoreProvider {
 			trans.setCode("6");
 			trans.setMessage("Tài khoản không đủ tiền");
 			result.setTrans(trans);
+			break;
 		case "TV19028":
 			result.setCode("0");
 			result.setMessage("0 Thành công");
@@ -676,6 +677,7 @@ public class FinviettvProvider extends CoreProvider {
 			trans.setCode("13");
 			trans.setMessage("Hóa đơn không còn nợ");
 			result.setTrans(trans);
+			break;
 		case "TV19029":
 			result.setCode("0");
 			result.setMessage("0 Thành công");
@@ -683,6 +685,7 @@ public class FinviettvProvider extends CoreProvider {
 			trans.setCode("10");
 			trans.setMessage("Không tìm thấy giao dịch");
 			result.setTrans(trans);
+			break;
 		default:
 			result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
 			String responseStr = mapper.writeValueAsString(result);
