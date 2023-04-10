@@ -13,13 +13,15 @@ public class DailyPaymentRequest extends BaseRequest {
     String custCode;
     String billId;
     String transCode;
+    String page;
         
-    public DailyPaymentRequest(String dateFind, String bankCode, String custCode, String billId, String transCode, long time, int apiAccId, String signature) {
+    public DailyPaymentRequest(String dateFind, String bankCode, String custCode, String billId, String transCode, String page, long time, int apiAccId, String signature) {
         super(time, apiAccId, signature);
     	this.dateFind = dateFind;
         this.bankCode = bankCode;
         this.custCode = custCode;
         this.billId = billId;
         this.transCode = transCode;
+        this.page = page;
     }
 }

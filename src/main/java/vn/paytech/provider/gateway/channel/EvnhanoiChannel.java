@@ -862,11 +862,21 @@ public class EvnhanoiChannel extends CoreChannel {
 				paymentDate = DateUtils.formatDate(yesterday, JConstants.yyyyMMddHHmmss);
 				break;
 			default:
-				paymentDate = DateUtils.toDateString(JConstants.yyyyMMddHHmmss);
+				
+				calendar = Calendar.getInstance();
+				// trừ 1ph
+				calendar.add(Calendar.MINUTE, -1);
+				Date now = calendar.getTime();
+				paymentDate = DateUtils.formatDate(now, JConstants.yyyyMMddHHmmss);
 				break;
 			}
 		} else {
-			paymentDate = DateUtils.toDateString(JConstants.yyyyMMddHHmmss);
+			Calendar calendar = Calendar.getInstance();
+			// trừ 1ph
+			calendar.add(Calendar.MINUTE, -1);
+			Date now = calendar.getTime();
+			paymentDate = DateUtils.formatDate(now, JConstants.yyyyMMddHHmmss);
+//			paymentDate = DateUtils.toDateString(JConstants.yyyyMMddHHmmss);
 		}
 		
 		String mgrCode = getMgrCodeByCustCode(custCode);
@@ -914,6 +924,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				request.setBankCode(bankCode);
 				break;
 			case "PD01000000030":
+			case "PD06000096461":
 				bankCode = "1";
 				request.setBankCode(bankCode);
 				break;
@@ -953,7 +964,11 @@ public class EvnhanoiChannel extends CoreChannel {
 				transCode = "";
 				request.setTransCode(transCode);
 				break;
-
+			case "PD06000013547":
+				transCode = "456";
+				request.setTransCode(transCode);
+				break;
+				
 			default:
 				request.setTransCode(transCode);
 				break;
@@ -1040,7 +1055,8 @@ public class EvnhanoiChannel extends CoreChannel {
 		
 		// Create plain text
 		String plainText = String.valueOf(request.getMgrCode()) + "_" + String.valueOf(custCode) + "_" + String.valueOf(bankCode) + "_" + String.valueOf(request.getTransCode()) + "_" + String.valueOf(amount) + "_" + String.valueOf(request.getPaymentDate()) + "_" + String.valueOf(request.getPostType()) + "_" + String.valueOf(request.getBillId()) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
-		
+		log.info("plainText: " + plainText);
+		 
 		// Encode plain text with HMAC and Base64
         byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
         String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
@@ -1373,6 +1389,9 @@ public class EvnhanoiChannel extends CoreChannel {
 		request.setBankCode(bankCode);
 		request.setTime(System.currentTimeMillis());
 		
+		String page = "1";
+		request.setPage(page);
+		
 		request.setDateFind(dateFind);
 		request.setCustCode(custCode);
 		request.setBillId(billId);
@@ -1390,7 +1409,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		}
 		
 		// Create plain text
-		String plainText = String.valueOf(request.getDateFind()) + "_" + String.valueOf(bankCode) + "_" + String.valueOf(custCode) + "_" + String.valueOf(request.getBillId()) + "_" + String.valueOf(transCode) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
+		String plainText = String.valueOf(request.getDateFind()) + "_" + String.valueOf(bankCode) + "_" + String.valueOf(custCode) + "_" + String.valueOf(request.getBillId()) + "_" + String.valueOf(transCode) + "_" + String.valueOf(page) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
 		log.info("plainText: " + plainText);
 		// Encode plain text with HMAC and Base64
         byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
