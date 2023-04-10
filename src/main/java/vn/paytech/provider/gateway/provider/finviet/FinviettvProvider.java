@@ -135,14 +135,11 @@ public class FinviettvProvider extends CoreProvider {
 		// gia lap du lieu test
 		switch (order.getCustomerId()) {
 		case "TV19001":
-			// requestId da ton tai
-			responseStr = "{\r\n" + "   \"code\":\"0\",\r\n" + "   \"message\":\"Thành công\",\r\n"
-					+ "   \"reqid\":\"30207113688005\",\r\n" + "   \"amount\":952236,\r\n" + "   \"minAmt\":null,\r\n"
-					+ "   \"billInfos\":[\r\n" + "      {\r\n" + "         \"billId\":null,\r\n"
-					+ "         \"billName\":null,\r\n" + "         \"amount\":952236,\r\n"
-					+ "         \"period\":null\r\n" + "      }\r\n" + "   ],\r\n" + "   \"customerInfo\":{\r\n"
-					+ "      \"code\":\"TV19001\",\r\n" + "      \"name\":\"Tran Meo TEST TV\",\r\n"
-					+ "      \"asddress\":null\r\n" + "   },\r\n" + "   \"partialPaymentAllowed\":false\r\n" + "}";
+			if (!params.getProviderCode().equals("mobitv")) {
+				resultData.setCode("12");
+				break;
+			}
+			responseStr = "{\r\n" + " \"code\":\"0\",\r\n" + "   \"message\":\"Thành công\",\r\n \"reqid\":\"30207113688005\",\r\n" + "   \"amount\":952236,\r\n" + "   \"minAmt\":null,\r\n \"billInfos\":[\r\n" + "  {\r\n" + " \"billId\":null,\r\n \"billName\":null,\r\n" + "  \"amount\":952236,\r\n \"period\":null\r\n" + "      }\r\n" + "   ],\r\n" + "   \"customerInfo\":{\r\n \"code\":\"TV19001\",\r\n" + "      \"name\":\"Tran Meo TEST TV\",\r\n \"asddress\":null\r\n" + "   },\r\n" + "   \"partialPaymentAllowed\":false\r\n" + "}";
 			resultData.setCode("0");
 			resultData.setMessage("Thành công");
 			CustomerInfo customerInfo = new CustomerInfo();
@@ -150,29 +147,113 @@ public class FinviettvProvider extends CoreProvider {
 			customerInfo.setName("Tran Meo TEST TV");
 			customerInfo.setAsddress("Ha Noi");
 			resultData.setCustomerInfo(customerInfo);
-
+			
 			List<BillInfo> lssBillInfos = new ArrayList<BillInfo>();
 			BillInfo billInfo = new BillInfo();
-			billInfo.setAmount(952236L);
+			billInfo.setAmount(100000L);
 			billInfo.setBillId("TEST");
 			billInfo.setBillName("TEST_BILL_NAME");
 			lssBillInfos.add(billInfo);
 			resultData.setBillInfos(lssBillInfos);
-
-			resultData.setAmount(952236L);
+			resultData.setAmount(100000L);
 			break;
 
-		case "19002":
+		case "TV19002":
 			// checksum khong hop le
 			resultData.setCode("1");
 			break;
-		case "19003":
+		case "TV19003":
 			// pass khong dung
 			resultData.setCode("2");
-			break;
-		case "19004":
+		case "TV19004":
 			// requestId da ton tai
+			resultData.setCode("8");
+			break;
+		case "TV19018":
+			// quá số lần sai pass
 			resultData.setCode("5");
+			break;
+		case "TV19005":
+			// KH hết nợ
+			resultData.setCode("13");
+			break;
+		case "TV19006":
+			// mã KH không tồn tại
+			resultData.setCode("12");
+			break;
+		case "TV19007":
+			// pendding
+			resultData.setCode("9");
+			break;
+		case "TV19008":
+			// Hệ thống bị nghẽn
+			resultData.setCode("11");
+			break;
+		case "TV19009":
+			// Tai khoan khong du tien
+			resultData.setCode("6");
+			break;
+		case "TV19010":
+		case "TV19011":
+		case "TV19012":
+		case "TV19013":
+		case "TV19014":
+		case "TV19015":
+		case "TV19016":
+		case "TV19019":
+		case "TV19020":
+		case "TV19021":
+		case "TV19022":
+		case "TV19023":
+		case "TV19024":
+		case "TV19025":
+		case "TV19026":
+		case "TV19027":
+		case "TV19028":
+		case "TV19029":
+		case "TV19030":
+			responseStr = "{\r\n" + " \"code\":\"0\",\r\n" + "   \"message\":\"Thành công\",\r\n \"reqid\":\"30207113688005\",\r\n" + "   \"amount\":100000,\r\n" + "   \"minAmt\":null,\r\n \"billInfos\":[\r\n" + "  {\r\n" + " \"billId\":null,\r\n \"billName\":null,\r\n" + "  \"amount\":100000,\r\n \"period\":null\r\n" + "      }\r\n" + "   ],\r\n" + "   \"customerInfo\":{\r\n \"code\":\"TV19001\",\r\n" + "      \"name\":\"Tran Meo TEST TV\",\r\n \"asddress\":null\r\n" + "   },\r\n" + "   \"partialPaymentAllowed\":false\r\n" + "}";
+			resultData.setCode("0");
+			resultData.setMessage("Thành công");
+			customerInfo = new CustomerInfo();
+			customerInfo.setCode("0");
+			customerInfo.setName("Tran Meo TEST TV");
+			customerInfo.setAsddress("Ha Noi");
+			resultData.setCustomerInfo(customerInfo);
+			
+			lssBillInfos = new ArrayList<BillInfo>();
+			billInfo = new BillInfo();
+			billInfo.setAmount(100000L);
+			billInfo.setBillId("TEST");
+			billInfo.setBillName("TEST_BILL_NAME");
+			lssBillInfos.add(billInfo);
+			resultData.setBillInfos(lssBillInfos);
+			resultData.setAmount(100000L);
+			break;
+		case "TV19017":
+			responseStr = "{\r\n" + " \"code\":\"0\",\r\n" + "   \"message\":\"Thành công\",\r\n \"reqid\":\"30207113688005\",\r\n" + "   \"amount\":100000,\r\n" + "   \"minAmt\":null,\r\n \"billInfos\":[\r\n" + "  {\r\n" + " \"billId\":null,\r\n \"billName\":null,\r\n" + "  \"amount\":100000,\r\n \"period\":null\r\n" + "      }\r\n" + "   ],\r\n" + "   \"customerInfo\":{\r\n \"code\":\"TV19001\",\r\n" + "      \"name\":\"Tran Meo TEST TV\",\r\n \"asddress\":null\r\n" + "   },\r\n" + "   \"partialPaymentAllowed\":false\r\n" + "}";
+			resultData.setCode("0");
+			resultData.setMessage("Thành công");
+			customerInfo = new CustomerInfo();
+			customerInfo.setCode("0");
+			customerInfo.setName("Tran Meo TEST TV");
+			customerInfo.setAsddress("Ha Noi");
+			resultData.setCustomerInfo(customerInfo);
+			
+			lssBillInfos = new ArrayList<BillInfo>();
+			billInfo = new BillInfo();
+			billInfo.setAmount(100000L);
+			billInfo.setBillId("TEST1");
+			billInfo.setBillName("TEST_BILL_NAME1");
+			lssBillInfos.add(billInfo);
+			
+			BillInfo billInfo1 = new BillInfo();
+			billInfo1.setAmount(200000L);
+			billInfo1.setBillId("TEST2");
+			billInfo1.setBillName("TEST_BILL_NAME2");
+			lssBillInfos.add(billInfo1);
+			resultData.setBillInfos(lssBillInfos);
+			resultData.setAmount(200000L);
 			break;
 		default:
 			responseStr = mapper.writeValueAsString(resultData);
@@ -245,37 +326,66 @@ public class FinviettvProvider extends CoreProvider {
 			result.setCode("0");
 			result.setMessage("Thành Công");
 			break;
-		case "100001":
-			result.setCode("0");
-			result.setMessage("Thành Công");
-			break;
-		case "100002":
+		case "TV19010":
 			result.setCode("9");
-			result.setMessage("Chờ xử lý");
+			result.setMessage("Đang xử lý");
 			break;
-		case "100003":
-			result.setCode("9");
-			result.setMessage("Chờ xử lý");
-			break;
-		case "100004":
-			result.setCode("-1");
-			result.setMessage("Thất bại");
-			break;
-		case "100005":
-			result.setCode("9");
-			result.setMessage("Chờ xử lý");
-			break;
-		case "100006":
-			result.setCode("11");
-			result.setMessage("Hệ thống nghẽn");
-			break;
-		case "100007":
-			result.setCode("11");
-			result.setMessage("Hệ thống nghẽn");
-			break;
-		case "100008":
+		case "TV19011":
 			result.setCode("4");
 			result.setMessage("Số tiền không hợp lệ");
+			break;
+		case "TV19012":
+			result.setCode("11");
+			result.setMessage("Hệ thống nghẽn");
+			break;
+		case "TV19013":
+			result.setCode("11");
+			result.setMessage("Hệ thống nghẽn");
+			break;
+		case "TV19014":
+			result.setCode("-1");
+			result.setMessage("Thất Bại");
+			break;
+		case "TV19015":
+			result.setCode("9");
+			result.setMessage("Pendding");
+			break;
+		case "TV19016":
+			result.setCode("9");
+			result.setMessage("Pendding");
+			break;
+		case "TV19019":
+			result.setCode("6");
+			result.setMessage("Tài khoản không đủ tiền");
+			break;
+		case "TV19020":
+			result.setCode("7");
+			result.setMessage("Dịch vụ chưa được hỗ trợ hoặc đang bảo trì");
+			break;
+		case "TV19021":
+			result.setCode("8");
+			result.setMessage("ReqId đã tồn tại");
+			break;
+		case "TV19022":
+			result.setCode("10");
+			result.setMessage("Không tìm thấy thông tin giao dịch");
+			break;
+		case "TV19023":
+			result.setCode("12");
+			result.setMessage("Không tìm thấy hóa đơn");
+			break;
+		case "TV19024":
+			result.setCode("13");
+			result.setMessage("Hóa đơn không còn nợ");
+			break;
+		case "TV19025":
+		case "TV19026":
+		case "TV19027":
+		case "TV19028":
+		case "TV19029":
+		case "TV19030":
+			result.setCode("9");
+			result.setMessage("Pendding");
 			break;
 		default:
 			result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), BillPayResponse.class).getBody();
@@ -494,7 +604,7 @@ public class FinviettvProvider extends CoreProvider {
 		 *   */
 		Trans trans = new Trans();
 		switch (order.getCustomerId()) {
-		case "TV19001":
+		case "TV19012":
 			result.setCode("0");
 			result.setMessage("Thành công");
 			
@@ -502,12 +612,84 @@ public class FinviettvProvider extends CoreProvider {
 			trans.setMessage("Thành công");
 			result.setTrans(trans);
 			break;
-		case "100005":
+		case "TV19013":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("-1");
+			trans.setMessage("Thất bại");
+			result.setTrans(trans);
+			break;
+		case "TV19015":
 			result.setCode("0");
 			result.setMessage("0 Thành công");
 			
 			trans.setCode("0");
-			trans.setMessage("0 Thành công");
+			trans.setMessage("Thành Công");
+			result.setTrans(trans);
+			break;
+		case "TV19016":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("-1");
+			trans.setMessage("Thất bại");
+			result.setTrans(trans);
+			break;
+		case "TV19025":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("9");
+			trans.setMessage("Pendding");
+			result.setTrans(trans);
+			break;
+		case "TV19026":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("12");
+			trans.setMessage("Không tìm thấy hóa đơn");
+			result.setTrans(trans);
+			break;
+		case "TV19027":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("6");
+			trans.setMessage("Tài khoản không đủ tiền");
+			result.setTrans(trans);
+			break;
+		case "TV19028":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("13");
+			trans.setMessage("Hóa đơn không còn nợ");
+			result.setTrans(trans);
+			break;
+		case "TV19029":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("10");
+			trans.setMessage("Không tìm thấy giao dịch");
+			result.setTrans(trans);
+			break;
+		case "TV19011":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("4");
+			trans.setMessage("Số tiền không hợp lệ");
+			result.setTrans(trans);
+			break;
+		case "TV19030":
+			result.setCode("0");
+			result.setMessage("0 Thành công");
+			
+			trans.setCode("8");
+			trans.setMessage("ReqId đã tồn tại");
 			result.setTrans(trans);
 			break;
 		default:
