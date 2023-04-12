@@ -1754,8 +1754,14 @@ public class EvnspcProvider extends CoreProvider {
 		
 		String status = "Chưa CB";
 		
-		if (percent <= 5) {
+		if (percent >= 80 && percent < 90) {
 			status = "Mức 1";
+		}
+		if (percent >= 90 && percent < 95) {
+			status = "Mức 2";
+		}
+		if (percent >= 95) {
+			status = "Mức 3";
 		}
 		
 		GuaranteeData guaranteeData = new GuaranteeData(bankid, "SPC", String.valueOf(tienDuocThu), String.valueOf(tienBaoLanh), String.valueOf(percent), status, reportDate);
