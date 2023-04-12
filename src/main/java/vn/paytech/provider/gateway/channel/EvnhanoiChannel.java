@@ -136,6 +136,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000048":
 			case "PD01000000049":
 			case "PD01000000050":
+			case "PD01000000051":
 				SearchCustomerResponse resp = new SearchCustomerResponse();
 				List<SearchCustomerDataResponse> data = new ArrayList<>();
 				SearchCustomerDataResponse searchCustomerDataResponse1 = new SearchCustomerDataResponse();
@@ -151,8 +152,9 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setMessage("success");
 				
 				return resp;
-
+			
 			default:
+				custCode = "PD08000013186";
 				break;
 			}
 			
@@ -256,6 +258,10 @@ public class EvnhanoiChannel extends CoreChannel {
 			switch (custCode) {
 			case "PD06000044026":
 				String src = "{\"time\":1680677170743,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"gvL/Yl+ogs1HzxhImoYdpeQzpQyuWxzp5END1uqYAz99X7GtXJQzF+QUyJ1Wgy466wajZdkQlR7InoK7KWBtNw==\",\"data\":[{\"mgrCode\":\"PD0600\",\"custCode\":\"PD06000044026\",\"billId\":\"1289506166\",\"totalAmount\":\"1809700\",\"custName\":\"Ngô Văn Hùng\",\"custAddress\":\"Đội 2 Tả Thanh Oai Xã Tả Thanh Oai(cộtI.12.4)\",\"custSogcs\":\"PD0624212\",\"custType\":\"TD\",\"custPeriodDate\":\"11/10/2022 10/11/2022\",\"month\":\"11\",\"year\":\"2022\",\"period\":\"1\"}]}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+			case "PD01000000051":
+				src = "{\"time\":1681282045576,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"z3Su6RaBbgZ0ley5sdybsTnhhMVjtdJ6ciEDwUdVADTTaFF4j6YweBmsfgjd8pJDife2i9zBf3ABjh4mo8jC6w==\",\"data\":[{\"mgrCode\":\"PD0800\",\"custCode\":\"" + custCode + "\",\"billId\":\"123123\",\"totalAmount\":\"977233\",\"custName\":\"Công Ty TNHH Một Thanh Viên Đầu Tư Phát Triển Thủy Lợi Hà Nội\",\"custAddress\":\"Thôn Cổ Dương, xã Tiên Dương, huyện Đông Anh, Thành Phố Hà Nội (Cột 26 TBA Vạn Lộc 2)\",\"custSogcs\":\"D08861711\",\"custType\":\"TD\",\"custPeriodDate\":\"12/07/2022 11/08/2022\",\"month\":\"8\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD0800\",\"custCode\":\""+custCode+"\",\"billId\":\"456456\",\"totalAmount\":\"41855\",\"custName\":\"Công Ty TNHH Một Thanh Viên Đầu Tư Phát Triển Thủy Lợi Hà Nội\",\"custAddress\":\"Thôn Cổ Dương, xã Tiên Dương, huyện Đông Anh, Thành Phố Hà Nội (Cột 26 TBA Vạn Lộc 2)\",\"custSogcs\":\"D08861711\",\"custType\":\"TD\",\"custPeriodDate\":\"12/08/2022 11/09/2022\",\"month\":\"9\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD0800\",\"custCode\":\""+custCode+"\",\"billId\":\"789789\",\"totalAmount\":\"851666\",\"custName\":\"Công Ty TNHH Một Thanh Viên Đầu Tư Phát Triển Thủy Lợi Hà Nội\",\"custAddress\":\"Thôn Cổ Dương, xã Tiên Dương, huyện Đông Anh, Thành Phố Hà Nội (Cột 26 TBA Vạn Lộc 2)\",\"custSogcs\":\"D08861711\",\"custType\":\"TD\",\"custPeriodDate\":\"12/09/2022 11/10/2022\",\"month\":\"10\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD0800\",\"custCode\":\""+custCode+"\",\"billId\":\"000000\",\"totalAmount\":\"194719\",\"custName\":\"Công Ty TNHH Một Thanh Viên Đầu Tư Phát Triển Thủy Lợi Hà Nội\",\"custAddress\":\"Thôn Cổ Dương, xã Tiên Dương, huyện Đông Anh, Thành Phố Hà Nội (Cột 26 TBA Vạn Lộc 2)\",\"custSogcs\":\"D08861711\",\"custType\":\"TD\",\"custPeriodDate\":\"12/10/2022 11/11/2022\",\"month\":\"11\",\"year\":\"2022\",\"period\":\"1\"}]}";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
 			case "PD01000000001":
@@ -824,12 +830,44 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			DoPaymentResponse resp = new DoPaymentResponse();
 			switch (custCode) {
+			case "PD01000000051":
+				List<DoPaymentDataResponse> dataRespList = new ArrayList<>();
+				DoPaymentDataResponse doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("123123")) {
+					log.debug("Test case hóa đơn đầu pending");
+					resp = null;
+					return resp;
+				}
+			case "PD08000013186":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("1283709408")) {
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("037");
+					resp.setMessage("Hoá đơn đã được chấm bởi đơn vị khác!!!");
+					return resp;
+				} else {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				}
+				
+				
 			case "PD01000000001":
 			case "PD01000000039":
 			case "PD01000000037":
 			case "PD01000000042":
 				List<DoPaymentDataResponse> data = new ArrayList<>();
-				DoPaymentDataResponse doPaymentDataResponse1 = new DoPaymentDataResponse();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123");
 				doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
 				
