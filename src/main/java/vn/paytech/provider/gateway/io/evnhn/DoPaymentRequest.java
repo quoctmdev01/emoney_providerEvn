@@ -12,12 +12,12 @@ public class DoPaymentRequest extends BaseRequest {
     String custCode;
     String bankCode;
     String transCode;
-    long amount;
+    String amount;
     String paymentDate;
     String postType;
     String billId;
 
-    public DoPaymentRequest(String mgrCode, String custCode, String bankCode, String transCode, long amount, String paymentDate, String postType, String billId, long time, int apiAccId, String signature) {
+    public DoPaymentRequest(String mgrCode, String custCode, String bankCode, String transCode, String amount, String paymentDate, String postType, String billId, long time, int apiAccId, String signature) {
     	super(time, apiAccId, signature);
     	this.mgrCode = mgrCode;
         this.custCode = custCode;

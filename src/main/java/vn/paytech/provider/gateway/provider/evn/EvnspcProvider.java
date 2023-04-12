@@ -57,6 +57,9 @@ import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.GuaranteeData;
+import vn.paytech.provider.gateway.io.evnhn.GuaranteeDataResponse;
+import vn.paytech.provider.gateway.io.evnhn.GuaranteeResponse;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -1716,8 +1719,46 @@ public class EvnspcProvider extends CoreProvider {
 	}
 
 	@Override
-	public void guarantee() throws JsonProcessingException {
-		// TODO Auto-generated method stub
+	public void guarantee() throws RemoteException, JsonProcessingException {
+		GetHanMucTienThuResponseGetHanMucTienThuResult hanmucResult = evnspcService.getHanMucTienThu(bankid, "ALL");
+		log.info(mapper.writeValueAsString(hanmucResult));
+
+		NodeList nodeList1 = hanmucResult.get_any()[1].getChildNodes();
+
+		Node node1 = nodeList1.item(0);
+
+		NodeList nodeList2 = node1.getChildNodes();
+
+		NodeList node3 = nodeList2.item(0).getChildNodes();
+
+		Long tienBaoLanh = 0L;
+		Long tienDuocThu = 0L;
+		for (int i = 0; i < node3.getLength(); i++) {
+			String nodeName = node3.item(i).getNodeName();
+			log.info(node3.item(i).getNodeName());
+			NodeList node4 = node3.item(i).getChildNodes();
+
+			String nodeValue = node4.item(0).getNodeValue();
+			log.info(nodeValue);
+			if (nodeName.equals("TIEN_BAOLANH")) {
+				tienBaoLanh = Long.parseLong(nodeValue);
+			}
+			if (nodeName.equals("TIEN_DUOCTHU")) {
+				tienDuocThu = Long.parseLong(nodeValue);
+			}
+		}
 		
+		String reportDate = DateUtils.formatDate(new Date(), JConstants.DDMMYYYY);
+		
+		int percent = (int) (tienDuocThu * 100.0 / tienBaoLanh + 0.5);
+		
+		String status = "Chưa CB";
+		
+		if (percent <= 5) {
+			status = "Mức 1";
+		}
+		
+		GuaranteeData guaranteeData = new GuaranteeData(bankid, "SPC", String.valueOf(tienDuocThu), String.valueOf(tienBaoLanh), String.valueOf(percent), status, reportDate);
+		listGuaranteeData.add(guaranteeData);
 	}
 }

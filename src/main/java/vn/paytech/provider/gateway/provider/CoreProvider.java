@@ -174,6 +174,6 @@ public abstract class CoreProvider {
 		return changeStatus(TransactionStatus.valueOf(status), content);
 	}
 	
-	public abstract void guarantee() throws JsonProcessingException;
+	public abstract void guarantee() throws JsonProcessingException, RemoteException;
 	
 }

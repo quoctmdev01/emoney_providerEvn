@@ -74,7 +74,11 @@ public class RequestFilter implements Filter {
 		String channel = request.getHeader("channel");
 		boolean channelNotEmpty = Utils.isNotEmpty(channel);
 		String saveTraceReq = request.getHeader("saveTrace");
-		boolean saveTrace = Utils.isEmpty(saveTraceReq) ? true : false;
+		
+		boolean saveTrace = true;
+		if(Utils.isNotEmpty(saveTraceReq)) {
+			saveTrace = Boolean.parseBoolean(saveTraceReq);
+		}
 
 //		context.setRequestTraceId(traceId);
 //		context.setRequestChannel(channel);
@@ -82,7 +86,7 @@ public class RequestFilter implements Filter {
 //		context.setRequestContext(request.getRequestURI());
 //		context.setRequestHeaders(requestHeaders);
 		
-		if(traceIdNotEmpty && channelNotEmpty) {
+		if(traceIdNotEmpty && channelNotEmpty && saveTrace) {
 			response.addHeader(REQUEST_TRACE_ID_HEADER_NAME, traceId);
 			if (traceService.existsByRequestTraceIdAndRequestChannel(traceId, channel)) {
 				Rest rest = new Rest(CommonCode.CONFLICT.code, "traceId Conflict");
@@ -103,7 +107,7 @@ public class RequestFilter implements Filter {
 
 		resp.copyBodyToResponse();
 
-		if(traceIdNotEmpty && channelNotEmpty && saveTrace) {
+		if(traceIdNotEmpty && channelNotEmpty) {
 			Enumeration<String> requestHeaderNames = request.getHeaderNames();
 			HttpHeaders requestHeaders = new HttpHeaders();
 

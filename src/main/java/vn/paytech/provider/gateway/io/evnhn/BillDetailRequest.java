@@ -11,4 +11,5 @@ public class BillDetailRequest extends BaseRequest {
 	String mgrCode;
 	String custCode;
 	String billId;
+	String bankCode;
 }

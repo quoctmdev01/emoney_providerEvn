@@ -10,5 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class DailyPaymentResponse extends BaseResponse {
+	String totalRecord;
+	String totalPage;
 	List<DailyPaymentDataResponse> data;
 }

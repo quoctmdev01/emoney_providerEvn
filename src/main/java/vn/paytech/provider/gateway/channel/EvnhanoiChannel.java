@@ -250,10 +250,14 @@ public class EvnhanoiChannel extends CoreChannel {
         return response;
 	}
 	
-	public GetBillResponse getBill(String custCode) throws JsonMappingException {
+	public GetBillResponse getBill(String custCode) throws JsonProcessingException {
 		if(Utils.isNotProduct(env)) {
 			GetBillResponse resp = new GetBillResponse();
 			switch (custCode) {
+			case "PD06000044026":
+				String src = "{\"time\":1680677170743,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"gvL/Yl+ogs1HzxhImoYdpeQzpQyuWxzp5END1uqYAz99X7GtXJQzF+QUyJ1Wgy466wajZdkQlR7InoK7KWBtNw==\",\"data\":[{\"mgrCode\":\"PD0600\",\"custCode\":\"PD06000044026\",\"billId\":\"1289506166\",\"totalAmount\":\"1809700\",\"custName\":\"Ngô Văn Hùng\",\"custAddress\":\"Đội 2 Tả Thanh Oai Xã Tả Thanh Oai(cộtI.12.4)\",\"custSogcs\":\"PD0624212\",\"custType\":\"TD\",\"custPeriodDate\":\"11/10/2022 10/11/2022\",\"month\":\"11\",\"year\":\"2022\",\"period\":\"1\"}]}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
 			case "PD01000000001":
 			case "PD01000000011":
 			case "PD01000000012":
@@ -307,10 +311,10 @@ public class EvnhanoiChannel extends CoreChannel {
 				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
 				GetBillDataResponse getBillDataResponse2 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "456456", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
 				
-				GetBillDataResponse getBillDataResponse3 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "789789", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/04/2023", "04", "2023", "1");
+//				GetBillDataResponse getBillDataResponse3 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "789789", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/04/2023", "04", "2023", "1");
 				data.add(getBillDataResponse1);
 				data.add(getBillDataResponse2);
-				data.add(getBillDataResponse3);
+//				data.add(getBillDataResponse3);
 				resp.setData(data);
 				resp.setCode("000");
 				resp.setMessage("success");
@@ -329,7 +333,9 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000002":
 				mgrCode = "PD0200";
 				break;
-
+			case "PD06000055394":
+				mgrCode = "PD0700";
+				break;
 			default:
 				break;
 			}
@@ -341,10 +347,12 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000003":
-				// khÔng set time
+				// set time sai định dạng
 				request.setTime(123);
 				break;
-
+			case "PD0600T063776":
+				
+				break;
 			default:
 				request.setTime(System.currentTimeMillis());
 				break;
@@ -360,7 +368,9 @@ public class EvnhanoiChannel extends CoreChannel {
   			case "PD01000000005":
   				request.setApiAccId(123);
   				break;
-
+  			case "PD06000035534":
+  				
+  				break;
   			default:
   				request.setApiAccId(apiAccId);
   				break;
@@ -374,6 +384,7 @@ public class EvnhanoiChannel extends CoreChannel {
         if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000008":
+			case "PD06000018898":
 				
 				break;
 
@@ -521,6 +532,18 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			BillDetailResponse resp = new BillDetailResponse();
 			switch (custCode) {
+			case "PD06000044026":
+				String src = "{\"time\":1680677171015,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"3uo17KYSNAK8bXZSDtlab4xvSuYYN8LLDVsuhCSSXGAd1eHnIsjGZg67xVuelceLuYBYPmFlmmgpMwIejMSYsQ==\",\"data\":[{\"mgrCode\":\"PD0600\",\"billId\":\"1289506166\",\"typeBill\":\"TD\",\"typePS\":\"PS\",\"custCode\":\"PD06000044026\",\"custName\":\"Ngô Văn Hùng\",\"custAddr\":\"Đội 2 Tả Thanh Oai Xã Tả Thanh Oai(cộtI.12.4)\",\"year\":\"2022\",\"month\":\"11\",\"period\":\"1\",\"serial\":\"K22TAG_454695\",\"firstDatePeriod\":\"11/10/2022\",\"lastDatePeriod\":\"10/11/2022\",\"debt\":\"1675648\",\"debtTax\":\"134052\",\"meterNumber\":\"19432631\",\"hoNumber\":\"0\",\"consumeElectricity\":\"832\",\"firstIndexPeriod\":\"1444\",\"lastIndexPeriod\":\"2276\",\"detailPrice\":\"2014\",\"detailConsumeElectricity\":\"832\",\"detailAmount\":\"1675648\",\"paymentMethod\":\"TN\",\"custPhone\":\"0363661668\",\"custSogcs\":\"PD0624212\"}]}";
+				try {
+					resp = mapper.readValue(src, BillDetailResponse.class);
+				} catch (JsonMappingException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				} catch (JsonProcessingException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+				return resp;
 			case "PD01000000001":
 			case "PD01000000011":
 			case "PD01000000012":
@@ -657,37 +680,37 @@ public class EvnhanoiChannel extends CoreChannel {
 				billDetailDataResponse2.setTypePS("PD");
 				billDetailDataResponse2.setYear("2023");
 				
-				BillDetailDataResponse billDetailDataResponse3 = new BillDetailDataResponse();
-				billDetailDataResponse3.setBillId("789789");
-				billDetailDataResponse3.setConsumeElectricity("123123");
-				billDetailDataResponse3.setCustAddr("Address test " + custCode);
-				billDetailDataResponse3.setCustCode(custCode);
-				billDetailDataResponse3.setCustName("KH Test " + custCode);
-				billDetailDataResponse3.setCustPhone("0123456789");
-				billDetailDataResponse3.setCustSogcs("123123");
-				billDetailDataResponse3.setDebt("123123");
-				billDetailDataResponse3.setDebtTax("123123");
-				billDetailDataResponse3.setDetailAmount("123123");
-				billDetailDataResponse3.setDetailConsumeElectricity("123123");
-				billDetailDataResponse3.setDetailPrice("123123");
-				billDetailDataResponse3.setFirstDatePeriod("01/03/2023");
-				billDetailDataResponse3.setFirstIndexPeriod("1");
-				billDetailDataResponse3.setHoNumber("1");
-				billDetailDataResponse3.setLastDatePeriod("02/03/2023");
-				billDetailDataResponse3.setLastIndexPeriod("1");
-				billDetailDataResponse3.setMeterNumber("1");
-				billDetailDataResponse3.setMgrCode("PD0100");
-				billDetailDataResponse3.setMonth("3");
-				billDetailDataResponse3.setPaymentMethod("IN");
-				billDetailDataResponse3.setPeriod("2");
-				billDetailDataResponse3.setSerial("123123");
-				billDetailDataResponse3.setTypeBill("TD");
-				billDetailDataResponse3.setTypePS("PD");
-				billDetailDataResponse3.setYear("2023");
+//				BillDetailDataResponse billDetailDataResponse3 = new BillDetailDataResponse();
+//				billDetailDataResponse3.setBillId("789789");
+//				billDetailDataResponse3.setConsumeElectricity("123123");
+//				billDetailDataResponse3.setCustAddr("Address test " + custCode);
+//				billDetailDataResponse3.setCustCode(custCode);
+//				billDetailDataResponse3.setCustName("KH Test " + custCode);
+//				billDetailDataResponse3.setCustPhone("0123456789");
+//				billDetailDataResponse3.setCustSogcs("123123");
+//				billDetailDataResponse3.setDebt("123123");
+//				billDetailDataResponse3.setDebtTax("123123");
+//				billDetailDataResponse3.setDetailAmount("123123");
+//				billDetailDataResponse3.setDetailConsumeElectricity("123123");
+//				billDetailDataResponse3.setDetailPrice("123123");
+//				billDetailDataResponse3.setFirstDatePeriod("01/03/2023");
+//				billDetailDataResponse3.setFirstIndexPeriod("1");
+//				billDetailDataResponse3.setHoNumber("1");
+//				billDetailDataResponse3.setLastDatePeriod("02/03/2023");
+//				billDetailDataResponse3.setLastIndexPeriod("1");
+//				billDetailDataResponse3.setMeterNumber("1");
+//				billDetailDataResponse3.setMgrCode("PD0100");
+//				billDetailDataResponse3.setMonth("3");
+//				billDetailDataResponse3.setPaymentMethod("IN");
+//				billDetailDataResponse3.setPeriod("2");
+//				billDetailDataResponse3.setSerial("123123");
+//				billDetailDataResponse3.setTypeBill("TD");
+//				billDetailDataResponse3.setTypePS("PD");
+//				billDetailDataResponse3.setYear("2023");
 				
 				data.add(billDetailDataResponse1);
 				data.add(billDetailDataResponse2);
-				data.add(billDetailDataResponse3);
+//				data.add(billDetailDataResponse3);
 				
 				resp.setData(data);
 				resp.setCode("000");
@@ -712,6 +735,8 @@ public class EvnhanoiChannel extends CoreChannel {
 		request.setCustCode(custCode);
 		request.setBillId(billId);
 		
+		request.setBankCode(bankCode);
+		
 		// Create HMAC instance with SHA-512 algorithm and API key
         Mac hmac = null;
 		try {
@@ -724,7 +749,8 @@ public class EvnhanoiChannel extends CoreChannel {
 		}
 		
 		// Create plain text
-		String plainText = String.valueOf(request.getMgrCode()) + "_" + String.valueOf(custCode) + "_" + String.valueOf(request.getBillId()) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
+		String plainText = String.valueOf(request.getMgrCode()) + "_" + String.valueOf(custCode) + "_" + String.valueOf(request.getBankCode()) + "_" + String.valueOf(request.getBillId()) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
+		log.info("plainText: " + plainText);
 		
 		// Encode plain text with HMAC and Base64
         byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
@@ -794,11 +820,14 @@ public class EvnhanoiChannel extends CoreChannel {
         return response;
 	}
 	
-	public DoPaymentResponse doPayment(String custCode, String transCode, long amount, String postType, String billId) throws JsonMappingException, JsonProcessingException {
+	public DoPaymentResponse doPayment(String custCode, String transCode, String amount, String postType, String billId) throws JsonMappingException, JsonProcessingException {
 		if(Utils.isNotProduct(env)) {
 			DoPaymentResponse resp = new DoPaymentResponse();
 			switch (custCode) {
 			case "PD01000000001":
+			case "PD01000000039":
+			case "PD01000000037":
+			case "PD01000000042":
 				List<DoPaymentDataResponse> data = new ArrayList<>();
 				DoPaymentDataResponse doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123");
@@ -834,8 +863,18 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			paymentDate = DateUtils.toDateString(JConstants.yyyyMMddHHmmss);
 			switch (custCode) {
-			case "PD01000000018":
+			case "PD06000062598":
 				Calendar calendar = Calendar.getInstance();
+
+				// Thêm 1 ngày vào thời gian hiện tại
+				calendar.add(Calendar.DAY_OF_YEAR, -2);
+
+				// Lấy thời gian của ngày mai dưới dạng đối tượng Date
+				Date dateCustom = calendar.getTime();
+				paymentDate = DateUtils.formatDate(dateCustom, JConstants.yyyyMMddHHmmss);
+				break;
+			case "PD01000000018":
+				calendar = Calendar.getInstance();
 
 				// Thêm 1 ngày vào thời gian hiện tại
 				calendar.add(Calendar.DAY_OF_YEAR, 1);
@@ -886,6 +925,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000016":
+			case "PD06000030030":
 				// khÔng truyền apiAccId
 				break;
 			case "PD01000000017":
@@ -900,7 +940,23 @@ public class EvnhanoiChannel extends CoreChannel {
 			request.setApiAccId(apiAccId);
 		}
 		
-		request.setTime(System.currentTimeMillis());
+		if(Utils.isNotProduct(env)) {
+			switch (custCode) {
+			case "PD06000034733":
+				
+				break;
+			case "PD12000009235":
+				request.setTime(123123);
+				break;
+			default:
+				request.setTime(System.currentTimeMillis());
+				break;
+			}
+		} else {
+			request.setTime(System.currentTimeMillis());
+		}
+		
+		
 		
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
@@ -920,7 +976,8 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000025":
-				bankCode = "";
+			case "PD14000155062":
+				bankCode = null;
 				request.setBankCode(bankCode);
 				break;
 			case "PD01000000030":
@@ -940,10 +997,10 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000021":
-				mgrCode = "";
-				request.setMgrCode(mgrCode);
+			case "PD14000153865":
 				break;
 			case "PD01000000023":
+			case "PD13000024020":
 				mgrCode = "PD0200";
 				request.setMgrCode(mgrCode);
 			default:
@@ -961,6 +1018,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				request.setTransCode(transCode);
 				break;
 			case "PD01000000026":
+			case "PD13000018651":
 				transCode = "";
 				request.setTransCode(transCode);
 				break;
@@ -968,7 +1026,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				transCode = "456";
 				request.setTransCode(transCode);
 				break;
-				
+			
 			default:
 				request.setTransCode(transCode);
 				break;
@@ -980,13 +1038,16 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000011":
-				amount = 1L;
+			case "PD06000056327":
+				amount = "1";
 				request.setAmount(amount);
 				break;
 			case "PD01000000027":
-				amount = 0;
+			case "PD06000072513":
+				amount = "";
 				request.setAmount(amount);
 				break;
+			
 			default:
 				request.setAmount(amount);
 				break;
@@ -998,10 +1059,18 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000028":
+			case "PD06000070166": // case thời gian không đúng định dạng 
 				paymentDate = "123123";
 				request.setPaymentDate(paymentDate);
 				break;
-
+			case "PD06000071245": // case ngày thanh toán lớn hơn ngày hiện tại
+				Calendar calTemp = Calendar.getInstance();
+				calTemp.add(Calendar.DAY_OF_YEAR, 1);
+				paymentDate = DateUtils.formatDate(calTemp.getTime(), JConstants.yyyyMMddHHmmss);
+				request.setPaymentDate(paymentDate);
+				break;
+			case "PD06000068684": // case không nhập ngày giao dịch
+				break;
 			default:
 				request.setPaymentDate(paymentDate);
 				break;
@@ -1012,8 +1081,9 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000029":
-				postType = "";
-				request.setPostType(postType);
+			case "PD02000041784":
+//				postType = "";
+//				request.setPostType(postType);
 				break;
 
 			default:
@@ -1027,10 +1097,12 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000012":
-				billId = "aaaaaa";
+			case "PD06000077678":
+				billId = "123456";
 				request.setBillId(billId);
 				break;
 			case "PD01000000013":
+			case "PD06000036853":
 				// không nhập mã hóa đơn
 				break;
 			default:
@@ -1166,6 +1238,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				request.setApiAccId(apiAccId);
 				break;
 			case "PD01000000035":
+			case "PD0100T36728":
 				apiAccId = 0;
 				request.setApiAccId(apiAccId);
 				break;
@@ -1199,8 +1272,9 @@ public class EvnhanoiChannel extends CoreChannel {
 		
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
+			case "PD10000042737":
 			case "PD01000000042":
-				bankCode = "";
+				bankCode = "1";
 				request.setBankCode(bankCode);
 				break;
 
@@ -1218,7 +1292,10 @@ public class EvnhanoiChannel extends CoreChannel {
 				transId = "1";
 				request.setTransId(transId);	
 				break;
-
+			case "PD1200T451174":
+				transId = "";
+				request.setTransId(transId);	
+				break;
 			default:
 				request.setTransId(transId);	
 				break;
@@ -1229,11 +1306,13 @@ public class EvnhanoiChannel extends CoreChannel {
 		
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
+			case "PD10000016399":
 			case "PD01000000037":
-				transCancelCode = "";
+				transCancelCode = null;
 				request.setTransCancelCode(transCancelCode);
 				break;
 			case "PD01000000038":
+			case "PD02T116380":
 				transCancelCode = "123123";
 				request.setTransCancelCode(transCancelCode);
 				break;
@@ -1248,10 +1327,12 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000039":
-				cancelDate = "";
-				request.setCancelDate(cancelDate);
+			case "PD0100T07825":
+//				cancelDate = "";
+//				request.setCancelDate(cancelDate);
 				break;
 			case "PD01000000040":
+			case "PD05000061087":
 				cancelDate = "123123";
 				request.setCancelDate(cancelDate);
 				break;
@@ -1488,6 +1569,8 @@ public class EvnhanoiChannel extends CoreChannel {
 		request.setDateFrom(dateFrom);
 		request.setDateTo(dateTo);
 		
+		request.setMgrCode("");
+		
 		// Create HMAC instance with SHA-512 algorithm and API key
         Mac hmac = null;
 		try {
@@ -1501,6 +1584,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		
 		// Create plain text
 		String plainText = String.valueOf(bankCode) + "_" + String.valueOf(request.getMgrCode()) + "_" + String.valueOf(request.getDateFrom()) + "_" + String.valueOf(request.getDateTo()) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
+		log.info("plainText: " + plainText);
 		
 		// Encode plain text with HMAC and Base64
         byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));

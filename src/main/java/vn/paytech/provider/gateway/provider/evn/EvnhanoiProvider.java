@@ -179,7 +179,7 @@ public class EvnhanoiProvider extends CoreProvider {
 					) {
 						String idHoaDon = invoice.getBillId();
 						if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(bill.getBillId()))) {
-							bill = addBillDetailToGetBillResponse(bill);
+//							bill = addBillDetailToGetBillResponse(bill);
 							
 							totalAmount += Long.parseLong(bill.getTotalAmount());
 							
@@ -203,14 +203,15 @@ public class EvnhanoiProvider extends CoreProvider {
 								
 								
 								VO detail = new VO(key, data, type);
-							    lstVO.add(detail);
+								if(Utils.isNotEmpty(data))
+									lstVO.add(detail);
 							}
 							
 							invoiceDetail.add(lstVO);
 						}
 					}
 				} else {
-					bill = addBillDetailToGetBillResponse(bill);
+//					bill = addBillDetailToGetBillResponse(bill);
 					
 					totalAmount += Long.parseLong(bill.getTotalAmount());
 					
@@ -234,7 +235,8 @@ public class EvnhanoiProvider extends CoreProvider {
 						
 						
 						VO detail = new VO(key, data, type);
-					    lstVO.add(detail);
+						if(Utils.isNotEmpty(data))
+							lstVO.add(detail);
 					}
 					
 					invoiceDetail.add(lstVO);
@@ -287,8 +289,9 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "007":
 			case "050":
 			case "009":
+			case "023":
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi thất bại, cần kiểm tra lại request khi billDetail: (" + billDetailResponse.getCode() + ") " + billDetailResponse.getMessage());
-
+				
 			default:
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi mã lỗi không xác định khi request billDetail: (" + billDetailResponse.getCode() + ") " + billDetailResponse.getMessage());
 			}
@@ -360,7 +363,7 @@ public class EvnhanoiProvider extends CoreProvider {
 			throw new RestException(CommonCode.SYSTEM_ERROR);
 		}
 		
-		DoPaymentResponse response = evnhanoi.doPayment(order.getCustomerId(), transCode, invoice.getAmount(), order.getChannel(), invoice.getBillId());
+		DoPaymentResponse response = evnhanoi.doPayment(order.getCustomerId(), transCode, String.valueOf(invoice.getAmount()), order.getChannel(), invoice.getBillId());
 		
 		log.info("DoPaymentResponse: " + mapper.writeValueAsString(response));
 		// timeout or any exception
@@ -398,11 +401,11 @@ public class EvnhanoiProvider extends CoreProvider {
 				throw new RestException(EvnCode.EVN_INVOICE_PAID_BY_OTHER_PROVIDER.code, "(" + response.getCode() + ")" + response.getMessage());
 				
 			case "025": // 606: Pending - trường hợp này bên EVN trả lời là nếu thanh toán lại thì sẽ bị tình trạng này -> chưa rõ ràng -> ko tin nên cho pending
-				affectedRow = changeStatus(TransactionStatus.PENDING);
+				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if(affectedRow < 1) {
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
-				throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, response.getMessage());
+				throw new ProviderFailedResultException(response.getMessage());
 
 			case "018": // 414: Không tìm thấy mã khách hàng
 				affectedRow = changeStatus(TransactionStatus.FAILED);

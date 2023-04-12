@@ -1,5 +1,6 @@
 package vn.paytech.provider.gateway.client;
 
+import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -172,7 +173,7 @@ public class ProviderServiceClient {
 		return invoice;
 	}
 
-	public void checkGuarantee(String providerName) throws JsonProcessingException {
+	public void checkGuarantee(String providerName) throws JsonProcessingException, RemoteException {
 		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(providerName));
 		serviceProvider.guarantee();
 		listGuaranteeData = serviceProvider.getListGuaranteeData();
