@@ -148,6 +148,40 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setCode("000");
 				resp.setMessage("success");
 				return resp;
+			case "PD27007685885":
+				src = "{\r\n" + 
+						"  \"time\" : 1682305664824,\r\n" + 
+						"  \"code\" : \"000\",\r\n" + 
+						"  \"message\" : \"Thành công\",\r\n" + 
+						"  \"signature\" : \"6TjWUkH41y2BxnwN4PrR6psMTlfdXXG0qTvkEGiS7UfVQuzjHsTW1Lb9Pt4nv+PQi6O0npZuyOcBDgds2BSGEg==\",\r\n" + 
+						"  \"data\" : [ {\r\n" + 
+						"    \"custCode\" : \"PD27007685885\",\r\n" + 
+						"    \"custName\" : \"Công Ty Môi Trường Đô Thị Xuân Mai\",\r\n" + 
+						"    \"custAddress\" : \"Khu Đồng Vai, Thị trấn Xuân Mai, Huyện Chương Mỹ, thành phố Hà Nội, Việt Nam\",\r\n" + 
+						"    \"custSogcs\" : \"D27815811\"\r\n" + 
+						"  } ]\r\n" + 
+						"}";
+				resp = mapper.readValue(src, SearchCustomerResponse.class);
+				resp.setCode("000");
+				resp.setMessage("success");
+				return resp;
+			case "PD14000151173":
+				src = "{\r\n" + 
+						"  \"time\" : 1682308142961,\r\n" + 
+						"  \"code\" : \"000\",\r\n" + 
+						"  \"message\" : \"Thành công\",\r\n" + 
+						"  \"signature\" : \"SJaT40q0nB9AedGHPRtHKq6wV/FCVWr+IliX7dOv1C0OqdG+KG9ThAXH0IkELtOWbxsLe8GjtnX20dt4bqnflw==\",\r\n" + 
+						"  \"data\" : [ {\r\n" + 
+						"    \"custCode\" : \"PD14000151173\",\r\n" + 
+						"    \"custName\" : \"Nguyễn Văn Hùng\",\r\n" + 
+						"    \"custAddress\" : \"P608 CT19A8 KĐT Việt Hưng, P.Giang Biên, Q.Long Biên\",\r\n" + 
+						"    \"custSogcs\" : \"PD1427314\"\r\n" + 
+						"  } ]\r\n" + 
+						"}";
+				resp = mapper.readValue(src, SearchCustomerResponse.class);
+				resp.setCode("000");
+				resp.setMessage("success");
+				return resp;
 				
 			case "PD06009999999":
 			case "PD01000000001":
@@ -401,6 +435,79 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"period\" : \"2\"" + 
 						"  } ]" + 
 						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+			case "PD27007685885":
+				src = "{\r\n" + 
+						"  \"time\" : 1682305754183,\r\n" + 
+						"  \"code\" : \"000\",\r\n" + 
+						"  \"message\" : \"Thành công\",\r\n" + 
+						"  \"signature\" : \"Lek1urocUVOe5PhcN9MAQC3ybpsCyFeDOToxptkIpwIRqMqxjovOjSwOU8pvNsxD/g5RbkEGQEuigew/Vhd72w==\",\r\n" + 
+						"  \"data\" : [ {\r\n" + 
+						"    \"mgrCode\" : \"PD2700\",\r\n" + 
+						"    \"custCode\" : \"PD27007685885\",\r\n" + 
+						"    \"billId\" : \"123123\",\r\n" + 
+						"    \"totalAmount\" : \"6047447\",\r\n" + 
+						"    \"custName\" : \"Công Ty Môi Trường Đô Thị Xuân Mai\",\r\n" + 
+						"    \"custAddress\" : \"Khu Đồng Vai, Thị trấn Xuân Mai, Huyện Chương Mỹ, thành phố Hà Nội, Việt Nam\",\r\n" + 
+						"    \"custSogcs\" : \"D27815811\",\r\n" + 
+						"    \"custType\" : \"TD\",\r\n" + 
+						"    \"custPeriodDate\" : \"08/09/2022 07/10/2022\",\r\n" + 
+						"    \"month\" : \"10\",\r\n" + 
+						"    \"year\" : \"2022\",\r\n" + 
+						"    \"period\" : \"1\"\r\n" + 
+						"  }, {\r\n" + 
+						"    \"mgrCode\" : \"PD2700\",\r\n" + 
+						"    \"custCode\" : \"PD27007685885\",\r\n" + 
+						"    \"billId\" : \"456456\",\r\n" + 
+						"    \"totalAmount\" : \"6702724\",\r\n" + 
+						"    \"custName\" : \"Công Ty Môi Trường Đô Thị Xuân Mai\",\r\n" + 
+						"    \"custAddress\" : \"Khu Đồng Vai, Thị trấn Xuân Mai, Huyện Chương Mỹ, thành phố Hà Nội, Việt Nam\",\r\n" + 
+						"    \"custSogcs\" : \"D27815811\",\r\n" + 
+						"    \"custType\" : \"TD\",\r\n" + 
+						"    \"custPeriodDate\" : \"08/10/2022 07/11/2022\",\r\n" + 
+						"    \"month\" : \"11\",\r\n" + 
+						"    \"year\" : \"2022\",\r\n" + 
+						"    \"period\" : \"1\"\r\n" + 
+						"  } ]\r\n" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+			case "PD14000151173":
+				src = "{\r\n" + 
+						"  \"time\" : 1682308143034,\r\n" + 
+						"  \"code\" : \"000\",\r\n" + 
+						"  \"message\" : \"Thành công\",\r\n" + 
+						"  \"signature\" : \"zhO+CPEhEeBhozKyu68lwx9glGbXc0gmRPKMoT2ODHz6TN1br1RNi01xW5GWliWa1vuN0N7roaJ8xbWaYcVHbA==\",\r\n" + 
+						"  \"data\" : [ {\r\n" + 
+						"    \"mgrCode\" : \"PD1400\",\r\n" + 
+						"    \"custCode\" : \"PD14000151173\",\r\n" + 
+						"    \"billId\" : \"123123\",\r\n" + 
+						"    \"totalAmount\" : \"459276\",\r\n" + 
+						"    \"custName\" : \"Nguyễn Văn Hùng\",\r\n" + 
+						"    \"custAddress\" : \"P608 CT19A8 KĐT Việt Hưng, P.Giang Biên, Q.Long Biên\",\r\n" + 
+						"    \"custSogcs\" : \"PD1427314\",\r\n" + 
+						"    \"custType\" : \"TD\",\r\n" + 
+						"    \"custPeriodDate\" : \"07/09/2022 06/10/2022\",\r\n" + 
+						"    \"month\" : \"10\",\r\n" + 
+						"    \"year\" : \"2022\",\r\n" + 
+						"    \"period\" : \"1\"\r\n" + 
+						"  }, {\r\n" + 
+						"    \"mgrCode\" : \"PD1400\",\r\n" + 
+						"    \"custCode\" : \"PD14000151173\",\r\n" + 
+						"    \"billId\" : \"456456\",\r\n" + 
+						"    \"totalAmount\" : \"223400\",\r\n" + 
+						"    \"custName\" : \"Nguyễn Văn Hùng\",\r\n" + 
+						"    \"custAddress\" : \"P608 CT19A8 KĐT Việt Hưng, P.Giang Biên, Q.Long Biên\",\r\n" + 
+						"    \"custSogcs\" : \"PD1427314\",\r\n" + 
+						"    \"custType\" : \"TD\",\r\n" + 
+						"    \"custPeriodDate\" : \"07/10/2022 06/11/2022\",\r\n" + 
+						"    \"month\" : \"11\",\r\n" + 
+						"    \"year\" : \"2022\",\r\n" + 
+						"    \"period\" : \"1\"\r\n" + 
+						"  } ]\r\n" + 
+						"}\r\n" + 
+						"";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
 				
@@ -1086,6 +1193,51 @@ public class EvnhanoiChannel extends CoreChannel {
 					resp.setMessage("success");
 					return resp;
 				}
+			case "PD27007685885":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("456456")) {
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("026");
+					resp.setMessage("Giả lập hết hạn mức bảo lãnh");
+					return resp;
+				} else {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				}
+			case "PD14000151173":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("456456")) {
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("026");
+					resp.setMessage("Giả lập hết hạn mức bảo lãnh");
+					return resp;
+				} else {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				}
+				
 				
 			case "PD01000000001":
 			case "PD01000000039":

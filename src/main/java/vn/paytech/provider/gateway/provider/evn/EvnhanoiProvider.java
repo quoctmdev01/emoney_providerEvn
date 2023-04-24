@@ -176,7 +176,7 @@ public class EvnhanoiProvider extends CoreProvider {
 				if(!bill.getCustCode().equals(order.getCustomerId())) {
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
-				
+				order.setKyXaNhat(false);
 				if(order.isKyXaNhat()) {
 					if (bill.getMonth().equals(billXaNhat.getMonth())
 							&& bill.getYear().equals(billXaNhat.getYear())
