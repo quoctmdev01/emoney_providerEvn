@@ -28,6 +28,8 @@ import vn.paytech.provider.gateway.exception.ImediaTopupException;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.EvnPaymentData;
+import vn.paytech.provider.gateway.io.EvnPaymentResponse;
 import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
@@ -56,6 +58,7 @@ public class ProviderServiceClient {
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
 	protected List<GuaranteeData> listGuaranteeData = new ArrayList<>();
+	protected List<EvnPaymentData> listPaymentData = new ArrayList<>();
 	
 	public void inquiry(String customerId, String providerCode, Order order, Invoice invoice) throws Exception {
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
@@ -177,5 +180,10 @@ public class ProviderServiceClient {
 		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(providerName));
 		serviceProvider.guarantee();
 		listGuaranteeData = serviceProvider.getListGuaranteeData();
+	}
+	
+	public EvnPaymentResponse getPayments(String providerName, String fromDate, String toDate, String page) throws JsonMappingException {
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(providerName));
+		return serviceProvider.payments(fromDate, toDate, page);
 	}
 }

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.annotation.PostConstruct;
 import javax.xml.rpc.ServiceException;
@@ -27,9 +28,12 @@ import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
+import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.EvnPaymentData;
+import vn.paytech.provider.gateway.io.EvnPaymentResponse;
 import vn.paytech.provider.gateway.io.GuaranteeBase;
 import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.evnhn.BillDetailDataResponse;
@@ -520,7 +524,7 @@ public class EvnhanoiProvider extends CoreProvider {
 			throw new RestException(MerchantCode.MERCHANT_ERROR);
 		}
 		String dateFind = DateUtils.toString(invoice.getCreateDate(), JConstants.YYYYMMDD);
-		DailyPaymentResponse response = evnhanoi.dailyPayment(dateFind, invoice.getCustomerId(), invoice.getBillId(), invoice.getRequestIdApprove());
+		DailyPaymentResponse response = evnhanoi.dailyPayment(dateFind, invoice.getCustomerId(), invoice.getBillId(), invoice.getRequestIdApprove(), "1");
 		log.info("DailyPaymentResponse: " + mapper.writeValueAsString(response));
 		// timeout or any exception
 		if(response == null) {
@@ -640,6 +644,26 @@ public class EvnhanoiProvider extends CoreProvider {
 		default:
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN trả về thất bại: (" + response.getCode() + ") " + response.getMessage());
 		}
+	}
+
+	@Override
+	public EvnPaymentResponse payments(String fromDate, String toDate, String page) throws JsonMappingException {
+		log.info("TEST getPayments");
+		DailyPaymentResponse response = evnhanoi.dailyPayment(fromDate, "", "", "", page);
+		
+		EvnPaymentResponse evnPaymentResponse = new EvnPaymentResponse();
+		
+		if(response.getCode().equals("000") ) {
+			List<EvnPaymentData> evnPaymentDataList = response.getData().stream()
+			        .map(item -> new EvnPaymentData(item.getTransId(), item.getBillId(), item.getCustCode(), item.getTotalDebt()))
+			        .collect(Collectors.toList());
+			evnPaymentResponse.setTotalPage(response.getTotalPage());
+			evnPaymentResponse.setTotalRecord(response.getTotalRecord());
+			evnPaymentResponse.setInvoices(evnPaymentDataList);
+			return evnPaymentResponse;
+		}
+		
+		return null;
 	}
 
 }

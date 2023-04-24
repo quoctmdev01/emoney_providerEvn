@@ -3,6 +3,7 @@ package vn.paytech.provider.gateway.common;
 import lombok.Getter;
 
 public class JConstants {
+	public static final String WATER = "WATER";
 	public static final String EVN = "EVN";
 	public static final String FINVIET_EVN = "FinvietEvn";
 	public static final String EVN_HN = "EVNHaNoi";

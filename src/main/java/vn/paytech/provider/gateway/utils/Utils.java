@@ -43,7 +43,8 @@ public class Utils {
 
 	public static String getBeanProvider(String name) {
 		name = name.toLowerCase();
-		return Character.toLowerCase(name.charAt(0)) + name.substring(1) + Provider;
+		String temp = Character.toLowerCase(name.charAt(0)) + name.substring(1) + Provider;
+		return temp;
 	}
 	
 	public static String getTransactionType(Class className) {

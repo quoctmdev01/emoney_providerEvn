@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.rmi.RemoteException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 import javax.xml.parsers.ParserConfigurationException;
@@ -20,6 +21,7 @@ import org.w3c.dom.DOMException;
 import org.xml.sax.SAXException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.Getter;
@@ -31,6 +33,8 @@ import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.EvnPaymentData;
+import vn.paytech.provider.gateway.io.EvnPaymentResponse;
 import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.service.I18nService;
 import vn.paytech.provider.gateway.service.InvoiceService;
@@ -67,6 +71,8 @@ public abstract class CoreProvider {
 	protected String serviceCode;
 	
 	protected Provider provider;
+	
+	protected HashMap<String, String> mappedService = new HashMap<String, String>();
 	
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
@@ -175,5 +181,9 @@ public abstract class CoreProvider {
 	}
 	
 	public abstract void guarantee() throws JsonProcessingException, RemoteException;
+	public EvnPaymentResponse payments(String fromDate, String toDate, String page) throws JsonMappingException {
+		return null;
+		
+	}
 	
 }

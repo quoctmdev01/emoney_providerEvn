@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -54,6 +55,8 @@ import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.ApproveOrderRequest;
 import vn.paytech.provider.gateway.io.EvnPayResponse;
+import vn.paytech.provider.gateway.io.EvnPaymentData;
+import vn.paytech.provider.gateway.io.EvnPaymentResponse;
 import vn.paytech.provider.gateway.io.EvnRevertRequest;
 import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
@@ -527,7 +530,9 @@ public class EvnController extends BaseController {
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
 		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
 		log.info("lstBillIds.size = " + lstBillIds.size());
-		if(lstBillIds.size() != 1 && lstBillIds.size() != numberInvoiceCreated 
+		if(lstBillIds.size() != 1
+				&& lstBillIds.size() != numberInvoiceCreated
+				&& numberInvoiceCreated > 1
 				&& !stringList.contains(order.getCustomerId())
 				) {
 			if(!order.getStatus().equals("PENDING")) {
@@ -858,5 +863,21 @@ public class EvnController extends BaseController {
 		List<GuaranteeData> listGuaranteeData = providerServiceClient.getListGuaranteeData();
 		
 		return response(listGuaranteeData);
+	}
+	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = URI.V1 + URI.EVN + "/payments/{providerName}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity getPayments(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@PathVariable String providerName,
+			@RequestParam(name = "fromDate", defaultValue = "") String fromDate,
+			@RequestParam(name = "toDate", defaultValue = "") String toDate,
+			@RequestParam(name = "page", defaultValue = "1") String page
+			) throws Exception {
+		EvnPaymentResponse listPayment = providerServiceClient.getPayments(providerName, fromDate, toDate, page);
+		
+		return response(listPayment);
 	}
 }
