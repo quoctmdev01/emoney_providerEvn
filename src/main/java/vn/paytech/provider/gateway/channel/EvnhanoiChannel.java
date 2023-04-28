@@ -182,6 +182,23 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setCode("000");
 				resp.setMessage("success");
 				return resp;
+			case "PD1100T036623":
+				src="{\r\n" + 
+						"  \"time\" : 1682646152631,\r\n" + 
+						"  \"code\" : \"000\",\r\n" + 
+						"  \"message\" : \"Thành công\",\r\n" + 
+						"  \"signature\" : \"mp5zdZ+3KZ1+Azh9Cmry/dbgmkuI85ITbTm+VfpIFWYmkw5ExD4mBPCgeKxCCC3Bzi90EPv/7x4uYH38J+cUtQ==\",\r\n" + 
+						"  \"data\" : [ {\r\n" + 
+						"    \"custCode\" : \"PD1100T036623\",\r\n" + 
+						"    \"custName\" : \"Vũ Quang Chiến\",\r\n" + 
+						"    \"custAddress\" : \"105a Tổ 29 B11 Khương Trung\",\r\n" + 
+						"    \"custSogcs\" : \"PD1150110\"\r\n" + 
+						"  } ]\r\n" + 
+						"}";
+				resp = mapper.readValue(src, SearchCustomerResponse.class);
+				resp.setCode("000");
+				resp.setMessage("success");
+				return resp;
 				
 			case "PD06009999999":
 			case "PD01000000001":
@@ -508,6 +525,55 @@ public class EvnhanoiChannel extends CoreChannel {
 						"  } ]\r\n" + 
 						"}\r\n" + 
 						"";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+			case "PD1100T036623":
+				src="{\r\n" + 
+						"  \"time\" : 1682646152867,\r\n" + 
+						"  \"code\" : \"000\",\r\n" + 
+						"  \"message\" : \"Thành công\",\r\n" + 
+						"  \"signature\" : \"Z0vCkJQTPujN8Ph//EP0xc4TngWFuXryWHPsInC/RxToMTuXqpEPcBcticjbDObb2P0lj3qMslIupfaiUgdnqw==\",\r\n" + 
+						"  \"data\" : [ {\r\n" + 
+						"    \"mgrCode\" : \"PD1100\",\r\n" + 
+						"    \"custCode\" : \"PD1100T036623\",\r\n" + 
+						"    \"billId\" : \"1284290047\",\r\n" + 
+						"    \"totalAmount\" : \"549660\",\r\n" + 
+						"    \"custName\" : \"Vũ Quang Chiến\",\r\n" + 
+						"    \"custAddress\" : \"105a Tổ 29 B11 Khương Trung\",\r\n" + 
+						"    \"custSogcs\" : \"PD1150110\",\r\n" + 
+						"    \"custType\" : \"TD\",\r\n" + 
+						"    \"custPeriodDate\" : \"15/08/2022 14/09/2022\",\r\n" + 
+						"    \"month\" : \"9\",\r\n" + 
+						"    \"year\" : \"2022\",\r\n" + 
+						"    \"period\" : \"1\"\r\n" + 
+						"  }, {\r\n" + 
+						"    \"mgrCode\" : \"PD1100\",\r\n" + 
+						"    \"custCode\" : \"PD1100T036623\",\r\n" + 
+						"    \"billId\" : \"1287474122\",\r\n" + 
+						"    \"totalAmount\" : \"404499\",\r\n" + 
+						"    \"custName\" : \"Vũ Quang Chiến\",\r\n" + 
+						"    \"custAddress\" : \"105a Tổ 29 B11 Khương Trung\",\r\n" + 
+						"    \"custSogcs\" : \"PD1150110\",\r\n" + 
+						"    \"custType\" : \"TD\",\r\n" + 
+						"    \"custPeriodDate\" : \"15/09/2022 14/10/2022\",\r\n" + 
+						"    \"month\" : \"10\",\r\n" + 
+						"    \"year\" : \"2022\",\r\n" + 
+						"    \"period\" : \"1\"\r\n" + 
+						"  }, {\r\n" + 
+						"    \"mgrCode\" : \"PD1100\",\r\n" + 
+						"    \"custCode\" : \"PD1100T036623\",\r\n" + 
+						"    \"billId\" : \"1290594833\",\r\n" + 
+						"    \"totalAmount\" : \"234276\",\r\n" + 
+						"    \"custName\" : \"Vũ Quang Chiến\",\r\n" + 
+						"    \"custAddress\" : \"105a Tổ 29 B11 Khương Trung\",\r\n" + 
+						"    \"custSogcs\" : \"PD1150110\",\r\n" + 
+						"    \"custType\" : \"TD\",\r\n" + 
+						"    \"custPeriodDate\" : \"15/10/2022 14/11/2022\",\r\n" + 
+						"    \"month\" : \"11\",\r\n" + 
+						"    \"year\" : \"2022\",\r\n" + 
+						"    \"period\" : \"1\"\r\n" + 
+						"  } ]\r\n" + 
+						"}";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
 				

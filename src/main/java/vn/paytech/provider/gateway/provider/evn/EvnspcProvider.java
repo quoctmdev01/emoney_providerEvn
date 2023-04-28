@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
 import javax.annotation.PostConstruct;
@@ -146,7 +147,7 @@ public class EvnspcProvider extends CoreProvider {
 			checkHanMuc();
 
 		// check nợ
-		log.info("request getCustomerFeeInfo -> bankid: " + bankid + ", customerCode:" + order.getCustomerId());
+		log.info("request getCustomerFeeInfo -> bankid: " + bankid + ", customerCode: " + order.getCustomerId());
 		CustomerInfo customerInfo = new CustomerInfo();
 		if (Utils.isProduct(env)) {
 			customerInfo = evnspcService.getCustomerFeeInfo(bankid, order.getCustomerId());
@@ -355,6 +356,7 @@ public class EvnspcProvider extends CoreProvider {
 				customerInfo =null;
 				break;
 			default:
+				customerInfo = evnspcService.getCustomerFeeInfo(bankid, order.getCustomerId());
 				break;
 			}
 		}
@@ -672,7 +674,12 @@ public class EvnspcProvider extends CoreProvider {
 		long[] amounts = new long[] { invoice.getAmount() };
 
 		Calendar payDate = Calendar.getInstance();
-
+//		payDate.set(Calendar.HOUR, 23);
+//		payDate.set(Calendar.MINUTE, 59);
+//		payDate.set(Calendar.SECOND, 0);
+		payDate.add(Calendar.HOUR_OF_DAY, 7);
+//		payDate.setTimeZone(TimeZone.getTimeZone("UTC"));
+		
 		String[] transactionCodes = new String[] { transactionCode };
 
 		// log lại transactionCode request sang evnspc
@@ -866,6 +873,41 @@ public class EvnspcProvider extends CoreProvider {
 					Status="0";
 					if(invoice.getBillId().equals("789789")) {
 						Status = "5";
+					}
+					break;
+				default:
+					checkBillResponse = evnspcService
+					.payBillFeesByCustomerCode(bankid, invoice.getCustomerId(), billCodes, amounts, payDate,
+							transactionCodes, kyHieuHoaDon, departCode, daInHD);
+				
+					// nếu response về từ evnspc null -> cập nhật pending
+					if (checkBillResponse == null) {
+						changeStatus(TransactionStatus.PENDING);
+						throw new RestException("099",
+								"Nhà cung cấp phản hồi không hợp lệ -> Response from payBillFeesByCustomerCode null");
+					}
+	
+					NodeList nodeList1 = checkBillResponse.get_any()[1].getChildNodes();
+	
+					Node node1 = nodeList1.item(0);
+	
+					NodeList nodeList2 = node1.getChildNodes();
+	
+					NodeList node3 = nodeList2.item(0).getChildNodes();
+	
+					for (int i = 0; i < node3.getLength(); i++) {
+						String nodeName = node3.item(i).getNodeName();
+						log.info(node3.item(i).getNodeName());
+						NodeList node4 = node3.item(i).getChildNodes();
+	
+						String nodeValue = node4.item(0).getNodeValue();
+						log.info(nodeValue);
+						if (nodeName.equals("Status")) {
+							Status = String.valueOf(nodeValue);
+						}
+						if (nodeName.equals("TransactionCode")) {
+							TransactionCodeRes = nodeValue;
+						}
 					}
 					break;
 				}
@@ -1667,12 +1709,14 @@ public class EvnspcProvider extends CoreProvider {
 				listPayment = new PaymentInfo[] {};
 				break;
 			default:
-				temp1 = new PaymentInfo();
-				temp1.setCustomerCode(invoice.getCustomerId());
-				temp1.setAddress(invoice.getPayerAddress());
-				temp1.setName(invoice.getPayerName());
-				temp1.setHoaDonID(456789);
-				listPayment = new PaymentInfo[] {temp1};
+//				temp1 = new PaymentInfo();
+//				temp1.setCustomerCode(invoice.getCustomerId());
+//				temp1.setAddress(invoice.getPayerAddress());
+//				temp1.setName(invoice.getPayerName());
+//				temp1.setHoaDonID(456789);
+//				listPayment = new PaymentInfo[] {temp1};
+				
+				listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, invoice.getRefId());
 				break;
 			}
 		}
