@@ -259,6 +259,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000049":
 			case "PD01000000050":
 			case "PD01000000051":
+			default:
 				resp = new SearchCustomerResponse();
 				data = new ArrayList<>();
 				SearchCustomerDataResponse searchCustomerDataResponse1 = new SearchCustomerDataResponse();
@@ -275,9 +276,9 @@ public class EvnhanoiChannel extends CoreChannel {
 				
 				return resp;
 			
-			default:
+//			default:
 //				custCode = "PD08000013186";
-				break;
+//				break;
 			}
 			
 		}
