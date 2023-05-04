@@ -1259,6 +1259,14 @@ public class EvnhanoiChannel extends CoreChannel {
 					resp = null;
 					return resp;
 				}
+			case "PD01000000010":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				resp.setData(dataRespList);
+				resp.setCode("018");
+				resp.setMessage("Khách hàng không tồn tại test");
+				return resp;
+				
 			case "PD08000013186":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
