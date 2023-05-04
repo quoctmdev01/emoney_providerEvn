@@ -94,10 +94,20 @@ public class EvnhanoiChannel extends CoreChannel {
 		// setup testcase
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
+			
+				
 			case "PD01000000005":
 				List<SearchCustomerDataResponse> data = new ArrayList<>();
 				String src = "{\"time\":1681438286029,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"4OOMKu18gvcSkQPsmOKKbQtk1X3BaSa/9/QROJZs8a5KY41Koktr11HlF6cnsmekz+0K8Q7EdPsvFsniqJy1LQ==\",\"data\":[{\"custCode\":\"PD01000000005\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\"}]}";
 				SearchCustomerResponse resp = mapper.readValue(src, SearchCustomerResponse.class);
+						
+				resp.setCode("000");
+				resp.setMessage("success");
+				return resp;
+			case "PD01000000009":
+				data = new ArrayList<>();
+				src = "{\"time\":1681438286029,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"4OOMKu18gvcSkQPsmOKKbQtk1X3BaSa/9/QROJZs8a5KY41Koktr11HlF6cnsmekz+0K8Q7EdPsvFsniqJy1LQ==\",\"data\":[{\"custCode\":\"PD01000000009\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\"}]}";
+				resp = mapper.readValue(src, SearchCustomerResponse.class);
 						
 				resp.setCode("000");
 				resp.setMessage("success");
@@ -649,6 +659,14 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setCode("009");
 				resp.setMessage("Mã đơn vị quản lý không khớp");
 				return resp;
+			case "PD01000000006":
+				data = new ArrayList<>();
+				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
+				data.add(getBillDataResponse1);
+				resp.setData(data);
+				resp.setCode("027");
+				resp.setMessage("Mã ngân hàng không tồn tại");
+				return resp;
 
 			case "PD01000000045":
 				data = new ArrayList<>();
@@ -745,7 +763,7 @@ public class EvnhanoiChannel extends CoreChannel {
   			switch (custCode) {
   			case "PD01000000007":
   				// không truyền custCode
-  				
+  				custCode = "";
   				break;
 
   			default:
@@ -767,7 +785,8 @@ public class EvnhanoiChannel extends CoreChannel {
   				break;
   			case "PD01000000009":
   				// không truyền bankCode
-  				
+  				bankCode= "";
+  				request.setBankCode(bankCode);
   				break;
   			default:
   				request.setBankCode(bankCode);
