@@ -1418,6 +1418,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				break;
 			case "PD01000000019":
 				// không truyền paymentDate
+				paymentDate = "";
 				break;
 			case "PD01000000020":
 				// sai định dạng paymentDate
