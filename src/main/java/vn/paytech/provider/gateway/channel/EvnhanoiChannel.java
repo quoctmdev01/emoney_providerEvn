@@ -2444,14 +2444,6 @@ public class EvnhanoiChannel extends CoreChannel {
 					resp.setMessage("success");
 					resp.setData(data);
 					return resp;
-				} else if(billId.equals("456456")) {
-					data = new ArrayList<>();
-					dailyPaymentDataResponse1 = new DailyPaymentDataResponse("1", "456456", billId, custCode, "Address Test" + custCode, "456456", "Đã chấm nợ");
-					data.add(dailyPaymentDataResponse1);
-					resp.setCode("000");
-					resp.setMessage("success");
-					resp.setData(data);
-					return resp;
 				}
 			case "PD01000000044":
 			case "PD29007366726":
