@@ -2265,7 +2265,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			switch (custCode) {
 			case "PD10000016399":
 			case "PD01000000037":
-				transCancelCode = null;
+				transCancelCode = "";
 				request.setTransCancelCode(transCancelCode);
 				break;
 			case "PD01000000038":
