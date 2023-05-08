@@ -1724,6 +1724,8 @@ public class EvnhanoiChannel extends CoreChannel {
 					resp.setMessage("success");
 					return resp;
 				}
+			
+				
 			case "PD27007685885":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
@@ -1769,7 +1771,7 @@ public class EvnhanoiChannel extends CoreChannel {
 					return resp;
 				}
 				
-				
+			case "PD01000000031":
 			case "PD01000000001":
 			case "PD01000000039":
 			case "PD01000000037":
