@@ -2227,7 +2227,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			request.setCustCode(custCode);
 		}
 		
-		if(Utils.isNotProduct(env)) {
+		if(Utils.isNotProduct(env) && Utils.isNotEmpty(custCode)) {
 			switch (custCode) {
 			case "PD10000042737":
 			case "PD01000000042":
