@@ -530,11 +530,8 @@ public class EvnController extends BaseController {
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
 		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
 		log.info("lstBillIds.size = " + lstBillIds.size());
-		if(lstBillIds.size() != 1
-				&& lstBillIds.size() != numberInvoiceCreated
-				&& numberInvoiceCreated > 1
-				&& !stringList.contains(order.getCustomerId())
-				) {
+		
+		if(lstBillIds.size() != numberInvoiceCreated && lstBillIds.size() > 1) {
 			if(!order.getStatus().equals("PENDING")) {
 				order.setStatus("PENDING");
 				orderService.save(order);
@@ -544,6 +541,21 @@ public class EvnController extends BaseController {
 			
 			return response(response);
 		}
+		
+//		if(lstBillIds.size() != 1
+//				&& lstBillIds.size() != numberInvoiceCreated
+//				&& numberInvoiceCreated > 1
+//				&& !stringList.contains(order.getCustomerId())
+//				) {
+//			if(!order.getStatus().equals("PENDING")) {
+//				order.setStatus("PENDING");
+//				orderService.save(order);
+//			}
+//			
+//			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+//			
+//			return response(response);
+//		}
 		
 		Collections.sort(lstInvoiceByOrder, new Comparator<Invoice>() {
             @Override

@@ -1255,7 +1255,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				if(billId.equals("123123")) {
-					log.debug("Test case hóa đơn đầu pending");
+					log.info("Test case hóa đơn đầu pending");
 					resp = null;
 					return resp;
 				}
