@@ -2261,7 +2261,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			request.setTransId(transId);	
 		}
 		
-		if(Utils.isNotProduct(env)) {
+		if(Utils.isNotProduct(env) && Utils.isNotEmpty(custCode)) {
 			switch (custCode) {
 			case "PD10000016399":
 			case "PD01000000037":
@@ -2281,7 +2281,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			request.setTransCancelCode(transCancelCode);
 		}
 		
-		if(Utils.isNotProduct(env)) {
+		if(Utils.isNotProduct(env) && Utils.isNotEmpty(custCode)) {
 			switch (custCode) {
 			case "PD01000000039":
 			case "PD0100T07825":
