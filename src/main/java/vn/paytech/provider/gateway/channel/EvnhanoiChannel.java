@@ -1773,6 +1773,11 @@ public class EvnhanoiChannel extends CoreChannel {
 				
 			case "PD01000000031":
 			case "PD01000000032":
+			case "PD01000000033":
+			case "PD01000000034":
+			case "PD01000000035":
+			case "PD01000000036":
+			case "PD01000000038":
 			case "PD01000000001":
 			case "PD01000000039":
 			case "PD01000000037":
