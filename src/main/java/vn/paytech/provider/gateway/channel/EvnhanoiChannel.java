@@ -2321,7 +2321,7 @@ public class EvnhanoiChannel extends CoreChannel {
         String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
         
         // Set encoded signature to request
-        if(Utils.isNotProduct(env)) {
+        if(Utils.isNotProduct(env) && Utils.isNotEmpty(custCode)) {
 			switch (custCode) {
 			case "PD01000000033":
 				encodedResult = "1";
