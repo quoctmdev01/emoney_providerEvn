@@ -1780,6 +1780,8 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000038":
 			case "PD01000000001":
 			case "PD01000000039":
+			case "PD01000000040":
+			case "PD01000000041":
 			case "PD01000000037":
 			case "PD01000000042":
 				List<DoPaymentDataResponse> data = new ArrayList<>();
