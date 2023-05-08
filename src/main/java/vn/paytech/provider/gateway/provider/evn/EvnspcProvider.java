@@ -274,7 +274,7 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000222":
 			case "PB16000000220":
 			case "PB16000000228":
-			case "PB16000000010":
+			
 			case "PB16000000006":
 			case "PB16000000007":
 			case "PB16000000008":
@@ -298,6 +298,23 @@ public class EvnspcProvider extends CoreProvider {
 				billsTemp = new BillInfo[] { bill1, bill2, bill3 };
 				customerInfo.setBills(billsTemp);
 				break;
+				
+			case "PB16000000010":
+				customerInfo.setName("Test KH " + order.getCustomerId());
+				customerInfo.setAddress("Address test KH " + order.getCustomerId());
+
+				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(100000L, "230120TD", tempNgay, 456456, 1, 1, tempNgay, "1", 2023);
+				bill3 = new BillInfo(100000L, "230210TD", tempNgay, 789789, 2, 1, tempNgay, "1", 2023);
+				BillInfo bill4 = new BillInfo(100000L, "230310TD", tempNgay, 123456, 3, 1, tempNgay, "1", 2023);
+				BillInfo bill5 = new BillInfo(100000L, "230410TD", tempNgay, 456789, 4, 1, tempNgay, "1", 2023);
+				BillInfo bill6 = new BillInfo(100000L, "230510TD", tempNgay, 123789, 5, 1, tempNgay, "1", 2023);
+				BillInfo bill7 = new BillInfo(100000L, "230610TD", tempNgay, 111111, 6, 1, tempNgay, "1", 2023);
+				
+				billsTemp = new BillInfo[] { bill1, bill2, bill3, bill4, bill5, bill6, bill7 };
+				customerInfo.setBills(billsTemp);
+				break;
+				
 			case "PB16000000229":
 			case "PB16000000230":
 			case "PB16000000231":

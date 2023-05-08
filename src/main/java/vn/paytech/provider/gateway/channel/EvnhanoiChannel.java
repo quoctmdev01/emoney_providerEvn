@@ -270,6 +270,12 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000050":
 			case "PD01000000051":
 			case "PD01000000052":
+			case "PD01000000053":
+			case "PD01000000054":
+			case "PD01000000055":
+			case "PD01000000056":
+			case "PD01000000057":
+			case "PD01000000058":
 //			default:
 				resp = new SearchCustomerResponse();
 				data = new ArrayList<>();
@@ -433,6 +439,228 @@ public class EvnhanoiChannel extends CoreChannel {
 						"  }, {" + 
 						"    \"mgrCode\" : \"PD0100\"," + 
 						"    \"custCode\" : \"PD01000000052\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"2\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD01000000053":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000053\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000053\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"2\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD01000000054":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000054\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000054\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"2\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD01000000055":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000055\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000055\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"2\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD01000000056":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000056\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000056\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"2\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD01000000057":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000057\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000057\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"2\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD01000000058":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000058\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000058\"," + 
 						"    \"billId\" : \"456456\"," + 
 						"    \"totalAmount\" : \"80928\"," + 
 						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
@@ -1231,7 +1459,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				List<DoPaymentDataResponse> dataRespList = new ArrayList<>();
 				DoPaymentDataResponse doPaymentDataResponse1 = new DoPaymentDataResponse();
 				if(billId.equals("123123")) {
-					log.debug("Test case hóa đơn đầu pending");
+					log.info("Test case hóa đơn đầu pending");
 					resp = null;
 					return resp;
 				}
@@ -1239,7 +1467,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				if(billId.equals("456456")) {
-					log.debug("Test case hóa đơn cuối pending");
+					log.info("Test case hóa đơn cuối pending");
 					resp = null;
 					return resp;
 				} else {
@@ -1257,7 +1485,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				if(billId.equals("999999")) {
-					log.debug("Test case hóa đơn cuối pending");
+					log.info("Test case hóa đơn cuối pending");
 					resp = null;
 					return resp;
 				} else {
@@ -1275,7 +1503,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				if(billId.equals("456456")) {
-					log.debug("Test case 1 hóa đơn giữa pending");
+					log.info("Test case 1 hóa đơn giữa pending");
 					resp = null;
 					return resp;
 				} else {
@@ -1295,6 +1523,152 @@ public class EvnhanoiChannel extends CoreChannel {
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				if(billId.equals("123123")) {
 					log.info("Test case hóa đơn đầu pending");
+					resp = null;
+					return resp;
+				}
+			case "PD01000000052":
+				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 thất bại");
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("123123")) {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				} else if(billId.equals("456456")) {
+					dataRespList = new ArrayList<>();
+					doPaymentDataResponse1 = new DoPaymentDataResponse();
+					resp.setData(dataRespList);
+					resp.setCode("026");
+					resp.setMessage("Quá hạn mức thanh toán");
+					return resp;
+				}
+			case "PD01000000053":
+				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 thất bại");
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("123123")) {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				} else if(billId.equals("456456")) {
+					dataRespList = new ArrayList<>();
+					doPaymentDataResponse1 = new DoPaymentDataResponse();
+					resp.setData(dataRespList);
+					resp.setCode("017");
+					resp.setMessage("Khách hàng hết nợ");
+					return resp;
+				}
+			case "PD01000000054":
+				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 thất bại");
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("123123")) {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				} else if(billId.equals("456456")) {
+					dataRespList = new ArrayList<>();
+					doPaymentDataResponse1 = new DoPaymentDataResponse();
+					resp.setData(dataRespList);
+					resp.setCode("025");
+					resp.setMessage("Hóa đơn đã được chấm nhưng chưa xóa");
+					return resp;
+				}
+			case "PD01000000055":
+				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 thất bại");
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("123123")) {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				} else if(billId.equals("456456")) {
+					dataRespList = new ArrayList<>();
+					doPaymentDataResponse1 = new DoPaymentDataResponse();
+					resp.setData(dataRespList);
+					resp.setCode("037");
+					resp.setMessage("Hóa đơn đã được chấm bởi đơn vị khác");
+					return resp;
+				}
+			case "PD01000000056":
+				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 thất bại");
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("123123")) {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				} else if(billId.equals("456456")) {
+					dataRespList = new ArrayList<>();
+					doPaymentDataResponse1 = new DoPaymentDataResponse();
+					resp.setData(dataRespList);
+					resp.setCode("096");
+					resp.setMessage("Lỗi không xác định");
+					return resp;
+				}
+			case "PD01000000057":
+				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 pending");
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("123123")) {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				} else if(billId.equals("456456")) {
+					resp = null;
+					return resp;
+				}
+			case "PD01000000058":
+				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 pending");
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("123123")) {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				} else if(billId.equals("456456")) {
 					resp = null;
 					return resp;
 				}
@@ -2043,6 +2417,42 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setMessage("success");
 				resp.setData(data);
 				return resp;
+			case "PD01000000057":
+				if(billId.equals("123123")) {
+					data = new ArrayList<>();
+					dailyPaymentDataResponse1 = new DailyPaymentDataResponse("1", "123123", billId, custCode, "Address Test" + custCode, "123123", "Đã chấm nợ");
+					data.add(dailyPaymentDataResponse1);
+					resp.setCode("000");
+					resp.setMessage("success");
+					resp.setData(data);
+					return resp;
+				} else if(billId.equals("456456")) {
+					data = new ArrayList<>();
+					dailyPaymentDataResponse1 = new DailyPaymentDataResponse("1", "456456", billId, custCode, "Address Test" + custCode, "456456", "Đã chấm nợ");
+					data.add(dailyPaymentDataResponse1);
+					resp.setCode("000");
+					resp.setMessage("success");
+					resp.setData(data);
+					return resp;
+				}
+			case "PD01000000058":
+				if(billId.equals("123123")) {
+					data = new ArrayList<>();
+					dailyPaymentDataResponse1 = new DailyPaymentDataResponse("1", "123123", billId, custCode, "Address Test" + custCode, "123123", "Đã chấm nợ");
+					data.add(dailyPaymentDataResponse1);
+					resp.setCode("000");
+					resp.setMessage("success");
+					resp.setData(data);
+					return resp;
+				} else if(billId.equals("456456")) {
+					data = new ArrayList<>();
+					dailyPaymentDataResponse1 = new DailyPaymentDataResponse("1", "456456", billId, custCode, "Address Test" + custCode, "456456", "Đã chấm nợ");
+					data.add(dailyPaymentDataResponse1);
+					resp.setCode("000");
+					resp.setMessage("success");
+					resp.setData(data);
+					return resp;
+				}
 			case "PD01000000044":
 			case "PD29007366726":
 			case "PD18007255149":
