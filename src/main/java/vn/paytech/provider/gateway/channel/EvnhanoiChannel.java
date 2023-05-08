@@ -2215,7 +2215,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				request.setCustCode(custCode);
 				break;
 			case "PD01000000041":
-				custCode = "";
+				custCode = null;
 				request.setCustCode(custCode);
 				break;
 
@@ -2250,7 +2250,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				request.setTransId(transId);	
 				break;
 			case "PD1200T451174":
-				transId = "";
+				transId = null;
 				request.setTransId(transId);	
 				break;
 			default:
