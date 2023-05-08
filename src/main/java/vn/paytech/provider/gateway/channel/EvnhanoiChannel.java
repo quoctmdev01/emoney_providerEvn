@@ -2243,7 +2243,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			request.setBankCode(bankCode);
 		}
 		
-		if(Utils.isNotProduct(env)) {
+		if(Utils.isNotProduct(env) && Utils.isNotEmpty(custCode)) {
 			switch (custCode) {
 			case "PD01000000032":
 				transId = "1";
