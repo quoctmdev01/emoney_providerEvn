@@ -911,6 +911,8 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000048":
 			case "PD01000000049":
 			case "PD01000000050":
+			case "PD01000000061":
+			case "PD01000000062":
 				List<GetBillDataResponse> data = new ArrayList<>();
 				GetBillDataResponse getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
 				data.add(getBillDataResponse1);
@@ -947,6 +949,15 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setData(data);
 				resp.setCode("000");
 				resp.setMessage("success");
+				return resp;
+				
+			case "PD02000000001":
+				data = new ArrayList<>();
+				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
+				data.add(getBillDataResponse1);
+				resp.setData(data);
+				resp.setCode("9999");
+				resp.setMessage("Test mã lỗi ko xác định");
 				return resp;
 				
 			default:
@@ -1526,6 +1537,25 @@ public class EvnhanoiChannel extends CoreChannel {
 					resp = null;
 					return resp;
 				}
+			case "PD01000000061":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				resp.setData(dataRespList);
+				resp.setCode("99999");
+				resp.setMessage("Test mã lỗi ko xác định");
+				return resp;
+			case "PD01000000062":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				doPaymentDataResponse1.setTransId("123123_test");
+				doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+				
+				dataRespList.add(doPaymentDataResponse1);
+				
+				resp.setData(dataRespList);
+				resp.setCode("000");
+				resp.setMessage("success");
+				return resp;
 			case "PD01000000052":
 				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 thất bại");
 				dataRespList = new ArrayList<>();
@@ -2185,6 +2215,19 @@ public class EvnhanoiChannel extends CoreChannel {
 		String url = baseUrl + "/ws2/evng2/V1/reverts";
 		String cancelDate = DateUtils.toDateString(JConstants.yyyyMMddHHmmss);
 		String transCancelCode = Utils.generateTransactionCode();
+		
+		if(Utils.isNotProduct(env)) {
+			RevertResponse resp = new RevertResponse();
+			switch (custCode) {
+			case "PD01000000062":
+				resp.setCode("9999");
+				resp.setMessage("Test mã lỗi không xác định");
+				return resp;
+
+			default:
+				break;
+			}
+		}
 		
 		RevertRequest request = new RevertRequest();
 		
