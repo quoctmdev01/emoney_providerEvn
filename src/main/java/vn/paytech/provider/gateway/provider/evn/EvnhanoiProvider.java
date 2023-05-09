@@ -469,7 +469,7 @@ public class EvnhanoiProvider extends CoreProvider {
 		log.info("RevertResponse: " + mapper.writeValueAsString(response));
 		// timeout or any exception
 		if(response == null) {
-			throw new RestException(MerchantCode.MERCHANT_ERROR); // bổ sung mã lỗi này khi phản hồi từ EVN là không hợp lệ
+			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi không hợp lệ (response null)"); // bổ sung mã lỗi này khi phản hồi từ EVN là không hợp lệ
 		}
 		int affectedRow = 0;
 		if ("000".equals(response.getCode())) {
@@ -515,8 +515,8 @@ public class EvnhanoiProvider extends CoreProvider {
 				
 			default: // 404 - EVN trả mã lỗi không xác định
 //				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
-				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
-				
+//				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
+				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
 			}
 		}
 	}
