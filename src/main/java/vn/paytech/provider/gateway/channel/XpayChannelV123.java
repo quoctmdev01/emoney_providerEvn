@@ -322,13 +322,16 @@ public class XpayChannelV123 extends CoreChannel {
 
 	
 	public String getTelco(String requestid, String topup_account) throws NoSuchAlgorithmException, IOException {
+		log.info("start getTelco");
 		String telcoCode = "";
 		
 		PartnerRequest request;
 		MnpResponse resultResponse = new MnpResponse();
 		CryptoSecurity sec = new CryptoSecurity(this.privateKeyPath, this.publicKeyPath);
 		String jsonRequest;
-		URL url = new URL(baseUrl + "/" + RequestType.GET_TELCO);
+		String api = baseUrl + "/" + RequestType.GET_TELCO;
+		log.info("getTelco url: " + api);
+		URL url = new URL(api);
 		HttpURLConnection con = (HttpURLConnection) url.openConnection();
 		String result;
 		String signRule;
@@ -342,6 +345,8 @@ public class XpayChannelV123 extends CoreChannel {
 		request.topup_account = topup_account;
 
 		signRule = getSignRules(request);
+		log.info("signRule: " + signRule);
+		
 		request.checksum = sec.ComputeSha256Hash(signRule);
 		request.signature = sec.GetSignature256(signRule);
 

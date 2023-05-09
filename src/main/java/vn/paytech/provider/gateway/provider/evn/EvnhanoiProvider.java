@@ -480,7 +480,8 @@ public class EvnhanoiProvider extends CoreProvider {
 		} else {
 			switch (response.getCode()) {
 			case "096": // 404 - EVN trả message Lỗi chưa xác định
-				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + response.getMessage());
+//				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + response.getMessage());
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, response.getCode() + " - " + response.getMessage());
 				
 			case "004": // 		 			  Chữ ký không khớp
 			case "007": // 		 			  Chưa nhập 'apiAccountId' hoặc 'apiAccountId' là không chính xác
@@ -513,7 +514,9 @@ public class EvnhanoiProvider extends CoreProvider {
 				throw new RestException(EvnCode.EVN_INVOICE_DEBT_CANCELED); 
 				
 			default: // 404 - EVN trả mã lỗi không xác định
-				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
+//				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
+				
 			}
 		}
 	}
