@@ -632,21 +632,33 @@ public class EvnController extends BaseController {
 		}
 		
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(JConstants.EVN));
-		
-		for(Invoice invoice: lstInvoice) {
-			TransactionStatus invoiceStatus = TransactionStatus.valueOf(invoice.getStatus());
-			switch (invoiceStatus) {
-			case APPROVED:
-				InvoiceRequest invoiceRequest = new InvoiceRequest(new OrderRequest(order.getCustomerId(), order.getProviderCode()));
-				action.setBean(invoiceRequest);
-				action.setInvoice(invoice);
-				action.doCancel();
-				break;
-			default:
-				continue;
-//				throw new RestException(InvoiceCode.INVOICE_STATUS_NOT_APPROVED.code, "Hóa đơn đã " + invoiceStatus.name() + " trước đó");
+		boolean flagSuccessPartial = false;
+		try {
+			for(Invoice invoice: lstInvoice) {
+				TransactionStatus invoiceStatus = TransactionStatus.valueOf(invoice.getStatus());
+				switch (invoiceStatus) {
+				case APPROVED:
+					InvoiceRequest invoiceRequest = new InvoiceRequest(new OrderRequest(order.getCustomerId(), order.getProviderCode()));
+					action.setBean(invoiceRequest);
+					action.setInvoice(invoice);
+					action.doCancel();
+					flagSuccessPartial = true;
+					break;
+				default:
+					continue;
+//					throw new RestException(InvoiceCode.INVOICE_STATUS_NOT_APPROVED.code, "Hóa đơn đã " + invoiceStatus.name() + " trước đó");
+				}
 			}
+		} catch (RestException e) {
+			if(flagSuccessPartial) {
+				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi hủy 1 phần hóa đơn");
+			}
+			throw e;
 		}
+		catch (Exception e) {
+			// TODO: handle exception
+		}
+		
 		
 		return response(order.getVO());
 	}

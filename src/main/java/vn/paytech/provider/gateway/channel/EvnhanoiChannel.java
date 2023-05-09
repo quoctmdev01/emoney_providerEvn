@@ -238,6 +238,20 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000073":
 			case "PD01000000074":
 			case "PD01000000075":
+			case "PD01000000076":
+			case "PD01000000077":
+			case "PD01000000078":
+			case "PD01000000079":
+			case "PD01000000080":
+			case "PD01000000081":
+			case "PD01000000082":
+			case "PD01000000083":
+			case "PD01000000084":
+			case "PD01000000085":
+			case "PD01000000086":
+			case "PD01000000087":
+			case "PD01000000088":
+			case "PD01000000089":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -497,6 +511,20 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000073":
 			case "PD01000000074":
 			case "PD01000000075":
+			case "PD01000000076":
+			case "PD01000000077":
+			case "PD01000000078":
+			case "PD01000000079":
+			case "PD01000000080":
+			case "PD01000000081":
+			case "PD01000000082":
+			case "PD01000000083":
+			case "PD01000000084":
+			case "PD01000000085":
+			case "PD01000000086":
+			case "PD01000000087":
+			case "PD01000000088":
+			case "PD01000000089":
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
 						"  \"code\" : \"000\"," + 
@@ -1638,9 +1666,26 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000073":
 			case "PD01000000074":
 			case "PD01000000075":
+			case "PD01000000076":
+			case "PD01000000077":
+			case "PD01000000078":
+			case "PD01000000079":
+			case "PD01000000080":
+			case "PD01000000081":
+			case "PD01000000082":
+			case "PD01000000083":
+			case "PD01000000084":
+			case "PD01000000085":
+			case "PD01000000086":
+			case "PD01000000087":
+			case "PD01000000088":
+			case "PD01000000089":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123_test");
+				if(billId.equals("456456")) {
+					doPaymentDataResponse1.setTransId("456456_test");
+				}
 				doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
 				
 				dataRespList.add(doPaymentDataResponse1);
