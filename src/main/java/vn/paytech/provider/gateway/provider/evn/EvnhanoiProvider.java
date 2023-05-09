@@ -465,13 +465,19 @@ public class EvnhanoiProvider extends CoreProvider {
 	
 	@Override
 	public void cancel() throws NoSuchAlgorithmException, JsonProcessingException {
+		int affectedRow = 0;
+		affectedRow = changeStatus(TransactionStatus.REFUND_PENDING);
+		if(affectedRow < 1) {
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
+		
 		RevertResponse response = evnhanoi.revert(invoice.getCustomerId(), invoice.getRefId());
 		log.info("RevertResponse: " + mapper.writeValueAsString(response));
 		// timeout or any exception
 		if(response == null) {
-			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi không hợp lệ (response null)"); // bổ sung mã lỗi này khi phản hồi từ EVN là không hợp lệ
+			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi không hợp lệ (response null/timeout)"); // bổ sung mã lỗi này khi phản hồi từ EVN là không hợp lệ
 		}
-		int affectedRow = 0;
+		
 		if ("000".equals(response.getCode())) {
 			affectedRow = changeStatus(TransactionStatus.REFUNDED);
 			if(affectedRow < 1) {

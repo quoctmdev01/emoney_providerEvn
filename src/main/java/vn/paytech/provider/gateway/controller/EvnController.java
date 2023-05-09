@@ -638,6 +638,7 @@ public class EvnController extends BaseController {
 				TransactionStatus invoiceStatus = TransactionStatus.valueOf(invoice.getStatus());
 				switch (invoiceStatus) {
 				case APPROVED:
+				case REFUND_PENDING:
 					InvoiceRequest invoiceRequest = new InvoiceRequest(new OrderRequest(order.getCustomerId(), order.getProviderCode()));
 					action.setBean(invoiceRequest);
 					action.setInvoice(invoice);

@@ -252,6 +252,8 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000087":
 			case "PD01000000088":
 			case "PD01000000089":
+			case "PD01000000090":
+			case "PD01000000091":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -525,6 +527,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000087":
 			case "PD01000000088":
 			case "PD01000000089":
+			case "PD01000000091":
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
 						"  \"code\" : \"000\"," + 
@@ -560,7 +563,31 @@ public class EvnhanoiChannel extends CoreChannel {
 						"}";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
-				
+			case "PD01000000090":
+			
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+			
 			case "PD01000000053":
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
@@ -1680,6 +1707,8 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000087":
 			case "PD01000000088":
 			case "PD01000000089":
+			case "PD01000000090":
+			case "PD01000000091":	
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123_test");
@@ -2568,7 +2597,20 @@ public class EvnhanoiChannel extends CoreChannel {
 					resp.setMessage("thành công test");
 					return resp;
 				}
-
+				
+			case "PD01000000089":
+			case "PD01000000090":
+				resp = null;
+				return resp;
+			case "PD01000000091":
+				if(transId.equals("456456_test")) {
+					resp = null;
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
 			default:
 				break;
 			}
