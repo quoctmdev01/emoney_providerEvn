@@ -225,6 +225,36 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setCode("000");
 				resp.setMessage("success");
 				return resp;
+			case "PD01000000063":
+			case "PD01000000064":
+			case "PD01000000065":
+			case "PD01000000066":
+			case "PD01000000067":
+			case "PD01000000068":
+			case "PD01000000069":
+			case "PD01000000070":
+			case "PD01000000071":
+			case "PD01000000072":
+			case "PD01000000073":
+			case "PD01000000074":
+			case "PD01000000075":
+				src="{\r\n" + 
+						"  \"time\" : 1682646152631,\r\n" + 
+						"  \"code\" : \"000\",\r\n" + 
+						"  \"message\" : \"Thành công\",\r\n" + 
+						"  \"signature\" : \"mp5zdZ+3KZ1+Azh9Cmry/dbgmkuI85ITbTm+VfpIFWYmkw5ExD4mBPCgeKxCCC3Bzi90EPv/7x4uYH38J+cUtQ==\",\r\n" + 
+						"  \"data\" : [ {\r\n" + 
+						"    \"custCode\" : \""+custCode+"\",\r\n" + 
+						"    \"custName\" : \"Vũ Quang Chiến\",\r\n" + 
+						"    \"custAddress\" : \"105a Tổ 29 B11 Khương Trung\",\r\n" + 
+						"    \"custSogcs\" : \"PD0150110\"\r\n" + 
+						"  } ]\r\n" + 
+						"}";
+				resp = mapper.readValue(src, SearchCustomerResponse.class);
+				resp.setCode("000");
+				resp.setMessage("success");
+				return resp;
+			
 				
 			case "PD06009999999":
 			case "PD01000000001":
@@ -439,6 +469,55 @@ public class EvnhanoiChannel extends CoreChannel {
 						"  }, {" + 
 						"    \"mgrCode\" : \"PD0100\"," + 
 						"    \"custCode\" : \"PD01000000052\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"2\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD01000000063":
+			case "PD01000000064":
+			case "PD01000000065":
+			case "PD01000000066":
+			case "PD01000000067":
+			case "PD01000000068":
+			case "PD01000000069":
+			case "PD01000000070":
+			case "PD01000000071":
+			case "PD01000000072":
+			case "PD01000000073":
+			case "PD01000000074":
+			case "PD01000000075":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"456456\"," + 
 						"    \"totalAmount\" : \"80928\"," + 
 						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
@@ -1545,6 +1624,20 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setMessage("Test mã lỗi ko xác định");
 				return resp;
 			case "PD01000000062":
+				
+			case "PD01000000063":
+			case "PD01000000064":
+			case "PD01000000065":
+			case "PD01000000066":
+			case "PD01000000067":
+			case "PD01000000068":
+			case "PD01000000069":
+			case "PD01000000070":
+			case "PD01000000071":
+			case "PD01000000072":
+			case "PD01000000073":
+			case "PD01000000074":
+			case "PD01000000075":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123_test");
@@ -2223,6 +2316,213 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setCode("9999");
 				resp.setMessage("Test mã lỗi không xác định");
 				return resp;
+				
+			case "PD01000000063":
+				resp.setCode("096");
+				resp.setMessage("Test mã lỗi 096");
+				return resp;
+			case "PD01000000064":
+				resp.setCode("018");
+				resp.setMessage("Test mã lỗi 018");
+				return resp;
+			case "PD01000000065":
+				String code = "070";
+				resp.setCode(code);
+				resp.setMessage("Test mã lỗi " + code);
+				return resp;
+			case "PD01000000066":
+				code = "017";
+				resp.setCode(code);
+				resp.setMessage("Test mã lỗi " + code);
+				return resp;
+			case "PD01000000067":
+				code = "004";
+				resp.setCode(code);
+				resp.setMessage("Test mã lỗi " + code);
+				return resp;
+			case "PD01000000068":
+				code = "007";
+				resp.setCode(code);
+				resp.setMessage("Test mã lỗi " + code);
+				return resp;
+			case "PD01000000069":
+				code = "072";
+				resp.setCode(code);
+				resp.setMessage("Test mã lỗi " + code);
+				return resp;
+			case "PD01000000070":
+				code = "089";
+				resp.setCode(code);
+				resp.setMessage("Test mã lỗi " + code);
+				return resp;
+			case "PD01000000071":
+				code = "090";
+				resp.setCode(code);
+				resp.setMessage("Test mã lỗi " + code);
+				return resp;
+			case "PD01000000072":
+				code = "106";
+				resp.setCode(code);
+				resp.setMessage("Test mã lỗi " + code);
+				return resp;
+			case "PD01000000073":
+				code = "108";
+				resp.setCode(code);
+				resp.setMessage("Test mã lỗi " + code);
+				return resp;
+			case "PD01000000074":
+				code = "021";
+				resp.setCode(code);
+				resp.setMessage("Test mã lỗi " + code);
+				return resp;
+			case "PD01000000075":
+				code = "023";
+				resp.setCode(code);
+				resp.setMessage("Test mã lỗi " + code);
+				return resp;
+				
+				
+			case "PD01000000076":
+				if(transId.equals("456456_test")) {
+					resp.setCode("096");
+					resp.setMessage("Test mã lỗi 096");
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000077":
+				if(transId.equals("456456_test")) {
+					resp.setCode("018");
+					resp.setMessage("Test mã lỗi 018");
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000078":
+				if(transId.equals("456456_test")) {
+					code = "070";
+					resp.setCode(code);
+					resp.setMessage("Test mã lỗi " + code);
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000079":
+				if(transId.equals("456456_test")) {
+					code = "017";
+					resp.setCode(code);
+					resp.setMessage("Test mã lỗi " + code);
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000080":
+				if(transId.equals("456456_test")) {
+					code = "004";
+					resp.setCode(code);
+					resp.setMessage("Test mã lỗi " + code);
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000081":
+				if(transId.equals("456456_test")) {
+					code = "007";
+					resp.setCode(code);
+					resp.setMessage("Test mã lỗi " + code);
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000082":
+				if(transId.equals("456456_test")) {
+					code = "072";
+					resp.setCode(code);
+					resp.setMessage("Test mã lỗi " + code);
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000083":
+				if(transId.equals("456456_test")) {
+					code = "089";
+					resp.setCode(code);
+					resp.setMessage("Test mã lỗi " + code);
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000084":
+				if(transId.equals("456456_test")) {
+					code = "090";
+					resp.setCode(code);
+					resp.setMessage("Test mã lỗi " + code);
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000085":
+				if(transId.equals("456456_test")) {
+					code = "106";
+					resp.setCode(code);
+					resp.setMessage("Test mã lỗi " + code);
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000086":
+				if(transId.equals("456456_test")) {
+					code = "108";
+					resp.setCode(code);
+					resp.setMessage("Test mã lỗi " + code);
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000087":
+				if(transId.equals("456456_test")) {
+					code = "021";
+					resp.setCode(code);
+					resp.setMessage("Test mã lỗi " + code);
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
+			case "PD01000000088":
+				if(transId.equals("456456_test")) {
+					code = "023";
+					resp.setCode(code);
+					resp.setMessage("Test mã lỗi " + code);
+					return resp;
+				} else {
+					resp.setCode("000");
+					resp.setMessage("thành công test");
+					return resp;
+				}
 
 			default:
 				break;
