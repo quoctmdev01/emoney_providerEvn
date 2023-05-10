@@ -258,6 +258,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000090":
 			case "PD01000000091":
 			case "PD01000000092":
+			case "PD01000000093":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -570,6 +571,30 @@ public class EvnhanoiChannel extends CoreChannel {
 				return resp;
 			case "PD01000000090":
 			
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+			case "PD01000000093":
+				
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
 						"  \"code\" : \"000\"," + 
@@ -1724,6 +1749,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000090":
 			case "PD01000000091":	
 			case "PD01000000092":
+			
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123_test");
@@ -1848,6 +1874,13 @@ public class EvnhanoiChannel extends CoreChannel {
 					resp.setMessage("Lỗi không xác định");
 					return resp;
 				}
+			case "PD01000000093":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				resp.setData(dataRespList);
+				resp.setCode("096");
+				resp.setMessage("Lỗi không xác định");
+				return resp;
 			case "PD01000000057":
 				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 pending");
 				dataRespList = new ArrayList<>();
@@ -2676,7 +2709,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			switch (custCode) {
 			case "PD10000042737":
 			case "PD01000000042":
-				bankCode = "1";
+				bankCode = null;
 				request.setBankCode(bankCode);
 				break;
 
