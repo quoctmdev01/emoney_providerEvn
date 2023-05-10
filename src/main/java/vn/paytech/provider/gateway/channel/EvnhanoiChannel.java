@@ -254,6 +254,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000089":
 			case "PD01000000090":
 			case "PD01000000091":
+			case "PD01000000092":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -528,6 +529,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000088":
 			case "PD01000000089":
 			case "PD01000000091":
+			case "PD01000000092":
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
 						"  \"code\" : \"000\"," + 
@@ -1709,6 +1711,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000089":
 			case "PD01000000090":
 			case "PD01000000091":	
+			case "PD01000000092":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123_test");
@@ -2679,7 +2682,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				transId = "1";
 				request.setTransId(transId);	
 				break;
-			case "PD1200T451174":
+			case "PD01000000092":
 				transId = null;
 				request.setTransId(transId);	
 				break;
