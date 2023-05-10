@@ -226,6 +226,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setMessage("success");
 				return resp;
 			case "PD01000000063":
+			case "PD01000000010":
 			case "PD02000000000":
 			case "PD02000000001":
 			case "PD01000000064":
@@ -502,7 +503,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"}";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
-				
+			case "PD01000000010":
 			case "PD01000000063":
 			case "PD01000000064":
 			case "PD01000000065":
