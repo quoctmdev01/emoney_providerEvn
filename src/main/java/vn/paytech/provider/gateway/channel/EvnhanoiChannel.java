@@ -2621,7 +2621,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000034":
-				apiAccId = 1;
+				apiAccId = 999999999;
 				request.setApiAccId(apiAccId);
 				break;
 			case "PD01000000035":
