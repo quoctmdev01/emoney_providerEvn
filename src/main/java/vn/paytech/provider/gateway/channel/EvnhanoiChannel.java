@@ -226,6 +226,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setMessage("success");
 				return resp;
 			case "PD01000000063":
+			case "PD02000000000":
 			case "PD02000000001":
 			case "PD01000000064":
 			case "PD01000000065":
