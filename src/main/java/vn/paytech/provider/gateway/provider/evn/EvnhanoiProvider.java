@@ -402,7 +402,8 @@ public class EvnhanoiProvider extends CoreProvider {
 				if(affectedRow < 1) {
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
-				throw new RestException(EvnCode.EVN_INVOICE_PAID_BY_OTHER_PROVIDER.code, "(" + response.getCode() + ")" + response.getMessage());
+//				throw new RestException(EvnCode.EVN_INVOICE_PAID_BY_OTHER_PROVIDER.code, "(" + response.getCode() + ")" + response.getMessage());
+				throw new RestException(MerchantCode.INVOICE_PAID.code, "(" + response.getCode() + ")" + response.getMessage());
 				
 			case "025": // 606: Pending - trường hợp này bên EVN trả lời là nếu thanh toán lại thì sẽ bị tình trạng này -> chưa rõ ràng -> ko tin nên cho pending
 				affectedRow = changeStatus(TransactionStatus.FAILED);
