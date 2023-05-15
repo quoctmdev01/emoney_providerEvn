@@ -259,6 +259,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000091":
 			case "PD01000000092":
 			case "PD01000000093":
+			case "PD01000000094":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -594,6 +595,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
 			case "PD01000000093":
+			case "PD01000000094":
 				
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
@@ -1763,6 +1765,13 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setData(dataRespList);
 				resp.setCode("000");
 				resp.setMessage("success");
+				return resp;
+			case "PD01000000094":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				resp.setData(dataRespList);
+				resp.setCode("037");
+				resp.setMessage("Hóa đơn đã được chấm bởi đơn vị khác");
 				return resp;
 			case "PD01000000052":
 				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 thất bại");
