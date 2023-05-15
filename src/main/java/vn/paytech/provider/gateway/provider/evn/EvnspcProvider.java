@@ -310,8 +310,16 @@ public class EvnspcProvider extends CoreProvider {
 				BillInfo bill5 = new BillInfo(100000L, "230410TD", tempNgay, 456789, 4, 1, tempNgay, "1", 2023);
 				BillInfo bill6 = new BillInfo(100000L, "230510TD", tempNgay, 123789, 5, 1, tempNgay, "1", 2023);
 				BillInfo bill7 = new BillInfo(100000L, "230610TD", tempNgay, 111111, 6, 1, tempNgay, "1", 2023);
+				BillInfo bill8 = new BillInfo(100000L, "230710TD", tempNgay, 222222, 7, 1, tempNgay, "1", 2023);
+				BillInfo bill9 = new BillInfo(100000L, "230810TD", tempNgay, 333333, 8, 1, tempNgay, "1", 2023);
+				BillInfo bill10 = new BillInfo(100000L, "230910TD", tempNgay, 333333, 9, 1, tempNgay, "1", 2023);
+				BillInfo bill11 = new BillInfo(100000L, "231010TD", tempNgay, 444444, 10, 1, tempNgay, "1", 2023);
+				BillInfo bill12 = new BillInfo(100000L, "231110TD", tempNgay, 555555, 11, 1, tempNgay, "1", 2023);
+				BillInfo bill13 = new BillInfo(100000L, "231210TD", tempNgay, 666666, 12, 1, tempNgay, "1", 2023);
+				BillInfo bill14 = new BillInfo(100000L, "240110TD", tempNgay, 777777, 1, 1, tempNgay, "1", 2024);
+				BillInfo bill15 = new BillInfo(100000L, "240210TD", tempNgay, 888888, 2, 1, tempNgay, "1", 2024);
 				
-				billsTemp = new BillInfo[] { bill1, bill2, bill3, bill4, bill5, bill6, bill7 };
+				billsTemp = new BillInfo[] { bill1, bill2, bill3, bill4, bill5, bill6, bill7, bill8, bill9, bill10, bill11, bill12, bill13, bill15 };
 				customerInfo.setBills(billsTemp);
 				break;
 				
