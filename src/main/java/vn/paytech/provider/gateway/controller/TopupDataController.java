@@ -55,13 +55,10 @@ import vn.paytech.provider.gateway.vo.ServiceVO;
 @RequestMapping(URI.PROVIDER_GW + URI.API + URI.V1 + URI.TOPUP_DATA)
 @Slf4j
 public class TopupDataController extends BaseController {
-	OrderService orderService;
-	
-	InvoiceService invoiceService;
-	
-	ProviderServiceClient providerServiceClient;
-	
-	I18nService i18n;
+	private final OrderService orderService;
+	private final InvoiceService invoiceService;
+	private final ProviderServiceClient providerServiceClient;
+	private final I18nService i18n;
 	
 	public TopupDataController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient, I18nService i18n) {
 		this.orderService = orderService;

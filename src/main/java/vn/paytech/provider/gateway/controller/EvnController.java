@@ -79,10 +79,10 @@ import vn.paytech.provider.gateway.vo.ServiceVO;
 @Slf4j
 public class EvnController extends BaseController {
 	
-	OrderService orderService;
-	InvoiceService invoiceService;
-	ProviderServiceClient providerServiceClient;
-	ProviderService providerService;
+	private final OrderService orderService;
+	private final InvoiceService invoiceService;
+	private final ProviderServiceClient providerServiceClient;
+	private final ProviderService providerService;
 	
 	public EvnController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient, ProviderService providerService) {
 		this.orderService = orderService;

@@ -1478,8 +1478,6 @@ public class EvnspcProvider extends CoreProvider {
 		} catch (Exception e) {
 			throw e;
 		}
-
-//		log.info(response);
 	}
 
 	@Override
