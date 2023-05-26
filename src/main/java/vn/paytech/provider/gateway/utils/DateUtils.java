@@ -824,4 +824,22 @@ public final class DateUtils {
 
 		return Long.toString(unixTime);
 	}
+	
+	public static Calendar timeToCalendarByFormat(String time, String format) {
+		SimpleDateFormat dateFormat = new SimpleDateFormat(format);
+		
+		try {
+            // Chuyển đổi chuỗi thành đối tượng Date
+            Date date = dateFormat.parse(time);
+
+            // Tạo đối tượng Calendar và thiết lập giá trị thời gian từ đối tượng Date
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(date);
+            
+            return calendar;
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+		return null;
+	}
 }
