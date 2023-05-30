@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import javax.annotation.PostConstruct;
 import javax.xml.parsers.DocumentBuilder;
@@ -32,6 +33,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tempuri.BasicHttpBinding_IPaymentServiceStub;
+import org.tempuri.GetBillByBankResponseGetBillByBankResult;
 import org.tempuri.GetHanMucTienThuResponseGetHanMucTienThuResult;
 import org.tempuri.PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult;
 import org.w3c.dom.DOMException;
@@ -41,6 +43,7 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import okhttp3.ConnectionPool;
@@ -58,7 +61,10 @@ import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.EvnPaymentData;
+import vn.paytech.provider.gateway.io.EvnPaymentResponse;
 import vn.paytech.provider.gateway.io.GuaranteeData;
+import vn.paytech.provider.gateway.io.evnhn.DailyPaymentResponse;
 import vn.paytech.provider.gateway.io.evnhn.GuaranteeDataResponse;
 import vn.paytech.provider.gateway.io.evnhn.GuaranteeResponse;
 import vn.paytech.provider.gateway.provider.CoreProvider;
@@ -1439,6 +1445,10 @@ public class EvnspcProvider extends CoreProvider {
 			log.info("CancelBillFeesByCustomerCode request: " + payloadCancelBillByCustomerCode);
 
 			response = requestEvnSPC(payloadCancelBillByCustomerCode, "CancelBillFeesByCustomerCode");
+			
+//			String[] billCodes = new String[] {billCode};
+//			long[] amounts = new long[] {Long.parseLong(amount)};
+//			evnspcService.cancelBillFeesByCustomerCode(bankid, invoice.getCustomerId(), billCodes, amounts, cancelDate, transactionCode);
 
 			log.info("CancelBillFeesByCustomerCode response: " + response);
 
@@ -1460,10 +1470,13 @@ public class EvnspcProvider extends CoreProvider {
 
 			log.info("End generate CancelBillFeesByCustomerCodeResponse. Result: "
 					+ generateCancelBillFeesByCustomerCodeResponse);
-
+			int affectedRow = 0;
 			switch (jsonEnvelopeCancelStatus) {
 			case 0:
-				changeStatus(TransactionStatus.REFUNDED);
+				affectedRow = changeStatus(TransactionStatus.REFUNDED);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
 				break;
 			case 1:
 				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
@@ -1473,7 +1486,7 @@ public class EvnspcProvider extends CoreProvider {
 			case 3:
 				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
 			default:
-				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: " + jsonEnvelopeCancelStatus);
 			}
 		} catch (Exception e) {
 			throw e;
@@ -1833,5 +1846,114 @@ public class EvnspcProvider extends CoreProvider {
 		
 		GuaranteeData guaranteeData = new GuaranteeData(bankid, "SPC", String.valueOf(tienDuocThu), String.valueOf(tienBaoLanh), String.valueOf(percent) + "%", status, reportDate);
 		listGuaranteeData.add(guaranteeData);
+	}
+	
+	@Override
+	public EvnPaymentResponse payments(String fromDate, String toDate, String page) throws JsonMappingException {
+		log.info("TEST getPayments");
+		Calendar from = DateUtils.timeToCalendarByFormat(fromDate, JConstants.yyyyMMddHHmmss);
+		Calendar to = DateUtils.timeToCalendarByFormat(toDate, JConstants.yyyyMMddHHmmss);
+		
+		List<EvnPaymentData> invoices = new ArrayList<EvnPaymentData>();
+		EvnPaymentResponse evnPaymentResponse = new EvnPaymentResponse();
+		
+		try {
+			GetBillByBankResponseGetBillByBankResult billsByBankResult = evnspcService.getBillByBank(bankid, "ALL", from, to, "ALL");
+			
+			NodeList nodeList1 = billsByBankResult.get_any()[1].getChildNodes();
+
+			Node node1 = nodeList1.item(0);
+
+			NodeList nodeList2 = node1.getChildNodes();
+
+			for(int j=0; j < nodeList2.getLength(); j++) {
+				NodeList node3 = nodeList2.item(j).getChildNodes();
+				
+				String maDviQly = null;
+				String bankId = null;
+				String maGD = null;
+				String maHuyGD = null;
+				String ngayGD = null;
+				String ngayHuyGD = null;
+				String maKH = null;
+				String tenKH = null;
+				String diachiKH = null;
+				String idHoaDon = null;
+				String ky = null;
+				String thang = null;
+				String nam = null;
+				String loaiHoaDon = null;
+				String soTien = null;
+				for (int i = 0; i < node3.getLength(); i++) {
+					String nodeName = node3.item(i).getNodeName();
+//					log.info(node3.item(i).getNodeName());
+					NodeList node4 = node3.item(i).getChildNodes();
+
+					String nodeValue = node4.item(0).getNodeValue();
+//					log.info(nodeValue);
+					
+					
+					if (nodeName.equals("MA_DVIQLY")) {
+						maDviQly = nodeValue;
+					}
+					if (nodeName.equals("BANK_ID")) {
+						bankId = nodeValue;
+					}
+					if (nodeName.equals("MA_GDICH")) {
+						maGD = nodeValue;
+					}
+					if (nodeName.equals("MA_HUY_GDICH")) {
+						maHuyGD = nodeValue;
+					}
+					if (nodeName.equals("NGAY_GDICH")) {
+						ngayGD = nodeValue;
+					}
+					if (nodeName.equals("NGAY_HUY_GDICH")) {
+						ngayHuyGD = nodeValue;
+					}
+					if (nodeName.equals("MA_KHANG")) {
+						maKH = nodeValue;
+					}
+					if (nodeName.equals("TEN_KHANG")) {
+						tenKH = nodeValue;
+					}
+					if (nodeName.equals("DCHI_KHANG")) {
+						diachiKH = nodeValue;
+					}
+					if (nodeName.equals("ID_HDON")) {
+						idHoaDon = nodeValue;
+					}
+					if (nodeName.equals("KY")) {
+						ky = nodeValue;
+					}
+					if (nodeName.equals("THANG")) {
+						thang = nodeValue;
+					}
+					if (nodeName.equals("NAM")) {
+						nam = nodeValue;
+					}
+					if (nodeName.equals("LOAI_HDON")) {
+						loaiHoaDon = nodeValue;
+					}
+					if (nodeName.equals("SO_TIEN")) {
+						soTien = nodeValue;
+					}
+					
+					
+				}
+				
+				EvnPaymentData evnPaymentData = new EvnPaymentData(maGD, idHoaDon, maKH, soTien, maDviQly, bankId, maHuyGD, ngayGD, ngayHuyGD, tenKH, diachiKH, ky, thang, nam, loaiHoaDon);
+				invoices.add(evnPaymentData);
+			}
+			
+			evnPaymentResponse.setTotalRecord(String.valueOf(nodeList2.getLength()));
+			evnPaymentResponse.setTotalPage("1");
+			evnPaymentResponse.setInvoices(invoices);
+			
+			return evnPaymentResponse;
+		} catch (RemoteException e) {
+			log.error(e.getMessage(), e);
+		}
+		return null;
 	}
 }
