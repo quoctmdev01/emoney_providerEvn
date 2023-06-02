@@ -148,10 +148,6 @@ public class EvnspcProvider extends CoreProvider {
 			log.info("transactionCode: " + transactionCode);
 		}
 
-		// check hạn mức
-		if(Utils.isProduct(env))
-			checkHanMuc();
-
 		// check nợ
 		log.info("request getCustomerFeeInfo -> bankid: " + bankid + ", customerCode: " + order.getCustomerId());
 		CustomerInfo customerInfo = new CustomerInfo();
@@ -538,6 +534,10 @@ public class EvnspcProvider extends CoreProvider {
 		log.info("invoice list response for client: " + mapper.writeValueAsString(invoiceDetail));
 
 		invoice.setAmount(totalAmount);
+		
+		// check hạn mức
+		if(Utils.isNotEmpty(invoice.getId()) && Utils.isProduct(env) && invoiceDetail.size() > 1)
+			checkHanMuc();
 	}
 
 	private void checkHanMuc() throws Exception {
@@ -1486,7 +1486,8 @@ public class EvnspcProvider extends CoreProvider {
 			case 3:
 				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
 			default:
-				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: " + jsonEnvelopeCancelStatus);
+//				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: " + jsonEnvelopeCancelStatus);
+				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + jsonEnvelopeCancelStatus + ") ");
 			}
 		} catch (Exception e) {
 			throw e;

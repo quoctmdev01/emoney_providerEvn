@@ -361,15 +361,19 @@ public class EvnbacProvider extends CoreProvider {
 					case "033":
 						throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
 					default:
-						throw new NotFoundException(element.getElementsByTagName("F40").item(0).getTextContent());
+//						throw new NotFoundException(element.getElementsByTagName("F40").item(0).getTextContent());
+						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + ResponeCode + ") ");
 					}
 //					changeStatus(TransactionStatus.FAILED);
 					
 				}
 			}
 		}
-
-		changeStatus(TransactionStatus.REFUNDED);
+		int affectedRow = 0;
+		affectedRow = changeStatus(TransactionStatus.REFUNDED);
+		if(affectedRow < 1) {
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
 	}
 
 
