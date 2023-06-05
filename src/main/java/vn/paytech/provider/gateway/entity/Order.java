@@ -40,8 +40,7 @@ import vn.paytech.provider.gateway.vo.OrderVO;
 import vn.paytech.provider.gateway.vo.VO;
 
 @Entity
-@Table(schema = "provider_gw_schema", name = "order")
-@NamedQuery(name = "Order.findAll", query = "SELECT c FROM Order c")
+@Table(schema = "test", name = "order1")
 @Getter
 @Setter
 @Data
