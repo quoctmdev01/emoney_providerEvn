@@ -51,6 +51,9 @@ import javax.crypto.spec.SecretKeySpec;
 
 import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Calendar;
@@ -76,14 +79,6 @@ public class EvnhanoiChannel extends CoreChannel {
 	
 	@Autowired
 	Environment env;
-	
-	HttpHeaders headers = new HttpHeaders();
-	
-	@PostConstruct
-	private void init() throws ServiceException {
-		headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-	}
 	
 	private String getMgrCodeByCustCode(String custCode) {
 		String mgrCode = custCode.substring(0, 4) + "00";
@@ -384,7 +379,10 @@ public class EvnhanoiChannel extends CoreChannel {
         // Set encoded signature to request
         request.setSignature(encodedResult);
         
-     // Create request entity
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        
+        // Create request entity
         HttpEntity<SearchCustomerRequest> requestEntity = new HttpEntity<>(request, headers);
         
         String url = baseUrl + "/ws2/evng2/V1/customers";
@@ -1284,6 +1282,9 @@ public class EvnhanoiChannel extends CoreChannel {
  			}
  		}
         
+ 		HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+ 		
         // Create request entity
         HttpEntity<GetBillRequest> requestEntity = new HttpEntity<>(request, headers);
         
@@ -1574,6 +1575,9 @@ public class EvnhanoiChannel extends CoreChannel {
         
         // Set encoded signature to request
         request.setSignature(encodedResult);
+        
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
         
         // Create request entity
         HttpEntity<BillDetailRequest> requestEntity = new HttpEntity<>(request, headers);
@@ -2358,6 +2362,9 @@ public class EvnhanoiChannel extends CoreChannel {
         	
         }
         
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        
         // Create request entity
         HttpEntity<DoPaymentRequest> requestEntity = new HttpEntity<>(request, headers);
         
@@ -2823,6 +2830,8 @@ public class EvnhanoiChannel extends CoreChannel {
 			request.setSignature(encodedResult);
 		}
         
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
         
         // Create request entity
         HttpEntity<RevertRequest> requestEntity = new HttpEntity<>(request, headers);
@@ -2990,6 +2999,9 @@ public class EvnhanoiChannel extends CoreChannel {
         // Set encoded signature to request
         request.setSignature(encodedResult);
         
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        
         // Create request entity
         HttpEntity<DailyPaymentRequest> requestEntity = new HttpEntity<>(request, headers);
         
@@ -3084,6 +3096,9 @@ public class EvnhanoiChannel extends CoreChannel {
         // Set encoded signature to request
         request.setSignature(encodedResult);
         
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        
         // Create request entity
         HttpEntity<GuaranteeRequest> requestEntity = new HttpEntity<>(request, headers);
         
@@ -3131,6 +3146,82 @@ public class EvnhanoiChannel extends CoreChannel {
         if(responseStr != null) {
         	try {
 				response = mapper.readValue(responseStr, GuaranteeResponse.class);
+			} catch (JsonProcessingException e) {
+				response = null;
+				log.error(e.getMessage(), e);
+			}
+        }
+		
+		return response;
+	}
+	
+	private <T> T requestEvnHanoi(T requestObj, Class<T> responseType, String url) throws JsonProcessingException {
+		String responseStr = null;
+		T response = null;
+		
+		// Create HMAC instance with SHA-512 algorithm and API key
+        Mac hmac = null;
+		try {
+			hmac = Mac.getInstance("HmacSHA512");
+			SecretKeySpec keySpec = new SecretKeySpec(apiKey.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
+			hmac.init(keySpec);
+		} catch (Exception e) {
+			log.error(e.getMessage(), e);
+			return null;
+		}
+		
+		ZoneId timeZone = ZoneId.of("Asia/Ho_Chi_Minh");
+        Instant instant = Instant.now().atZone(timeZone).toInstant();
+        long timeStamp = instant.toEpochMilli();
+		
+		String plainText = mapper.writeValueAsString(requestObj) + "_" + timeStamp + "_" + apiAccId;
+		
+		// Encode plain text with HMAC and Base64
+        byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
+        String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
+        
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        
+        // Create request entity
+        HttpEntity<T> requestEntity = new HttpEntity<>(requestObj, headers);
+        
+        try {
+            ResponseEntity<T> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseType);
+
+            // Get response
+            response = responseEntity.getBody();
+            
+            log.info("guarantee response: " + mapper.writeValueAsString(response));
+            
+            return response;
+        } catch (HttpClientErrorException e) {
+        	responseStr = e.getResponseBodyAsString();
+            // Handle HTTP client error
+            log.error("HTTP client error: {}", e.getMessage());
+        } catch (HttpServerErrorException e) {
+        	responseStr = e.getResponseBodyAsString();
+            // Handle HTTP server error
+            log.error("HTTP server error: {}", e.getMessage());
+        } catch (ResourceAccessException e) {
+            // Handle resource access error
+        	response = null;
+            log.error("Resource access error: {}", e.getMessage());
+        } catch (HttpMessageNotReadableException e) {
+            // Handle message not readable error
+        	response = null;
+            log.error("Message not readable error: {}", e.getMessage());
+        } catch (Exception e) {
+        	response = null;
+            // Handle error
+            log.error(e.getMessage(), e);
+        }
+		
+        log.info("guarantee response: " + responseStr);
+        
+        if(responseStr != null) {
+        	try {
+				response = mapper.readValue(responseStr, responseType);
 			} catch (JsonProcessingException e) {
 				response = null;
 				log.error(e.getMessage(), e);
