@@ -24,6 +24,8 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JConstants;
+import vn.paytech.provider.gateway.io.evnhn.BaseRequest;
+import vn.paytech.provider.gateway.io.evnhn.BaseResponse;
 import vn.paytech.provider.gateway.io.evnhn.BillDetailDataResponse;
 import vn.paytech.provider.gateway.io.evnhn.BillDetailRequest;
 import vn.paytech.provider.gateway.io.evnhn.BillDetailResponse;
@@ -358,86 +360,12 @@ public class EvnhanoiChannel extends CoreChannel {
         request.setCustSogcs(custSogcs);
         request.setMaxResult(maxResult);
         
-     // Create HMAC instance with SHA-512 algorithm and API key
-        Mac hmac = null;
-		try {
-			hmac = Mac.getInstance("HmacSHA512");
-			SecretKeySpec keySpec = new SecretKeySpec(apiKey.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
-			hmac.init(keySpec);
-		} catch (Exception e) {
-			log.error(e.getMessage(), e);
-			return null;
-		}
-		
-		// Create plain text
-		String plainText = String.valueOf(request.getCustName()) + "_" + String.valueOf(request.getCustAddress()) + "_" + String.valueOf(custCode) + "_" + String.valueOf(request.getCustSogcs()) + "_" + String.valueOf(request.getMaxResult()) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
-		
-		// Encode plain text with HMAC and Base64
-        byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
-        String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
         
-        // Set encoded signature to request
-        request.setSignature(encodedResult);
-        
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        
-        // Create request entity
-        HttpEntity<SearchCustomerRequest> requestEntity = new HttpEntity<>(request, headers);
-        
-        String url = baseUrl + "/ws2/evng2/V1/customers";
+        String url = baseUrl + "/ws/evnpg/3.0/customers";
         
         SearchCustomerResponse response = null;
-        String responseStr = null;
         
-        try {
-        	log.info("searchCustomer URL : " + url);
-			log.info("searchCustomer Request: " + mapper.writeValueAsString(request));
-		} catch (JsonProcessingException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-        
-        try {
-            ResponseEntity<SearchCustomerResponse> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, SearchCustomerResponse.class);
-            // Get response
-            response = responseEntity.getBody();
-            
-            log.info("searchCustomer response: " + mapper.writeValueAsString(response));
-            
-            return response;
-            
-        } catch (HttpClientErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP client error
-            log.error("HTTP client error: {}", e.getMessage());
-        } catch (HttpServerErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP server error
-            log.error("HTTP server error: {}", e.getMessage());
-        } catch (ResourceAccessException e) {
-            // Handle resource access error
-        	response = null;
-            log.error("Resource access error: {}", e.getMessage());
-        } catch (HttpMessageNotReadableException e) {
-            // Handle message not readable error
-        	response = null;
-            log.error("Message not readable error: {}", e.getMessage());
-        } catch (Exception e) {
-        	response = null;
-            // Handle error
-            log.error(e.getMessage(), e);
-        }
-        log.info("searchCustomer response: " + responseStr);
-        
-        if(responseStr != null) {
-        	try {
-        		response = mapper.readValue(responseStr, SearchCustomerResponse.class);
-			} catch (JsonProcessingException e) {
-				response = null;
-				log.error(e.getMessage(), e);
-			}
-        }
+        response = requestEvnHanoi(SearchCustomerRequest.class, request, SearchCustomerResponse.class, url);
         
         return response;
 	}
@@ -3155,7 +3083,9 @@ public class EvnhanoiChannel extends CoreChannel {
 		return response;
 	}
 	
-	private <T> T requestEvnHanoi(T requestObj, Class<T> responseType, String url) throws JsonProcessingException {
+	private <E extends BaseRequest, R extends BaseRequest, T extends BaseResponse> T requestEvnHanoi(Class<E> requestType, R requestObj, Class<T> responseType, String url) throws JsonProcessingException {
+		log.info("url: {}", url);
+		
 		String responseStr = null;
 		T response = null;
 		
@@ -3176,15 +3106,24 @@ public class EvnhanoiChannel extends CoreChannel {
 		
 		String plainText = mapper.writeValueAsString(requestObj) + "_" + timeStamp + "_" + apiAccId;
 		
+		log.info("{} plainText for sign: {}", requestType.getSimpleName(), plainText);
+		
 		// Encode plain text with HMAC and Base64
         byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
         String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
         
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.add("Timestamp", String.valueOf(timeStamp));
+        headers.add("Consumer", String.valueOf(apiAccId));
+        headers.add("Signature", encodedResult);
+        
+        log.info("{} headers: {}", requestType.getSimpleName(), headers.toString());
+        
+        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestObj));
         
         // Create request entity
-        HttpEntity<T> requestEntity = new HttpEntity<>(requestObj, headers);
+        HttpEntity<R> requestEntity = new HttpEntity<>(requestObj, headers);
         
         try {
             ResponseEntity<T> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseType);
@@ -3192,7 +3131,7 @@ public class EvnhanoiChannel extends CoreChannel {
             // Get response
             response = responseEntity.getBody();
             
-            log.info("guarantee response: " + mapper.writeValueAsString(response));
+            log.info("{} response: ", responseType.getName(), mapper.writeValueAsString(response));
             
             return response;
         } catch (HttpClientErrorException e) {
@@ -3217,7 +3156,7 @@ public class EvnhanoiChannel extends CoreChannel {
             log.error(e.getMessage(), e);
         }
 		
-        log.info("guarantee response: " + responseStr);
+        log.info("{} response: {}", responseType.getSimpleName(), responseStr);
         
         if(responseStr != null) {
         	try {
