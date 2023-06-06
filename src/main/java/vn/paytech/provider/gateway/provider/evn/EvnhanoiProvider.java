@@ -656,7 +656,7 @@ public class EvnhanoiProvider extends CoreProvider {
 	}
 
 	@Override
-	public EvnPaymentResponse payments(String fromDate, String toDate, String page) throws JsonMappingException {
+	public EvnPaymentResponse payments(String fromDate, String toDate, String page) {
 		log.info("TEST getPayments");
 		DailyPaymentResponse response = evnhanoi.dailyPayment(fromDate, "", "", "", page);
 		

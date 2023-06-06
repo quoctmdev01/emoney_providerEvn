@@ -24,6 +24,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JConstants;
+import vn.paytech.provider.gateway.config.LoggingInterceptor;
 import vn.paytech.provider.gateway.io.evnhn.BaseRequest;
 import vn.paytech.provider.gateway.io.evnhn.BaseResponse;
 import vn.paytech.provider.gateway.io.evnhn.BillDetailDataResponse;
@@ -360,7 +361,7 @@ public class EvnhanoiChannel extends CoreChannel {
         
         String url = baseUrl + "/ws/evnpg/3.0/customers";
         
-        SearchCustomerResponse response = requestEvnHanoi(SearchCustomerRequest.class, request, SearchCustomerResponse.class, url);
+        SearchCustomerResponse response = requestEvnHanoi(SearchCustomerRequest.class, request, SearchCustomerResponse.class, url, true);
         
         return response;
 	}
@@ -1169,29 +1170,6 @@ public class EvnhanoiChannel extends CoreChannel {
   		} else {
   			request.setBankCode(bankCode);
   		}
-		
-        // Create HMAC instance with SHA-512 algorithm and API key
-        Mac hmac = null;
-		try {
-			hmac = Mac.getInstance("HmacSHA512");
-			SecretKeySpec keySpec = new SecretKeySpec(apiKey.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
-			hmac.init(keySpec);
-		} catch (Exception e) {
-			log.error(e.getMessage(), e);
-			return null;
-		}
-		
-		// Create plain text
-		String plainText = String.valueOf(request.getMgrCode()) + "_" + String.valueOf(request.getCustCode()) + "_" + String.valueOf(bankCode) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
-		
-		log.info("plainText: " + plainText);
-		
-		// Encode plain text with HMAC and Base64
-        byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
-        String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
-        
-        // Set encoded signature to request
-        request.setSignature(encodedResult);
         
         // testcase sai mgrCode
  		if(Utils.isNotProduct(env)) {
@@ -1205,65 +1183,10 @@ public class EvnhanoiChannel extends CoreChannel {
  			}
  		}
         
- 		HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
- 		
-        // Create request entity
-        HttpEntity<GetBillRequest> requestEntity = new HttpEntity<>(request, headers);
         
-        String url = baseUrl + "/ws2/evng2/V1/bills";
+        String url = baseUrl + "/ws/evnpg/3.0/bills";
         
-        GetBillResponse response = null;
-        String responseStr = null;
-        
-        try {
-        	log.info("getBill URL : " + url);
-			log.info("getBill Request: " + mapper.writeValueAsString(request));
-		} catch (JsonProcessingException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-        
-        try {
-            ResponseEntity<GetBillResponse> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, GetBillResponse.class);
-            // Get response
-            response = responseEntity.getBody();
-            
-            log.info("getBill response: " + mapper.writeValueAsString(response));
-            
-            return response;
-            
-        } catch (HttpClientErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP client error
-            log.error("HTTP client error: {}", e.getMessage());
-        } catch (HttpServerErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP server error
-            log.error("HTTP server error: {}", e.getMessage());
-        } catch (ResourceAccessException e) {
-            // Handle resource access error
-        	response = null;
-            log.error("Resource access error: {}", e.getMessage());
-        } catch (HttpMessageNotReadableException e) {
-            // Handle message not readable error
-        	response = null;
-            log.error("Message not readable error: {}", e.getMessage());
-        } catch (Exception e) {
-        	response = null;
-            // Handle error
-            log.error(e.getMessage(), e);
-        }
-        log.info("getBill response: " + responseStr);
-        
-        if(responseStr != null) {
-        	try {
-        		response = mapper.readValue(responseStr, GetBillResponse.class);
-			} catch (JsonProcessingException e) {
-				response = null;
-				log.error(e.getMessage(), e);
-			}
-        }
+        GetBillResponse response = requestEvnHanoi(GetBillRequest.class, request, GetBillResponse.class, url, true);
         
         return response;
 	}
@@ -2251,28 +2174,6 @@ public class EvnhanoiChannel extends CoreChannel {
 			request.setBillId(billId);
 		}
 		
-
-		// Create HMAC instance with SHA-512 algorithm and API key
-        Mac hmac = null;
-		try {
-			hmac = Mac.getInstance("HmacSHA512");
-			SecretKeySpec keySpec = new SecretKeySpec(apiKey.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
-			hmac.init(keySpec);
-		} catch (Exception e) {
-			log.error(e.getMessage(), e);
-			return null;
-		}
-		
-		// Create plain text
-		String plainText = String.valueOf(request.getMgrCode()) + "_" + String.valueOf(custCode) + "_" + String.valueOf(bankCode) + "_" + String.valueOf(request.getTransCode()) + "_" + String.valueOf(amount) + "_" + String.valueOf(request.getPaymentDate()) + "_" + String.valueOf(request.getPostType()) + "_" + String.valueOf(request.getBillId()) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
-		log.info("plainText: " + plainText);
-		 
-		// Encode plain text with HMAC and Base64
-        byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
-        String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
-        
-        // Set encoded signature to request
-        request.setSignature(encodedResult);
         if(Utils.isNotProduct(env)) {
         	switch (custCode) {
 			case "PD01000000015":
@@ -2285,13 +2186,7 @@ public class EvnhanoiChannel extends CoreChannel {
         	
         }
         
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        
-        // Create request entity
-        HttpEntity<DoPaymentRequest> requestEntity = new HttpEntity<>(request, headers);
-        
-        String url = baseUrl + "/ws2/evng2/V1/payments";
+        String url = baseUrl + "/ws/evnpg/3.0/payments";
         
         if(Utils.isNotProduct(env)) {
     		switch (custCode) {
@@ -2308,65 +2203,13 @@ public class EvnhanoiChannel extends CoreChannel {
 			}
     	}
         
-        try {
-        	log.info("doPayment URL : " + url);
-			log.info("doPayment Request: " + mapper.writeValueAsString(request));
-		} catch (JsonProcessingException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-        
-        DoPaymentResponse response = null;
-        String responseStr = null;
-        
-        try {
-        	
-            ResponseEntity<DoPaymentResponse> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, DoPaymentResponse.class);
-
-            // Get response
-            response = responseEntity.getBody();
-            
-            log.info("doPayment response: " + mapper.writeValueAsString(response));
-            
-            return response;
-        } catch (HttpClientErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP client error
-            log.error("HTTP client error: {}", e.getMessage());
-        } catch (HttpServerErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP server error
-            log.error("HTTP server error: {}", e.getMessage());
-        } catch (ResourceAccessException e) {
-            // Handle resource access error
-        	response = null;
-            log.error("Resource access error: {}", e.getMessage());
-        } catch (HttpMessageNotReadableException e) {
-            // Handle message not readable error
-        	response = null;
-            log.error("Message not readable error: {}", e.getMessage());
-        } catch (Exception e) {
-        	response = null;
-            // Handle error
-            log.error(e.getMessage(), e);
-        }
-        
-        log.info("doPayment response: " + responseStr);
-        
-        if(responseStr != null) {
-        	try {
-        		response = mapper.readValue(responseStr, DoPaymentResponse.class);
-			} catch (JsonProcessingException e) {
-				response = null;
-				log.error(e.getMessage(), e);
-			}
-        }
+        DoPaymentResponse response = requestEvnHanoi(DoPaymentRequest.class, request, DoPaymentResponse.class, url, true);
         
         return response;
 	}
 	
-	public RevertResponse revert(String custCode, String transId) throws NoSuchAlgorithmException, JsonMappingException {
-		String url = baseUrl + "/ws2/evng2/V1/reverts";
+	public RevertResponse revert(String custCode, String transId) throws NoSuchAlgorithmException, JsonProcessingException {
+		String url = baseUrl + "/ws/evnpg/3.0/reverts";
 		String cancelDate = DateUtils.toDateString(JConstants.yyyyMMddHHmmss);
 		String transCancelCode = Utils.generateTransactionCode();
 		
@@ -2717,106 +2560,13 @@ public class EvnhanoiChannel extends CoreChannel {
 		} else {
 			request.setCancelDate(cancelDate);
 		}
-		
-		
-		// Create HMAC instance with SHA-512 algorithm and API key
-        Mac hmac = null;
-		try {
-			hmac = Mac.getInstance("HmacSHA512");
-			SecretKeySpec keySpec = new SecretKeySpec(apiKey.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
-			hmac.init(keySpec);
-		} catch (Exception e) {
-			log.error(e.getMessage(), e);
-			return null;
-		}
-		
-		// Create plain text
-		String plainText = String.valueOf(request.getCustCode()) + "_" + String.valueOf(bankCode) + "_" + String.valueOf(request.getTransId()) + "_" + String.valueOf(request.getTransCancelCode()) + "_" + String.valueOf(request.getCancelDate()) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
-		log.info("plainText: " + plainText);
-		// Encode plain text with HMAC and Base64
-        byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
-        String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
         
-        // Set encoded signature to request
-        if(Utils.isNotProduct(env) && Utils.isNotEmpty(custCode)) {
-			switch (custCode) {
-			case "PD01000000033":
-				encodedResult = "1";
-				request.setSignature(encodedResult);
-				break;
-
-			default:
-				request.setSignature(encodedResult);	
-				break;
-			}
-		} else {
-			request.setSignature(encodedResult);
-		}
-        
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        
-        // Create request entity
-        HttpEntity<RevertRequest> requestEntity = new HttpEntity<>(request, headers);
-        
-        
-        RevertResponse response = null;
-        String responseStr = null;
-        
-        try {
-        	log.info("revert URL : " + url);
-			log.info("revert Request: " + mapper.writeValueAsString(request));
-		} catch (JsonProcessingException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-        
-        try {
-            ResponseEntity<RevertResponse> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, RevertResponse.class);
-
-            // Get response
-            response = responseEntity.getBody();
-            
-            log.info("revert response: " + mapper.writeValueAsString(response));
-            
-            return response;
-        } catch (HttpClientErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP client error
-            log.error("HTTP client error: {}", e.getMessage());
-        } catch (HttpServerErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP server error
-            log.error("HTTP server error: {}", e.getMessage());
-        } catch (ResourceAccessException e) {
-            // Handle resource access error
-        	response = null;
-            log.error("Resource access error: {}", e.getMessage());
-        } catch (HttpMessageNotReadableException e) {
-            // Handle message not readable error
-        	response = null;
-            log.error("Message not readable error: {}", e.getMessage());
-        } catch (Exception e) {
-        	response = null;
-            // Handle error
-            log.error(e.getMessage(), e);
-        }
-        
-        log.info("revert response: " + responseStr);
-        
-        if(responseStr != null) {
-        	try {
-        		response = mapper.readValue(responseStr, RevertResponse.class);
-			} catch (JsonProcessingException e) {
-				response = null;
-				log.error(e.getMessage(), e);
-			}
-        }
+        RevertResponse response = requestEvnHanoi(RevertRequest.class, request, RevertResponse.class, url, true);
         
         return response;
 	}
 	
-	public DailyPaymentResponse dailyPayment(String dateFind, String custCode, String billId, String transCode, String page) throws JsonMappingException {
+	public DailyPaymentResponse dailyPayment(String dateFind, String custCode, String billId, String transCode, String page) {
 		if(Utils.isNotProduct(env)) {
 			DailyPaymentResponse resp = new DailyPaymentResponse();
 			if(Utils.isNotEmpty(custCode))
@@ -2887,8 +2637,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		}
 		
 		DailyPaymentResponse response = null;
-		String responseStr = null;
-		String url = baseUrl + "/ws2/evng2/V1/daily-payments";
+		String url = baseUrl + "/ws/evnpg/3.0/daily-payments";
 		DailyPaymentRequest request = new DailyPaymentRequest();
 		request.setApiAccId(apiAccId);
 		request.setBankCode(bankCode);
@@ -2900,83 +2649,12 @@ public class EvnhanoiChannel extends CoreChannel {
 		request.setCustCode(custCode);
 		request.setBillId(billId);
 		request.setTransCode(transCode);
-		
-		// Create HMAC instance with SHA-512 algorithm and API key
-        Mac hmac = null;
-		try {
-			hmac = Mac.getInstance("HmacSHA512");
-			SecretKeySpec keySpec = new SecretKeySpec(apiKey.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
-			hmac.init(keySpec);
-		} catch (Exception e) {
-			log.error(e.getMessage(), e);
-			return null;
-		}
-		
-		// Create plain text
-		String plainText = String.valueOf(request.getDateFind()) + "_" + String.valueOf(bankCode) + "_" + String.valueOf(custCode) + "_" + String.valueOf(request.getBillId()) + "_" + String.valueOf(transCode) + "_" + String.valueOf(page) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
-		log.info("plainText: " + plainText);
-		// Encode plain text with HMAC and Base64
-        byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
-        String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
-        
-        // Set encoded signature to request
-        request.setSignature(encodedResult);
-        
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        
-        // Create request entity
-        HttpEntity<DailyPaymentRequest> requestEntity = new HttpEntity<>(request, headers);
-        
-        try {
-        	log.info("dailyPayment URL : " + url);
-			log.info("dailyPayment Request: " + mapper.writeValueAsString(request));
-		} catch (JsonProcessingException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-		
-		try {
-            ResponseEntity<DailyPaymentResponse> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, DailyPaymentResponse.class);
 
-            // Get response
-            response = responseEntity.getBody();
-            
-            log.info("dailyPayment response: " + mapper.writeValueAsString(response));
-            
-            return response;
-        } catch (HttpClientErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP client error
-            log.error("HTTP client error: {}", e.getMessage());
-        } catch (HttpServerErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP server error
-            log.error("HTTP server error: {}", e.getMessage());
-        } catch (ResourceAccessException e) {
-            // Handle resource access error
-        	response = null;
-            log.error("Resource access error: {}", e.getMessage());
-        } catch (HttpMessageNotReadableException e) {
-            // Handle message not readable error
-        	response = null;
-            log.error("Message not readable error: {}", e.getMessage());
-        } catch (Exception e) {
-        	response = null;
-            // Handle error
-            log.error(e.getMessage(), e);
-        }
-		
-        log.info("dailyPayment response: " + responseStr);
-        
-        if(responseStr != null) {
-        	try {
-				response = mapper.readValue(responseStr, DailyPaymentResponse.class);
-			} catch (JsonProcessingException e) {
-				response = null;
-				log.error(e.getMessage(), e);
-			}
-        }
+        try {
+			response = requestEvnHanoi(DailyPaymentRequest.class, request, DailyPaymentResponse.class, url, false);
+		} catch (JsonProcessingException e) {
+			log.info("error: " + e.getMessage(), e);
+		}
 		
 		return response;
 	}
@@ -3078,8 +2756,12 @@ public class EvnhanoiChannel extends CoreChannel {
 		return response;
 	}
 	
-	private <E extends BaseRequest, R extends BaseRequest, T extends BaseResponse> T requestEvnHanoi(Class<E> requestType, R requestObj, Class<T> responseType, String url) throws JsonProcessingException {
-		log.info("url: {}", url);
+	private <E extends BaseRequest, R extends BaseRequest, T extends BaseResponse> T requestEvnHanoi(Class<E> requestType, R requestObj, Class<T> responseType, String url, boolean enableLog) throws JsonProcessingException {
+		LoggingInterceptor interceptor = new LoggingInterceptor(requestType, responseType, enableLog);
+		restTemplate.getInterceptors().removeIf(i -> i instanceof LoggingInterceptor);
+		restTemplate.getInterceptors().add(interceptor);
+		
+//		log.info("{} url: {}", requestType.getSimpleName(), url);
 		
 		String responseStr = null;
 		T response = null;
@@ -3098,8 +2780,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		ZoneId timeZone = ZoneId.of("Asia/Ho_Chi_Minh");
         Instant instant = Instant.now().atZone(timeZone).toInstant();
         long timeStamp = instant.toEpochMilli();
-		
-		String plainText = mapper.writeValueAsString(requestObj) + "_" + timeStamp + "_" + apiAccId;
+		String plainText = mapper.writeValueAsString(requestObj).replaceAll("\\s+", "") + "_" + timeStamp + "_" + apiAccId;
 		
 		log.info("{} plainText for sign: {}", requestType.getSimpleName(), plainText);
 		
@@ -3113,12 +2794,14 @@ public class EvnhanoiChannel extends CoreChannel {
         headers.add("Consumer", String.valueOf(apiAccId));
         headers.add("Signature", encodedResult);
         
-        log.info("{} headers: {}", requestType.getSimpleName(), headers.toString());
+//        log.info("{} headers: {}", requestType.getSimpleName(), headers.toString());
         
-        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestObj));
+//        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestObj));
         
         // Create request entity
         HttpEntity<R> requestEntity = new HttpEntity<>(requestObj, headers);
+        
+//        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestEntity.getBody()));
         
         try {
             ResponseEntity<T> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseType);
@@ -3126,7 +2809,7 @@ public class EvnhanoiChannel extends CoreChannel {
             // Get response
             response = responseEntity.getBody();
             
-            log.info("{} response: ", responseType.getName(), mapper.writeValueAsString(response));
+//            log.info("{} response: ", responseType.getSimpleName(), mapper.writeValueAsString(response));
             
             return response;
         } catch (HttpClientErrorException e) {
@@ -3151,7 +2834,7 @@ public class EvnhanoiChannel extends CoreChannel {
             log.error(e.getMessage(), e);
         }
 		
-        log.info("{} response: {}", responseType.getSimpleName(), responseStr);
+//        log.info("{} response: {}", responseType.getSimpleName(), responseStr);
         
         if(responseStr != null) {
         	try {
