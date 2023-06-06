@@ -13,8 +13,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
@@ -2758,8 +2760,17 @@ public class EvnhanoiChannel extends CoreChannel {
 	
 	private <E extends BaseRequest, R extends BaseRequest, T extends BaseResponse> T requestEvnHanoi(Class<E> requestType, R requestObj, Class<T> responseType, String url, boolean enableLog) throws JsonProcessingException {
 		LoggingInterceptor interceptor = new LoggingInterceptor(requestType, responseType, enableLog);
-		restTemplate.getInterceptors().removeIf(i -> i instanceof LoggingInterceptor);
-		restTemplate.getInterceptors().add(interceptor);
+//		restTemplate.getInterceptors().removeIf(i -> i instanceof LoggingInterceptor);
+//		restTemplate.getInterceptors().clear();
+//		restTemplate.getInterceptors().add(interceptor);
+		
+		List<ClientHttpRequestInterceptor> interceptors = restTemplate.getInterceptors();
+		interceptors.clear();
+		if (CollectionUtils.isEmpty(interceptors)) {
+		    interceptors = new ArrayList<>();
+		}
+		interceptors.add(interceptor);
+		restTemplate.setInterceptors(interceptors);
 		
 //		log.info("{} url: {}", requestType.getSimpleName(), url);
 		
