@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class BaseRequest {
-	long time;
-	int apiAccId;
+	Long time;
+	Integer apiAccId;
 	String signature;
 		
 	public BaseRequest(long time, int apiAccId, String signature) {

@@ -79,9 +79,6 @@ public class EvnhanoiChannel extends CoreChannel {
 	@Value("${evnhn_v2.bankCode}")
 	private String bankCode;
 	
-	@Autowired
-	Environment env;
-	
 	private String getMgrCodeByCustCode(String custCode) {
 		String mgrCode = custCode.substring(0, 4) + "00";
 		return mgrCode;
@@ -351,8 +348,8 @@ public class EvnhanoiChannel extends CoreChannel {
 		
 		SearchCustomerRequest request = new SearchCustomerRequest();
 		// Set BaseRequest properties
-		request.setTime(System.currentTimeMillis());
-        request.setApiAccId(apiAccId);
+//		request.setTime(System.currentTimeMillis());
+//        request.setApiAccId(apiAccId);
         
         request.setCustName(custName);
         request.setCustCode(custCode);
@@ -363,9 +360,7 @@ public class EvnhanoiChannel extends CoreChannel {
         
         String url = baseUrl + "/ws/evnpg/3.0/customers";
         
-        SearchCustomerResponse response = null;
-        
-        response = requestEvnHanoi(SearchCustomerRequest.class, request, SearchCustomerResponse.class, url);
+        SearchCustomerResponse response = requestEvnHanoi(SearchCustomerRequest.class, request, SearchCustomerResponse.class, url);
         
         return response;
 	}
@@ -1089,7 +1084,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			switch (custCode) {
 			case "PD01000000003":
 				// set time sai định dạng
-				request.setTime(123);
+				request.setTime(123L);
 				break;
 			case "PD0600T063776":
 				
@@ -2089,7 +2084,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				
 				break;
 			case "PD12000009235":
-				request.setTime(123123);
+				request.setTime(123123L);
 				break;
 			default:
 				request.setTime(System.currentTimeMillis());
