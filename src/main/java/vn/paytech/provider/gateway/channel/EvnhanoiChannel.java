@@ -2759,20 +2759,20 @@ public class EvnhanoiChannel extends CoreChannel {
 	}
 	
 	private <E extends BaseRequest, R extends BaseRequest, T extends BaseResponse> T requestEvnHanoi(Class<E> requestType, R requestObj, Class<T> responseType, String url, boolean enableLog) throws JsonProcessingException {
-		LoggingInterceptor interceptor = new LoggingInterceptor(requestType, responseType, enableLog);
-//		restTemplate.getInterceptors().removeIf(i -> i instanceof LoggingInterceptor);
-//		restTemplate.getInterceptors().clear();
-//		restTemplate.getInterceptors().add(interceptor);
+//		LoggingInterceptor interceptor = new LoggingInterceptor(requestType, responseType, enableLog);
+//		
+//		List<ClientHttpRequestInterceptor> interceptors = restTemplate.getInterceptors();
+//		
+//		if (CollectionUtils.isEmpty(interceptors)) {
+//		    interceptors = new ArrayList<>();
+//		}
+//		
+//		interceptors.removeIf(i -> i instanceof LoggingInterceptor);
+//		
+//		interceptors.add(interceptor);
+//		restTemplate.setInterceptors(interceptors);
 		
-		List<ClientHttpRequestInterceptor> interceptors = restTemplate.getInterceptors();
-		interceptors.clear();
-		if (CollectionUtils.isEmpty(interceptors)) {
-		    interceptors = new ArrayList<>();
-		}
-		interceptors.add(interceptor);
-		restTemplate.setInterceptors(interceptors);
-		
-//		log.info("{} url: {}", requestType.getSimpleName(), url);
+		log.info("{} url: {}", requestType.getSimpleName(), url);
 		
 		String responseStr = null;
 		T response = null;
@@ -2805,14 +2805,14 @@ public class EvnhanoiChannel extends CoreChannel {
         headers.add("Consumer", String.valueOf(apiAccId));
         headers.add("Signature", encodedResult);
         
-//        log.info("{} headers: {}", requestType.getSimpleName(), headers.toString());
+        log.info("{} headers: {}", requestType.getSimpleName(), headers.toString());
         
-//        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestObj));
+        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestObj));
         
         // Create request entity
         HttpEntity<R> requestEntity = new HttpEntity<>(requestObj, headers);
         
-//        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestEntity.getBody()));
+        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestEntity.getBody()));
         
         try {
             ResponseEntity<T> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseType);
@@ -2820,7 +2820,7 @@ public class EvnhanoiChannel extends CoreChannel {
             // Get response
             response = responseEntity.getBody();
             
-//            log.info("{} response: ", responseType.getSimpleName(), mapper.writeValueAsString(response));
+            log.info("{} response: {}", responseType.getSimpleName(), mapper.writeValueAsString(response));
             
             return response;
         } catch (HttpClientErrorException e) {
@@ -2845,7 +2845,7 @@ public class EvnhanoiChannel extends CoreChannel {
             log.error(e.getMessage(), e);
         }
 		
-//        log.info("{} response: {}", responseType.getSimpleName(), responseStr);
+        log.info("{} response: {}", responseType.getSimpleName(), responseStr);
         
         if(responseStr != null) {
         	try {
