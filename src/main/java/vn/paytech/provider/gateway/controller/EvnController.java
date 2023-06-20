@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -89,6 +90,19 @@ public class EvnController extends BaseController {
 		this.invoiceService = invoiceService;
 		this.providerServiceClient = providerServiceClient;
 		this.providerService = providerService;
+	}
+	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = "/test", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity test(
+			
+			) throws RestException, Exception {
+		
+		// validate requestId, mappingId, transactionId
+		restTemplate.exchange("https://872618a92c990b02d7e90ea24438fff4.m.pipedream.net", HttpMethod.POST, null, Object.class);
+
+		return response("test");
 	}
 		
 	@CrossOrigin(origins = "*")

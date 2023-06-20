@@ -82,6 +82,11 @@ public class EvnhanoiChannel extends CoreChannel {
 	@Value("${evnhn_v2.bankCode}")
 	private String bankCode;
 	
+	@PostConstruct
+	public void init() {
+		log.info("init evnhanoi channel!");
+	}
+	
 	private String getMgrCodeByCustCode(String custCode) {
 		String mgrCode = custCode.substring(0, 4) + "00";
 		return mgrCode;
@@ -363,7 +368,7 @@ public class EvnhanoiChannel extends CoreChannel {
         
         String url = baseUrl + "/ws/evnpg/3.0/customers";
         
-        SearchCustomerResponse response = requestEvnHanoi(SearchCustomerRequest.class, request, SearchCustomerResponse.class, url, true);
+        SearchCustomerResponse response = requestEvnHanoi(HttpMethod.POST, SearchCustomerRequest.class, request, SearchCustomerResponse.class, url, true);
         
         return response;
 	}
@@ -1188,7 +1193,7 @@ public class EvnhanoiChannel extends CoreChannel {
         
         String url = baseUrl + "/ws/evnpg/3.0/bills";
         
-        GetBillResponse response = requestEvnHanoi(GetBillRequest.class, request, GetBillResponse.class, url, true);
+        GetBillResponse response = requestEvnHanoi(HttpMethod.POST, GetBillRequest.class, request, GetBillResponse.class, url, true);
         
         return response;
 	}
@@ -2205,7 +2210,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			}
     	}
         
-        DoPaymentResponse response = requestEvnHanoi(DoPaymentRequest.class, request, DoPaymentResponse.class, url, true);
+        DoPaymentResponse response = requestEvnHanoi(HttpMethod.POST, DoPaymentRequest.class, request, DoPaymentResponse.class, url, true);
         
         return response;
 	}
@@ -2563,7 +2568,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			request.setCancelDate(cancelDate);
 		}
         
-        RevertResponse response = requestEvnHanoi(RevertRequest.class, request, RevertResponse.class, url, true);
+        RevertResponse response = requestEvnHanoi(HttpMethod.POST, RevertRequest.class, request, RevertResponse.class, url, true);
         
         return response;
 	}
@@ -2653,7 +2658,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		request.setTransCode(transCode);
 
         try {
-			response = requestEvnHanoi(DailyPaymentRequest.class, request, DailyPaymentResponse.class, url, false);
+			response = requestEvnHanoi(HttpMethod.POST, DailyPaymentRequest.class, request, DailyPaymentResponse.class, url, false);
 		} catch (JsonProcessingException e) {
 			log.info("error: " + e.getMessage(), e);
 		}
@@ -2758,21 +2763,21 @@ public class EvnhanoiChannel extends CoreChannel {
 		return response;
 	}
 	
-	private <E extends BaseRequest, R extends BaseRequest, T extends BaseResponse> T requestEvnHanoi(Class<E> requestType, R requestObj, Class<T> responseType, String url, boolean enableLog) throws JsonProcessingException {
-//		LoggingInterceptor interceptor = new LoggingInterceptor(requestType, responseType, enableLog);
-//		
-//		List<ClientHttpRequestInterceptor> interceptors = restTemplate.getInterceptors();
-//		
-//		if (CollectionUtils.isEmpty(interceptors)) {
-//		    interceptors = new ArrayList<>();
-//		}
-//		
-//		interceptors.removeIf(i -> i instanceof LoggingInterceptor);
-//		
-//		interceptors.add(interceptor);
-//		restTemplate.setInterceptors(interceptors);
+	private <E extends BaseRequest, R extends BaseRequest, T extends BaseResponse> T requestEvnHanoi(HttpMethod httpMethod, Class<E> requestType, R requestObj, Class<T> responseType, String url, boolean enableLog) throws JsonProcessingException {
+		LoggingInterceptor interceptor = new LoggingInterceptor(requestType, responseType, enableLog);
 		
-		log.info("{} url: {}", requestType.getSimpleName(), url);
+		List<ClientHttpRequestInterceptor> interceptors = restTemplate.getInterceptors();
+		
+		if (CollectionUtils.isEmpty(interceptors)) {
+		    interceptors = new ArrayList<>();
+		}
+		
+		interceptors.removeIf(i -> i instanceof LoggingInterceptor);
+		
+		interceptors.add(interceptor);
+		restTemplate.setInterceptors(interceptors);
+		
+//		log.info("{} url: {}", requestType.getSimpleName(), url);
 		
 		String responseStr = null;
 		T response = null;
@@ -2805,22 +2810,22 @@ public class EvnhanoiChannel extends CoreChannel {
         headers.add("Consumer", String.valueOf(apiAccId));
         headers.add("Signature", encodedResult);
         
-        log.info("{} headers: {}", requestType.getSimpleName(), headers.toString());
+//        log.info("{} headers: {}", requestType.getSimpleName(), headers.toString());
         
-        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestObj));
+//        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestObj));
         
         // Create request entity
         HttpEntity<R> requestEntity = new HttpEntity<>(requestObj, headers);
         
-        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestEntity.getBody()));
+//        log.info("{} body: {}", requestType.getSimpleName(), mapper.writeValueAsString(requestEntity.getBody()));
         
         try {
-            ResponseEntity<T> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseType);
+            ResponseEntity<T> responseEntity = restTemplate.exchange(url, httpMethod, requestEntity, responseType);
 
             // Get response
             response = responseEntity.getBody();
             
-            log.info("{} response: {}", responseType.getSimpleName(), mapper.writeValueAsString(response));
+//            log.info("{} response: {}", responseType.getSimpleName(), mapper.writeValueAsString(response));
             
             return response;
         } catch (HttpClientErrorException e) {
@@ -2845,7 +2850,7 @@ public class EvnhanoiChannel extends CoreChannel {
             log.error(e.getMessage(), e);
         }
 		
-        log.info("{} response: {}", responseType.getSimpleName(), responseStr);
+//        log.info("{} response: {}", responseType.getSimpleName(), responseStr);
         
         if(responseStr != null) {
         	try {

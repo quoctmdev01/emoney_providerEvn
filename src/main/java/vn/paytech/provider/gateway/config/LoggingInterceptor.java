@@ -38,9 +38,9 @@ public class LoggingInterceptor implements ClientHttpRequestInterceptor {
         String responseBody 		= 	StreamUtils.copyToString(responseWrapper.getBody(), StandardCharsets.UTF_8);
         
         if(enableLog) {
-        	LOGGER.info("<{}> Response Header	:	{}", 	responseType.getSimpleName(), 	response.getHeaders());
+        	LOGGER.info("<{}> Response Header	:	{}", 		responseType.getSimpleName(), 	response.getHeaders());
             LOGGER.info("<{}> Response Status	:	{} - {}", 	responseType.getSimpleName(), 	response.getStatusCode(), response.getStatusText());
-            LOGGER.info("<{}> Response Body	:	{}", 	responseType.getSimpleName(), 	responseBody);
+            LOGGER.info("<{}> Response Body		:	{}", 		responseType.getSimpleName(), 	responseBody);
         }
         
         return responseWrapper;
