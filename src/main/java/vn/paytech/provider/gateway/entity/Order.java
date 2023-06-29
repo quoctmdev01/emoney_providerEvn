@@ -40,7 +40,7 @@ import vn.paytech.provider.gateway.vo.OrderVO;
 import vn.paytech.provider.gateway.vo.VO;
 
 @Entity
-@Table(schema = "test", name = "order1")
+@Table(schema = "provider_gw_schema", name = "order")
 @Getter
 @Setter
 @Data
