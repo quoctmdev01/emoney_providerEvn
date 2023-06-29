@@ -9,6 +9,7 @@ public class JConstants {
 	public static final String EVN_HN = "EVNHaNoi";
 	public static final String FINVIET_WATER = "FinvietWater";
 	public static final String FINVIET_INTERNET = "FinvietInternet";
+	public static final String SAWACO = "SAWACO";
 	
 	public static final String TOPUP = "TOPUP";
 	public static final String TOPUP_DATA = "TOPUPDATA";
@@ -67,7 +68,7 @@ public class JConstants {
 	}
 	
 	public static enum FormatType {
-		BILLID, CURRENCY, STRING, NUMBER, DATE, FEE
+		BILLID, CURRENCY, STRING, NUMBER, DATE, FEE, MONTH, YEAR
 	}
 	
 	public enum Telco {

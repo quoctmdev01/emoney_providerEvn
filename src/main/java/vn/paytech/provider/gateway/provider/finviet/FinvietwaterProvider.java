@@ -69,8 +69,6 @@ public class FinvietwaterProvider extends CoreProvider {
 	RestTemplate rest;
 	
 	BillInfoResponse resultData;
-	
-	String providerServiceName;
 
 	OkHttpClient client;
 	MediaType mediaType;
@@ -97,15 +95,10 @@ public class FinvietwaterProvider extends CoreProvider {
 		client = new OkHttpClient().newBuilder().addInterceptor(logging).build();
 
 		mediaType = MediaType.parse("application/json");
-		
-		
 	}
 
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException {
-		mappedService.put("WATER_NAMDINH", "ndinh");
-		loadMappedServiceProvider();
-		
 		context = "billinfo";
 		BillInfoRequest params = new BillInfoRequest();
 
@@ -121,7 +114,7 @@ public class FinvietwaterProvider extends CoreProvider {
 		String serviceCode = "water";
 		params.setServiceCode(serviceCode);
 
-		params.setProviderCode(providerServiceName);
+		params.setProviderCode(provider.getName());
 		params.setCustomerCode(order.getCustomerId());
 		params.setChecksumByHashKey(hashKey);
 		String apiEnpoint = baseUrl + "/billinfo";
@@ -144,14 +137,6 @@ public class FinvietwaterProvider extends CoreProvider {
 		
 		// Update status Invoice
 		changeStatus(TransactionStatus.AUTHORIZED);
-	}
-	
-	private void loadMappedServiceProvider() {
-		if(mappedService.containsKey(order.getServiceCode())) {
-			providerServiceName = mappedService.get(order.getServiceCode());
-		} else {
-			throw new RestException("Không tồn tại serviceCode");
-		}
 	}
 
 	@Override

@@ -20,6 +20,7 @@ import javax.persistence.PreUpdate;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import javax.persistence.Transient;
 
 import org.springframework.beans.BeanUtils;
 
@@ -95,6 +96,11 @@ public class Invoice implements Serializable {
 	private String requestApprove;
 	private String responseAuthorize;
 	private String responseApprove;
+	
+	@Transient
+	private String month;
+	@Transient
+	private String year;
 
 	public Invoice() {
 

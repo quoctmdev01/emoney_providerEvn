@@ -33,4 +33,7 @@ public abstract class CoreTransaction {
 			
 	public abstract void authorize() throws Exception;
 	public abstract void approve() throws Exception;
+	
+	protected String month;
+	protected String year;
 }
