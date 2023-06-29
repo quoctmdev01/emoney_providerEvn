@@ -48,6 +48,9 @@ public class PaymentAction extends CoreTransaction {
 		invoice.setBillId(billId);
 		invoice.setAmount(amount);
 		
+		invoice.setMonth(month);
+		invoice.setYear(year);
+		
 		providerServiceClient.setInvoice(invoice);
 		invoice = providerServiceClient.approveInvoice(repay, useBackup, directApprove);
 		

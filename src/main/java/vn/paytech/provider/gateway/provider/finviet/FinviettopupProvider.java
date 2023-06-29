@@ -307,7 +307,7 @@ public class FinviettopupProvider extends CoreProvider {
 	}
 
 	@Override
-	public void guarantee() throws JsonProcessingException {
+	public void guarantee() throws JsonProcessingException, RemoteException {
 		// TODO Auto-generated method stub
 		
 	}

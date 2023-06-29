@@ -13,4 +13,6 @@ public interface RoutingRepository  extends PagingAndSortingRepository<Routing, 
 	Routing findByRouter(String router);
 	
 	Routing findByRouterAndChannel(String router, String channel);
+	
+	Routing findByRouterAndEcollectTxnIssuer(String router, String ecollectTxnIssuer);
 }

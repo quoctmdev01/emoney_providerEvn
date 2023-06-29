@@ -58,14 +58,6 @@ public class FinvietProvider extends CoreProvider {
 				throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
 			}
 			break;
-		case "WATER":
-			CoreProvider serviceProviderWater = (CoreProvider) context.getBean(Utils.getBeanProvider("FinvietWater"));
-			serviceProviderWater.setOrder(order);
-			serviceProviderWater.setInvoice(invoice);
-			serviceProviderWater.setProvider(provider);
-			serviceProviderWater.doAuthorize();
-			invoice = serviceProviderWater.getInvoice();
-			break;
 		default:
 			throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
 		}
@@ -163,7 +155,7 @@ public class FinvietProvider extends CoreProvider {
 	}
 
 	@Override
-	public void guarantee() throws JsonProcessingException {
+	public void guarantee() throws JsonProcessingException, RemoteException {
 		// TODO Auto-generated method stub
 		
 	}
