@@ -302,6 +302,7 @@ public class EvnspcProvider extends CoreProvider {
 				break;
 				
 			case "PB16000000010":
+			case "PB16000001114":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -363,6 +364,7 @@ public class EvnspcProvider extends CoreProvider {
 				 * 
 				 */
 			case "PB16000001112":
+			case "PB16000001113":
 				customerInfo.setName("Test KH 3");
 				customerInfo.setAddress("Address test KH 3");
 
@@ -735,6 +737,9 @@ public class EvnspcProvider extends CoreProvider {
 				// fake for test here
 				switch (order.getCustomerId()) {
 				case "PB16000001111":
+				case "PB16000001112":
+				case "PB16000001113":
+				case "PB16000001114":
 				case "PB16000000010":
 					Status = "0";
 					break;
@@ -1530,7 +1535,21 @@ public class EvnspcProvider extends CoreProvider {
 			
 			if(Utils.isNotProduct(env)) {
 				switch (invoice.getCustomerId()) {
-				case "PB16000000229":
+				case "PB16000001111":
+					throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+				case "PB16000001112":
+					jsonEnvelopeCancelStatus = 909;
+					throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + jsonEnvelopeCancelStatus + ") ");
+				case "PB16000001113":
+					jsonEnvelopeCancelStatus = 3;
+					break;
+				case "PB16000001114":
+					jsonEnvelopeCancelStatus = 0;
+					if(invoice.getBillId().equals("123123")) {
+						throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
+					}
+					break;
+				case "PB16000000010":
 					jsonEnvelopeCancelStatus = 0;
 					break;
 					
