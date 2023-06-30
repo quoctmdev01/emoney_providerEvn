@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -79,16 +80,29 @@ import vn.paytech.provider.gateway.vo.ServiceVO;
 @Slf4j
 public class EvnController extends BaseController {
 	
-	OrderService orderService;
-	InvoiceService invoiceService;
-	ProviderServiceClient providerServiceClient;
-	ProviderService providerService;
+	private final OrderService orderService;
+	private final InvoiceService invoiceService;
+	private final ProviderServiceClient providerServiceClient;
+	private final ProviderService providerService;
 	
 	public EvnController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient, ProviderService providerService) {
 		this.orderService = orderService;
 		this.invoiceService = invoiceService;
 		this.providerServiceClient = providerServiceClient;
 		this.providerService = providerService;
+	}
+	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = "/test", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity test(
+			
+			) throws RestException, Exception {
+		
+		// validate requestId, mappingId, transactionId
+		restTemplate.exchange("https://872618a92c990b02d7e90ea24438fff4.m.pipedream.net", HttpMethod.POST, null, Object.class);
+
+		return response("test");
 	}
 		
 	@CrossOrigin(origins = "*")
@@ -530,11 +544,8 @@ public class EvnController extends BaseController {
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
 		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
 		log.info("lstBillIds.size = " + lstBillIds.size());
-		if(lstBillIds.size() != 1
-				&& lstBillIds.size() != numberInvoiceCreated
-				&& numberInvoiceCreated > 1
-				&& !stringList.contains(order.getCustomerId())
-				) {
+		
+		if(lstBillIds.size() != numberInvoiceCreated && lstBillIds.size() > 1) {
 			if(!order.getStatus().equals("PENDING")) {
 				order.setStatus("PENDING");
 				orderService.save(order);
@@ -544,6 +555,21 @@ public class EvnController extends BaseController {
 			
 			return response(response);
 		}
+		
+//		if(lstBillIds.size() != 1
+//				&& lstBillIds.size() != numberInvoiceCreated
+//				&& numberInvoiceCreated > 1
+//				&& !stringList.contains(order.getCustomerId())
+//				) {
+//			if(!order.getStatus().equals("PENDING")) {
+//				order.setStatus("PENDING");
+//				orderService.save(order);
+//			}
+//			
+//			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+//			
+//			return response(response);
+//		}
 		
 		Collections.sort(lstInvoiceByOrder, new Comparator<Invoice>() {
             @Override
@@ -620,21 +646,34 @@ public class EvnController extends BaseController {
 		}
 		
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(JConstants.EVN));
-		
-		for(Invoice invoice: lstInvoice) {
-			TransactionStatus invoiceStatus = TransactionStatus.valueOf(invoice.getStatus());
-			switch (invoiceStatus) {
-			case APPROVED:
-				InvoiceRequest invoiceRequest = new InvoiceRequest(new OrderRequest(order.getCustomerId(), order.getProviderCode()));
-				action.setBean(invoiceRequest);
-				action.setInvoice(invoice);
-				action.doCancel();
-				break;
-			default:
-				continue;
-//				throw new RestException(InvoiceCode.INVOICE_STATUS_NOT_APPROVED.code, "Hóa đơn đã " + invoiceStatus.name() + " trước đó");
+		boolean flagSuccessPartial = false;
+		try {
+			for(Invoice invoice: lstInvoice) {
+				TransactionStatus invoiceStatus = TransactionStatus.valueOf(invoice.getStatus());
+				switch (invoiceStatus) {
+				case APPROVED:
+				case REFUND_PENDING:
+					InvoiceRequest invoiceRequest = new InvoiceRequest(new OrderRequest(order.getCustomerId(), order.getProviderCode()));
+					action.setBean(invoiceRequest);
+					action.setInvoice(invoice);
+					action.doCancel();
+					flagSuccessPartial = true;
+					break;
+				default:
+					continue;
+//					throw new RestException(InvoiceCode.INVOICE_STATUS_NOT_APPROVED.code, "Hóa đơn đã " + invoiceStatus.name() + " trước đó");
+				}
 			}
+		} catch (RestException e) {
+			if(flagSuccessPartial) {
+				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi hủy 1 phần hóa đơn");
+			}
+			throw e;
 		}
+		catch (Exception e) {
+			throw e;
+		}
+		
 		
 		return response(order.getVO());
 	}
