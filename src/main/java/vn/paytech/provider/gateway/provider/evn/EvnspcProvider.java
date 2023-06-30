@@ -303,6 +303,7 @@ public class EvnspcProvider extends CoreProvider {
 				
 			case "PB16000000010":
 			case "PB16000001114":
+			case "PB16000001115":
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
@@ -740,6 +741,7 @@ public class EvnspcProvider extends CoreProvider {
 				case "PB16000001112":
 				case "PB16000001113":
 				case "PB16000001114":
+				case "PB16000001115":
 				case "PB16000000010":
 					Status = "0";
 					break;
@@ -1549,6 +1551,8 @@ public class EvnspcProvider extends CoreProvider {
 						throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
 					}
 					break;
+				case "PB16000001115":
+					throw new RestException(CommonCode.SYSTEM_ERROR);
 				case "PB16000000010":
 					jsonEnvelopeCancelStatus = 0;
 					break;
