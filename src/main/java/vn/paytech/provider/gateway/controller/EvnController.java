@@ -671,7 +671,7 @@ public class EvnController extends BaseController {
 			throw e;
 		}
 		catch (Exception e) {
-			// TODO: handle exception
+			throw e;
 		}
 		
 		

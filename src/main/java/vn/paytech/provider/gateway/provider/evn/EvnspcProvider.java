@@ -1379,98 +1379,166 @@ public class EvnspcProvider extends CoreProvider {
 	}
 
 	@Override
-	public void cancel() throws IOException, ParseException {
+	public void cancel() throws IOException {
 		log.info("Cancel request: " + Utils.getRefundId(invoice.getId()) + " " + invoice.getCustomerId());
 
-		String tuNgay = DateUtils.toGlobalFormat(
-				DateUtils.getStartTime(DateUtils.toString(invoice.getUpdateDate(), JConstants.YYYYMMDD)));
-		String denNgay = DateUtils
-				.toGlobalFormat(DateUtils.getEndTime(DateUtils.toString(invoice.getUpdateDate(), JConstants.YYYYMMDD)));
+		String tuNgay = null;
+		String denNgay = null;
+		try {
+			tuNgay = DateUtils.toGlobalFormat(
+					DateUtils.getStartTime(DateUtils.toString(invoice.getUpdateDate(), JConstants.YYYYMMDD)));
+			
+			denNgay = DateUtils
+					.toGlobalFormat(DateUtils.getEndTime(DateUtils.toString(invoice.getUpdateDate(), JConstants.YYYYMMDD)));
+		} catch (ParseException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
 		String transactionCode = invoice.getRefId();
 
 		String payloadGetPaymentInfo = PAYMENT_GET_INFO_PAYLOAD.replace("BANK_ID", bankid).replace("TU_NGAY", tuNgay)
 				.replace("DEN_NGAY", denNgay).replace("TRANSACTION_CODE", transactionCode);
-
+		
 		response = requestEvnSPC(payloadGetPaymentInfo, "GetPaymentInfos");
 
 		log.info("GetPaymentInfos response: " + response);
 
-		// parse response GetPaymentInfos
-		JSONObject jsonObject = XML.toJSONObject(response);
-
-		JSONObject jsonEnvelope = jsonObject.getJSONObject("s:Envelope").getJSONObject("s:Body")
-				.getJSONObject("GetPaymentInfosResponse").getJSONObject("GetPaymentInfosResult");
-
-		// thông tin trả về từ ws của EVN SPC là trắng, không có thông tin nào của khách
-		// hàng
-		if (Utils.isEmpty(jsonEnvelope.toString())) {
-			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+		JSONObject jsonPaymentInfosResult = null;
+		if(Utils.isProduct(env)) {
+			// parse response GetPaymentInfos
+			JSONObject jsonObject = XML.toJSONObject(response);
+	
+			JSONObject jsonEnvelope = jsonObject.getJSONObject("s:Envelope");
+			
+			if (Utils.isEmpty(jsonEnvelope.toString())) {
+				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+			}
+			
+			JSONObject jsonBody = jsonEnvelope.getJSONObject("s:Body");
+			
+			if (Utils.isEmpty(jsonBody.toString())) {
+				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+			}
+			
+			JSONObject jsonPaymentInfosResponse = jsonBody.getJSONObject("GetPaymentInfosResponse");
+			
+			if (Utils.isEmpty(jsonPaymentInfosResponse.toString())) {
+				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+			}
+			
+			jsonPaymentInfosResult = jsonPaymentInfosResponse.getJSONObject("GetPaymentInfosResult");
+	
+			// thông tin trả về từ ws của EVN SPC là trắng, không có thông tin nào của khách
+			// hàng
+			if (Utils.isEmpty(jsonPaymentInfosResult.toString())) {
+				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+			}
 		}
 
+		if(jsonPaymentInfosResult == null && Utils.isProduct(env)) {
+			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+		}
+		
 		try {
-			JSONObject paymentInfo = jsonEnvelope.getJSONObject("a:PaymentInfo");
-			String amount = String.valueOf(paymentInfo.getLong("a:Amount"));
-
-//			String hoaDonId = String.valueOf(paymentInfo.getLong("a:HoaDonID"));
-			String data = invoice.getData();
-
-			JsonNode invoiceDetailNode = mapper.readTree(data);
-
-			String billCode = "";
-			int indexHasBill = -1;
-			String idHoaDon = invoice.getBillId();
-
-			for (int i = 0; i < invoiceDetailNode.size(); i++) {
-				for (int j = 0; j < invoiceDetailNode.get(i).size(); j++) {
-					if (invoiceDetailNode.get(i).get(j).get("type").textValue().equals("BILLID")
-							&& invoiceDetailNode.get(i).get(j).get("value").textValue().equals(idHoaDon)) {
-						indexHasBill = i;
+			int jsonEnvelopeCancelStatus = 999;
+			if(Utils.isProduct(env)) {
+				JSONObject paymentInfo = jsonPaymentInfosResult.getJSONObject("a:PaymentInfo");
+				String amount = String.valueOf(paymentInfo.getLong("a:Amount"));
+	
+	//			String hoaDonId = String.valueOf(paymentInfo.getLong("a:HoaDonID"));
+				String data = invoice.getData();
+	
+				JsonNode invoiceDetailNode = mapper.readTree(data);
+	
+				String billCode = "";
+				int indexHasBill = -1;
+				String idHoaDon = invoice.getBillId();
+	
+				for (int i = 0; i < invoiceDetailNode.size(); i++) {
+					for (int j = 0; j < invoiceDetailNode.get(i).size(); j++) {
+						if (invoiceDetailNode.get(i).get(j).get("type").textValue().equals("BILLID")
+								&& invoiceDetailNode.get(i).get(j).get("value").textValue().equals(idHoaDon)) {
+							indexHasBill = i;
+						}
 					}
 				}
-			}
+	
+				for (int i = 0; i < invoiceDetailNode.get(indexHasBill).size(); i++) {
+					if (invoiceDetailNode.get(indexHasBill).get(i).get("type").textValue().equals("BILLCODE")) {
+						billCode = invoiceDetailNode.get(indexHasBill).get(i).get("value").textValue();
+					}
+				}
+	
+				String cancelDate = DateUtils.toGlobalFormat(new Date());
+	
+				String payloadCancelBillByCustomerCode = CANCEL_BILL_BY_CUSTOMER_CODE.replace("BANK_ID", bankid)
+						.replace("CUSTOMER_CODE", invoice.getCustomerId()).replace("BILL_CODE", billCode)
+						.replace("AMOUNT_STR", amount).replace("CANCEL_DATE", cancelDate)
+						.replace("TRANSACTION_CODE", transactionCode);
+	
+				log.info("CancelBillFeesByCustomerCode request: " + payloadCancelBillByCustomerCode);
+	
+				response = requestEvnSPC(payloadCancelBillByCustomerCode, "CancelBillFeesByCustomerCode");
+				
+	//			String[] billCodes = new String[] {billCode};
+	//			long[] amounts = new long[] {Long.parseLong(amount)};
+	//			evnspcService.cancelBillFeesByCustomerCode(bankid, invoice.getCustomerId(), billCodes, amounts, cancelDate, transactionCode);
+	
+				log.info("CancelBillFeesByCustomerCode response: " + response);
+	
+				// parse response CancelBillFeesByCustomerCode
+				JSONObject jsonObjectCancel = XML.toJSONObject(response);
+				jsonObjectCancel = jsonObjectCancel.getJSONObject("s:Envelope");
+				
+				if(jsonObjectCancel == null) {
+					throw new RestException(CommonCode.SYSTEM_ERROR.code,
+							"Hủy giao dịch thất bại do EVN response không hợp lệ. Không có s:Envelope");
+				}
+				
+				jsonObjectCancel = jsonObjectCancel.getJSONObject("s:Body");
+				
+				if(jsonObjectCancel == null) {
+					throw new RestException(CommonCode.SYSTEM_ERROR.code,
+							"Hủy giao dịch thất bại do EVN response không hợp lệ. Không có s:Body");
+				}
+				
+				jsonObjectCancel = jsonObjectCancel.getJSONObject("CancelBillFeesByCustomerCodeResponse");
+				
+				if(jsonObjectCancel == null) {
+					throw new RestException(CommonCode.SYSTEM_ERROR.code,
+							"Hủy giao dịch thất bại do EVN response không hợp lệ. Không có CancelBillFeesByCustomerCodeResponse");
+				}
+				
+				jsonEnvelopeCancelStatus = jsonObjectCancel.getInt("CancelBillFeesByCustomerCodeResult");
 
-			for (int i = 0; i < invoiceDetailNode.get(indexHasBill).size(); i++) {
-				if (invoiceDetailNode.get(indexHasBill).get(i).get("type").textValue().equals("BILLCODE")) {
-					billCode = invoiceDetailNode.get(indexHasBill).get(i).get("value").textValue();
+				log.info("Start generate CancelBillFeesByCustomerCodeResponse for invoice id: " + invoice.getId());
+
+				String generateCancelBillFeesByCustomerCodeResponse = lineSeparator + "=================================="
+						+ lineSeparator + "Request: " + lineSeparator + "BankID: " + bankid + lineSeparator
+						+ "CustomerCode: " + invoice.getCustomerId() + lineSeparator + "Billcodes: " + billCode
+						+ lineSeparator + "Amount: " + invoice.getAmount() + lineSeparator + "TransactionCode: "
+						+ transactionCode + lineSeparator + "CancelDate: " + cancelDate + lineSeparator
+						+ "==================================" + lineSeparator + "Response: " + lineSeparator
+						+ "CancelBillFeesByCustomerCode: " + jsonEnvelopeCancelStatus + lineSeparator
+						+ "==================================";
+
+				log.info("End generate CancelBillFeesByCustomerCodeResponse. Result: "
+						+ generateCancelBillFeesByCustomerCodeResponse);
+			}
+			
+			int affectedRow = 0;
+			
+			if(Utils.isNotProduct(env)) {
+				switch (invoice.getCustomerId()) {
+				case "PB16000000229":
+					jsonEnvelopeCancelStatus = 0;
+					break;
+					
+				default:
+					break;
 				}
 			}
-
-			String cancelDate = DateUtils.toGlobalFormat(new Date());
-
-			String payloadCancelBillByCustomerCode = CANCEL_BILL_BY_CUSTOMER_CODE.replace("BANK_ID", bankid)
-					.replace("CUSTOMER_CODE", invoice.getCustomerId()).replace("BILL_CODE", billCode)
-					.replace("AMOUNT_STR", amount).replace("CANCEL_DATE", cancelDate)
-					.replace("TRANSACTION_CODE", transactionCode);
-
-			log.info("CancelBillFeesByCustomerCode request: " + payloadCancelBillByCustomerCode);
-
-			response = requestEvnSPC(payloadCancelBillByCustomerCode, "CancelBillFeesByCustomerCode");
 			
-//			String[] billCodes = new String[] {billCode};
-//			long[] amounts = new long[] {Long.parseLong(amount)};
-//			evnspcService.cancelBillFeesByCustomerCode(bankid, invoice.getCustomerId(), billCodes, amounts, cancelDate, transactionCode);
-
-			log.info("CancelBillFeesByCustomerCode response: " + response);
-
-			// parse response CancelBillFeesByCustomerCode
-			JSONObject jsonObjectCancel = XML.toJSONObject(response);
-			int jsonEnvelopeCancelStatus = jsonObjectCancel.getJSONObject("s:Envelope").getJSONObject("s:Body")
-					.getJSONObject("CancelBillFeesByCustomerCodeResponse").getInt("CancelBillFeesByCustomerCodeResult");
-
-			log.info("Start generate CancelBillFeesByCustomerCodeResponse for invoice id: " + invoice.getId());
-
-			String generateCancelBillFeesByCustomerCodeResponse = lineSeparator + "=================================="
-					+ lineSeparator + "Request: " + lineSeparator + "BankID: " + bankid + lineSeparator
-					+ "CustomerCode: " + invoice.getCustomerId() + lineSeparator + "Billcodes: " + billCode
-					+ lineSeparator + "Amount: " + invoice.getAmount() + lineSeparator + "TransactionCode: "
-					+ transactionCode + lineSeparator + "CancelDate: " + cancelDate + lineSeparator
-					+ "==================================" + lineSeparator + "Response: " + lineSeparator
-					+ "CancelBillFeesByCustomerCode: " + jsonEnvelopeCancelStatus + lineSeparator
-					+ "==================================";
-
-			log.info("End generate CancelBillFeesByCustomerCodeResponse. Result: "
-					+ generateCancelBillFeesByCustomerCodeResponse);
-			int affectedRow = 0;
 			switch (jsonEnvelopeCancelStatus) {
 			case 0:
 				affectedRow = changeStatus(TransactionStatus.REFUNDED);
