@@ -91,19 +91,7 @@ public class EvnController extends BaseController {
 		this.providerServiceClient = providerServiceClient;
 		this.providerService = providerService;
 	}
-	
-	@CrossOrigin(origins = "*")
-	@GetMapping(value = "/test", produces = MediaType.APPLICATION_JSON_VALUE)
-	@ResponseBody
-	public ResponseEntity test(
-			
-			) throws RestException, Exception {
-		
-		// validate requestId, mappingId, transactionId
-		restTemplate.exchange("https://872618a92c990b02d7e90ea24438fff4.m.pipedream.net", HttpMethod.POST, null, Object.class);
 
-		return response("test");
-	}
 		
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.EVN + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
