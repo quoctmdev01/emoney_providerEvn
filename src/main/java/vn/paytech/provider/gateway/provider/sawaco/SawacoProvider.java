@@ -252,7 +252,7 @@ public class SawacoProvider extends CoreProvider {
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(MerchantCode.INVOICE_PAID);
+				throw new RestException(MerchantCode.INVOICE_PAID.code, "(" + code + ")" + res.getMessage());
 				
 			case "400": // Số tiền TT không hợp lệ
 				affectedRow = changeStatus(TransactionStatus.FAILED);
