@@ -258,7 +258,7 @@ public class SawacoProvider extends CoreProvider {
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID);
+				throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID.code, "(" + code + ")" + res.getMessage());
 				
 			case "402": // Thời gian format không hợp lệ
 				affectedRow = changeStatus(TransactionStatus.FAILED);
