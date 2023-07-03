@@ -7,6 +7,15 @@ public class TestSawaco {
 	public static String emulatorQuery(String customerId) {
 		String response ="";
 		switch (customerId) {
+		case "199900031":
+			response="{\r\n" + 
+					"  \"code\": \"20000\",\r\n" + 
+					"  \"data\": []," + 
+					"  \"datadetail\": null,\r\n" + 
+					"  \"message\": \"1\",\r\n" + 
+					"  \"description\": \"\"\r\n" + 
+					"}";
+			break;
 		case "199900001":
 		case "199900002":
 		case "199900003":
@@ -18,6 +27,7 @@ public class TestSawaco {
 		case "199900009":
 		case "1999000010":
 		case "1999000011":
+		case "1999000028":
 		response="{\r\n" + 
 				"   \"code\": \"200\",\r\n" + 
 				"   \"data\": [\r\n" + 
@@ -118,6 +128,7 @@ public class TestSawaco {
 		case "1999000019":
 		case "1999000020":
 		case "1999000021":
+		case "1999000029":
 			response="{\r\n" + 
 					"  \"code\": \"200\",\r\n" + 
 					"  \"data\": [\r\n" + 
@@ -160,6 +171,7 @@ public class TestSawaco {
 		case "1999000025":
 		case "1999000026":
 		case "1999000027":
+		case "1999000030":
 			response="{\r\n" + 
 					"   \"code\": \"200\",\r\n" + 
 					"   \"data\": [\r\n" + 
@@ -436,6 +448,18 @@ public class TestSawaco {
 			}
 			break;
 		case "1999000027":
+
+			break;
+		case "1999000028":
+			code = "200";
+
+			break;
+		case "1999000029":
+			code = "200";
+
+			break;
+		case "1999000030":
+			code = "200";
 
 			break;
 		default:
