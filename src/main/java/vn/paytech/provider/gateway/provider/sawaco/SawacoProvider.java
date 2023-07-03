@@ -9,12 +9,20 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import javax.xml.parsers.ParserConfigurationException;
+
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Scope;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
@@ -49,12 +57,13 @@ import vn.paytech.provider.gateway.vo.VO;
 @Slf4j
 @RefreshScope
 public class SawacoProvider extends CoreProvider {
-	private static String url = "https://banktest.cawaco.vn/paytech/api";
+	@Value("${sawaco.baseUrl}")
+	private String baseUrl;
 
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
 		
- 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url+"/Bank/GetCongNoBySodb")
+ 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl+"/api/Bank/GetCongNoBySodb")
 															.queryParam("sodb", order.getCustomerId());
 		
 		log.info(">> Execute Request QueryWater SAWACO: [CustomerId: "+order.getCustomerId()+" | "+builder.toUriString()+"]");
@@ -70,6 +79,11 @@ public class SawacoProvider extends CoreProvider {
         String jsonResponse = responseEntity.getBody();
         log.info(">> Execute RESPONSE QueryWater SAWACO: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
+        // data test
+        String emulatorError 	= TestSawaco.emulatorQuery(order.getCustomerId());
+        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+        //
+        
         invoice.setRequestAuthorize(builder.toUriString());
         invoice.setResponseAuthorize(jsonResponse);
         
@@ -77,6 +91,7 @@ public class SawacoProvider extends CoreProvider {
 		if (statusCode != 200) {
 			// error
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+
 		} else {
 			//ResponseGetCongNo res = mapper.readValue(jsonResponse, ResponseGetCongNo.class);
 
@@ -179,7 +194,7 @@ public class SawacoProvider extends CoreProvider {
 	@Override
 	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, JsonProcessingException, InterruptedException, Exception {
 
-		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url + "/Bank/PostSetCongNo")
+		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/api/Bank/PostSetCongNo")
 														   .queryParam("sodb", 				order.getCustomerId())
 														   .queryParam("thang", 			invoice.getMonth())
 														   .queryParam("nam", 				invoice.getYear())
@@ -220,6 +235,12 @@ public class SawacoProvider extends CoreProvider {
 			
 			// Kiểm tra mã code
 			String code = res.getCode();
+			
+			// data test
+	        String emulatorError 	= TestSawaco.emulatorPay(order.getCustomerId());
+	        code = emulatorError !="" ? emulatorError 	: code;
+	        //
+			
 			switch (code) {
 			case "200": // Thành công
 				invoice.setRefId(invoice.getId());
@@ -284,7 +305,7 @@ public class SawacoProvider extends CoreProvider {
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
 		// TODO Auto-generated method stub
-		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url + "/Bank/GetCongNoInforByTransactionID")
+		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/api/Bank/GetCongNoInforByTransactionID")
 				   											.queryParam("transactionid",  invoice.getId());
 
 		log.info(">> Execute Request InquiryWater SAWACO: [CustomerId: " + order.getCustomerId() + " | " +builder.toUriString() + "]");
@@ -368,7 +389,7 @@ public class SawacoProvider extends CoreProvider {
 	
 	private ResponseEntity<String> responseEntity(UriComponentsBuilder builder, HttpMethod httpMethod){
 		
-		RestTemplate rest = new RestTemplate();
+		RestTemplate rest = new RestTemplate(getClientHttpRequestFactory());
 
 		HttpHeaders headers = new HttpHeaders();
 		
@@ -380,35 +401,57 @@ public class SawacoProvider extends CoreProvider {
 		// Thực hiện yêu cầu POST
 		ResponseEntity<String> responseEntity = null;
 		
-		
 		try {
-			responseEntity = rest.exchange(URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()), httpMethod, entity, String.class);
-            
-        } catch (HttpClientErrorException e) {
-        	responseEntity = null;
-            // Handle HTTP client error
-            log.error("HTTP client error: {}", e.getMessage());
-        } catch (HttpServerErrorException e) {
-        	responseEntity = null;
-            // Handle HTTP server error
-            log.error("HTTP server error: {}", e.getMessage());
-        } catch (ResourceAccessException e) {
-            // Handle resource access error
-        	responseEntity = null;
-            log.error("Resource access error: {}", e.getMessage());
-        } catch (HttpMessageNotReadableException e) {
-            // Handle message not readable error
-        	responseEntity = null;
-            log.error("Message not readable error: {}", e.getMessage());
-        } catch (Exception e) {
-        	responseEntity = null;
-            // Handle error
-            log.error(e.getMessage(), e);
-        }
-		
-		
-		
+			responseEntity = rest.exchange(URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()),
+					httpMethod, entity, String.class);
+
+		} catch (HttpClientErrorException e) {
+
+			if (e.getStatusCode().value() == HttpStatus.UNAUTHORIZED.value()) {
+				// het token. gọi lại authorize()
+				TokenManager.token = null;
+			} else {
+				responseEntity = null;
+			}
+			log.error("HTTP client error: {}", e.getMessage());
+		} catch (HttpServerErrorException e) {
+			responseEntity = null;
+			log.error("HTTP server error: {}", e.getMessage());
+		} catch (ResourceAccessException e) {
+
+			// Xử lý khi gặp lỗi timeout
+			HttpStatus statusCode = HttpStatus.REQUEST_TIMEOUT;
+			// Xử lý khi gặp trạng thái timeout
+			if (e.getMessage().contains(statusCode.toString())) {
+				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code);
+			} else {
+				responseEntity = null;
+			}
+			log.error("Resource access error: {}", e.getMessage());
+		} catch (HttpMessageNotReadableException e) {
+
+			responseEntity = null;
+			log.error("Message not readable error: {}", e.getMessage());
+		} catch (Exception e) {
+
+			responseEntity = null;
+			log.error(e.getMessage(), e);
+		}
 		return responseEntity;
+	}
+	
+	private ClientHttpRequestFactory getClientHttpRequestFactory() {
+	    int timeout = 30*1000; // Thời gian timeout (đơn vị: mili giây)
+	    RequestConfig config = RequestConfig.custom()
+	            .setConnectTimeout(timeout)
+	            .setConnectionRequestTimeout(timeout)
+	            .setSocketTimeout(timeout)
+	            .build();
+	    CloseableHttpClient client = HttpClientBuilder
+	            .create()
+	            .setDefaultRequestConfig(config)
+	            .build();
+	    return new HttpComponentsClientHttpRequestFactory(client);
 	}
 
 }

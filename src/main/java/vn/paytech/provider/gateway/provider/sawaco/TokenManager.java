@@ -4,23 +4,40 @@
 package vn.paytech.provider.gateway.provider.sawaco;
 
 import org.json.JSONObject;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  * @author Admin
  *
  */
-public class TokenManager {
 
-	private static String token;
+@Configuration
+public class TokenManager {
+	
+	@Value("${sawaco.baseUrl}")
+	private static String baseUrl;
+
+	@Value("${sawaco.username}")
+	private static String username;
+
+	@Value("${sawaco.password}")
+	private static String password;
+	
+	@Value("${sawaco.tokenExpired}")
+	private static int tokenExpired;
+
+
+	public static String token;
 	private static long expirationTime;
 	private static final long TOKEN_EXPIRATION_DURATION = 2 * 60 * 60 * 1000; // 2 hours in milliseconds
-
+	
 	public static String getToken() {
 		if (token == null || isTokenExpired()) {
 			// Gọi API login để lấy token mới
@@ -37,14 +54,11 @@ public class TokenManager {
 
     public static String fetchTokenV2() {
     	String url = "https://banktest.cawaco.vn/paytech/api/User/Login";
-		String username = "paytech";
-		String password = "paytech@@test@Aa";
-		
 		RestTemplate rest = new RestTemplate();
 		
 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
-                .queryParam("username", username)
-                .queryParam("password", password);
+                .queryParam("username", "paytech")
+                .queryParam("password", "paytech@@test@Aa");
 		
         HttpHeaders headers = new HttpHeaders();
 
