@@ -1,5 +1,7 @@
 package vn.paytech.provider.gateway.provider.sawaco;
 
+import vn.paytech.provider.gateway.io.sawaco.BillInfo;
+
 public class TestSawaco {
 
 	public static String emulatorQuery(String customerId) {
@@ -29,7 +31,7 @@ public class TestSawaco {
 				"       \"sonha\": null,\r\n" + 
 				"       \"diachi\": \"TO 2 AP AN NGHIA, \",\r\n" + 
 				"       \"thang\": 3,\r\n" + 
-				"       \"nam\": 222,\r\n" + 
+				"       \"nam\": 2022,\r\n" + 
 				"       \"chisocu\": 815,\r\n" + 
 				"       \"chisomoi\": 844,\r\n" + 
 				"       \"kltieuthu\": 29,\r\n" + 
@@ -55,7 +57,7 @@ public class TestSawaco {
 				"       \"sonha\": null,\r\n" + 
 				"       \"diachi\": \"TO 2 AP AN NGHIA, \",\r\n" + 
 				"       \"thang\": 4,\r\n" + 
-				"       \"nam\": 222,\r\n" + 
+				"       \"nam\": 2022,\r\n" + 
 				"       \"chisocu\": 844,\r\n" + 
 				"       \"chisomoi\": 872,\r\n" + 
 				"       \"kltieuthu\": 28,\r\n" + 
@@ -81,7 +83,7 @@ public class TestSawaco {
 				"       \"sonha\": null,\r\n" + 
 				"       \"diachi\": \"TO 2 AP AN NGHIA, \",\r\n" + 
 				"       \"thang\": 5,\r\n" + 
-				"       \"nam\": 222,\r\n" + 
+				"       \"nam\": 2022,\r\n" + 
 				"       \"chisocu\": 872,\r\n" + 
 				"       \"chisomoi\": 97,\r\n" + 
 				"       \"kltieuthu\": 35,\r\n" + 
@@ -102,7 +104,7 @@ public class TestSawaco {
 				"   \"message\": \"3\",\r\n" + 
 				"   \"description\": \"\"\r\n" + 
 				" }";
-		
+		break;
 		case "1999000012":
 			
 		case "1999000013":
@@ -151,6 +153,74 @@ public class TestSawaco {
 					"  \"description\": \"\"\r\n" + 
 					"}";
 			break;
+			
+		case "1999000022":
+		case "1999000023":
+		case "1999000024":
+		case "1999000025":
+		case "1999000026":
+		case "1999000027":
+			response="{\r\n" + 
+					"   \"code\": \"200\",\r\n" + 
+					"   \"data\": [\r\n" + 
+					"     {\r\n" + 
+					"       \"idkh\": \"76\",\r\n" + 
+					"       \"sodb\": \""+customerId+"\",\r\n" + 
+					"       \"makv\": \"CG\",\r\n" + 
+					"       \"tenkh\": \"NGUYEN THI TEST\",\r\n" + 
+					"       \"cmnd\": \"\",\r\n" + 
+					"       \"sdt\": \"\",\r\n" + 
+					"       \"sonha\": null,\r\n" + 
+					"       \"diachi\": \"TO 2 AP AN NGHIA, \",\r\n" + 
+					"       \"thang\": 3,\r\n" + 
+					"       \"nam\": 2022,\r\n" + 
+					"       \"chisocu\": 815,\r\n" + 
+					"       \"chisomoi\": 844,\r\n" + 
+					"       \"kltieuthu\": 29,\r\n" + 
+					"       \"tiennuoc\": 1943.0,\r\n" + 
+					"       \"tienphi\": 0.0,\r\n" + 
+					"       \"tienthue\": 9715.0,\r\n" + 
+					"       \"tongtien\": 23675.0,\r\n" + 
+					"       \"tiendathu\": 0.0,\r\n" + 
+					"       \"tienconno\": 23675.0,\r\n" + 
+					"       \"hetno\": false,\r\n" + 
+					"       \"bank_id\": null,\r\n" + 
+					"       \"transaction_id\": null,\r\n" + 
+					"       \"kenh_giao_dich\": null,\r\n" + 
+					"       \"manvnhap\": null\r\n" + 
+					"     },\r\n" + 
+					"     {\r\n" + 
+					"       \"idkh\": \"76\",\r\n" + 
+					"       \"sodb\": \""+customerId+"\",\r\n" + 
+					"       \"makv\": \"CG\",\r\n" + 
+					"       \"tenkh\": \"NGUYEN THI TEST\",\r\n" + 
+					"       \"cmnd\": \"\",\r\n" + 
+					"       \"sdt\": \"\",\r\n" + 
+					"       \"sonha\": null,\r\n" + 
+					"       \"diachi\": \"TO 2 AP AN NGHIA, \",\r\n" + 
+					"       \"thang\": 4,\r\n" + 
+					"       \"nam\": 2022,\r\n" + 
+					"       \"chisocu\": 844,\r\n" + 
+					"       \"chisomoi\": 872,\r\n" + 
+					"       \"kltieuthu\": 28,\r\n" + 
+					"       \"tiennuoc\": 1876.0,\r\n" + 
+					"       \"tienphi\": 0.0,\r\n" + 
+					"       \"tienthue\": 938.0,\r\n" + 
+					"       \"tongtien\": 227934.0,\r\n" + 
+					"       \"tiendathu\": 0.0,\r\n" + 
+					"       \"tienconno\": 227934.0,\r\n" + 
+					"       \"hetno\": false,\r\n" + 
+					"       \"bank_id\": null,\r\n" + 
+					"       \"transaction_id\": null,\r\n" + 
+					"       \"kenh_giao_dich\": null,\r\n" + 
+					"       \"manvnhap\": null\r\n" + 
+					"     }\r\n" + 
+					"   ],\r\n" + 
+					"   \"datadetail\": null,\r\n" + 
+					"   \"message\": \"3\",\r\n" + 
+					"   \"description\": \"\"\r\n" + 
+					" }";
+			break;
 		default:
 			break;
 		}
@@ -158,51 +228,147 @@ public class TestSawaco {
 		return response;
 	}
 	
-	public static String emulatorPay(String customerId) {
+	// BillID
+	//32022 + customerId
+	//42022 + customerId
+	//52022 + customerId
+	public static String emulatorPay(String customerId, String billId) {
 		String code ="";
 		switch (customerId) {
 		case "199900001":
+			if (billId.equals("32022"+customerId)){
+				code = "200";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "200";
+			}
+			if (billId.equals("52022"+customerId)){
+				code = "201";
+			}
 			
 			break;
-
 		case "199900002":
-
+			if (billId.equals("32022"+customerId)){
+				code = "200";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "200";
+			}
+			if (billId.equals("52022"+customerId)){
+				code = "417";
+			}
 			break;
 
 		case "199900003":
+			if (billId.equals("32022"+customerId)){
+				code = "200";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "200";
+			}
+			if (billId.equals("52022"+customerId)){
+				code = "417";
+			}
 
 			break;
 
 		case "199900004":
-
+			if (billId.equals("32022"+customerId)){
+				code = "200";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "200";
+			}
+			if (billId.equals("52022"+customerId)){
+				code = "417";
+			}
 			break;
 
 		case "199900005":
-
+			if (billId.equals("32022"+customerId)){
+				code = "200";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "201";
+			}
+			if (billId.equals("52022"+customerId)){
+				code = "";
+			}
 			break;
 
 		case "199900006":
+			if (billId.equals("32022"+customerId)){
+				code = "200";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "417";
+			}
+			if (billId.equals("52022"+customerId)){
+				code = "";
+			}
 
 			break;
 
 		case "199900007":
-
+			if (billId.equals("32022"+customerId)){
+				code = "200";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "400";
+			}
+			if (billId.equals("52022"+customerId)){
+				code = "";
+			}
 			break;
 
 		case "199900008":
-
+			if (billId.equals("32022"+customerId)){
+				code = "201";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "";
+			}
+			if (billId.equals("52022"+customerId)){
+				code = "";
+			}
 			break;
 
 		case "199900009":
-
+			if (billId.equals("32022"+customerId)){
+				code = "417";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "";
+			}
+			if (billId.equals("52022"+customerId)){
+				code = "";
+			}
 			break;
 
 		case "1999000010":
-
+			if (billId.equals("32022"+customerId)){
+				code = "417";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "";
+			}
+			if (billId.equals("52022"+customerId)){
+				code = "";
+			}
 			break;
 		case "1999000011":
-			
+			if (billId.equals("32022"+customerId)){
+				code = "417";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "";
+			}
+			if (billId.equals("52022"+customerId)){
+				code = "";
+			}
 			break;
+			
+			
 		case "1999000012":
 			code = "200";
 
@@ -234,12 +400,155 @@ public class TestSawaco {
 		case "1999000021":
 
 			break;
+		case "1999000022":
+			code = "200";
+			break;
+		case "1999000023":
+			if (billId.equals("32022"+customerId)){
+				code = "201";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "";
+			}
+			break;
+		case "1999000024":
+			if (billId.equals("32022"+customerId)){
+				code = "417";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "";
+			}
+			break;
+		case "1999000025":
+			if (billId.equals("32022"+customerId)){
+				code = "417";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "";
+			}
+			break;
+		case "1999000026":
+			if (billId.equals("32022"+customerId)){
+				code = "417";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "";
+			}
+			break;
+		case "1999000027":
 
+			break;
 		default:
 			break;
 		}
 
 		return code;
+	}
+
+	public static String emulatorInquiry(String customerId) {
+		String response = "";
+
+		switch (customerId) {
+		case "199900003":
+			response="{\r\n" + 
+					"  \"code\": \"200\",\r\n" + 
+					"  \"data\": [\r\n" + 
+					"    {\r\n" + 
+					"      \"idkh\": \"0000000076\",\r\n" + 
+					"       \"sodb\": \""+customerId+"\",\r\n" + 
+					"      \"makv\": \"CG\",\r\n" + 
+					"      \"tenkh\": \"NGUYEN THI TEST\",\r\n" + 
+					"      \"cmnd\": \"\",\r\n" + 
+					"      \"sdt\": \"\",\r\n" + 
+					"      \"sonha\": null,\r\n" + 
+					"      \"diachi\": \"TO 2 AP AN NGHIA, \",\r\n" + 
+					"      \"thang\": 5,\r\n" + 
+					"      \"nam\": 2022,\r\n" + 
+					"      \"chisocu\": 815,\r\n" + 
+					"      \"chisomoi\": 844,\r\n" + 
+					"      \"kltieuthu\": 29,\r\n" + 
+					"      \"tiennuoc\": 194300.0,\r\n" + 
+					"      \"tienphi\": 0.0,\r\n" + 
+					"      \"tienthue\": 9715.0,\r\n" + 
+					"      \"tongtien\": 236075.0,\r\n" + 
+					"      \"tiendathu\": 0.0,\r\n" + 
+					"      \"tienconno\": 236075.0,\r\n" + 
+					"      \"hetno\": true,\r\n" + 
+					"      \"bank_id\": null,\r\n" + 
+					"      \"transaction_id\": null,\r\n" + 
+					"      \"kenh_giao_dich\": null,\r\n" + 
+					"      \"manvnhap\": null\r\n" + 
+					"    }\r\n" + 
+					"  ],\r\n" + 
+					"  \"datadetail\": null,\r\n" + 
+					"  \"message\": \"1\",\r\n" + 
+					"  \"description\": \"\"\r\n" + 
+					"}";
+			break;
+			
+			
+		case "199900004":
+			response="{\r\n" + 
+					"  \"code\": \"200\",\r\n" + 
+					"  \"data\": []," + 
+					"  \"datadetail\": null,\r\n" + 
+					"  \"message\": \"1\",\r\n" + 
+					"  \"description\": \"\"\r\n" + 
+					"}";
+			break;
+			
+		case "1999000025":
+			response="{\r\n" + 
+					"  \"code\": \"200\",\r\n" + 
+					"  \"data\": [\r\n" + 
+					"    {\r\n" + 
+					"      \"idkh\": \"0000000076\",\r\n" + 
+					"       \"sodb\": \""+customerId+"\",\r\n" + 
+					"      \"makv\": \"CG\",\r\n" + 
+					"      \"tenkh\": \"NGUYEN THI TEST\",\r\n" + 
+					"      \"cmnd\": \"\",\r\n" + 
+					"      \"sdt\": \"\",\r\n" + 
+					"      \"sonha\": null,\r\n" + 
+					"      \"diachi\": \"TO 2 AP AN NGHIA, \",\r\n" + 
+					"      \"thang\": 4,\r\n" + 
+					"      \"nam\": 2022,\r\n" + 
+					"      \"chisocu\": 815,\r\n" + 
+					"      \"chisomoi\": 844,\r\n" + 
+					"      \"kltieuthu\": 29,\r\n" + 
+					"      \"tiennuoc\": 194300.0,\r\n" + 
+					"      \"tienphi\": 0.0,\r\n" + 
+					"      \"tienthue\": 9715.0,\r\n" + 
+					"      \"tongtien\": 227934.0,\r\n" + 
+					"      \"tiendathu\": 0.0,\r\n" + 
+					"      \"tienconno\": 227934.0,\r\n" + 
+					"      \"hetno\": true,\r\n" + 
+					"      \"bank_id\": null,\r\n" + 
+					"      \"transaction_id\": null,\r\n" + 
+					"      \"kenh_giao_dich\": null,\r\n" + 
+					"      \"manvnhap\": null\r\n" + 
+					"    }\r\n" + 
+					"  ],\r\n" + 
+					"  \"datadetail\": null,\r\n" + 
+					"  \"message\": \"1\",\r\n" + 
+					"  \"description\": \"\"\r\n" + 
+					"}";
+			break;
+			
+			
+		case "1999000026":
+			response="{\r\n" + 
+					"  \"code\": \"200\",\r\n" + 
+					"  \"data\": []," + 
+					"  \"datadetail\": null,\r\n" + 
+					"  \"message\": \"1\",\r\n" + 
+					"  \"description\": \"\"\r\n" + 
+					"}";
+			break;
+			
+		default:
+			break;
+		}
+		return response;
 	}
 
 }

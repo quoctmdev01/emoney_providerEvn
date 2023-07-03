@@ -237,7 +237,7 @@ public class SawacoProvider extends CoreProvider {
 			String code = res.getCode();
 			
 			// data test
-	        String emulatorError 	= TestSawaco.emulatorPay(order.getCustomerId());
+	        String emulatorError 	= TestSawaco.emulatorPay(order.getCustomerId(), invoice.getBillId());
 	        code = emulatorError !="" ? emulatorError 	: code;
 	        //
 			
@@ -327,6 +327,11 @@ public class SawacoProvider extends CoreProvider {
 		String jsonResponse = responseEntity.getBody();
 		log.info(">> Execute RESPONSE PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
 
+		// data test
+        String emulatorError 	= TestSawaco.emulatorInquiry(order.getCustomerId());
+        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+        //
+		
 		int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode != 200) {
 			// error
@@ -370,7 +375,8 @@ public class SawacoProvider extends CoreProvider {
 						changeStatus(TransactionStatus.PENDING);
 						throw new RestException(CommonCode.SYSTEM_ERROR);
 					}
-					break;
+					
+					throw new RestException(MerchantCode.MERCHANT_ERROR.code, "(" + code + ")" + message);
 				}
 			}
 			
@@ -387,7 +393,7 @@ public class SawacoProvider extends CoreProvider {
 		
 	}
 	
-	private ResponseEntity<String> responseEntity(UriComponentsBuilder builder, HttpMethod httpMethod){
+	private ResponseEntity<String> responseEntity(UriComponentsBuilder builder, HttpMethod httpMethod) throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception{
 		
 		RestTemplate rest = new RestTemplate(getClientHttpRequestFactory());
 
@@ -410,6 +416,7 @@ public class SawacoProvider extends CoreProvider {
 			if (e.getStatusCode().value() == HttpStatus.UNAUTHORIZED.value()) {
 				// het token. gọi lại authorize()
 				TokenManager.token = null;
+				approve();
 			} else {
 				responseEntity = null;
 			}
