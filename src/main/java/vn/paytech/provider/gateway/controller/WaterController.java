@@ -504,6 +504,19 @@ public class WaterController extends BaseController {
 		// để không trả về cho client, response này bảo mật
 		lastInvoice.setResponseData(null);
 		
+		lstInvoice.get(0).setStatus(lastInvoice.getStatus());
+		
+		if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED")) {
+			if(!order.getStatus().equals("PENDING")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+			}
+			
+			///EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoice);
+			
+			return response(order.getVO());
+		}
+		
 		if(!lastInvoice.getStatus().equals(order.getStatus())) {
 			order.setStatus(lastInvoice.getStatus());
 			orderService.save(order);
