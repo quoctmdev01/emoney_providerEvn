@@ -1,7 +1,5 @@
 package vn.paytech.provider.gateway.provider.sawaco;
 
-import vn.paytech.provider.gateway.io.sawaco.BillInfo;
-
 public class TestSawaco {
 
 	public static String emulatorQuery(String customerId) {
@@ -129,6 +127,8 @@ public class TestSawaco {
 		case "1999000020":
 		case "1999000021":
 		case "1999000029":
+		case "1999000033":
+		case "1999000034":
 			response="{\r\n" + 
 					"  \"code\": \"200\",\r\n" + 
 					"  \"data\": [\r\n" + 
@@ -232,6 +232,13 @@ public class TestSawaco {
 					"   \"message\": \"2\",\r\n" + 
 					"   \"description\": \"\"\r\n" + 
 					" }";
+			break;
+		case "199900032":
+			try {
+				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
+			} catch (InterruptedException e) {
+				// Xử lý ngoại lệ nếu cần
+			}
 			break;
 		default:
 			break;
@@ -461,6 +468,13 @@ public class TestSawaco {
 		case "1999000030":
 			code = "200";
 
+			break;
+		case "199900033":
+			try {
+				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
+			} catch (InterruptedException e) {
+				// Xử lý ngoại lệ nếu cần
+			}
 			break;
 		default:
 			break;

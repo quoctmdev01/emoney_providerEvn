@@ -60,8 +60,14 @@ public class SawacoProvider extends CoreProvider {
 	@Value("${sawaco.baseUrl}")
 	private String baseUrl;
 	
-	@Value("${sawaco.timout}")
-	private int timout;
+	@Value("${sawaco.timeout}")
+	private int timeout;
+	
+	@Value("${sawaco.bankId}")
+	private String bankId;
+	
+	@Value("${sawaco.kenhgiaodichid}")
+	private String kenhgiaodichid;
 	
 	@Autowired
 	TokenManager tokenManager;
@@ -205,9 +211,9 @@ public class SawacoProvider extends CoreProvider {
 														   .queryParam("thang", 			invoice.getMonth())
 														   .queryParam("nam", 				invoice.getYear())
 														   .queryParam("amount", 			invoice.getAmount())
-														   .queryParam("kenhgiaodichid", 	"211301")
+														   .queryParam("kenhgiaodichid", 	kenhgiaodichid)
 														   .queryParam("tranid", 			invoice.getId())
-														   .queryParam("bankid", 			"banktest")
+														   .queryParam("bankid", 			bankId)
 														   .queryParam("dateofbank", 		DateUtils.toDateYYYY_MM_DD_HH_mm_ss(new Date()));
 
 		log.info(">> Execute Request PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | " + URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()) + "]");
@@ -304,7 +310,100 @@ public class SawacoProvider extends CoreProvider {
 
 	@Override
 	public void cancel() throws RemoteException, Exception {
-		// TODO Auto-generated method stub
+		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/api/Bank/PostSetCongNo")
+				   .queryParam("sodb", 				order.getCustomerId())
+				   .queryParam("thang", 			invoice.getMonth())
+				   .queryParam("nam", 				invoice.getYear())
+				   .queryParam("amount", 			invoice.getAmount())
+				   .queryParam("bankid", 			bankId)
+				   .queryParam("dateofbank", 		DateUtils.toDateYYYY_MM_DD_HH_mm_ss(new Date()));
+
+		log.info(">> Execute Request PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | "
+				+ URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()) + "]");
+
+		// 
+		int affectedRow = changeStatus(TransactionStatus.PENDING);
+		if (affectedRow < 1) {
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
+
+		ResponseEntity<String> responseEntity = responseEntity(builder, HttpMethod.POST);
+
+		// Kiểm tra mã phản hồi HTTP
+		if (responseEntity == null) {
+		//  error
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+		}
+
+		String jsonResponse = responseEntity.getBody();
+		log.info(">> Execute RESPONSE PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse
+				+ "]");
+
+		invoice.setRequestApprove(builder.toUriString());
+		invoice.setResponseApprove(jsonResponse);
+
+		int statusCode = responseEntity.getStatusCode().value();
+		if (statusCode != 200) {
+		// error
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+		} else {
+			ResponseSetCongNo res = mapper.readValue(jsonResponse, ResponseSetCongNo.class);
+
+			// Kiểm tra mã code
+			String code = res.getCode();
+
+			// data test
+			String emulatorError = TestSawaco.emulatorPay(order.getCustomerId(), invoice.getBillId());
+			code = emulatorError != "" ? emulatorError : code;
+			//
+
+			switch (code) {
+			case "200": // Thành công
+				invoice.setRefId(invoice.getId());
+				affectedRow = changeStatus(TransactionStatus.APPROVED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				break;
+			case "201": // KH hết nợ
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(MerchantCode.INVOICE_PAID.code, "(" + code + ")" + res.getMessage());
+
+			case "400": // Số tiền TT không hợp lệ
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+
+			case "402": // Thời gian format không hợp lệ
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new ProviderFailedResultException("Nhà cung cấp phản hồi mã lỗi: " + code);
+
+			case "204": // KH không tồn tại
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code,
+						"(" + code + ")" + res.getMessage());
+
+			case "417": // Lỗi không xác định
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+
+			default:
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+
+			}
+
+		}
 		
 	}
 
@@ -435,10 +534,10 @@ public class SawacoProvider extends CoreProvider {
 		} catch (ResourceAccessException e) {
 
 			// Xử lý khi gặp lỗi timeout
-			HttpStatus statusCode = HttpStatus.REQUEST_TIMEOUT;
+			//HttpStatus statusCode = HttpStatus.REQUEST_TIMEOUT;
 			// Xử lý khi gặp trạng thái timeout
-			if (e.getMessage().contains(statusCode.toString())) {
-				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code);
+			if (e.getMessage().contains("ConnectTimeoutException")) {
+				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 			} else {
 				responseEntity = null;
 			}
@@ -456,11 +555,14 @@ public class SawacoProvider extends CoreProvider {
 	}
 	
 	private ClientHttpRequestFactory getClientHttpRequestFactory() {
-	    int timeout = timout * 1000; // Thời gian timeout (đơn vị: mili giây)
+	    //int timeout = timout * 1000; // Thời gian timeout (đơn vị: mili giây)
+		//Test timeout
+		int timeoutConnect = timeout;
+		
 	    RequestConfig config = RequestConfig.custom()
-	            .setConnectTimeout(timeout)
-	            .setConnectionRequestTimeout(timeout)
-	            .setSocketTimeout(timeout)
+	            .setConnectTimeout(timeoutConnect)
+	            .setConnectionRequestTimeout(timeoutConnect)
+	            .setSocketTimeout(timeoutConnect)
 	            .build();
 	    CloseableHttpClient client = HttpClientBuilder
 	            .create()
