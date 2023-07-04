@@ -440,18 +440,18 @@ public class TestSawaco {
 			break;
 		case "1999000025":
 			if (billId.equals("32022"+customerId)){
-				code = "417";
+				code = "200";
 			}
 			if (billId.equals("42022"+customerId)){
-				code = "";
+				code = "417";
 			}
 			break;
 		case "1999000026":
 			if (billId.equals("32022"+customerId)){
-				code = "417";
+				code = "200";
 			}
 			if (billId.equals("42022"+customerId)){
-				code = "";
+				code = "417";
 			}
 			break;
 		case "1999000027":
