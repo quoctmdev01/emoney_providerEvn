@@ -229,7 +229,7 @@ public class TestSawaco {
 					"     }\r\n" + 
 					"   ],\r\n" + 
 					"   \"datadetail\": null,\r\n" + 
-					"   \"message\": \"3\",\r\n" + 
+					"   \"message\": \"2\",\r\n" + 
 					"   \"description\": \"\"\r\n" + 
 					" }";
 			break;
