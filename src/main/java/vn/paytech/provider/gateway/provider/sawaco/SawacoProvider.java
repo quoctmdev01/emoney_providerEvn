@@ -357,7 +357,7 @@ public class SawacoProvider extends CoreProvider {
 
 			if (billData.size() == 0) {
 				// Không tìm thấy giao dịch
-				throw new RestException(OrderCode.ORDER_NOT_FOUND.code, "(" + code + ")" + "Không tìm thấy giao dịch");
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + "Không tìm thấy giao dịch");
 			}
 			
 			for (BillInfo billInfo : billData) {
