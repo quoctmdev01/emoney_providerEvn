@@ -184,7 +184,7 @@ public class SawacoProvider extends CoreProvider {
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ")" + "Không tìm thấy mã KH");
 			} else {
 				// Error
-				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "(" + code + ")" + message);
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
 
 			}
 		}
@@ -258,7 +258,7 @@ public class SawacoProvider extends CoreProvider {
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID.code, "(" + code + ")" + res.getMessage());
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
 				
 			case "402": // Thời gian format không hợp lệ
 				affectedRow = changeStatus(TransactionStatus.FAILED);
@@ -276,13 +276,13 @@ public class SawacoProvider extends CoreProvider {
 				affectedRow = changeStatus(TransactionStatus.PENDING);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "(" + code + ")" + res.getMessage());
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
 				
 			default :
 				affectedRow = changeStatus(TransactionStatus.PENDING);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "(" + code + ")" + res.getMessage());
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
 				
 			}
 			
@@ -376,13 +376,13 @@ public class SawacoProvider extends CoreProvider {
 						throw new RestException(CommonCode.SYSTEM_ERROR);
 					}
 					
-					throw new RestException(MerchantCode.MERCHANT_ERROR.code, "(" + code + ")" + message);
+					throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
 				}
 			}
 			
 		} else {
 			// Error
-			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "(" + code + ")" + message);
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
 
 		}
 		
