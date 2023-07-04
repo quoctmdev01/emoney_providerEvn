@@ -569,6 +569,54 @@ public class TestSawaco {
 					"}";
 			break;
 			
+		case "1999000018":
+			response="{\r\n" + 
+					"  \"code\": \"200\",\r\n" + 
+					"  \"data\": [\r\n" + 
+					"    {\r\n" + 
+					"      \"idkh\": \"0000000076\",\r\n" + 
+					"       \"sodb\": \""+customerId+"\",\r\n" + 
+					"      \"makv\": \"CG\",\r\n" + 
+					"      \"tenkh\": \"NGUYEN THI TEST\",\r\n" + 
+					"      \"cmnd\": \"\",\r\n" + 
+					"      \"sdt\": \"\",\r\n" + 
+					"      \"sonha\": null,\r\n" + 
+					"      \"diachi\": \"TO 2 AP AN NGHIA, \",\r\n" + 
+					"      \"thang\": 3,\r\n" + 
+					"      \"nam\": 2022,\r\n" + 
+					"      \"chisocu\": 815,\r\n" + 
+					"      \"chisomoi\": 844,\r\n" + 
+					"      \"kltieuthu\": 29,\r\n" + 
+					"      \"tiennuoc\": 194300.0,\r\n" + 
+					"      \"tienphi\": 0.0,\r\n" + 
+					"      \"tienthue\": 9715.0,\r\n" + 
+					"      \"tongtien\": 236075.0,\r\n" + 
+					"      \"tiendathu\": 0.0,\r\n" + 
+					"      \"tienconno\": 236075.0,\r\n" + 
+					"      \"hetno\": false,\r\n" + 
+					"      \"bank_id\": null,\r\n" + 
+					"      \"transaction_id\": null,\r\n" + 
+					"      \"kenh_giao_dich\": null,\r\n" + 
+					"      \"manvnhap\": null\r\n" + 
+					"    }\r\n" + 
+					"  ],\r\n" + 
+					"  \"datadetail\": null,\r\n" + 
+					"  \"message\": \"1\",\r\n" + 
+					"  \"description\": \"\"\r\n" + 
+					"}";
+			break;
+			
+			
+		case "1999000019":
+			response="{\r\n" + 
+					"  \"code\": \"200\",\r\n" + 
+					"  \"data\": []," + 
+					"  \"datadetail\": null,\r\n" + 
+					"  \"message\": \"1\",\r\n" + 
+					"  \"description\": \"\"\r\n" + 
+					"}";
+			break;
+			
 		default:
 			break;
 		}
