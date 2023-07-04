@@ -631,6 +631,15 @@ public class TestSawaco {
 					"}";
 			break;
 			
+		case "1999000011":
+			response="{\r\n" + 
+					"  \"code\": \"200\",\r\n" + 
+					"  \"data\": []," + 
+					"  \"datadetail\": null,\r\n" + 
+					"  \"message\": \"1\",\r\n" + 
+					"  \"description\": \"\"\r\n" + 
+					"}";
+			break;
 		default:
 			break;
 		}
