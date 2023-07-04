@@ -13,6 +13,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Scope;
@@ -39,7 +40,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
-import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
@@ -59,6 +59,12 @@ import vn.paytech.provider.gateway.vo.VO;
 public class SawacoProvider extends CoreProvider {
 	@Value("${sawaco.baseUrl}")
 	private String baseUrl;
+	
+	@Value("${sawaco.timout}")
+	private int timout;
+	
+	@Autowired
+	TokenManager tokenManager;
 
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
@@ -403,7 +409,7 @@ public class SawacoProvider extends CoreProvider {
 
 		HttpHeaders headers = new HttpHeaders();
 		
-		headers.set("Authorization", "Basic " + TokenManager.getToken());
+		headers.set("Authorization", "Basic " + tokenManager.getToken());
 
 		// Tạo HttpEntity (nếu cần)
 		HttpEntity<?> entity = new HttpEntity<>(headers);
@@ -419,11 +425,9 @@ public class SawacoProvider extends CoreProvider {
 
 			if (e.getStatusCode().value() == HttpStatus.UNAUTHORIZED.value()) {
 				// het token. gọi lại authorize()
-				TokenManager.token = null;
-				approve();
-			} else {
-				responseEntity = null;
-			}
+				tokenManager.token = null;
+			} 
+			responseEntity = null;
 			log.error("HTTP client error: {}", e.getMessage());
 		} catch (HttpServerErrorException e) {
 			responseEntity = null;
@@ -452,7 +456,7 @@ public class SawacoProvider extends CoreProvider {
 	}
 	
 	private ClientHttpRequestFactory getClientHttpRequestFactory() {
-	    int timeout = 30*1000; // Thời gian timeout (đơn vị: mili giây)
+	    int timeout = timout * 1000; // Thời gian timeout (đơn vị: mili giây)
 	    RequestConfig config = RequestConfig.custom()
 	            .setConnectTimeout(timeout)
 	            .setConnectionRequestTimeout(timeout)

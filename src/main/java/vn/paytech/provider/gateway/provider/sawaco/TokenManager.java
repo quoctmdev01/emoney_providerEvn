@@ -3,12 +3,14 @@
  */
 package vn.paytech.provider.gateway.provider.sawaco;
 
+import javax.annotation.PostConstruct;
+
 import org.json.JSONObject;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,27 +20,29 @@ import org.springframework.beans.factory.annotation.Value;
  *
  */
 
-@Configuration
+@Component
 public class TokenManager {
 	
 	@Value("${sawaco.baseUrl}")
-	private static String baseUrl;
-
+	private String baseUrl;
 	@Value("${sawaco.username}")
-	private static String username;
-
+	private String username;
 	@Value("${sawaco.password}")
-	private static String password;
-	
+	private String password;
 	@Value("${sawaco.tokenExpired}")
-	private static int tokenExpired;
+	private int tokenExpired;
 
 
-	public static String token;
+	public String token;
 	private static long expirationTime;
-	private static final long TOKEN_EXPIRATION_DURATION = 2 * 60 * 60 * 1000; // 2 hours in milliseconds
+	private long TOKEN_EXPIRATION_DURATION ; 
 	
-	public static String getToken() {
+	@PostConstruct
+	private void init() {
+	    TOKEN_EXPIRATION_DURATION = tokenExpired * 60 * 60 * 1000; // 2 hours in milliseconds
+	}
+	
+	public String getToken() {
 		if (token == null || isTokenExpired()) {
 			// Gọi API login để lấy token mới
 			token = fetchTokenV2();
@@ -52,13 +56,13 @@ public class TokenManager {
 	}
 
 
-    public static String fetchTokenV2() {
-    	String url = "https://banktest.cawaco.vn/paytech/api/User/Login";
+    public String fetchTokenV2() {
+    	String url = baseUrl+"/api/User/Login";
 		RestTemplate rest = new RestTemplate();
 		
 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
-                .queryParam("username", "paytech")
-                .queryParam("password", "paytech@@test@Aa");
+                .queryParam("username", username)
+                .queryParam("password", password);
 		
         HttpHeaders headers = new HttpHeaders();
 
@@ -130,7 +134,7 @@ public class TokenManager {
     }
     
 	public static void main(String[] args) {
-		System.out.println("-----------Token: "+getToken());
+		//System.out.println("-----------Token: "+ tokenManager.getToken());
 	}
 	
 }
