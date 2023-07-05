@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.rmi.RemoteException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import javax.xml.parsers.ParserConfigurationException;
 
@@ -39,6 +38,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
+import vn.paytech.provider.gateway.common.JCode.EvnCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
@@ -310,16 +310,15 @@ public class SawacoProvider extends CoreProvider {
 
 	@Override
 	public void cancel() throws RemoteException, Exception {
-		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/api/Bank/PostSetCongNo")
-				   .queryParam("sodb", 				order.getCustomerId())
+		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/api/Bank/PostHuyCongNo")
+				   .queryParam("sodb", 				invoice.getCustomerId())
 				   .queryParam("thang", 			invoice.getMonth())
 				   .queryParam("nam", 				invoice.getYear())
 				   .queryParam("amount", 			invoice.getAmount())
 				   .queryParam("bankid", 			bankId)
 				   .queryParam("dateofbank", 		DateUtils.toDateYYYY_MM_DD_HH_mm_ss(invoice.getCreateDate()));
 
-		log.info(">> Execute Request PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | "
-				+ URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()) + "]");
+		log.info(">> Execute Request RevertWater SAWACO: [CustomerId: " + invoice.getCustomerId() + " | "+ URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()) + "]");
 
 		// 
 		int affectedRow = changeStatus(TransactionStatus.PENDING);
@@ -336,11 +335,7 @@ public class SawacoProvider extends CoreProvider {
 		}
 
 		String jsonResponse = responseEntity.getBody();
-		log.info(">> Execute RESPONSE PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse
-				+ "]");
-
-		invoice.setRequestApprove(builder.toUriString());
-		invoice.setResponseApprove(jsonResponse);
+		log.info(">> Execute RESPONSE RevertWater SAWACO: [CustomerId: " + invoice.getCustomerId() + " | " + jsonResponse+ "]");
 
 		int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode != 200) {
@@ -352,54 +347,28 @@ public class SawacoProvider extends CoreProvider {
 			// Kiểm tra mã code
 			String code = res.getCode();
 
-			// data test
-			String emulatorError = TestSawaco.emulatorPay(order.getCustomerId(), invoice.getBillId());
-			code = emulatorError != "" ? emulatorError : code;
-			//
-
 			switch (code) {
 			case "200": // Thành công
-				invoice.setRefId(invoice.getId());
-				affectedRow = changeStatus(TransactionStatus.APPROVED);
+				affectedRow = changeStatus(TransactionStatus.REFUNDED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				break;
-			case "201": // KH hết nợ
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(MerchantCode.INVOICE_PAID.code, "(" + code + ")" + res.getMessage());
+			case "400": // Kênh giao dịch không hợp lệ
+			case "401": // Thời gian gửi lên không hợp lệ
+			case "406": // Ngày hủy không trùng ngày TT
+			case "452": // KH không phải do bankId này TT
+			case "402": // Số tiền hủy và thanh toán không bằng nhau
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getData());
 
-			case "400": // Số tiền TT không hợp lệ
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+			case "204": // Công nợ không tồn tại
+				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
+				
+			case "403": // Công nợ chưa được thanh toán
+				throw new RestException(EvnCode.EVN_INVOICE_DEBT_CANCELED); 
 
-			case "402": // Thời gian format không hợp lệ
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new ProviderFailedResultException("Nhà cung cấp phản hồi mã lỗi: " + code);
-
-			case "204": // KH không tồn tại
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code,
-						"(" + code + ")" + res.getMessage());
-
-			case "417": // Lỗi không xác định
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
-
+			case "417": // Lỗi khác từ SAWACO
 			default:
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + code + ") " + res.getData());
 
 			}
 
@@ -555,9 +524,9 @@ public class SawacoProvider extends CoreProvider {
 	}
 	
 	private ClientHttpRequestFactory getClientHttpRequestFactory() {
-	    //int timeout = timout * 1000; // Thời gian timeout (đơn vị: mili giây)
+	    int timeoutConnect = timeout * 1000; // Thời gian timeout (đơn vị: mili giây)
 		//Test timeout
-		int timeoutConnect = timeout;
+		//int timeoutConnect = timeout;
 		
 	    RequestConfig config = RequestConfig.custom()
 	            .setConnectTimeout(timeoutConnect)

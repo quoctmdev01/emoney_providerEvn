@@ -28,6 +28,7 @@ import vn.paytech.provider.gateway.common.JCode.TraceCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.FormatType;
 import vn.paytech.provider.gateway.common.JConstants.OrderStatus;
+import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.common.URI;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Order;
@@ -38,10 +39,13 @@ import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.ApproveOrderRequest;
 import vn.paytech.provider.gateway.io.EvnPayResponse;
+import vn.paytech.provider.gateway.io.EvnRevertRequest;
+import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
 import vn.paytech.provider.gateway.service.ProviderService;
+import vn.paytech.provider.gateway.transaction.CoreInvoice;
 import vn.paytech.provider.gateway.transaction.PaymentAction;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.InvoiceVO;
@@ -523,6 +527,76 @@ public class WaterController extends BaseController {
 		}
 		
 		return response(lastInvoice);
+	}
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V1 + URI.SAWACO + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity revert(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@RequestBody EvnRevertRequest request) throws Exception {
+		log.info("Request revert: " + request);
+		super.validateRequest(request);
+
+		requestBody = mapper.writeValueAsString(request);
+		Optional<Order> _order = orderService.findOne(request.getId());
+		if(!_order.isPresent()) {
+			log.warn("Request revert: " + request + " - order not found!");
+			throw new NotFoundOrderException(OrderCode.ORDER_NOT_FOUND.code);
+		}
+		Order order = _order.get();
+		
+		List<Invoice> lstInvoice  = invoiceService.findByOrderId(order.getId());
+		
+		if(lstInvoice.size() == 0) {
+			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+		}
+		
+		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(JConstants.SAWACO));
+		boolean flagSuccessPartial = false;
+		try {
+			for(Invoice invoice: lstInvoice) {
+				TransactionStatus invoiceStatus = TransactionStatus.valueOf(invoice.getStatus());
+				switch (invoiceStatus) {
+				case APPROVED:
+				case REFUND_PENDING:
+					InvoiceRequest invoiceRequest = new InvoiceRequest(new OrderRequest(order.getCustomerId(), order.getProviderCode()));
+					
+					//
+					invoiceRequest.getOrder().setServiceCode(order.getServiceCode());
+					invoiceRequest.getOrder().setServiceProvider(order.getServiceProvider());
+					
+					//
+					Map<String, String> queryParams = Utils.getQueryParams(invoice.getRequestApprove());
+			        String month = queryParams.get("thang");
+			        String year = queryParams.get("nam");
+			        invoice.setMonth(month);
+			        invoice.setYear(year);
+					
+					action.setOrder(order);
+					action.setBean(invoiceRequest);
+					action.setInvoice(invoice);
+					action.doCancel();
+					flagSuccessPartial = true;
+					break;
+				default:
+					continue;
+//					throw new RestException(InvoiceCode.INVOICE_STATUS_NOT_APPROVED.code, "Hóa đơn đã " + invoiceStatus.name() + " trước đó");
+				}
+			}
+		} catch (RestException e) {
+			if(flagSuccessPartial) {
+				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi hủy 1 phần hóa đơn");
+			}
+			throw e;
+		}
+		catch (Exception e) {
+			// TODO: handle exception
+		}
+		
+		
+		return response(order.getVO());
 	}
 	
 }

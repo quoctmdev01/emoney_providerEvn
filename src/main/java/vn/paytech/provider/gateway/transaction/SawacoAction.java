@@ -129,8 +129,9 @@ public class SawacoAction extends CoreInvoice {
 
 	@Override
 	public void cancel() throws Exception {
-		// TODO Auto-generated method stub
-		
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		serviceProvider.setInvoice(invoice);
+		serviceProvider.cancel();
 	}
 
 	@Override

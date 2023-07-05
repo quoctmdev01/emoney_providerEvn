@@ -1,5 +1,7 @@
 package vn.paytech.provider.gateway.utils;
 
+import java.net.URL;
+import java.net.URLEncoder;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -7,7 +9,9 @@ import java.text.DecimalFormat;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -166,5 +170,31 @@ public class Utils {
     public static String vnd(Long number) {
         DecimalFormat df = new DecimalFormat("###,###,###");
         return df.format(number);
+    }
+    
+    /**
+     * Return Param thang&nam
+     *
+     * @param number
+     * @return
+     */
+    public static Map<String, String> getQueryParams(String url) {
+        Map<String, String> queryParams = new HashMap<>();
+        try {
+            URL parsedUrl = new URL(url);
+            String query = parsedUrl.getQuery();
+            String[] queryParamsArray = query.split("&");
+            for (String param : queryParamsArray) {
+                String[] keyValue = param.split("=");
+                if (keyValue.length == 2) {
+                    String key = keyValue[0];
+                    String value = URLEncoder.encode(keyValue[1], "UTF-8");
+                    queryParams.put(key, value);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return queryParams;
     }
 }
