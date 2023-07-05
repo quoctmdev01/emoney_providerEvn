@@ -127,6 +127,7 @@ public class TestSawaco {
 		case "1999000020":
 		case "1999000021":
 		case "1999000029":
+		case "1999000032":
 		case "1999000033":
 		case "1999000034":
 			response="{\r\n" + 
@@ -469,7 +470,7 @@ public class TestSawaco {
 			code = "200";
 
 			break;
-		case "199900033":
+		case "1999000033":
 			try {
 				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
 			} catch (InterruptedException e) {

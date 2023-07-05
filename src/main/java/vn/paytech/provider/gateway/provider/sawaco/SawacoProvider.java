@@ -214,7 +214,7 @@ public class SawacoProvider extends CoreProvider {
 														   .queryParam("kenhgiaodichid", 	kenhgiaodichid)
 														   .queryParam("tranid", 			invoice.getId())
 														   .queryParam("bankid", 			bankId)
-														   .queryParam("dateofbank", 		DateUtils.toDateYYYY_MM_DD_HH_mm_ss(new Date()));
+														   .queryParam("dateofbank", 		DateUtils.toDateYYYY_MM_DD_HH_mm_ss(invoice.getCreateDate()));
 
 		log.info(">> Execute Request PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | " + URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()) + "]");
 		
@@ -316,7 +316,7 @@ public class SawacoProvider extends CoreProvider {
 				   .queryParam("nam", 				invoice.getYear())
 				   .queryParam("amount", 			invoice.getAmount())
 				   .queryParam("bankid", 			bankId)
-				   .queryParam("dateofbank", 		DateUtils.toDateYYYY_MM_DD_HH_mm_ss(new Date()));
+				   .queryParam("dateofbank", 		DateUtils.toDateYYYY_MM_DD_HH_mm_ss(invoice.getCreateDate()));
 
 		log.info(">> Execute Request PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | "
 				+ URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()) + "]");
