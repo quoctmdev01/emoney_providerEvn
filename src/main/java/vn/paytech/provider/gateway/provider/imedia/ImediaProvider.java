@@ -84,8 +84,11 @@ public class ImediaProvider extends CoreProvider {
 					throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
 				default:
 					
-					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+				// 	changeStatus(TransactionStatus.FAILED);
+				// 	throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+				
+				    changeStatus(TransactionStatus.PENDING);
+					throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
 				}
 			} else {
 				switch (result) {
@@ -103,8 +106,11 @@ public class ImediaProvider extends CoreProvider {
 					throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
 				default:
 					
-					changeStatus(TransactionStatus.FAILED);
-					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+				// 	changeStatus(TransactionStatus.FAILED);
+				// 	throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, i18n.msg(ProviderCode.PROVIDER_FAILED_RESULT.code, result));
+				
+				    changeStatus(TransactionStatus.PENDING);
+					throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, result));
 				}
 			}
 		}
