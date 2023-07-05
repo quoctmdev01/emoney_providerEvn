@@ -607,7 +607,7 @@ public class TestSawaco {
 					"      \"tongtien\": 236075.0,\r\n" + 
 					"      \"tiendathu\": 0.0,\r\n" + 
 					"      \"tienconno\": 236075.0,\r\n" + 
-					"      \"hetno\": false,\r\n" + 
+					"      \"hetno\": true,\r\n" + 
 					"      \"bank_id\": null,\r\n" + 
 					"      \"transaction_id\": null,\r\n" + 
 					"      \"kenh_giao_dich\": null,\r\n" + 
