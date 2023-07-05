@@ -481,7 +481,7 @@ public class WaterController extends BaseController {
 		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
 		log.info("lstBillIds.size = " + lstBillIds.size());
 		
-		if(lstBillIds.size() != numberInvoiceCreated && lstBillIds.size() > 1) {
+		if(lstBillIds.size() != numberInvoiceCreated && lstBillIds.size() > 1 && lstInvoice.size() > 1) {
 			if(!order.getStatus().equals("PENDING")) {
 				order.setStatus("PENDING");
 				orderService.save(order);
