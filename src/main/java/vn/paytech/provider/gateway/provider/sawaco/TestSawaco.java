@@ -173,6 +173,9 @@ public class TestSawaco {
 		case "1999000026":
 		case "1999000027":
 		case "1999000030":
+		case "1999000035":
+		case "1999000036":
+		case "1999000037":
 			response="{\r\n" + 
 					"   \"code\": \"200\",\r\n" + 
 					"   \"data\": [\r\n" + 
@@ -477,6 +480,30 @@ public class TestSawaco {
 				// Xử lý ngoại lệ nếu cần
 			}
 			break;
+		case "1999000035":
+			if (billId.equals("32022"+customerId)){
+				code = "417";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "";
+			}
+			break;
+		case "1999000036":
+			if (billId.equals("32022"+customerId)){
+				code = "417";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "";
+			}
+			break;
+		case "1999000037":
+			if (billId.equals("32022"+customerId)){
+				code = "417";
+			}
+			if (billId.equals("42022"+customerId)){
+				code = "";
+			}
+			break;
 		default:
 			break;
 		}
@@ -633,6 +660,33 @@ public class TestSawaco {
 			break;
 			
 		case "1999000011":
+			response="{\r\n" + 
+					"  \"code\": \"200\",\r\n" + 
+					"  \"data\": []," + 
+					"  \"datadetail\": null,\r\n" + 
+					"  \"message\": \"1\",\r\n" + 
+					"  \"description\": \"\"\r\n" + 
+					"}";
+			break;
+		case "1999000035":
+			response="{\r\n" + 
+					"  \"code\": \"200\",\r\n" + 
+					"  \"data\": []," + 
+					"  \"datadetail\": null,\r\n" + 
+					"  \"message\": \"1\",\r\n" + 
+					"  \"description\": \"\"\r\n" + 
+					"}";
+			break;
+		case "1999000036":
+			response="{\r\n" + 
+					"  \"code\": \"200\",\r\n" + 
+					"  \"data\": []," + 
+					"  \"datadetail\": null,\r\n" + 
+					"  \"message\": \"1\",\r\n" + 
+					"  \"description\": \"\"\r\n" + 
+					"}";
+			break;
+		case "1999000037":
 			response="{\r\n" + 
 					"  \"code\": \"200\",\r\n" + 
 					"  \"data\": []," + 
