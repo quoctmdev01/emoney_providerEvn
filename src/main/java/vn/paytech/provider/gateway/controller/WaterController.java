@@ -422,11 +422,6 @@ public class WaterController extends BaseController {
 			}
 		}
 		
-		try {
-			Thread.sleep(30 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
-		} catch (InterruptedException e) {
-		}
-		
 		log.info("STEP 4: Request payBill: " + request + " - ApproveOrder.");
 		order.setStatus(OrderStatus.APPROVED.name());
 		orderService.save(order);
