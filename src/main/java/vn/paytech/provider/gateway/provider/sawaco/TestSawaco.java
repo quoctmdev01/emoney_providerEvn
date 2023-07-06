@@ -482,23 +482,23 @@ public class TestSawaco {
 			break;
 		case "1999000035":
 			if (billId.equals("32022"+customerId)){
-				code = "417";
+				code = "200";
 			}
 			if (billId.equals("42022"+customerId)){
-				code = "";
+				code = "200";
 			}
 			break;
 		case "1999000036":
 			if (billId.equals("32022"+customerId)){
-				code = "417";
+				code = "200";
 			}
 			if (billId.equals("42022"+customerId)){
-				code = "";
+				code = "201";
 			}
 			break;
 		case "1999000037":
 			if (billId.equals("32022"+customerId)){
-				code = "417";
+				code = "201";
 			}
 			if (billId.equals("42022"+customerId)){
 				code = "";
