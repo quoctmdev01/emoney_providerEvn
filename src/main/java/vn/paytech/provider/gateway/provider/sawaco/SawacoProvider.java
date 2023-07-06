@@ -169,7 +169,7 @@ public class SawacoProvider extends CoreProvider {
 							invoice.add(detail);
 						}
 						
-						detail = new VO("Tên hóa đơn", "TN", "BILLNAME");
+						detail = new VO("Loại hóa đơn", "--", "MaLoaiHD");
 						invoice.add(detail);
 						
 						invoiceDetail.add(invoice);
