@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import vn.paytech.provider.gateway.common.JConstants.Status;
@@ -33,6 +34,16 @@ public class InvoiceService {
 	public int updateStatus(String id, String status, String content, String refId, String requestIdApprove) {
 		int affected_row = invoiceRepository.updateStatus(id, status, content, refId, requestIdApprove);
 		return affected_row;
+	}
+	
+	public int updateStatusByInvoice(Invoice invoice) {
+		try {
+			invoiceRepository.save(invoice);
+			return 1;
+		} catch (DataAccessException e) {
+			log.error("Lỗi khi lưu dữ liệu Invoice: " + e.getMessage(), e);
+	        return 0;
+		}
 	}
 	
 	public void delete(String id) {
