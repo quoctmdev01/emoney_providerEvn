@@ -86,9 +86,7 @@ public class SawacoAction extends CoreInvoice {
 			invoiceDetail = serviceProvider.getInvoiceDetail();
 			invoice = serviceProvider.getInvoice();
 			invoice.setStatus(TransactionStatus.AUTHORIZED.name());
-			//save(invoice);
-			
-			invoiceService.updateStatus(invoice.getId(), invoice.getStatus(), invoice.getContent(), invoice.getRefId(), invoice.getRequestIdApprove());
+			save(invoice);
 			break;
 		case AUTHORIZED:
 			

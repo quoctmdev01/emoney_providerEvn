@@ -171,12 +171,6 @@ public abstract class CoreProvider {
 		log.info("changeStatus invoice to: "+status.name()+". invoice id : " + invoice.getId());
 		int affected_row = invoiceService.updateStatus(invoice.getId(), status.name(), message, invoice.getRefId(), invoice.getRequestIdApprove());
 		
-		try {
-			log.info("tạm dừng: "+status.name());
-			Thread.sleep(30 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
-		} catch (InterruptedException e) {
-		}
-		
 		log.info("changeStatus invoice to: "+status.name()+". invoice id : " + invoice.getId() + ", affected_row: " + affected_row);
 		
 		return affected_row;
