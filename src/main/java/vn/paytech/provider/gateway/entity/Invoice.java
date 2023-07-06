@@ -38,6 +38,7 @@ import vn.paytech.provider.gateway.vo.InvoiceVO;
 
 @Entity
 @Table(schema = "provider_gw_schema", name = "invoice")
+//@Table(schema = "test", name = "invoice_tmp")
 @NamedQuery(name = "Invoice.findAll", query = "SELECT t FROM Invoice t")
 @Getter
 @Setter

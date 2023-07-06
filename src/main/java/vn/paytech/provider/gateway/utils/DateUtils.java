@@ -667,6 +667,31 @@ public final class DateUtils {
 		formatter.setTimeZone(TimeZone.getTimeZone("UTC"));
 		return formatter.format(date);
 	}
+	
+	public static Date getStartDay(Date date) {
+		Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+
+        // Thiết lập thời gian bắt đầu ngày
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        Date startDate = calendar.getTime();
+        
+        return startDate;
+	}
+	
+	public static Date getEndDay(Date date) {
+		Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+		
+		calendar.set(Calendar.HOUR_OF_DAY, 23);
+        calendar.set(Calendar.MINUTE, 59);
+        calendar.set(Calendar.SECOND, 59);
+        Date endDate = calendar.getTime();
+        
+        return endDate;
+	}
 
 	public static Date getStartTime(String fromDate) throws ParseException {
 		Calendar calendar = Calendar.getInstance();

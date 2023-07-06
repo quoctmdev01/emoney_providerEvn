@@ -41,6 +41,7 @@ import vn.paytech.provider.gateway.vo.VO;
 
 @Entity
 @Table(schema = "provider_gw_schema", name = "order")
+//@Table(schema = "test", name = "order_tmp")
 @Getter
 @Setter
 @Data

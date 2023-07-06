@@ -40,6 +40,7 @@ public class JConstants {
 	public static final String yyMMdd = "yyMMdd";
 	public static final String TID = "yyMMddHHmm";
 	public static final String YYYYMMDD = "yyyyMMdd";
+	public static final String YYYYMMDDHHmmssXXX = "yyyy-MM-dd'T'HH:mm:ssXXX";
 	public static final String YYMMDDHHmm = "yyMMddHHmm";
 	public static final String YYYY_MM_DD = "yyyy-MM-dd";
 	public static final String YYYY_MM_DD_HH_mm_ss = "yyyy-MM-dd HH:mm:ss";

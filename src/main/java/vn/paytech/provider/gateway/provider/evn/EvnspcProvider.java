@@ -1398,20 +1398,27 @@ public class EvnspcProvider extends CoreProvider {
 			denNgay = DateUtils
 					.toGlobalFormat(DateUtils.getEndTime(DateUtils.toString(invoice.getUpdateDate(), JConstants.YYYYMMDD)));
 		} catch (ParseException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
+			log.error(e1.getMessage(), e1);
 		}
+		
+		tuNgay = DateUtils.formatDate(DateUtils.getStartDay(invoice.getUpdateDate()), JConstants.YYYYMMDDHHmmssXXX);
+		denNgay = DateUtils.formatDate(DateUtils.getEndDay(invoice.getUpdateDate()), JConstants.YYYYMMDDHHmmssXXX);
+		
 		String transactionCode = invoice.getRefId();
+		
+//		PaymentInfo[] paymentInfos = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, transactionCode);
 
 		String payloadGetPaymentInfo = PAYMENT_GET_INFO_PAYLOAD.replace("BANK_ID", bankid).replace("TU_NGAY", tuNgay)
 				.replace("DEN_NGAY", denNgay).replace("TRANSACTION_CODE", transactionCode);
 		
+		log.info("PAYMENT_GET_INFO_PAYLOAD: " + payloadGetPaymentInfo);
+		
 		response = requestEvnSPC(payloadGetPaymentInfo, "GetPaymentInfos");
 
-		log.info("GetPaymentInfos response: " + response);
+		log.info("PAYMENT_GET_INFO_PAYLOAD response: " + response);
 
 		JSONObject jsonPaymentInfosResult = null;
-		if(Utils.isProduct(env)) {
+//		if(Utils.isProduct(env)) {
 			// parse response GetPaymentInfos
 			JSONObject jsonObject = XML.toJSONObject(response);
 	
@@ -1440,7 +1447,7 @@ public class EvnspcProvider extends CoreProvider {
 			if (Utils.isEmpty(jsonPaymentInfosResult.toString())) {
 				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
 			}
-		}
+//		}
 
 		if(jsonPaymentInfosResult == null && Utils.isProduct(env)) {
 			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
@@ -1448,7 +1455,7 @@ public class EvnspcProvider extends CoreProvider {
 		
 		try {
 			int jsonEnvelopeCancelStatus = 999;
-			if(Utils.isProduct(env)) {
+//			if(Utils.isProduct(env)) {
 				JSONObject paymentInfo = jsonPaymentInfosResult.getJSONObject("a:PaymentInfo");
 				String amount = String.valueOf(paymentInfo.getLong("a:Amount"));
 	
@@ -1531,7 +1538,7 @@ public class EvnspcProvider extends CoreProvider {
 
 				log.info("End generate CancelBillFeesByCustomerCodeResponse. Result: "
 						+ generateCancelBillFeesByCustomerCodeResponse);
-			}
+//			}
 			
 			int affectedRow = 0;
 			
