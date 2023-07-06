@@ -28,7 +28,7 @@ import vn.paytech.provider.gateway.utils.Utils;
 @Component
 @Scope("prototype")
 public class SawacoAction extends CoreInvoice {
-	static Logger log = LoggerFactory.getLogger(EvnAction.class.getName());
+	static Logger log = LoggerFactory.getLogger(SawacoAction.class.getName());
 	@Autowired
     I18nService i18n;
 
