@@ -366,10 +366,10 @@ public class SawacoProvider extends CoreProvider {
 				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getData());
 
 			case "204": // Công nợ không tồn tại
-				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
+				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ") " + res.getMessage());
 				
 			case "403": // Công nợ chưa được thanh toán
-				throw new RestException(EvnCode.EVN_INVOICE_DEBT_CANCELED); 
+				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND.code, "(" + code + ") " + res.getMessage());
 
 			case "417": // Lỗi khác từ SAWACO
 			default:
