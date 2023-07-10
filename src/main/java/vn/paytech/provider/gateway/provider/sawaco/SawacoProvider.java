@@ -91,10 +91,10 @@ public class SawacoProvider extends CoreProvider {
         String jsonResponse = responseEntity.getBody();
         log.info(">> Execute RESPONSE QueryWater SAWACO: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
-        // data test
-        String emulatorError 	= TestSawaco.emulatorQuery(order.getCustomerId());
-        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
-        //
+//        // data test
+//        String emulatorError 	= TestSawaco.emulatorQuery(order.getCustomerId());
+//        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+//        //
         
         invoice.setRequestAuthorize(builder.toUriString());
         invoice.setResponseAuthorize(jsonResponse);
@@ -248,10 +248,10 @@ public class SawacoProvider extends CoreProvider {
 			// Kiểm tra mã code
 			String code = res.getCode();
 			
-			// data test
-	        String emulatorError 	= TestSawaco.emulatorPay(order.getCustomerId(), invoice.getBillId());
-	        code = emulatorError !="" ? emulatorError 	: code;
-	        //
+//			// data test
+//	        String emulatorError 	= TestSawaco.emulatorPay(order.getCustomerId(), invoice.getBillId());
+//	        code = emulatorError !="" ? emulatorError 	: code;
+//	        //
 			
 			switch (code) {
 			case "200": // Thành công
@@ -347,10 +347,10 @@ public class SawacoProvider extends CoreProvider {
 			// Kiểm tra mã code
 			String code = res.getCode();
 			
-			// data test
-	        String emulatorError 	= TestSawaco.emulatorCancel(invoice.getCustomerId(), invoice.getBillId());
-	        code = emulatorError !="" ? emulatorError 	: code;
-	        //
+//			// data test
+//	        String emulatorError 	= TestSawaco.emulatorCancel(invoice.getCustomerId(), invoice.getBillId());
+//	        code = emulatorError !="" ? emulatorError 	: code;
+//	        //
 
 			switch (code) {
 			case "200": // Thành công
