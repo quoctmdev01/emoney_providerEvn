@@ -321,7 +321,7 @@ public class SawacoProvider extends CoreProvider {
 		log.info(">> Execute Request RevertWater SAWACO: [CustomerId: " + invoice.getCustomerId() + " | "+ URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()) + "]");
 
 		// 
-		int affectedRow = changeStatus(TransactionStatus.PENDING);
+		int affectedRow = changeStatus(TransactionStatus.REFUND_PENDING);
 		if (affectedRow < 1) {
 			throw new RestException(CommonCode.SYSTEM_ERROR);
 		}
@@ -346,6 +346,11 @@ public class SawacoProvider extends CoreProvider {
 
 			// Kiểm tra mã code
 			String code = res.getCode();
+			
+			// data test
+	        String emulatorError 	= TestSawaco.emulatorCancel(invoice.getCustomerId(), invoice.getBillId());
+	        code = emulatorError !="" ? emulatorError 	: code;
+	        //
 
 			switch (code) {
 			case "200": // Thành công
@@ -401,10 +406,10 @@ public class SawacoProvider extends CoreProvider {
 		String jsonResponse = responseEntity.getBody();
 		log.info(">> Execute RESPONSE PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
 
-		// data test
-        String emulatorError 	= TestSawaco.emulatorInquiry(order.getCustomerId());
-        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
-        //
+//		// data test
+//        String emulatorError 	= TestSawaco.emulatorInquiry(order.getCustomerId());
+//        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+//        //
 		
 		int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode != 200) {
