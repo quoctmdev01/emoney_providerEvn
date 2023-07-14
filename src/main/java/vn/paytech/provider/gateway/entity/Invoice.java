@@ -52,6 +52,7 @@ public class Invoice implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private String id;
 //	private String parentId;
+
     @Column(name = "sub_id")
 	private Long subId;
 
