@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
 import javax.persistence.CascadeType;
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -55,7 +56,6 @@ public class Invoice implements Serializable {
 
     @Column(name = "sub_id")
 	private Long subId;
-
 
 	private Long amount;
 //	private Long fee;
