@@ -3,6 +3,7 @@ package vn.paytech.provider.gateway.entity;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.persistence.CascadeType;
 import javax.persistence.Entity;
@@ -40,6 +41,13 @@ import vn.paytech.provider.gateway.vo.InvoiceVO;
 @Setter
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Invoice implements Serializable {
+    private final static AtomicLong subIdCounter = new AtomicLong(System.nanoTime());
+    
+    @PrePersist
+	void sub_id() {
+	    this.subId = subIdCounter.incrementAndGet();
+	}
+    
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private String id;
