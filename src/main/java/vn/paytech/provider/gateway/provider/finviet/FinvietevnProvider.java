@@ -416,35 +416,39 @@ public class FinvietevnProvider extends CoreProvider {
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
 		log.info("Inquiry Invoice: " + mapper.writeValueAsString(invoice));
-		context = "inquiry";
-		CheckTransRequest params = new CheckTransRequest();
-		params.setUsername(username);
-		if(invoice.getRequestIdApprove() == null) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-		params.setReqid(invoice.getRequestIdApprove());
-		params.setChecksumByHashKey(hashKey);
 		
-		String apiEnpoint = baseUrl + "/checktrans";
-//		apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
-		String requestStr = mapper.writeValueAsString(params);
-		log.info("request inquiry finviet topup url " + apiEnpoint + ", body: " + requestStr);
+		changeStatus(TransactionStatus.COMPLETED);
+		return;
 		
-		CheckTransResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
-		
-		String responseStr = mapper.writeValueAsString(result);
-		log.info("response inquiry finviet evn: " + responseStr);
-
-		// handle check trans result
-		handleError(result.getCode(), result.getMessage(), false);
-		
-		if(result.getTrans() != null)
-			// handle trans status result
-			handleErrorInquiry(result.getTrans().getCode(), result.getTrans().getMessage(), true);
-		
-		if(result.getTrans().getCode().equals("0")) {
-			changeStatus(TransactionStatus.APPROVED);
-		}
+//		context = "inquiry";
+//		CheckTransRequest params = new CheckTransRequest();
+//		params.setUsername(username);
+//		if(invoice.getRequestIdApprove() == null) {
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
+//		params.setReqid(invoice.getRequestIdApprove());
+//		params.setChecksumByHashKey(hashKey);
+//		
+//		String apiEnpoint = baseUrl + "/checktrans";
+////		apiEnpoint = "https://db27f1e30fd2f2ce826aa3762af194dd.m.pipedream.net";
+//		String requestStr = mapper.writeValueAsString(params);
+//		log.info("request inquiry finviet topup url " + apiEnpoint + ", body: " + requestStr);
+//		
+//		CheckTransResponse result = rest.exchange(apiEnpoint, HttpMethod.POST, new HttpEntity<>(params), CheckTransResponse.class).getBody();
+//		
+//		String responseStr = mapper.writeValueAsString(result);
+//		log.info("response inquiry finviet evn: " + responseStr);
+//
+//		// handle check trans result
+//		handleError(result.getCode(), result.getMessage(), false);
+//		
+//		if(result.getTrans() != null)
+//			// handle trans status result
+//			handleErrorInquiry(result.getTrans().getCode(), result.getTrans().getMessage(), true);
+//		
+//		if(result.getTrans().getCode().equals("0")) {
+//			changeStatus(TransactionStatus.APPROVED);
+//		}
 	}
 
 	private static final class HttpComponentsClientHttpRequestWithBodyFactory
