@@ -18,4 +18,5 @@ public class URI {
 	public static final String MOCKUP 				= "/mockup";
 	
 	public static final String SAWACO 				= "/sawaco";
+	public static final String NTWSC 				= "/nongthon-hcm";
 }
