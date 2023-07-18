@@ -341,6 +341,10 @@ public class EvnbacProvider extends CoreProvider {
 
 		Document documentBody = parseXmlFromString(contents.trim());
 		NodeList dataList = documentBody.getElementsByTagName("DATA");
+		
+		if(dataList.getLength() < 1) {
+			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND.code, "Không tồn tại hóa đơn cần hủy?");
+		}
 
 		for (int i = 0; i < dataList.getLength(); i++) {
 			Node childData = dataList.item(i);
@@ -357,19 +361,23 @@ public class EvnbacProvider extends CoreProvider {
 					case "017":
 						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Nhà cung cấp phản hồi giao dịch không hợp lệ (017)");
 					case "025":
-						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Đã thực hiện hủy giao dịch trước đó (025)");
+						throw new RestException(ProviderCode.PROVIDER_CANCELED_BEFORE.code, "Đã thực hiện hủy giao dịch trước đó (025)");
 					case "033":
 						throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
 					default:
-						throw new NotFoundException(element.getElementsByTagName("F40").item(0).getTextContent());
+//						throw new NotFoundException(element.getElementsByTagName("F40").item(0).getTextContent());
+						throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: " + ResponeCode + " | " + element.getElementsByTagName("F40").item(0).getTextContent());
 					}
 //					changeStatus(TransactionStatus.FAILED);
 					
+				} else {
+					changeStatus(TransactionStatus.REFUNDED);
 				}
 			}
 		}
-
-		changeStatus(TransactionStatus.REFUNDED);
+		
+		throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi không xác định, hệ thống cần kiểm tra lại!");
+		
 	}
 
 

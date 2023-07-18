@@ -653,7 +653,8 @@ public class EvnhanoiProvider extends CoreProvider {
 					invoice.getRefId(), DateUtils.toNow(), evnProvider);
 			log.info("Revert response: " + mapper.writeValueAsString(result));
 			if (result == null) {
-				throw new NotFoundInvoiceException(i18n.msg("merchant_error"));
+//				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Dữ liệu nhà cung cấp phản hồi không hợp lệ: null");
 			}
 			if (!result[0].equals("000")) {
 				switch (result[0]) {
@@ -667,7 +668,8 @@ public class EvnhanoiProvider extends CoreProvider {
 				case "071":
 				case "096":
 				default:
-					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, result[1]);
+//					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, result[1]);
+					throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: " + result[1]);
 				}
 			}
 			changeStatus(TransactionStatus.REFUNDED);
