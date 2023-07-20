@@ -149,4 +149,14 @@ public class JConstants {
 			this.value = value;
 		}
 	}
+	
+	public static enum StatusNongThon {
+		ConNo(2), DaThanhToan(1), DaDuyetThanhToan(2);
+		
+		public final int value;
+
+		StatusNongThon(int value) {
+			this.value = value;
+		}
+	}
 }

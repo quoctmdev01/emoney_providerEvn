@@ -41,6 +41,7 @@ import vn.paytech.provider.gateway.io.ApproveOrderRequest;
 import vn.paytech.provider.gateway.io.EvnRevertRequest;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
+import vn.paytech.provider.gateway.io.nongthon.PayBillRequset;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
 import vn.paytech.provider.gateway.service.ProviderService;
@@ -676,18 +677,30 @@ public class WaterController extends BaseController {
 		}
 		
 		// lấy bill đã truy vấn trước đó để gạch nợ thay vì query lại
-		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
-		log.info("STEP 2: Request payBill: " + request + " - lstBillIds (" + lstBillIds.size() + "): " + lstBillIds);
+		List<Map<String, Object>> lstBill = orderService.getBills(order);
+		log.info("STEP 2: Request payBill: " + request + " - lstBillIds (" + lstBill.size() + "): " + lstBill);
 		
 		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
 		taction.setOrder(order);
 		
 		if (!provider.isPartialPayment()) {
 			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
+			
+			List<Long> ids = new ArrayList<>();
+			for (int i = 0; i < lstBill.size(); i++) {
+				Map<String, Object> bill = lstBill.get(i);
+				Long billId = Long.valueOf(bill.get(FormatType.BILLID.name()).toString());
+				ids.add(billId);
+			}
+			
 			taction.setBillId(order.getId());
 			taction.setAmount(order.getAmount());
+			taction.setLstBillIds(ids);
 
 			try {
+				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - AuthorizePayment.");
+				taction.authorize();
+				
 				log.info("STEP 3b." + 0 + ": Request payBill: " + request + " - ApprovePayment.");
 				taction.approve();
 			} catch (ProviderPendingResultException e) {
@@ -707,8 +720,8 @@ public class WaterController extends BaseController {
 		} else {
 			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
 			boolean flagSuccessPartial = false;
-			for (int i = 0; i < lstBillIds.size(); i++) {
-				Map<String, Object> bill = lstBillIds.get(i);
+			for (int i = 0; i < lstBill.size(); i++) {
+				Map<String, Object> bill = lstBill.get(i);
 				String billId = bill.get(FormatType.BILLID.name()).toString();
 				if(Utils.isNotEmpty(request.getBillId()) && !billId.equals(request.getBillId())) {
 					continue;
@@ -911,7 +924,7 @@ public class WaterController extends BaseController {
 			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
 		}
 		
-		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(JConstants.SAWACO));
+		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(JConstants.NONGTHON));
 		boolean flagSuccessPartial = false;
 		try {
 			for(Invoice invoice: lstInvoice) {
@@ -926,11 +939,9 @@ public class WaterController extends BaseController {
 					invoiceRequest.getOrder().setServiceProvider(order.getServiceProvider());
 					
 					//
-					Map<String, String> queryParams = Utils.getQueryParams(invoice.getRequestApprove());
-			        String month = queryParams.get("thang");
-			        String year = queryParams.get("nam");
-			        invoice.setMonth(month);
-			        invoice.setYear(year);
+					PayBillRequset req = mapper.readValue(invoice.getRequestApprove(), PayBillRequset.class);
+					List<Long> lstBillIds = req.getIds();
+					invoice.setLstBillIds(lstBillIds);
 					
 					action.setOrder(order);
 					action.setBean(invoiceRequest);

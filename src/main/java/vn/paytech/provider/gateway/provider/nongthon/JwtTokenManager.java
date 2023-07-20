@@ -5,10 +5,8 @@ package vn.paytech.provider.gateway.provider.nongthon;
 
 import java.time.Instant;
 import java.util.Base64;
-
-import org.codehaus.jackson.JsonNode;
+import java.util.Map;
 import org.codehaus.jackson.map.ObjectMapper;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -18,9 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponentsBuilder;
 
-import antlr.Token;
 import vn.paytech.provider.gateway.io.nongthon.LoginRequest;
 import vn.paytech.provider.gateway.io.nongthon.LoginResponse;
 
@@ -31,16 +27,20 @@ import vn.paytech.provider.gateway.io.nongthon.LoginResponse;
  */
 
 @Component
-public class TokenManager {
+public class JwtTokenManager {
 	
 	@Value("${nongthon.urlAuthen}")
 	private String urlAuthen;
+	
 	@Value("${nongthon.username}")
 	private String username;
+	
 	@Value("${nongthon.password}")
 	private String password;
+	
 	@Value("${nongthon.userId}")
 	private String userId;
+	
 	@Value("${nongthon.timeout}")
 	private String timeout;
 
@@ -75,7 +75,7 @@ public class TokenManager {
 	}
 
 
-	private static String fetchToken() {
+	private String fetchToken() {
         RestTemplate restTemplate = new RestTemplate();
         
         // Tạo request body
@@ -108,10 +108,15 @@ public class TokenManager {
                     String decodedPayload = new String(decodedBytes);
                     
                 	ObjectMapper mapper = new ObjectMapper();
-                    JsonNode jsonNode = mapper.readTree(decodedPayload);
-                    
-                    startToken 	= jsonNode.get("nbf").asLong();
-                    expToken 	= jsonNode.get("exp").asLong();
+                   
+                   try {
+                	   Map<String, Object> map 	= mapper.readValue(decodedPayload, Map.class);
+                       startToken 	= (long) map.get("nbf");
+                       expToken 	= (long) map.get("exp");
+                   }catch (Exception e) {
+                	   startToken = 0;
+                	   expToken = 0;
+                   }
                 }
                 return loginResponse.getAccess_token();
 			}

@@ -16,4 +16,13 @@ public class LoginRequest {
     private String password;
     private String userId;
     
+	public LoginRequest(String username, String password, String userId) {
+		super();
+		this.username = username;
+		this.password = password;
+		this.userId = userId;
+	}
+    
+    
+    
 }

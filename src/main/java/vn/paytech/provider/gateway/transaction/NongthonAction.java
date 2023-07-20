@@ -27,8 +27,8 @@ import vn.paytech.provider.gateway.utils.Utils;
 
 @Component
 @Scope("prototype")
-public class NongThonAction extends CoreInvoice {
-	static Logger log = LoggerFactory.getLogger(NongThonAction.class.getName());
+public class NongthonAction extends CoreInvoice {
+	static Logger log = LoggerFactory.getLogger(NongthonAction.class.getName());
 	@Autowired
     I18nService i18n;
 

@@ -1,8 +1,6 @@
 package vn.paytech.provider.gateway.provider.nongthon;
 
 import java.io.IOException;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.rmi.RemoteException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -20,6 +18,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
@@ -29,7 +28,6 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponentsBuilder;
 import org.w3c.dom.DOMException;
 import org.xml.sax.SAXException;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -40,14 +38,18 @@ import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JConstants.StatusNongThon;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
-import vn.paytech.provider.gateway.io.sawaco.BillInfo;
-import vn.paytech.provider.gateway.io.sawaco.ResponseSetCongNo;
+import vn.paytech.provider.gateway.io.nongthon.BillInfo;
+import vn.paytech.provider.gateway.io.nongthon.CancelBillRequset;
+import vn.paytech.provider.gateway.io.nongthon.CancelBillResponse;
+import vn.paytech.provider.gateway.io.nongthon.GetBillRequset;
+import vn.paytech.provider.gateway.io.nongthon.PayBillRequset;
+import vn.paytech.provider.gateway.io.nongthon.PayBillResponse;
 import vn.paytech.provider.gateway.provider.CoreProvider;
-import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.VO;
 
@@ -63,17 +65,20 @@ public class NongthonProvider extends CoreProvider {
 	private int timeout;
 	
 	@Autowired
-	TokenManager tokenManager;
+	JwtTokenManager tokenManager;
 
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
 		
- 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl+"/api/Bill/GetBill")
-															.queryParam("sodb", order.getCustomerId());
+		String  url = baseUrl + "/api/Bill/GetBill";
 		
-		log.info(">> Execute Request QueryWater NongThon: [CustomerId: "+order.getCustomerId()+" | "+builder.toUriString()+"]");
+		GetBillRequset getBillRequset = new GetBillRequset();
+		getBillRequset.setDanhBa(order.getCustomerId());
+		getBillRequset.setHoaDonId(0);
 		
-		ResponseEntity<String> responseEntity = responseEntity(builder, HttpMethod.GET);
+		log.info(">> Execute Request QueryWater NongThon: [CustomerId: "+order.getCustomerId()+" | "+getBillRequset.toJSON()+"]");
+		
+		ResponseEntity<String> responseEntity = responseEntity(url,getBillRequset, HttpMethod.POST);
 		
 		 // Kiểm tra mã phản hồi HTTP
         if (responseEntity== null) {
@@ -84,7 +89,12 @@ public class NongthonProvider extends CoreProvider {
         String jsonResponse = responseEntity.getBody();
         log.info(">> Execute RESPONSE QueryWater NongThon: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
-        invoice.setRequestAuthorize(builder.toUriString());
+      // data test
+      String emulatorError 	= TestNongthon.emulatorQuery(order.getCustomerId());
+      jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+      //
+        
+        invoice.setRequestAuthorize(getBillRequset.toJSON());
         invoice.setResponseAuthorize(jsonResponse);
         
         int statusCode = responseEntity.getStatusCode().value();
@@ -98,10 +108,10 @@ public class NongthonProvider extends CoreProvider {
 			JsonNode rootNode = mapper.readTree(jsonResponse);
 			
 			String message 	= rootNode.get("message").asText();
-			String code 	= rootNode.get("code").asText();
+			String code 	= rootNode.get("errorCode").asText();
 
 			// Kiểm tra mã code
-			if (code.equals("200")) {
+			if (code.equals("0")) {
 				JsonNode dataNode = rootNode.get("data");
 				
 				if (dataNode == null || dataNode.isNull()) {
@@ -123,41 +133,41 @@ public class NongthonProvider extends CoreProvider {
 						VO detail;
 						List<VO> invoice = new ArrayList<VO>();
 						
-						if (billInfo.isHetno())
+						if (billInfo.getTrangThaiThanhToan() != StatusNongThon.ConNo.value)
 							continue;
 
 						if (name.equals(""))
-							name 	= Utils.isNotEmpty(billInfo.getTenkh()) 	? billInfo.getTenkh() 		: "";
+							name 	= Utils.isNotEmpty(billInfo.getTenKH()) 	? billInfo.getTenKH() 		: "";
 						
 						if (address.equals(""))
-							address = Utils.isNotEmpty(billInfo.getDiachi()) 	? billInfo.getDiachi() 		: "";
+							address = Utils.isNotEmpty(billInfo.getSo()) 	? billInfo.getSo() 		: "";
 						
-						if (Utils.isNotEmpty(billInfo.getThang()) && Utils.isNotEmpty(billInfo.getNam())) {
-							detail = new VO("Kỳ Thanh toán", billInfo.getThang() + "/" + billInfo.getNam(), "KYTT");
+						if (Utils.isNotEmpty(billInfo.getKy()) && Utils.isNotEmpty(billInfo.getNam())) {
+							detail = new VO("Kỳ Thanh toán", billInfo.getKy() + "/" + billInfo.getNam(), "KYTT");
 							invoice.add(detail);
 							
-							detail = new VO("Tháng", String.valueOf(billInfo.getThang()), "MONTH");
+							detail = new VO("Tháng", String.valueOf(billInfo.getKy()), "MONTH");
 							invoice.add(detail);
 							
 							detail = new VO("Năm", String.valueOf(billInfo.getNam()), "YEAR");
 							invoice.add(detail);
 						}
 						
-						if (Utils.isNotEmpty(billInfo.getSodb())) {
-							String billId = String.valueOf(billInfo.getThang()) + String.valueOf(billInfo.getNam()) + billInfo.getSodb();
+						if (Utils.isNotEmpty(billInfo.getId())) {
 							
-							detail = new VO("Mã hóa đơn", billId, "BILLID");
+							detail = new VO("Mã hóa đơn",  String.valueOf(billInfo.getId()), "BILLID");
 							invoice.add(detail);
 						}
 						
-						if (Utils.isNotEmpty(billInfo.getTienconno())) {
-							totalAmount += billInfo.getTienconno();
+						if (Utils.isNotEmpty(billInfo.getTongCong())) {
+							totalAmount += billInfo.getTongCong();
 							
-							detail = new VO("Số tiền", String.valueOf(billInfo.getTienconno()), "CURRENCY");
+							detail = new VO("Số tiền", String.valueOf(billInfo.getTongCong()), "CURRENCY");
 							invoice.add(detail);
 						}
 						
 						detail = new VO("Loại hóa đơn", "--", "MaLoaiHD");
+						detail = new VO("Đợt", "", "DOT");
 						invoice.add(detail);
 						
 						invoiceDetail.add(invoice);
@@ -168,23 +178,27 @@ public class NongthonProvider extends CoreProvider {
 					throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
 				}
 
-				// So hoa don con no
-				int soHoDonConNo = invoiceDetail.size();
-				if (!Utils.isNotEmpty(message) || soHoDonConNo != Integer.parseInt(message)) {
-					// soHoDonConNo
-					throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
-				}
 
 				invoice.setAmount(totalAmount);
 				invoice.setPayerName(name);
-				invoice.setPayerAddress(address);
+			    invoice.setPayerAddress(address);
 
-			} else if (code.equals("204")) {
-				// không tìm thấy KH
-				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ")" + "Không tìm thấy mã KH");
 			} else {
 				// Error
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+				switch (code) {
+				case "10": // sai tên đăng nhập
+					throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+					
+				case "11": // không tìm thấy số danh bạ
+				case "12": // sai định dạng 
+					throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ")" + "Không tìm thấy mã KH");
+					
+				case "15": // đã thanh toán
+					throw new RestException(MerchantCode.INVOICE_PAID);
+
+				default:
+					throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+				}
 
 			}
 		}
@@ -193,16 +207,6 @@ public class NongthonProvider extends CoreProvider {
 
 	@Override
 	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, JsonProcessingException, InterruptedException, Exception {
-
-		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/api/Bank/PostSetCongNo")
-														   .queryParam("sodb", 				order.getCustomerId())
-														   .queryParam("thang", 			invoice.getMonth())
-														   .queryParam("nam", 				invoice.getYear())
-														   .queryParam("amount", 			invoice.getAmount())
-														   .queryParam("tranid", 			invoice.getId())
-														   .queryParam("dateofbank", 		DateUtils.toDateYYYY_MM_DD_HH_mm_ss(invoice.getCreateDate()));
-
-		log.info(">> Execute Request PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | " + URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()) + "]");
 		
 		// 
 		int affectedRow = changeStatus(TransactionStatus.PENDING);
@@ -210,7 +214,16 @@ public class NongthonProvider extends CoreProvider {
 			throw new RestException(CommonCode.SYSTEM_ERROR);
 		}
 		
-		ResponseEntity<String> responseEntity = responseEntity(builder, HttpMethod.POST);
+		String url = baseUrl + "/api/Bill/PayBill";
+		
+		PayBillRequset payBillRequset = new PayBillRequset();
+		payBillRequset.setDanhBa(order.getCustomerId());
+		payBillRequset.setIds(invoice.getLstBillIds());
+		payBillRequset.setMaGiaoDich(invoice.getId());
+
+		log.info(">> Execute Request PaymentWater NongThon: [CustomerId: " + order.getCustomerId() + " | " + payBillRequset.toJSON() + "]");
+		
+		ResponseEntity<String> responseEntity = responseEntity(url, payBillRequset, HttpMethod.POST);
 
 		// Kiểm tra mã phản hồi HTTP
 		if (responseEntity == null) {
@@ -219,9 +232,9 @@ public class NongthonProvider extends CoreProvider {
 		}
 
 		String jsonResponse = responseEntity.getBody();
-		log.info(">> Execute RESPONSE PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse+ "]");
+		log.info(">> Execute RESPONSE PaymentWater NongThon: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse+ "]");
 
-		invoice.setRequestApprove(builder.toUriString());
+		invoice.setRequestApprove(payBillRequset.toJSON());
 		invoice.setResponseApprove(jsonResponse);
 		
 		int statusCode = responseEntity.getStatusCode().value();
@@ -229,52 +242,40 @@ public class NongthonProvider extends CoreProvider {
 			// error
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
 		}else {
-			ResponseSetCongNo res = mapper.readValue(jsonResponse, ResponseSetCongNo.class);
+			PayBillResponse res = mapper.readValue(jsonResponse, PayBillResponse.class);
 			
 			// Kiểm tra mã code
-			String code = res.getCode();
+			int code = res.getErrorCode();
 			
-//			// data test
-//	        String emulatorError 	= TestSawaco.emulatorPay(order.getCustomerId(), invoice.getBillId());
-//	        code = emulatorError !="" ? emulatorError 	: code;
-//	        //
+			// data test
+	        String emulatorError 	= TestNongthon.emulatorPay(order.getCustomerId(), invoice.getBillId());
+	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
+	        //
 			
 			switch (code) {
-			case "200": // Thành công
+			case 0: // Thành công
 				invoice.setRefId(invoice.getId());
 				affectedRow = changeStatus(TransactionStatus.APPROVED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				break;
-			case "201": // KH hết nợ
+			case 13: // thanh toán thất bại
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(MerchantCode.INVOICE_PAID.code, "(" + code + ")" + res.getMessage());
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
 				
-			case "400": // Số tiền TT không hợp lệ
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
-				
-			case "402": // Thời gian format không hợp lệ
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new ProviderFailedResultException("Nhà cung cấp phản hồi mã lỗi: " + code);
-				
-			case "204": // KH không tồn tại
+			case 12: // Sai định dạng danh bạ
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ")" + res.getMessage());
 				
-			case "417": // Lỗi không xác định
-				affectedRow = changeStatus(TransactionStatus.PENDING);
+			case 10: // Sai tên đăng nhập
+				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
 				
 			default :
 				affectedRow = changeStatus(TransactionStatus.PENDING);
@@ -296,14 +297,14 @@ public class NongthonProvider extends CoreProvider {
 
 	@Override
 	public void cancel() throws RemoteException, Exception {
-		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/api/Bank/PostHuyCongNo")
-				   .queryParam("sodb", 				invoice.getCustomerId())
-				   .queryParam("thang", 			invoice.getMonth())
-				   .queryParam("nam", 				invoice.getYear())
-				   .queryParam("amount", 			invoice.getAmount())
-				   .queryParam("dateofbank", 		DateUtils.toDateYYYY_MM_DD_HH_mm_ss(invoice.getCreateDate()));
+		String url = baseUrl + "/api/Bill/CancelBill";
+		
+		CancelBillRequset req = new CancelBillRequset();
+		req.setDanhBa(invoice.getCustomerId());
+		req.setIds(invoice.getLstBillIds());
+		req.setMaGiaoDich(invoice.getRefId());
 
-		log.info(">> Execute Request RevertWater SAWACO: [CustomerId: " + invoice.getCustomerId() + " | "+ URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()) + "]");
+		log.info(">> Execute Request RevertWater SAWACO: [CustomerId: " + invoice.getCustomerId() + " | "+ req.toJSON() + "]");
 
 		// 
 		int affectedRow = changeStatus(TransactionStatus.REFUND_PENDING);
@@ -311,7 +312,7 @@ public class NongthonProvider extends CoreProvider {
 			throw new RestException(CommonCode.SYSTEM_ERROR);
 		}
 
-		ResponseEntity<String> responseEntity = responseEntity(builder, HttpMethod.POST);
+		ResponseEntity<String> responseEntity = responseEntity(url, req, HttpMethod.POST);
 
 		// Kiểm tra mã phản hồi HTTP
 		if (responseEntity == null) {
@@ -327,38 +328,33 @@ public class NongthonProvider extends CoreProvider {
 		// error
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
 		} else {
-			ResponseSetCongNo res = mapper.readValue(jsonResponse, ResponseSetCongNo.class);
+			CancelBillResponse res = mapper.readValue(jsonResponse, CancelBillResponse.class);
 
 			// Kiểm tra mã code
-			String code = res.getCode();
+			int code = res.getErrorCode();
 			
-//			// data test
-//	        String emulatorError 	= TestSawaco.emulatorCancel(invoice.getCustomerId(), invoice.getBillId());
-//	        code = emulatorError !="" ? emulatorError 	: code;
-//	        //
+			// data test
+	        String emulatorError 	= TestNongthon.emulatorCancel(invoice.getCustomerId(), invoice.getBillId());
+	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
+	        //
 
 			switch (code) {
-			case "200": // Thành công
+			case 0: // Thành công
 				affectedRow = changeStatus(TransactionStatus.REFUNDED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				break;
-			case "400": // Kênh giao dịch không hợp lệ
-			case "401": // Thời gian gửi lên không hợp lệ
-			case "406": // Ngày hủy không trùng ngày TT
-			case "452": // KH không phải do bankId này TT
-			case "402": // Số tiền hủy và thanh toán không bằng nhau
-				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getData());
+			case 14: // Hủy thất bại
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
 
-			case "204": // Công nợ không tồn tại
+			case 12: // Sai định dạng số danh bạ
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ") " + res.getMessage());
 				
-			case "403": // Công nợ chưa được thanh toán
-				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND.code, "(" + code + ") " + res.getMessage());
-
-			case "417": // Lỗi khác từ SAWACO
-			default:
-				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + code + ") " + res.getData());
+			case 10: // Sai tên đăng nhập
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
+				
+			default :
+				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + code + ") " + res.getMessage());
 
 			}
 
@@ -368,11 +364,14 @@ public class NongthonProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
-		// TODO Auto-generated method stub
-		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/api/Bank/GetCongNoInforByTransactionID")
-				   											.queryParam("transactionid",  invoice.getId());
+		
+		String  url = baseUrl + "/api/Bill/GetBill";
+		
+		GetBillRequset getBillRequset = new GetBillRequset();
+		getBillRequset.setDanhBa(invoice.getCustomerId());
+		getBillRequset.setHoaDonId(0);	
 
-		log.info(">> Execute Request InquiryWater SAWACO: [CustomerId: " + order.getCustomerId() + " | " +builder.toUriString() + "]");
+		log.info(">> Execute Request InquiryWater NongThon: [CustomerId: " + order.getCustomerId() + " | " +getBillRequset.toJSON() + "]");
 
 		// 
 		int affectedRow = changeStatus(TransactionStatus.PENDING);
@@ -380,7 +379,7 @@ public class NongthonProvider extends CoreProvider {
 			throw new RestException(CommonCode.SYSTEM_ERROR);
 		}
 
-		ResponseEntity<String> responseEntity = responseEntity(builder, HttpMethod.GET);
+		ResponseEntity<String> responseEntity = responseEntity(url, getBillRequset, HttpMethod.POST);
 
 		// Kiểm tra mã phản hồi HTTP
 		if (responseEntity == null) {
@@ -389,7 +388,7 @@ public class NongthonProvider extends CoreProvider {
 		}
 
 		String jsonResponse = responseEntity.getBody();
-		log.info(">> Execute RESPONSE PaymentWater SAWACO: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
+		log.info(">> Execute RESPONSE InquiryWater NongThon: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
 
 //		// data test
 //        String emulatorError 	= TestSawaco.emulatorInquiry(order.getCustomerId());
@@ -402,58 +401,54 @@ public class NongthonProvider extends CoreProvider {
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
 		}
 		
-		//ResponseGetCongNo res = mapper.readValue(jsonResponse, ResponseGetCongNo.class);
+		PayBillResponse res = mapper.readValue(jsonResponse, PayBillResponse.class);
 		
-		JsonNode rootNode = mapper.readTree(jsonResponse);
-		
-		String message 	= rootNode.get("message").asText();
-		String code 	= rootNode.get("code").asText();
 		// Kiểm tra mã code
-		if (code.equals("200")) {
-			JsonNode dataNode = rootNode.get("data");
-			
-			if (dataNode == null || dataNode.isNull()) {
-				// Không tồn tại trương Data
-				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
-			}
-			
-			List<BillInfo> billData = mapper.readValue(dataNode.traverse(), new TypeReference<List<BillInfo>>() {});
-
-			if (billData.size() == 0) {
-				// Không tìm thấy giao dịch
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if (affectedRow < 1) {
-					changeStatus(TransactionStatus.PENDING);
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-			}
-			
-			for (BillInfo billInfo : billData) {
-				if (billInfo.isHetno()) {
-					// Đã hết nợ
-					affectedRow = changeStatus(TransactionStatus.APPROVED);
-					if (affectedRow < 1) {
-						changeStatus(TransactionStatus.PENDING);
-						throw new RestException(CommonCode.SYSTEM_ERROR);
-					}
-				} else {
-					// Còn nợ
-					affectedRow = changeStatus(TransactionStatus.PENDING);
-					if (affectedRow < 1) {
-						changeStatus(TransactionStatus.PENDING);
-						throw new RestException(CommonCode.SYSTEM_ERROR);
-					}
-					
-					throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
-				}
-			}
-			
-		} else {
-			// Error
-			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
-
-		}
+		int code = res.getErrorCode();
 		
+		// data test
+        String emulatorError 	= TestNongthon.emulatorPay(order.getCustomerId(), invoice.getBillId());
+        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
+        //
+		
+		switch (code) {
+		case 0: // Thành công
+//			invoice.setRefId(invoice.getId());
+//			affectedRow = changeStatus(TransactionStatus.APPROVED);
+//			if (affectedRow < 1)
+//				throw new RestException(CommonCode.SYSTEM_ERROR);
+//			break;
+		case 15: // thanh toán thất bại
+//			affectedRow = changeStatus(TransactionStatus.FAILED);
+//			if (affectedRow < 1)
+//				throw new RestException(CommonCode.SYSTEM_ERROR);
+//			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
+			
+		case 12: // Sai định dạng danh bạ
+//			affectedRow = changeStatus(TransactionStatus.FAILED);
+//			if (affectedRow < 1)
+//				throw new RestException(CommonCode.SYSTEM_ERROR);
+//			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ")" + res.getMessage());
+			
+		case 10: // Sai tên đăng nhập
+//			affectedRow = changeStatus(TransactionStatus.FAILED);
+//			if (affectedRow < 1)
+//				throw new RestException(CommonCode.SYSTEM_ERROR);
+//			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
+			
+		case 11: // không tìm thấy danh bạ
+//			affectedRow = changeStatus(TransactionStatus.FAILED);
+//			if (affectedRow < 1)
+//				throw new RestException(CommonCode.SYSTEM_ERROR);
+//			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
+			
+		default :
+			affectedRow = changeStatus(TransactionStatus.PENDING);
+			if (affectedRow < 1)
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+			
+		}
 	}
 
 	@Override
@@ -461,26 +456,26 @@ public class NongthonProvider extends CoreProvider {
 		
 	}
 	
-	private ResponseEntity<String> responseEntity(UriComponentsBuilder builder, HttpMethod httpMethod) throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception{
-		
-		RestTemplate rest = new RestTemplate(getClientHttpRequestFactory());
+	private <T> ResponseEntity<String> responseEntity(String url, T requestObj, HttpMethod httpMethod) throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception{
 
 		HttpHeaders headers = new HttpHeaders();
 		
-		headers.set("Authorization", "Basic " + tokenManager.getToken());
+		headers.set("Authorization", "Bearer " + tokenManager.getToken());
+		headers.setContentType(MediaType.APPLICATION_JSON);
 
 		// Tạo HttpEntity (nếu cần)
-		HttpEntity<?> entity = new HttpEntity<>(headers);
+		HttpEntity<?> entity = new HttpEntity<>(requestObj,headers);
 
 		// Thực hiện yêu cầu POST
 		ResponseEntity<String> responseEntity = null;
 		
 		try {
-			responseEntity = rest.exchange(URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()),
-					httpMethod, entity, String.class);
+			RestTemplate rest = new RestTemplate(getClientHttpRequestFactory());
+			
+			responseEntity = rest.exchange(url, httpMethod, entity, String.class);
 
 		} catch (HttpClientErrorException e) {
-
+			
 			if (e.getStatusCode().value() == HttpStatus.UNAUTHORIZED.value()) {
 				// het token. gọi lại authorize()
 				tokenManager.token = null;
@@ -494,7 +489,6 @@ public class NongthonProvider extends CoreProvider {
 
 			// Xử lý khi gặp lỗi timeout
 			//HttpStatus statusCode = HttpStatus.REQUEST_TIMEOUT;
-			// Xử lý khi gặp trạng thái timeout
 			if (e.getMessage().contains("ConnectTimeoutException")) {
 				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 			} else {

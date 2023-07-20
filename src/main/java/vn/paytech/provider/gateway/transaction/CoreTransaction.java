@@ -1,5 +1,7 @@
 package vn.paytech.provider.gateway.transaction;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
@@ -36,4 +38,5 @@ public abstract class CoreTransaction {
 	
 	protected String month;
 	protected String year;
+	protected  List<Long> lstBillIds;
 }
