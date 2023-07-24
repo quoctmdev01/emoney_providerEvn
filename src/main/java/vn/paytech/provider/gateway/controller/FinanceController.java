@@ -82,7 +82,7 @@ public class FinanceController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.EPAY + URI.FINANCE + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity searchBillSawacoWater(
+	public ResponseEntity searchBillEpayFinance(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestHeader(name = "saveOrder", required = false, defaultValue = "true") boolean saveOrder,
@@ -92,6 +92,7 @@ public class FinanceController extends BaseController {
 		requestBody = mapper.writeValueAsString(request);
 
 		request.setProviderCode(JConstants.EPAY);
+		request.setType(JConstants.FINANCE);
 		
 		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
 		
@@ -114,7 +115,7 @@ public class FinanceController extends BaseController {
 		order.setCustomerId(request.getCustomerId());
 		order.setType(OrderType.PAYMENT.name());
 		order.setMoreInfo(request.getMoreInfo());
-		order.setProviderCode(JConstants.EPAY);
+		order.setProviderCode(JConstants.FINANCE);
 		order.setServiceProviderRequest(request.getServiceCode());
 		order.setServiceCode(request.getServiceCode());
 
@@ -126,9 +127,9 @@ public class FinanceController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@PostMapping(value = URI.V1 + URI.SAWACO + URI.WATER + "/pay", produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(value = URI.V1 + URI.EPAY + URI.FINANCE + "/pay", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity paySawacoWater(
+	public ResponseEntity payEpayFinance(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestBody ApproveOrderRequest request) throws Exception {
@@ -274,9 +275,9 @@ public class FinanceController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V1 + URI.SAWACO + URI.WATER + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = URI.V1 + URI.EPAY + URI.FINANCE + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity inquirySawacoV2(
+	public ResponseEntity inquiryEpayFinance(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@NotBlank(message="traceIdRequest cannot be Blank")
@@ -369,9 +370,9 @@ public class FinanceController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@PostMapping(value = URI.V1 + URI.SAWACO + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(value = URI.V1 + URI.FINANCE + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity revert(
+	public ResponseEntity revertEpayFinance(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestBody EvnRevertRequest request) throws Exception {

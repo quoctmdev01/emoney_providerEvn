@@ -67,9 +67,9 @@ public class EpayFinanceProvider extends CoreProvider {
 		
 		QueryBillEpay queryBillEpay = new QueryBillEpay();
 		queryBillEpay.setOperation("9001");
-		queryBillEpay.setFinancialCode("HOME_CREDIT");
+		queryBillEpay.setFinancialCode(serviceCode);
 		queryBillEpay.setContractNo(order.getCustomerId());
-		queryBillEpay.setIdNo("036099006052");
+		//queryBillEpay.setIdNo("036099006052");
 		
 		
 		log.info(">> Execute Request QueryFinance Epay: [CustomerId: "+order.getCustomerId()+" | "+queryBillEpay.toJSON()+"]");

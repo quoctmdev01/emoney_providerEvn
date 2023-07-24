@@ -11,6 +11,7 @@ public class JConstants {
 	public static final String FINVIET_INTERNET = "FinvietInternet";
 	public static final String SAWACO = "SAWACO";
 	public static final String EPAY = "EPAY";
+	public static final String FINANCE = "FINANCE";
 	
 	public static final String TOPUP = "TOPUP";
 	public static final String TOPUP_DATA = "TOPUPDATA";
