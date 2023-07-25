@@ -36,6 +36,11 @@ public class InvoiceService {
 		return affected_row;
 	}
 	
+	public int updateStatusByOrderId(String orderId, String status, String content, String refId, String requestIdApprove, String requestApprove, String responseApprove) {
+		int affected_row = invoiceRepository.updateStatusByOrderId(orderId, status, content, refId, requestIdApprove, requestApprove, responseApprove);
+		return affected_row;
+	}
+	
 	public int updateStatusByInvoice(Invoice invoice) {
 		try {
 			invoiceRepository.save(invoice);

@@ -18,7 +18,10 @@ public interface InvoiceRepository extends PagingAndSortingRepository<Invoice, S
 	List<Invoice> findByOrderId(String orderId);
 
 	@Modifying
-	@Query(value = "update provider_gw_schema.invoice set status = :status, content = :content, ref_id = :refId, request_id_approve = :requestIdApprove where id = :id", nativeQuery = true)
-	int updateStatus(@Param("id") String id, @Param("status") String status, @Param("content") String content, @Param("refId") String refId, @Param("requestIdApprove") String requestIdApprove);
+	@Query(value = "update provider_gw_schema.invoice set status = :status, content = :content, ref_id = :refId, request_id_approve = :requestIdApprove where order_id = :orderId", nativeQuery = true)
+	int updateStatus(@Param("orderId") String orderId, @Param("status") String status, @Param("content") String content, @Param("refId") String refId, @Param("requestIdApprove") String requestIdApprove);
 
+	@Modifying
+	@Query(value = "update provider_gw_schema.invoice set status = :status, content = :content, ref_id = :refId, request_id_approve = :requestIdApprove, request_approve  = :requestApprove , response_approve = :responseApprove  where order_id = :orderId", nativeQuery = true)
+	int updateStatusByOrderId(@Param("orderId") String orderId, @Param("status") String status, @Param("content") String content, @Param("refId") String refId, @Param("requestIdApprove") String requestIdApprove, @Param("requestApprove") String requestApprove, @Param("responseApprove") String responseApprove);
 }

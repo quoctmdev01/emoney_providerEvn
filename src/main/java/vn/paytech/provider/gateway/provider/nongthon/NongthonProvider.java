@@ -70,11 +70,21 @@ public class NongthonProvider extends CoreProvider {
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
 		
-		String  url = baseUrl + "/api/Bill/GetBill";
+		String  url = "";
 		
 		GetBillRequset getBillRequset = new GetBillRequset();
 		getBillRequset.setDanhBa(order.getCustomerId());
-		getBillRequset.setHoaDonId(0);
+		
+		if (Utils.isEmpty(invoice.getBillId())) {
+
+			url = baseUrl + "/api/Bill/GetBill";
+			getBillRequset.setHoaDonId(0);
+		} else {
+
+			url = baseUrl + "/api/Bill/GetBillDetail";
+			getBillRequset.setHoaDonId(Long.parseLong(invoice.getBillId()));
+		}
+		
 		
 		log.info(">> Execute Request QueryWater NongThon: [CustomerId: "+order.getCustomerId()+" | "+getBillRequset.toJSON()+"]");
 		
@@ -119,7 +129,20 @@ public class NongthonProvider extends CoreProvider {
 					throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
 				}
 				
-				List<BillInfo> billData = mapper.readValue(dataNode.traverse(), new TypeReference<List<BillInfo>>() {});
+				List<BillInfo> billData = new ArrayList<>();
+				
+				if (dataNode.isObject()) {
+					
+					// Sử dụng cho trường hợp gọi API GetBillDetail => chỉ trả về 1 bill
+					BillInfo billInfo = mapper.readValue(dataNode.traverse(), BillInfo.class);
+					billData.add(billInfo);
+				}else if (dataNode.isArray()) {
+					
+					// Sử dụng cho trường hợp gọi API GetBill => trả về list bill
+					billData = mapper.readValue(dataNode.traverse(), new TypeReference<List<BillInfo>>() {});
+					
+				}
+				
 				if (billData.size() == 0) {
 					// error KH hết nợ
 					throw new RestException(MerchantCode.INVOICE_PAID);
@@ -219,7 +242,7 @@ public class NongthonProvider extends CoreProvider {
 		PayBillRequset payBillRequset = new PayBillRequset();
 		payBillRequset.setDanhBa(order.getCustomerId());
 		payBillRequset.setIds(invoice.getLstBillIds());
-		payBillRequset.setMaGiaoDich(invoice.getId());
+		payBillRequset.setMaGiaoDich(order.getId());
 
 		log.info(">> Execute Request PaymentWater NongThon: [CustomerId: " + order.getCustomerId() + " | " + payBillRequset.toJSON() + "]");
 		

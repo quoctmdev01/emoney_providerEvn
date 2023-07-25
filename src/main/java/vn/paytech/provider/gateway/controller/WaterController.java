@@ -720,21 +720,19 @@ public class WaterController extends BaseController {
 		} else {
 			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
 			boolean flagSuccessPartial = false;
+			List<Long> ids = new ArrayList<>();
+			
 			for (int i = 0; i < lstBill.size(); i++) {
 				Map<String, Object> bill = lstBill.get(i);
 				String billId = bill.get(FormatType.BILLID.name()).toString();
 				if(Utils.isNotEmpty(request.getBillId()) && !billId.equals(request.getBillId())) {
 					continue;
 				}
-				taction.setBillId(billId);
 				
+				taction.setBillId(billId);
 				long billAmount = Long.parseLong(bill.get(FormatType.CURRENCY.name()).toString());
 				taction.setAmount(billAmount);
-				
-				String month =  bill.get(FormatType.MONTH.name()).toString();
-				String year =  bill.get(FormatType.YEAR.name()).toString();
-				taction.setMonth(month);
-				taction.setYear(year);
+				ids.add(Long.parseLong(billId));
 				
 				try {
 					log.info("STEP 3a." + i +": Request payBill: " + request + " - AuthorizePayment.");
@@ -761,41 +759,46 @@ public class WaterController extends BaseController {
 					throw e;
 
 				} 
-				
-				try {
-					log.info("STEP 3." + i +": Request payBill: " + request + " - ApprovePayment.");
-					taction.approve();
-					
-					flagSuccessPartial = true;
-				} catch (ProviderPendingResultException e) {
-					order.setStatus(OrderStatus.PENDING.name());
-					orderService.save(order);
-					throw e;
-				} catch (RestException e) {
-					order.setStatus(OrderStatus.FAILED.name());
-					if(!taction.getInvoice().getStatus().equals(order.getStatus())) {
-						order.setStatus(taction.getInvoice().getStatus());
-					}
-					if(flagSuccessPartial) {
-						order.setStatus(OrderStatus.PENDING.name());
-					}
-					orderService.save(order);
-					if(flagSuccessPartial) {
-						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
-					}
-					throw e;
-				} catch (Exception e) {
-					log.info(e.getMessage(), e);
-					order.setStatus(OrderStatus.PENDING.name());
-					
-					orderService.save(order);
-					if(flagSuccessPartial) {
-						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
-					}
-					throw e;
-				} 
 			}
+			
+			try {
+				log.info("STEP 3b." + 0 + ": Request payBill: " + request + " - ApprovePayment.");
+				taction.setAmount(order.getAmount());
+				taction.setLstBillIds(ids);
+				taction.approve();
+				
+				flagSuccessPartial = true;
+			} catch (ProviderPendingResultException e) {
+				order.setStatus(OrderStatus.PENDING.name());
+				orderService.save(order);
+				throw e;
+			} catch (RestException e) {
+				order.setStatus(OrderStatus.FAILED.name());
+				if(!taction.getInvoice().getStatus().equals(order.getStatus())) {
+					order.setStatus(taction.getInvoice().getStatus());
+				}
+				if(flagSuccessPartial) {
+					order.setStatus(OrderStatus.PENDING.name());
+				}
+				orderService.save(order);
+				if(flagSuccessPartial) {
+					throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
+				}
+				throw e;
+			} catch (Exception e) {
+				log.info(e.getMessage(), e);
+				order.setStatus(OrderStatus.PENDING.name());
+				
+				orderService.save(order);
+				if(flagSuccessPartial) {
+					throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
+				}
+				throw e;
+			} 
+			
 		}
+		
+		
 		
 		log.info("STEP 4: Request payBill: " + request + " - ApproveOrder.");
 		order.setStatus(OrderStatus.APPROVED.name());
@@ -953,6 +956,9 @@ public class WaterController extends BaseController {
 					continue;
 //					throw new RestException(InvoiceCode.INVOICE_STATUS_NOT_APPROVED.code, "Hóa đơn đã " + invoiceStatus.name() + " trước đó");
 				}
+				
+				// Chỉ cần chạy 1 lần với trường hợp nhiều bill vì đang gạch tất cả các bill cùng lúc => hủy sẽ hủy cùng lúc
+				break;
 			}
 		} catch (RestException e) {
 			if(flagSuccessPartial) {

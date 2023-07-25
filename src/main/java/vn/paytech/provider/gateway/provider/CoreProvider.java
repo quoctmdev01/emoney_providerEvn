@@ -171,7 +171,8 @@ public abstract class CoreProvider {
 		log.info("changeStatus invoice to: "+status.name()+". invoice id : " + invoice.getId());
 		//int affected_row = invoiceService.updateStatus(invoice.getId(), status.name(), message, invoice.getRefId(), invoice.getRequestIdApprove());
 		
-		int affected_row = invoiceService.updateStatusByInvoice(invoice);
+		//int affected_row = invoiceService.updateStatusByInvoice(invoice);
+		int affected_row = invoiceService.updateStatusByOrderId(invoice.getOrderId(), status.name(), message, invoice.getRefId(), invoice.getRequestIdApprove(), invoice.getRequestApprove(), invoice.getResponseApprove());
 		
 		log.info("changeStatus invoice to: "+status.name()+". invoice id : " + invoice.getId() + ", affected_row: " + affected_row);
 		
