@@ -292,7 +292,7 @@ public class NongthonProvider extends CoreProvider {
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ")" + res.getMessage());
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
 				
 			case 10: // Sai tên đăng nhập
 				affectedRow = changeStatus(TransactionStatus.FAILED);
