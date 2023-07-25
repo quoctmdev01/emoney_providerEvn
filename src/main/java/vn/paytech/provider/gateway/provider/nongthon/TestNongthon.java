@@ -183,6 +183,10 @@ public class TestNongthon {
 			code = "13";
 		break;
 		
+		case "1999000011":
+			code = "12";
+			break;
+		
 		
 		
 		default:

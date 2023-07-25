@@ -371,7 +371,7 @@ public class NongthonProvider extends CoreProvider {
 				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
 
 			case 12: // Sai định dạng số danh bạ
-				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ") " + res.getMessage());
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
 				
 			case 10: // Sai tên đăng nhập
 				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
