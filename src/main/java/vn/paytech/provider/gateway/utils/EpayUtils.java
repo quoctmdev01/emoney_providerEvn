@@ -6,19 +6,21 @@ package vn.paytech.provider.gateway.utils;
 import java.io.BufferedReader;
 import java.io.DataInputStream;
 import java.io.FileInputStream;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.security.KeyFactory;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.Security;
 import java.security.Signature;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.text.SimpleDateFormat;
+import java.util.Base64;
 import java.util.Date;
 
 import javax.annotation.PostConstruct;
 
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -55,28 +57,28 @@ public class EpayUtils {
 	private String Readfile(String path) {
 		String xau = "";
 		try {
-//			String pathConfig	=	new RootConfig().getRoot() + path;
-//			
-//			FileInputStream fstream = new FileInputStream(pathConfig);
-//			DataInputStream in = new DataInputStream(fstream);
-//			BufferedReader br = new BufferedReader(new InputStreamReader(in));
-//			String strLine;
-//			while ((strLine = br.readLine()) != null) {
-//				xau += strLine + " ";
-//			}
-//			xau = xau.trim();
-//			xau = xau.replace(" ", "\n");
-//			br.close();
-//			in.close();
-//			fstream.close();
-			InputStream keyfis = CryptoSecurity.class.getClassLoader().getResourceAsStream(path);
-	        
-	        byte[] encKey = new byte[keyfis.available()];
-	        keyfis.read(encKey);
-	        keyfis.close();
-
-	        xau = new String(encKey);
-	        xau = xau.replace("\r", "").replace("\n", "");
+			String pathConfig	=	new RootConfig().getRoot() +"src/main/resources/"+ path;
+			
+			FileInputStream fstream = new FileInputStream(pathConfig);
+			DataInputStream in = new DataInputStream(fstream);
+			BufferedReader br = new BufferedReader(new InputStreamReader(in));
+			String strLine;
+			while ((strLine = br.readLine()) != null) {
+				xau += strLine + " ";
+			}
+			xau = xau.trim();
+			xau = xau.replace(" ", "\n");
+			br.close();
+			in.close();
+			fstream.close();
+//			InputStream keyfis = CryptoSecurity.class.getClassLoader().getResourceAsStream(path);
+//	        
+//	        byte[] encKey = new byte[keyfis.available()];
+//	        keyfis.read(encKey);
+//	        keyfis.close();
+//
+//	        xau = new String(encKey);
+//	        xau = xau.replace("\r", "").replace("\n", "");
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -98,6 +100,24 @@ public class EpayUtils {
 			e.printStackTrace();
 		}
 		return null;
+	}
+	
+	public static String signV2(String data) throws Exception {
+		try {
+			
+			
+			
+			byte[] bprivateKey = Base64.getDecoder().decode(private_key);
+			Security.addProvider(new BouncyCastleProvider());
+			PrivateKey key = KeyFactory.getInstance("RSA").generatePrivate((new PKCS8EncodedKeySpec(bprivateKey)));
+			Signature signer = Signature.getInstance("SHA1withRSA");
+			signer.initSign(key);
+			signer.update(data.getBytes());
+			return (Base64.getEncoder().encodeToString(signer.sign()));
+		} catch (Exception e) {
+			e.printStackTrace();
+			return null;
+		}
 	}
 	
 	public static boolean verify(String data, String sign){

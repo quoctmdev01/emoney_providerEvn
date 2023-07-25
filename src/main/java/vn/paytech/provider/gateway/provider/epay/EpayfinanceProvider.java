@@ -20,6 +20,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
@@ -50,14 +51,14 @@ import vn.paytech.provider.gateway.utils.EpayUtils;
 @Scope("prototype")
 @Slf4j
 @RefreshScope
-public class EpayFinanceProvider extends CoreProvider {
+public class EpayfinanceProvider extends CoreProvider {
 	@Value("${epay.prefix}")
 	private String prefix;
 	
 	@Value("${epay.timeout}")
 	private int timeout;
 	
-	
+	@Value("${epay.url}")
 	private String urlEpay;
 	@Autowired
 	EpayUtils epayUtils;
@@ -69,7 +70,7 @@ public class EpayFinanceProvider extends CoreProvider {
 		queryBillEpay.setOperation("9001");
 		queryBillEpay.setFinancialCode(serviceCode);
 		queryBillEpay.setContractNo(order.getCustomerId());
-		//queryBillEpay.setIdNo("036099006052");
+		queryBillEpay.setIdNo("");
 		
 		
 		log.info(">> Execute Request QueryFinance Epay: [CustomerId: "+order.getCustomerId()+" | "+queryBillEpay.toJSON()+"]");
@@ -83,7 +84,7 @@ public class EpayFinanceProvider extends CoreProvider {
         }
         
         String jsonResponse = responseEntity.getBody();
-        log.info(">> Execute RESPONSE QueryWater SAWACO: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
+        log.info(">> Execute RESPONSE QueryFinance Epay: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
         invoice.setRequestAuthorize(queryBillEpay.toJSON());
         invoice.setResponseAuthorize(jsonResponse);
@@ -137,8 +138,8 @@ public class EpayFinanceProvider extends CoreProvider {
 		
 		String requestData 	= prefix.concat(String.valueOf(time/1000));
 		String requestTime 	= formatter.format(date);
-		String data 		= mapper.writeValueAsString(requestObj);
-		String sign			= EpayUtils.sign(data);
+		//String data 		= mapper.writeValueAsString(requestObj);
+		String sign			= EpayUtils.signV2(requestData);
 
 		HttpHeaders headers = new HttpHeaders();
 		
@@ -146,6 +147,7 @@ public class EpayFinanceProvider extends CoreProvider {
 		headers.set("RequestData", 	requestData);
 		headers.set("Signature", 	sign);
 		headers.set("RequestTime", 	requestTime);
+		headers.setContentType(MediaType.APPLICATION_JSON);
 
 		// Tạo HttpEntity (nếu cần)
 		HttpEntity<?> entity = new HttpEntity<>(requestObj,headers);
