@@ -372,6 +372,8 @@ public class EvnbacProvider extends CoreProvider {
 					
 				} else {
 					changeStatus(TransactionStatus.REFUNDED);
+					
+					return;
 				}
 			}
 		}
