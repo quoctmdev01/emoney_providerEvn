@@ -75,7 +75,7 @@ public class NongthonProvider extends CoreProvider {
 		GetBillRequset getBillRequset = new GetBillRequset();
 		getBillRequset.setDanhBa(order.getCustomerId());
 		
-		if (Utils.isEmpty(invoice.getBillId())) {
+		if (!Utils.isNotEmpty(invoice.getBillId())) {
 
 			url = baseUrl + "/api/Bill/GetBill";
 			getBillRequset.setHoaDonId(0);
@@ -327,7 +327,7 @@ public class NongthonProvider extends CoreProvider {
 		req.setIds(invoice.getLstBillIds());
 		req.setMaGiaoDich(invoice.getRefId());
 
-		log.info(">> Execute Request RevertWater SAWACO: [CustomerId: " + invoice.getCustomerId() + " | "+ req.toJSON() + "]");
+		log.info(">> Execute Request RevertWater NONGTHON: [CustomerId: " + invoice.getCustomerId() + " | "+ req.toJSON() + "]");
 
 		// 
 		int affectedRow = changeStatus(TransactionStatus.REFUND_PENDING);
@@ -344,7 +344,7 @@ public class NongthonProvider extends CoreProvider {
 		}
 
 		String jsonResponse = responseEntity.getBody();
-		log.info(">> Execute RESPONSE RevertWater SAWACO: [CustomerId: " + invoice.getCustomerId() + " | " + jsonResponse+ "]");
+		log.info(">> Execute RESPONSE RevertWater NONGTHON: [CustomerId: " + invoice.getCustomerId() + " | " + jsonResponse+ "]");
 
 		int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode != 200) {
@@ -532,8 +532,11 @@ public class NongthonProvider extends CoreProvider {
 	
 	private ClientHttpRequestFactory getClientHttpRequestFactory() {
 	    int timeoutConnect = timeout * 1000; // Thời gian timeout (đơn vị: mili giây)
-		//Test timeout
-		//int timeoutConnect = timeout;
+	    
+		// data test
+		int emulatorError = TestNongthon.emulatorTimeOut(order);
+		timeoutConnect = emulatorError != 0 ? emulatorError : timeoutConnect;
+		//
 		
 	    RequestConfig config = RequestConfig.custom()
 	            .setConnectTimeout(timeoutConnect)

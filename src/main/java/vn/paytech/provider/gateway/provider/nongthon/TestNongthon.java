@@ -3,6 +3,8 @@
  */
 package vn.paytech.provider.gateway.provider.nongthon;
 
+import vn.paytech.provider.gateway.vo.OrderVO;
+
 /**
  * @author Admin
  *
@@ -30,6 +32,13 @@ public class TestNongthon {
 		case "1999000010":
 		case "1999000011":
 		case "1999000028":
+		case "1999000054":
+		case "1999000055":
+		case "1999000056":
+		case "1999000057":
+		case "1999000058":
+		case "1999000059":
+		case "1999000060":
 		response="{\r\n" + 
 				"    \"data\": [\r\n" + 
 				"        {\r\n" + 
@@ -173,6 +182,11 @@ public class TestNongthon {
 			break;
 		
 		case "1999000033":
+			
+		case "1999000057":
+		case "1999000058":
+		case "1999000059":
+		case "1999000060":
 			try {
 				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
 			} catch (InterruptedException e) {
@@ -187,8 +201,10 @@ public class TestNongthon {
 			code = "12";
 			break;
 		
-		
-		
+		case "1999000056":
+			code = "1221";
+			break;
+			
 		default:
 			break;
 		}
@@ -249,10 +265,14 @@ public class TestNongthon {
 			} catch (InterruptedException e) {
 				// Xử lý ngoại lệ nếu cần
 			}
-			
+
 			break;
 		case "1999000017":
-			code = ""; // timeout nhà cung cấp
+			try {
+				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
+			} catch (InterruptedException e) {
+				// Xử lý ngoại lệ nếu cần
+			}
 			
 			break;
 		default:
@@ -260,5 +280,30 @@ public class TestNongthon {
 		}
 
 		return code;
+	}
+	
+	public static int emulatorTimeOut(OrderVO order) {
+		int timeout = 0;
+		try {
+			switch (order.getCustomerId()) {
+			case "1999000054":
+				timeout = 1;
+				break;
+
+			case "1999000055":
+			//case "1999000056":
+				if (order.getStatus() != null) {
+					timeout = 1;
+				}
+
+				break;
+			default:
+				break;
+			}
+		}catch (Exception e) {
+			timeout = 0;
+		}
+
+		return timeout;
 	}
 }
