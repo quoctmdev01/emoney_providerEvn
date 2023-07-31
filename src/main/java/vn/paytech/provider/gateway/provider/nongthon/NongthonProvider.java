@@ -329,12 +329,6 @@ public class NongthonProvider extends CoreProvider {
 
 		log.info(">> Execute Request RevertWater NONGTHON: [CustomerId: " + invoice.getCustomerId() + " | "+ req.toJSON() + "]");
 
-		// 
-		int affectedRow = changeStatus(TransactionStatus.REFUND_PENDING);
-		if (affectedRow < 1) {
-			throw new RestException(CommonCode.SYSTEM_ERROR);
-		}
-
 		ResponseEntity<String> responseEntity = responseEntity(url, req, HttpMethod.POST);
 
 		// Kiểm tra mã phản hồi HTTP
@@ -361,6 +355,7 @@ public class NongthonProvider extends CoreProvider {
 	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
 	        //
 
+	        int affectedRow = 0;
 			switch (code) {
 			case 0: // Thành công
 				affectedRow = changeStatus(TransactionStatus.REFUNDED);
