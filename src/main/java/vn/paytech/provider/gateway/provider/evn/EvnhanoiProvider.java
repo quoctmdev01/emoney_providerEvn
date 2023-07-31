@@ -501,9 +501,11 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "021": // 		 			  Mã khách hàng chưa được nhập
 //			case "022": // 		 			  Mã dịch vụ chưa được nhập
 			case "023": // 		 			  Mã ngân hàng chưa được nhập
+			case "112": // Mã hủy giao dịch chưa được nhập
+			case "114": // API Account không khớp mã ngân hàng
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + response.getCode() + ") " + response.getMessage());
 //			case "031": // 		 			  Mã số giao dịch chưa được nhập
 //			case "033": // 099 - Lỗi request: ngày giao dịch không đúng định dạng
-//				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + response.getCode() + ") " + response.getMessage());
 			case "018": // 414-  Khách hàng không tồn tại
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
 			case "070": // 1001 - Chỉ có thể hủy hóa đơn tiền điện
@@ -518,11 +520,7 @@ public class EvnhanoiProvider extends CoreProvider {
 			//	bổ sung mã lỗi này cho MainAPI
 //			case "071": // 1004: Hoá đơn đã xoá nợ không được phép huỷ
 //				throw new RestException(EvnCode.EVN_INVOICE_DEBT_CANCELED); 
-				
-			case "112": // Mã hủy giao dịch chưa được nhập
-				// TODO : throw lỗi
-			case "114": // API Account không khớp mã ngân hàng
-				// TODO : throw lỗi
+
 			default: // 404 - EVN trả mã lỗi không xác định
 //				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
 //				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
