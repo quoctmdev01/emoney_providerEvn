@@ -289,11 +289,12 @@ public class EvnhanoiProvider extends CoreProvider {
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi thất bại khi request billDetail: (" + billDetailResponse.getCode() + ") " + billDetailResponse.getMessage());
 			case "002":
 			case "003":
-			case "004":
-			case "007":
-			case "050":
 			case "009":
 			case "023":
+			case "050":
+			case "004":
+			case "007":
+			case "114":
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN HN phản hồi thất bại, cần kiểm tra lại request khi billDetail: (" + billDetailResponse.getCode() + ") " + billDetailResponse.getMessage());
 				
 			default:
@@ -426,10 +427,10 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "004":
 			case "007":
 			case "089":
-			case "090":
+//			case "090":
 			case "002":
 			case "107":
-			case "010": // ???? Không có kết quả trả về
+//			case "010": // ???? Không có kết quả trả về
 			case "009":
 			case "021":
 			case "023":
@@ -438,6 +439,7 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "033":
 			case "091":
 			case "027":
+			case "114": // API Account không khớp mã ngân hàng
 			case "098": // 603: theo tài liệu thì là do request không hợp lệ
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if(affectedRow < 1) {
@@ -493,19 +495,17 @@ public class EvnhanoiProvider extends CoreProvider {
 			case "007": // 		 			  Chưa nhập 'apiAccountId' hoặc 'apiAccountId' là không chính xác
 			case "089": // 		 			  Chưa nhập Ngày giao dịch
 			case "090": // 		 			  Thời gian không đúng định dạng
-			case "106": // 		 			  Mã giao dịch thanh toán chưa được nhập
+//			case "106": // 		 			  Mã giao dịch thanh toán chưa được nhập
 			case "108": // 		 			  Mã hủy giao dịch phải có độ dài bằng 10
-			case "012": // 		 			  Không có kết quả trả về từ server
+//			case "012": // 		 			  Không có kết quả trả về từ server
 			case "021": // 		 			  Mã khách hàng chưa được nhập
-			case "022": // 		 			  Mã dịch vụ chưa được nhập
+//			case "022": // 		 			  Mã dịch vụ chưa được nhập
 			case "023": // 		 			  Mã ngân hàng chưa được nhập
-			case "031": // 		 			  Mã số giao dịch chưa được nhập
-			case "033": // 099 - Lỗi request: ngày giao dịch không đúng định dạng
-				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + response.getCode() + ") " + response.getMessage());
-				
+//			case "031": // 		 			  Mã số giao dịch chưa được nhập
+//			case "033": // 099 - Lỗi request: ngày giao dịch không đúng định dạng
+//				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + response.getCode() + ") " + response.getMessage());
 			case "018": // 414-  Khách hàng không tồn tại
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
-				
 			case "070": // 1001 - Chỉ có thể hủy hóa đơn tiền điện
 				throw new RestException(EvnCode.EVN_ONLY_CANCEL_ELECTRIC.code, "Chỉ có thể hủy hóa đơn tiền điện");
 				
@@ -516,9 +516,13 @@ public class EvnhanoiProvider extends CoreProvider {
 				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID.code, "(" + response.getCode() + ") " + response.getMessage());
 			
 			//	bổ sung mã lỗi này cho MainAPI
-			case "071": // 1004: Hoá đơn đã xoá nợ không được phép huỷ
-				throw new RestException(EvnCode.EVN_INVOICE_DEBT_CANCELED); 
+//			case "071": // 1004: Hoá đơn đã xoá nợ không được phép huỷ
+//				throw new RestException(EvnCode.EVN_INVOICE_DEBT_CANCELED); 
 				
+			case "112": // Mã hủy giao dịch chưa được nhập
+				// TODO : throw lỗi
+			case "114": // API Account không khớp mã ngân hàng
+				// TODO : throw lỗi
 			default: // 404 - EVN trả mã lỗi không xác định
 //				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
 //				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + response.getCode() + ") " + response.getMessage());
@@ -567,36 +571,39 @@ public class EvnhanoiProvider extends CoreProvider {
 		} else {
 			switch (response.getCode()) {
 			case "008":
-			case "010":
-			case "096":
-			case "017":
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if(affectedRow < 1) {
-					changeStatus(TransactionStatus.PENDING);
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				break;
-				
-			case "099":
-			case "100":
-			case "023":
-			case "050":
-			case "004":
-			case "007":
-			case "067":
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if(affectedRow < 1) {
-					changeStatus(TransactionStatus.PENDING);
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				break;
-			case "105":
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if(affectedRow < 1) {
-					changeStatus(TransactionStatus.PENDING);
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + "Nhà cung cấp phản hồi truy vấn không hợp lệ, cần kiểm tra lại request");
+//			case "010":
+			case "109": // Ngày tìm kiếm chưa được nhập
+			case "023": // Mã ngân hàng chưa được nhập
+			case "110": // Trang phải lớn hơn 0
+			case "111": // Chưa nhập số trang
+			case "050": // Chưa nhập time
+			case "004": // Chữ ký không khớp 
+			case "007": // Chưa nhập 'apiAccountId' hoặc 'apiAccountId' là không chính xác
+			case "114": // Chưa nhập 'apiAccountId' hoặc 'apiAccountId' là không chính xác
+//			case "017":
+//				affectedRow = changeStatus(TransactionStatus.FAILED);
+//				if(affectedRow < 1) {
+//					changeStatus(TransactionStatus.PENDING);
+//					throw new RestException(CommonCode.SYSTEM_ERROR);
+//				}
+//				break;
+//				
+//			case "099":
+//			case "100":
+//			case "067":
+//				affectedRow = changeStatus(TransactionStatus.PENDING);
+//				if(affectedRow < 1) {
+//					changeStatus(TransactionStatus.PENDING);
+//					throw new RestException(CommonCode.SYSTEM_ERROR);
+//				}
+//				break;
+//			case "105":
+//				affectedRow = changeStatus(TransactionStatus.PENDING);
+//				if(affectedRow < 1) {
+//					changeStatus(TransactionStatus.PENDING);
+//					throw new RestException(CommonCode.SYSTEM_ERROR);
+//				}
+//				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + "Nhà cung cấp phản hồi truy vấn không hợp lệ, cần kiểm tra lại request");
 //			case "096": // 404 - EVN trả message Lỗi chưa xác định
 //				changeStatus(TransactionStatus.PENDING);
 //				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + response.getMessage());
