@@ -837,7 +837,7 @@ public class WaterController extends BaseController {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Order order = _order.get();
-		if (order.getStatus().equals("APPROVED")) {
+		if (order.getStatus().equals("APPROVED") || order.getStatus().equals("FAILED")) {
 			return response(order.getVO());
 		}
 		

@@ -234,7 +234,7 @@ public class NongthonProvider extends CoreProvider {
 		// 
 		int affectedRow = changeStatus(TransactionStatus.PENDING);
 		if(affectedRow < 1) {
-			throw new RestException(CommonCode.SYSTEM_ERROR);
+			throw new ProviderPendingResultException(CommonCode.SYSTEM_ERROR);
 		}
 		
 		String url = baseUrl + "/api/Bill/PayBill";
@@ -263,7 +263,7 @@ public class NongthonProvider extends CoreProvider {
 		int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode != 200) {
 			// error
-			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+			throw new ProviderPendingResultException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
 		}else {
 			PayBillResponse res = mapper.readValue(jsonResponse, PayBillResponse.class);
 			
@@ -280,31 +280,31 @@ public class NongthonProvider extends CoreProvider {
 				invoice.setRefId(invoice.getId());
 				affectedRow = changeStatus(TransactionStatus.APPROVED);
 				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
+					throw new ProviderPendingResultException(CommonCode.SYSTEM_ERROR);
 				break;
 			case 13: // thanh toán thất bại
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
+					throw new ProviderPendingResultException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
 				
 			case 12: // Sai định dạng danh bạ
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
+					throw new ProviderPendingResultException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
 				
 			case 10: // Sai tên đăng nhập
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
+					throw new ProviderPendingResultException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
 				
 			default :
 				affectedRow = changeStatus(TransactionStatus.PENDING);
 				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+					throw new ProviderPendingResultException(CommonCode.SYSTEM_ERROR);
+				throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
 				
 			}
 			
@@ -508,7 +508,7 @@ public class NongthonProvider extends CoreProvider {
 			// Xử lý khi gặp lỗi timeout
 			//HttpStatus statusCode = HttpStatus.REQUEST_TIMEOUT;
 			if (e.getMessage().contains("ConnectTimeoutException")) {
-				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+				throw new ProviderPendingResultException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 			} else {
 				responseEntity = null;
 			}
