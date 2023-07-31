@@ -6,6 +6,7 @@ package vn.paytech.provider.gateway.utils;
 import java.io.BufferedReader;
 import java.io.DataInputStream;
 import java.io.FileInputStream;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.security.KeyFactory;
 import java.security.PrivateKey;
@@ -57,28 +58,28 @@ public class EpayUtils {
 	private String Readfile(String path) {
 		String xau = "";
 		try {
-			String pathConfig	=	new RootConfig().getRoot() +"src/main/resources/"+ path;
-			
-			FileInputStream fstream = new FileInputStream(pathConfig);
-			DataInputStream in = new DataInputStream(fstream);
-			BufferedReader br = new BufferedReader(new InputStreamReader(in));
-			String strLine;
-			while ((strLine = br.readLine()) != null) {
-				xau += strLine + " ";
-			}
-			xau = xau.trim();
-			xau = xau.replace(" ", "\n");
-			br.close();
-			in.close();
-			fstream.close();
-//			InputStream keyfis = CryptoSecurity.class.getClassLoader().getResourceAsStream(path);
-//	        
-//	        byte[] encKey = new byte[keyfis.available()];
-//	        keyfis.read(encKey);
-//	        keyfis.close();
-//
-//	        xau = new String(encKey);
-//	        xau = xau.replace("\r", "").replace("\n", "");
+//			String pathConfig	=	new RootConfig().getRoot() +"src/main/resources/"+ path;
+//			
+//			FileInputStream fstream = new FileInputStream(pathConfig);
+//			DataInputStream in = new DataInputStream(fstream);
+//			BufferedReader br = new BufferedReader(new InputStreamReader(in));
+//			String strLine;
+//			while ((strLine = br.readLine()) != null) {
+//				xau += strLine + " ";
+//			}
+//			xau = xau.trim();
+//			xau = xau.replace(" ", "\n");
+//			br.close();
+//			in.close();
+//			fstream.close();
+			InputStream keyfis = CryptoSecurity.class.getClassLoader().getResourceAsStream(path);
+	        
+	        byte[] encKey = new byte[keyfis.available()];
+	        keyfis.read(encKey);
+	        keyfis.close();
+
+	        xau = new String(encKey);
+	        xau = xau.replace("\r", "").replace("\n", "");
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

@@ -44,6 +44,7 @@ import vn.paytech.provider.gateway.exception.NotFoundOrderException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.ApproveOrderRequest;
+import vn.paytech.provider.gateway.io.EvnPayResponse;
 import vn.paytech.provider.gateway.io.EvnRevertRequest;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
@@ -91,7 +92,7 @@ public class FinanceController extends BaseController {
 		super.validateRequest(request);
 		requestBody = mapper.writeValueAsString(request);
 
-		request.setProviderCode(JConstants.EPAY);
+		request.setProviderCode(JConstants.FINANCE);
 		request.setType(JConstants.FINANCE);
 		
 		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
@@ -110,7 +111,7 @@ public class FinanceController extends BaseController {
 		order.setAmount(amount);
 		order.setRefId(traceId);
 		order.setPayerId(request.getPayerId());
-		order.setServiceProvider(request.getServiceProvider());
+		order.setServiceProvider(JConstants.EPAY);
 		order.setData(invoiceVO.getContent());
 		order.setCustomerId(request.getCustomerId());
 		order.setType(OrderType.PAYMENT.name());
@@ -166,10 +167,24 @@ public class FinanceController extends BaseController {
 		
 		if (!provider.isPartialPayment()) {
 			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
-			taction.setBillId(order.getId());
-			taction.setAmount(order.getAmount());
+			
+			String billId = "";
+			for (int i = 0; i < lstBillIds.size(); i++) {
+				Map<String, Object> bill = lstBillIds.get(i);
+				billId = bill.get(FormatType.BILLID.name()).toString();
+			}
+			taction.setBillId(billId);
+			
+			if(request.getAmount() == 0) {
+				taction.setAmount(order.getAmount());
+			}else {
+				taction.setAmount(request.getAmount());
+			}
 
 			try {
+				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - ApprovePayment.");
+				taction.authorize();
+				
 				log.info("STEP 3b." + 0 + ": Request payBill: " + request + " - ApprovePayment.");
 				taction.approve();
 			} catch (ProviderPendingResultException e) {
@@ -303,6 +318,9 @@ public class FinanceController extends BaseController {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Order order = _order.get();
+		if(order.getStatus().equals("APPROVED")) {
+			return response(order.getVO());
+		}
 		
 		List<Invoice> lstInvoice = invoiceService.findByOrderId(order.getId());
 		
@@ -365,8 +383,8 @@ public class FinanceController extends BaseController {
 			order.setStatus(lastInvoice.getStatus());
 			orderService.save(order);
 		}
-		
-		return response(lastInvoice);
+		//EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoice);
+		return response(order.getVO());
 	}
 	
 	@CrossOrigin(origins = "*")

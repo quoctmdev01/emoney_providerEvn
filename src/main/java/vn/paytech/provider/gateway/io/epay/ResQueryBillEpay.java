@@ -4,24 +4,27 @@
 package vn.paytech.provider.gateway.io.epay;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.gson.Gson;
 
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * @author Admin
  *
  */
-@Data
+@Getter
+@Setter
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ResQueryBillEpay {
+public class ResQueryBillEpay extends BaseRequest {
 
-	private String operation;
-	private String financialCode;
-	private String contractNo;
-	private String idNo;
-	private String areaCode;
+	@JsonProperty("CustomerInfo")
+	CustomerInfo CustomerInfo;
 	
+	@JsonProperty("BillInfo")
+	BillInfo BillInfo;
+
 	public String toJSON() {
 		String json = "";
 		try {

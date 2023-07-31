@@ -7,8 +7,9 @@ import java.io.IOException;
 import java.rmi.RemoteException;
 import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
-
+import java.util.List;
 import javax.xml.parsers.ParserConfigurationException;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -35,13 +36,24 @@ import org.xml.sax.SAXException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
+import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.epay.BillInfo;
+import vn.paytech.provider.gateway.io.epay.CheckBillEpay;
+import vn.paytech.provider.gateway.io.epay.PaymentBillEpay;
 import vn.paytech.provider.gateway.io.epay.QueryBillEpay;
+import vn.paytech.provider.gateway.io.epay.ResCheckBillEpay;
+import vn.paytech.provider.gateway.io.epay.ResPayBillEpay;
+import vn.paytech.provider.gateway.io.epay.ResQueryBillEpay;
 import vn.paytech.provider.gateway.provider.CoreProvider;
+import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.EpayUtils;
+import vn.paytech.provider.gateway.utils.Utils;
+import vn.paytech.provider.gateway.vo.VO;
 
 /**
  * @author Admin
@@ -93,17 +105,238 @@ public class EpayfinanceProvider extends CoreProvider {
 		if (statusCode != 200) {
 			// error
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
-
-		} else {
 			
+		} else {
+
+			ResQueryBillEpay res = mapper.readValue(jsonResponse, ResQueryBillEpay.class);
+			
+			int code = res.getReturnCode();
+			switch (code) {
+			case 0:
+				VO detail;
+				List<VO> invoiceVO 	= new ArrayList<VO>();
+				BillInfo billInfo 	= res.getBillInfo();
+				
+				if (Utils.isNotEmpty(res.getCustomerInfo().getCustomerName())) {
+					detail = new VO("Mã hóa đơn", res.getBillInfo().getBillId(), "BILLID");
+					invoiceVO.add(detail);
+				}
+				
+				if (Utils.isNotEmpty(billInfo.getCurrentAmountNeedPayment())) {
+					detail = new VO("Số tiền cần thanh toán", String.valueOf(billInfo.getCurrentAmountNeedPayment()), "CURENT_AMOUNT_PAYMENT");
+					invoiceVO.add(detail);
+				}
+				
+				if (Utils.isNotEmpty(billInfo.getMinAmount())) {
+					detail = new VO("Số tiền tối thiểu", String.valueOf(billInfo.getMinAmount()), "MIN_AMOUNT");
+					invoiceVO.add(detail);
+				}
+				
+				if (Utils.isNotEmpty(billInfo.getMinRange())) {
+					detail = new VO("Số tiền thanh toán nhỏ nhất", String.valueOf(billInfo.getMinRange()), "MIN_RANGE");
+					invoiceVO.add(detail);
+				}
+				
+				if (Utils.isNotEmpty(billInfo.getMaxRange())) {
+					detail = new VO("Số tiền thanh toán lớn nhất", String.valueOf(billInfo.getMinRange()), "MAX_RANGE");
+					invoiceVO.add(detail);
+				}
+				
+				if (Utils.isNotEmpty(billInfo.getCurrentPaymentExpire())) {
+					detail = new VO("Hạn thanh toán", billInfo.getCurrentPaymentExpire(), "CURRENT_DATE_PAYMENT");
+					invoiceVO.add(detail);
+				}
+				
+				if (Utils.isNotEmpty(billInfo.getTotalAmount())) {
+					detail = new VO("Tổng số tiền còn lại", String.valueOf(billInfo.getTotalAmount()), "TOTAL_AMOUNT");
+					invoiceVO.add(detail);
+				}
+				
+				if (Utils.isNotEmpty(billInfo.getOweAmount())) {
+					detail = new VO("Số tiền nợ còn lại", String.valueOf(billInfo.getOweAmount()), "OWE_AMOUNT");
+					invoiceVO.add(detail);
+				}
+				
+				if (Utils.isNotEmpty(billInfo.getExpireDate())) {
+					detail = new VO("Ngày hết hạn thanh toán", billInfo.getExpireDate(), "EXPRICE_DATE");
+					invoiceVO.add(detail);
+				}
+				
+				if (Utils.isNotEmpty(billInfo.getFee())) {
+					detail = new VO("Phí thu hộ", String.valueOf(billInfo.getFee()), "FEE");
+					invoiceVO.add(detail);
+				}
+				
+				if (Utils.isNotEmpty(billInfo.getCycleDate())) {
+					detail = new VO("Kỳ thanh toán",billInfo.getCycleDate(), "KYTT");
+					invoiceVO.add(detail);
+				}
+				
+				
+				detail = new VO("Loại hóa đơn", "--", "MaLoaiHD");
+				invoiceVO.add(detail);
+
+				invoiceDetail.add(invoiceVO);
+
+				if (invoiceDetail.size() == 0) {
+					// Error
+					throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+				}
+
+				String name 				= Utils.isNotEmpty(res.getCustomerInfo().getCustomerName()) 	? res.getCustomerInfo().getCustomerName() 		: "";
+				String address 				= Utils.isNotEmpty(billInfo.getAddress()) 						? billInfo.getAddress()		 					: "";
+				Long totalAmountPayment   	= billInfo.getCurrentAmountNeedPayment() + billInfo.getFee();
+
+				invoice.setAmount(totalAmountPayment);
+				invoice.setPayerName(name);
+				invoice.setPayerAddress(address);
+				
+				break;
+			
+			case 134: // không tìm thấy mã hợp đồng
+			case 141: // không tìm thấy mã hóa đơn
+			case 142: // đơn vj tài hính hoặc hóa đơn không chính xác
+				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ")" + "Không tìm thấy mã KH");
+				
+			case 143: // hóa đơn đã được thanh toán
+				throw new RestException(MerchantCode.INVOICE_PAID.code);
+			
+			default:
+				
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+			}
 		}
 		
 	}
 
 	@Override
-	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException,
-			JsonProcessingException, InterruptedException, Exception {
-		// TODO Auto-generated method stub
+	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, JsonProcessingException, InterruptedException, Exception {
+
+		PaymentBillEpay req = new PaymentBillEpay();
+		req.setOperation("9002");
+		req.setFinancialCode(serviceCode);
+		
+		String referenceId = prefix + "EP" + DateUtils.toDateYYYYMMDD(new Date()) + Utils.uniqueNumeric(10); // EPAY|EP|20230726|1234567890
+		req.setReferenceId(referenceId);
+		req.setBillId(invoice.getBillId());
+		req.setCurrentPaymentAmount(order.getAmount());
+		req.setPostCode("paytech");
+		
+		log.info(">> Execute Request PaymentFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + req.toJSON() + "]");
+
+
+		int affectedRow = changeStatus(TransactionStatus.PENDING);
+		if (affectedRow < 1) {
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
+
+		ResponseEntity<String> responseEntity = responseEntity(req, HttpMethod.POST);
+
+		if (responseEntity == null) {
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+		}
+
+		String jsonResponse = responseEntity.getBody();
+		log.info(">> Execute RESPONSE PaymentFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
+
+		invoice.setRequestApprove(req.toJSON());
+		invoice.setResponseApprove(jsonResponse);
+
+		int statusCode = responseEntity.getStatusCode().value();
+		if (statusCode != 200) {
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+		} else {
+			ResPayBillEpay res = mapper.readValue(jsonResponse, ResPayBillEpay.class);
+
+			int code = res.getReturnCode();
+
+
+			switch (code) {
+			case 0: // Thành công
+				invoice.setRefId(referenceId);
+				affectedRow = changeStatus(TransactionStatus.APPROVED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				break;
+			
+			case 99:  // Giao dịch pendding
+			case 101: // Lỗi trong quá trình xử lý epay
+			case 132: // lỗi kết nối đơn vị tài chính
+			case 133: // Lỗi xử lý đơn vị tài chính
+			case 135: // Lỗi xử lý giữa Epay và đơn vị tài chính
+				
+				
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+				
+			case 143: // Đã thanh toán cho hóa đơn này
+			case 148: // Mã giao dịch bên đối tác gửi lên đã thanh toán
+				
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(MerchantCode.INVOICE_PAID.code, "(" + code + ")" + res.getMessage());
+				
+			case 146: // Sai về số tiền thanh toán, thanh toán số tiền lớn hoặc nhỏ hơn số tiền được phép thanh toán.
+			case 145: // Số tiền thanh toán không đúng định dạng số hoặc quá lớn	
+			case 144: // Số tiền thanh toán là bắt buộc
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID.code, "(" + code + ")" + res.getMessage());
+				
+			case 110: // ClientID không chính xác
+			case 111: // ClientID đã bị xóa khỏi hệ thống
+			case 112: // ClientID chưa được kích hoạt
+			case 113: // Client IP không chính xác với danh sách IP đăng ký
+			case 114: // Chữ ký không chính xác
+			case 115: // Thời gian truyền lên không được quá 5 phút so với thời điểm Epay nhận được request
+			case 116: // Thời gian truyền lên sai vì lý do khác
+			case 120: // Mã Operation là bắt buộc
+			case 121: // Mã Operation không chính xác
+			case 122: // Mã đơn vị tài chính không chính xác
+			case 123: // Chứng minh nhân dân gửi lên không đúng định dạng
+			case 124: // Mã thu ngân không được quá 30 ký tự
+			case 125: // Tên thu ngân không được quá 40 ký tự
+			case 126: // Địa chỉ thanh toán không được quá 100 ký tự
+			case 130: // Mã hợp đồng là bắt buộc
+			case 131: // Mã hợp đồng bắt buộc có độ dài từ 10->22 ký tự
+			case 134: // Không tìm thấy mã hợp đồng
+			case 136: // Chứng minh nhân dân gửi lên không khớp với hợp đồng
+			case 140: // Mã hóa đơn là bắt buộc
+			case 141: // Hệ thống không tìm thấy hóa đơn
+			case 142: // Đơn vị tài chính hoặc hóa đơn không chính xác
+			case 147: // Mã giao dịch bên đối tác gửi lên là bắt buộc
+			case 149: // Hệ thống không tìm thấy giao dịch
+			case 150: // Mã đơn vị tài chính hoặc mã giao dịch bên đối tác gửi lên không chính xác
+			case 151: // Mã giao dịch đối tác gửi lên không đúng định dạng
+			case 201: // Giao dịch thất bại do thanh toán vượt quá số lần cho phép trên một hợp đồng.	
+			case 202: // postCode không được để trống
+			case 203: // Ghi chú hủy GD là bắt buôc và có độ dài < 500 ký tự
+			case 204: // Số điện thoại không đúng định dạng
+			case 205: // Giao dịch thanh toán trùng với một giao dịch đang chờ xử lý trước đó.
+			case 206: // Loại hợp đồng là bắt buộc.
+			case 207: // Loại hợp đồng không chính xác.
+			case 208: // Mục đích thành toán là bắt buộc.
+			case 209: // Mục đích thành toán không chính xác.
+				
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
+				
+				
+			default:
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+
+			}
+
+		}
 		
 	}
 
@@ -121,7 +354,89 @@ public class EpayfinanceProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
-		// TODO Auto-generated method stub
+		
+		CheckBillEpay req  = new CheckBillEpay();
+		req.setOperation("9005");
+		req.setFinancialCode(serviceCode);
+		req.setReferenceId(invoice.getRefId());
+
+		log.info(">> Execute Request InquiryFinance Epay: [CustomerId: " + order.getCustomerId() + " | " +req.toJSON() + "]");
+
+		// 
+		int affectedRow = changeStatus(TransactionStatus.PENDING);
+		if (affectedRow < 1) {
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
+
+		ResponseEntity<String> responseEntity = responseEntity(req, HttpMethod.POST);
+
+		// Kiểm tra mã phản hồi HTTP
+		if (responseEntity == null) {
+			//  error
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+		}
+
+		String jsonResponse = responseEntity.getBody();
+		log.info(">> Execute RESPONSE InquiryFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
+
+		int statusCode = responseEntity.getStatusCode().value();
+		if (statusCode != 200) {
+			// error
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+		}
+		
+		ResCheckBillEpay res = new ResCheckBillEpay();
+		int code = res.getReturnCode();
+		String message = res.getMessage();
+		
+		switch (code) {
+		case 0: // thành công
+
+			affectedRow = changeStatus(TransactionStatus.APPROVED);
+			if (affectedRow < 1) {
+				changeStatus(TransactionStatus.PENDING);
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			
+			break;
+		case 1: // hủy thành công
+			break;
+		case 2: // đổi hợp đồng thành công
+			break;
+		case 3: // hủy/đổi/điều chỉnh không được chấp nhận
+			break;
+		case 4: // hủy/đổi/điều chỉnh đang chờ phản hồi
+			break;
+		case 5: // điều chỉnh tiền thành công
+			break;
+		case 6: // giao dịch thất bại
+
+			affectedRow = changeStatus(TransactionStatus.FAILED);
+			if (affectedRow < 1) {
+				changeStatus(TransactionStatus.PENDING);
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			break;
+		case 7: // giao dịch pendding
+			
+			affectedRow = changeStatus(TransactionStatus.PENDING);
+			if (affectedRow < 1) {
+				changeStatus(TransactionStatus.PENDING);
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+			
+		default :
+			affectedRow = changeStatus(TransactionStatus.PENDING);
+			if (affectedRow < 1) {
+				changeStatus(TransactionStatus.PENDING);
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+		}
+		
+		
 		
 	}
 
