@@ -817,29 +817,31 @@ public class WaterController extends BaseController {
 			@NotBlank(message="traceIdRequest cannot be Blank")
 			@PathVariable String traceIdRequest) throws Exception {
 		log.info("Request inquiry: " + traceIdRequest);
+//		if(Utils.isEmpty(traceIdRequest)) {
+//			throw new RestException(TraceCode.TRACE_NOT_FOUND);
+//		}
+//		
+//		Optional<Trace> _trace = traceService.findByRequestTraceId(traceIdRequest);
+//		if(!_trace.isPresent()) {
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
+//		Trace trace = _trace.get();
+//		String orderId = mapper.readValue(trace.getRequestBody(), Map.class).getOrDefault("id", "").toString();
+//		if(Utils.isEmpty(orderId)) {
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
+//		
+//		Optional<Order> _order = orderService.findByIdAndChannel(orderId, channel);
+		
 		if(Utils.isEmpty(traceIdRequest)) {
-			throw new RestException(TraceCode.TRACE_NOT_FOUND);
-		}
-		
-		Optional<Trace> _trace = traceService.findByRequestTraceId(traceIdRequest);
-		if(!_trace.isPresent()) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
-		Trace trace = _trace.get();
-		String orderId = mapper.readValue(trace.getRequestBody(), Map.class).getOrDefault("id", "").toString();
-		if(Utils.isEmpty(orderId)) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-		
-		Optional<Order> _order = orderService.findByIdAndChannel(orderId, channel);
+		Optional<Order> _order = orderService.findByRefIdAndChannel(traceIdRequest, channel);
 		
 		if(!_order.isPresent()) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Order order = _order.get();
-		if (order.getStatus().equals("APPROVED") || order.getStatus().equals("FAILED")) {
-			return response(order.getVO());
-		}
 		
 		List<Invoice> lstInvoice = invoiceService.findByOrderId(order.getId());
 		
