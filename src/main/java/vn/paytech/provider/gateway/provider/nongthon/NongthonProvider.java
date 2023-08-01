@@ -242,7 +242,9 @@ public class NongthonProvider extends CoreProvider {
 		PayBillRequset payBillRequset = new PayBillRequset();
 		payBillRequset.setDanhBa(order.getCustomerId());
 		payBillRequset.setIds(invoice.getLstBillIds());
-		payBillRequset.setMaGiaoDich(order.getId());
+		
+		String maGiaoDich = Utils.generateTID();
+		payBillRequset.setMaGiaoDich(maGiaoDich);
 
 		log.info(">> Execute Request PaymentWater NongThon: [CustomerId: " + order.getCustomerId() + " | " + payBillRequset.toJSON() + "]");
 		
@@ -277,7 +279,7 @@ public class NongthonProvider extends CoreProvider {
 			
 			switch (code) {
 			case 0: // Thành công
-				invoice.setRefId(invoice.getId());
+				invoice.setRefId(maGiaoDich);
 				affectedRow = changeStatus(TransactionStatus.APPROVED);
 				if (affectedRow < 1)
 					throw new ProviderPendingResultException(CommonCode.SYSTEM_ERROR);
@@ -424,11 +426,6 @@ public class NongthonProvider extends CoreProvider {
 		// Kiểm tra mã code
 		int code = res.getErrorCode();
 		
-		// data test
-        String emulatorError 	= TestNongthon.emulatorPay(order.getCustomerId(), invoice.getBillId());
-        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
-        //
-		
 		switch (code) {
 		case 0: // Thành công
 //			invoice.setRefId(invoice.getId());
@@ -464,7 +461,7 @@ public class NongthonProvider extends CoreProvider {
 			affectedRow = changeStatus(TransactionStatus.PENDING);
 			if (affectedRow < 1)
 				throw new RestException(CommonCode.SYSTEM_ERROR);
-			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT);
 			
 		}
 	}

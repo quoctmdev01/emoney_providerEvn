@@ -809,14 +809,14 @@ public class WaterController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V1 + URI.NTWSC + URI.WATER + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = URI.V1 + URI.NTWSC + URI.WATER + "/inquiry/{orderId}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity inquiryNongThonV2(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@NotBlank(message="traceIdRequest cannot be Blank")
-			@PathVariable String traceIdRequest) throws Exception {
-		log.info("Request inquiry: " + traceIdRequest);
+			@NotBlank(message="orderId cannot be Blank")
+			@PathVariable String orderId) throws Exception {
+		log.info("Request inquiry: " + orderId);
 //		if(Utils.isEmpty(traceIdRequest)) {
 //			throw new RestException(TraceCode.TRACE_NOT_FOUND);
 //		}
@@ -832,11 +832,13 @@ public class WaterController extends BaseController {
 //		}
 //		
 //		Optional<Order> _order = orderService.findByIdAndChannel(orderId, channel);
+//      Optional<Order> _order = orderService.findByRefIdAndChannel(traceIdRequest, channel);
 		
-		if(Utils.isEmpty(traceIdRequest)) {
+		if(Utils.isEmpty(orderId)) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
-		Optional<Order> _order = orderService.findByRefIdAndChannel(traceIdRequest, channel);
+		
+		Optional<Order> _order = orderService.findByIdAndChannel(orderId, channel);
 		
 		if(!_order.isPresent()) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
