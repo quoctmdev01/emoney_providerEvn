@@ -26,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.Getter;
 import lombok.Setter;
+import vn.paytech.provider.gateway.channel.CoreChannelFactory;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Order;
@@ -51,6 +52,9 @@ public abstract class CoreProvider {
 	
 	@Autowired
 	protected ApplicationContext context;
+	
+	@Autowired
+	protected CoreChannelFactory coreChannelFactory;
 	
 	@Autowired
 	protected ObjectMapper mapper;

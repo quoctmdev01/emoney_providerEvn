@@ -1,17 +1,41 @@
 package vn.paytech.provider.gateway.channel;
 
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.ClientHttpRequestInterceptor;
+import org.springframework.http.converter.FormHttpMessageConverter;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import vn.paytech.provider.gateway.config.LoggingInterceptor;
 
 @Component
 @Scope("prototype")
 public abstract class CoreChannel {
+	private static final Logger log = LoggerFactory.getLogger(CoreChannel.class);
+	
 	@Autowired
 	protected ObjectMapper mapper;
 	
@@ -26,4 +50,66 @@ public abstract class CoreChannel {
 	
 	@Value("${mockup.url-mock-120s:http://localhost:9090/provider-gw/api/mockup/wait-120s}")
 	protected String urlMockup120s;
+	
+	protected <E, R, T> T request(HttpMethod httpMethod, HttpHeaders headers, Class<E> requestType, HttpEntity requestEntity, Class<T> responseType, String url, boolean enableLog) throws JsonProcessingException {
+		LoggingInterceptor interceptor = new LoggingInterceptor(requestType, responseType, enableLog);
+		
+		List<ClientHttpRequestInterceptor> interceptors = restTemplate.getInterceptors();
+		
+		if (CollectionUtils.isEmpty(interceptors)) {
+		    interceptors = new ArrayList<>();
+		}
+		
+		interceptors.removeIf(i -> i instanceof LoggingInterceptor);
+		
+		interceptors.add(interceptor);
+		restTemplate.setInterceptors(interceptors);
+		
+		String responseStr = null;
+		T response = null;
+				
+		try {
+            ResponseEntity<T> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseType);
+
+            // Get response
+            response = responseEntity.getBody();
+            
+//            log.info("{} response: {}", responseType.getSimpleName(), mapper.writeValueAsString(response));
+            
+            return response;
+        } catch (HttpClientErrorException e) {
+        	responseStr = e.getResponseBodyAsString();
+            // Handle HTTP client error
+            log.error("HTTP client error: {}", e.getMessage());
+        } catch (HttpServerErrorException e) {
+        	responseStr = e.getResponseBodyAsString();
+            // Handle HTTP server error
+            log.error("HTTP server error: {}", e.getMessage());
+        } catch (ResourceAccessException e) {
+            // Handle resource access error
+        	response = null;
+            log.error("Resource access error: {}", e.getMessage());
+        } catch (HttpMessageNotReadableException e) {
+            // Handle message not readable error
+        	response = null;
+            log.error("Message not readable error: {}", e.getMessage());
+        } catch (Exception e) {
+        	response = null;
+            // Handle error
+            log.error(e.getMessage(), e);
+        }
+		
+//        log.info("{} response: {}", responseType.getSimpleName(), responseStr);
+        
+        if(responseStr != null) {
+        	try {
+				response = mapper.readValue(responseStr, responseType);
+			} catch (JsonProcessingException e) {
+				response = null;
+				log.error(e.getMessage(), e);
+			}
+        }
+		
+		return response;
+	}
 }

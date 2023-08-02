@@ -167,4 +167,12 @@ public class Utils {
         DecimalFormat df = new DecimalFormat("###,###,###");
         return df.format(number);
     }
+
+	final static String Channel = "Channel";
+    
+    public static String getBeanChannel(String name) {
+        name = name.toLowerCase();
+        String channel = Character.toLowerCase(name.charAt(0)) + name.substring(1) + Channel;
+        return channel;
+    }
 }

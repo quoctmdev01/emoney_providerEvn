@@ -122,6 +122,7 @@ public class EvnController extends BaseController {
 		requestBody = mapper.writeValueAsString(request);
 
 		request.setProviderCode(JConstants.EVN);
+		request.setChannel(channel);
 		
 		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
 		
@@ -860,6 +861,7 @@ public class EvnController extends BaseController {
 		requestBody = mapper.writeValueAsString(request);
 
 		request.setProviderCode(JConstants.EVN);
+		request.setChannel(channel);
 		
 		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
 		
