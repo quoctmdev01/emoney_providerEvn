@@ -611,7 +611,7 @@ public class WaterController extends BaseController {
 		super.validateRequest(request);
 		requestBody = mapper.writeValueAsString(request);
 
-		request.setProviderCode(JConstants.NONGTHON);
+		request.setProviderCode(JConstants.WATER);
 		
 		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
 		
@@ -634,7 +634,7 @@ public class WaterController extends BaseController {
 		order.setCustomerId(request.getCustomerId());
 		order.setType(OrderType.PAYMENT.name());
 		order.setMoreInfo(request.getMoreInfo());
-		order.setProviderCode(JConstants.NONGTHON);
+		order.setProviderCode(JConstants.WATER);
 		order.setServiceProviderRequest(request.getServiceCode());
 		order.setServiceCode(request.getServiceCode());
 
@@ -914,7 +914,7 @@ public class WaterController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@PostMapping(value = URI.V1 + URI.NTWSC + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(value = URI.V1 + URI.NTWSC + URI.WATER + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity revertNongThonWater(
 			@RequestHeader(name = "traceId", required = true) String traceId,
@@ -937,7 +937,7 @@ public class WaterController extends BaseController {
 			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
 		}
 		
-		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(JConstants.NONGTHON));
+		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(JConstants.WATER));
 		boolean flagSuccessPartial = false;
 		try {
 			for(Invoice invoice: lstInvoice) {
