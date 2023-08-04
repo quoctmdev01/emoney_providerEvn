@@ -1,7 +1,6 @@
 package vn.paytech.provider.gateway.provider.evn;
 
 import java.io.IOException;
-import java.io.StringReader;
 import java.lang.reflect.Field;
 import java.rmi.RemoteException;
 import java.security.NoSuchAlgorithmException;
@@ -11,9 +10,6 @@ import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.JAXBException;
-import javax.xml.bind.Unmarshaller;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.rpc.ServiceException;
 
@@ -26,13 +22,11 @@ import org.w3c.dom.DOMException;
 import org.xml.sax.SAXException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 
 import vn.paytech.provider.gateway.channel.EvncpcChannel;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
-import vn.paytech.provider.gateway.common.JConstants.FormatType;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.config.ResponseWrapper;
 import vn.paytech.provider.gateway.common.JConstants;
@@ -79,11 +73,11 @@ public class EvncpcProvider extends CoreProvider {
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
 		String idHoaDon = invoice.getBillId();
-		if (Utils.isEmpty(transactionCode) && Utils.isNotEmpty(idHoaDon)) {
-			transactionCode = "IN" + Utils.uniqueNumeric(10) + idHoaDon;
-			invoice.setRefId(transactionCode);
-			log.info("transactionCode: " + transactionCode);
-		}
+//		if (Utils.isEmpty(transactionCode) && Utils.isNotEmpty(idHoaDon)) {
+//			transactionCode = "IN" + Utils.uniqueNumeric(10) + idHoaDon;
+//			invoice.setRefId(transactionCode);
+//			log.info("transactionCode: " + transactionCode);
+//		}
 
 //		EvncpcChannel evncpcChannel = (EvncpcChannel) coreChannelFactory.createCoreChannel("EVNCPC");
 		ResponseWrapper<String> response = evncpcChannel.getBill(order.getCustomerId(), order.getChannel());
@@ -152,7 +146,7 @@ public class EvncpcProvider extends CoreProvider {
 			
 	        List<VO> lstVO = new ArrayList<VO>();
 			if(order.isKyXaNhat()) {
-				if (Thang.equals(Thang_XaNhat) && Nam.equals(Nam)) {
+				if (Thang.equals(Thang_XaNhat) && Nam.equals(Nam_XaNhat)) {
 					if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(hoaDon.getHOADONID()))) {
 						totalAmount += Long.parseLong(hoaDon.getSOTIEN());
 						for (InvoiceDetailConfigVO item: invoiceDetailConfig) {
@@ -259,13 +253,13 @@ public class EvncpcProvider extends CoreProvider {
 		
 		String sotien = String.valueOf(invoice.getAmount());
 		
-		transactionCode = invoice.getRefId();
-		if (Utils.isEmpty(transactionCode)) {
-			transactionCode = "IN" + Utils.uniqueNumeric(10) + hoadon_id;
-		}
-		
-		invoice.setRefId(transactionCode);
-		invoice.setRequestIdApprove(transactionCode);
+//		transactionCode = invoice.getRefId();
+//		if (Utils.isEmpty(transactionCode)) {
+//			transactionCode = "IN" + Utils.uniqueNumeric(10) + hoadon_id;
+//		}
+//		
+//		invoice.setRefId(transactionCode);
+//		invoice.setRequestIdApprove(transactionCode);
 		
 		ResponseWrapper<String> response = evncpcChannel.payBill(dainhd, hoadon_id, kieuthu, ma_khang, macn, magiaodich, ngaygio, sotien);
 		
@@ -414,11 +408,4 @@ public class EvncpcProvider extends CoreProvider {
 		// TODO Auto-generated method stub
 		
 	}
-	
-	public static DataSet parseXmlToObject(String xml) throws JAXBException {
-        JAXBContext jaxbContext = JAXBContext.newInstance(DataSet.class);
-        Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
-        StringReader reader = new StringReader(xml);
-        return (DataSet) unmarshaller.unmarshal(reader);
-    }
 }

@@ -88,9 +88,7 @@ public class EvncpcChannel extends CoreChannel {
 		String url = baseUrl + "/bankconfirm";
 		
 		ResponseWrapper<String> response = processRequest(url, bankConfirm, true);
-		
-//		DataSet dataSet = parseXmlToObject2(xmlResponse);
-		
+				
 		return response;
 	}
 	
