@@ -166,15 +166,16 @@ public class EvnhanoiProvider extends CoreProvider {
 			// xử lý các bill
 			for(GetBillDataResponse bill: listBill) {
 				
-				// chỉ lấy các bill là TD
-				if(!bill.getCustType().equals("TD")) {
-					continue;
-				}
+				// chỉ lấy các bill là TD và VC
+				// tạm bỏ do cần thanh toán hết với các hóa đơn nhiều kỳ
+//				if(!bill.getCustType().equals("TD") && !bill.getCustType().equals("VC")) {
+//					continue;
+//				}
 				// so sánh lại mã khách hàng nếu không khớp với đơn hàng thì reject
 				if(!bill.getCustCode().equals(order.getCustomerId())) {
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
-				order.setKyXaNhat(false);
+//				order.setKyXaNhat(false);
 				if(order.isKyXaNhat()) {
 					if (bill.getMonth().equals(billXaNhat.getMonth())
 							&& bill.getYear().equals(billXaNhat.getYear())

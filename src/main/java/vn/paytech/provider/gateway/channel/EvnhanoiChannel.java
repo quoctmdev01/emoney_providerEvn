@@ -2658,7 +2658,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		request.setTransCode(transCode);
 
         try {
-			response = requestEvnHanoi(HttpMethod.POST, DailyPaymentRequest.class, request, DailyPaymentResponse.class, url, false);
+			response = requestEvnHanoi(HttpMethod.POST, DailyPaymentRequest.class, request, DailyPaymentResponse.class, url, true);
 		} catch (JsonProcessingException e) {
 			log.info("error: " + e.getMessage(), e);
 		}
