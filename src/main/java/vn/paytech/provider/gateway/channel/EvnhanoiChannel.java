@@ -1435,7 +1435,7 @@ public class EvnhanoiChannel extends CoreChannel {
         // Create request entity
         HttpEntity<BillDetailRequest> requestEntity = new HttpEntity<>(request, headers);
         
-        String url = baseUrl + "/ws2/evng2/V1/bill-details";
+        String url = baseUrl + "/ws2/evng2/3.0/bill-details";
         
         try {
         	log.info("billDetail URL : " + url);
