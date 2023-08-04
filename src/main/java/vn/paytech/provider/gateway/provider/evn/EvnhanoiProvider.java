@@ -466,10 +466,6 @@ public class EvnhanoiProvider extends CoreProvider {
 	@Override
 	public void cancel() throws NoSuchAlgorithmException, JsonProcessingException {
 		int affectedRow = 0;
-		affectedRow = changeStatus(TransactionStatus.REFUND_PENDING);
-		if(affectedRow < 1) {
-			throw new RestException(CommonCode.SYSTEM_ERROR);
-		}
 		
 		RevertResponse response = evnhanoi.revert(invoice.getCustomerId(), invoice.getRefId());
 		log.info("RevertResponse: " + mapper.writeValueAsString(response));

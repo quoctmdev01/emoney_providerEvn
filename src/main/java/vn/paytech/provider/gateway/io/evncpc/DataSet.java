@@ -10,6 +10,7 @@ public class DataSet {
     private List<Khachhang> khachhangs;
     private List<HoaDon> hoaDons;
     private List<DichVuKhac> dichVuKhacs;
+    private String anyTypeStatus;
 
     @XmlElement(name = "Khachhang")
     public List<Khachhang> getKhachhangs() {
@@ -36,5 +37,13 @@ public class DataSet {
 
     public void setDichVuKhacs(List<DichVuKhac> dichVuKhacs) {
         this.dichVuKhacs = dichVuKhacs;
+    }
+    
+    public String getAnyTypeStatus() {
+    	return anyTypeStatus;
+    }
+    
+    public void setAnyTypeStatus(String anyTypeStatus) {
+        this.anyTypeStatus = anyTypeStatus;
     }
 }

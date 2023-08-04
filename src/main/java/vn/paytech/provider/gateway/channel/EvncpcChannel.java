@@ -25,6 +25,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.MultiValueMap;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
@@ -32,8 +33,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.config.ResponseWrapper;
+import vn.paytech.provider.gateway.io.evncpc.BankCancelRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequest;
+import vn.paytech.provider.gateway.io.evncpc.BankRequestHoaDon;
 import vn.paytech.provider.gateway.io.evncpc.BaseRequest;
 import vn.paytech.provider.gateway.io.evncpc.DataSet;
 import vn.paytech.provider.gateway.io.evncpc.DichVuKhac;
@@ -87,6 +90,39 @@ public class EvncpcChannel extends CoreChannel {
 		ResponseWrapper<String> response = processRequest(url, bankConfirm, true);
 		
 //		DataSet dataSet = parseXmlToObject2(xmlResponse);
+		
+		return response;
+	}
+	
+	public ResponseWrapper<String> inquiry(String hoadon_id, String ma_dviqly) throws JsonProcessingException, JAXBException {
+		BankRequestHoaDon bankRequestHoaDon = new BankRequestHoaDon();
+		bankRequestHoaDon.setBankid(bankid);
+		bankRequestHoaDon.setPass_conn(pass_conn);
+		
+		bankRequestHoaDon.setHoadon_id(hoadon_id);
+		bankRequestHoaDon.setMa_dviqly(ma_dviqly);
+		
+		String url = baseUrl + "/bankrequesthoadon";
+		
+		ResponseWrapper<String> response = processRequest(url, bankRequestHoaDon, true);
+		
+		return response;
+	}
+	
+	public ResponseWrapper<String> cancel(String ma_khang, String hoadon_id, String sotien, String magiaodich, String mahuygiaodich) throws JsonProcessingException, JAXBException {
+		BankCancelRequest bankCancel = new BankCancelRequest();
+		bankCancel.setBankid(bankid);
+		bankCancel.setPass_conn(pass_conn);
+		
+		bankCancel.setMa_khang(ma_khang);
+		bankCancel.setHoadon_id(hoadon_id);
+		bankCancel.setSotien(sotien);
+		bankCancel.setMagiaodich(magiaodich);
+		bankCancel.setMahuygiaodich(mahuygiaodich);
+		
+		String url = baseUrl + "/bankcancel";
+		
+		ResponseWrapper<String> response = processRequest(url, bankCancel, true);
 		
 		return response;
 	}
@@ -212,11 +248,23 @@ public class EvncpcChannel extends CoreChannel {
             	listDichVuKhac.add(dichVuKhac);
             }
             
+            // Trích xuất trạng thái thanh toán/trạng thái hủy thanh toán
+            String anyTypeStatus = null;
+            NodeList anyTypeNodes = document.getElementsByTagName("anyType");
+            if (anyTypeNodes.getLength() > 0) {
+                Node anyTypeNode = anyTypeNodes.item(0);
+                if (anyTypeNode.getNodeType() == Node.ELEMENT_NODE) {
+                    Element anyTypeElement = (Element) anyTypeNode;
+                    anyTypeStatus = anyTypeElement.getTextContent();
+                }
+            }
+            
             // Trích xuất ...
             
             dataSet.setKhachhangs(listKhachHang);
             dataSet.setHoaDons(listHoaDon);
             dataSet.setDichVuKhacs(listDichVuKhac);
+            dataSet.setAnyTypeStatus(anyTypeStatus);
             
             
         } catch (Exception e) {

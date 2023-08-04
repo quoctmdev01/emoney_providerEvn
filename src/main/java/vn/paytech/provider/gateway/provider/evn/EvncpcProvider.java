@@ -31,6 +31,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import vn.paytech.provider.gateway.channel.EvncpcChannel;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JConstants.FormatType;
+import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.config.ResponseWrapper;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
@@ -273,6 +276,59 @@ public class EvncpcProvider extends CoreProvider {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
 		}
 		
+		String status = dataSet.getAnyTypeStatus();
+		switch (status) {
+		case "000":
+			int affectedRow = changeStatus(TransactionStatus.APPROVED);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			break;
+		case "001": // bankid không phù hợp
+		case "004":	// Tien no <> tien ngan hang
+			affectedRow = changeStatus(TransactionStatus.FAILED);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			throw new ProviderFailedResultException("Nhà cung cấp phản hồi mã lỗi: " + status);
+		case "003":	// Khong tim thay thong tin khach hang
+			affectedRow = changeStatus(TransactionStatus.FAILED);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
+		case "005":	// Hoa don nay da het no
+			affectedRow = changeStatus(TransactionStatus.FAILED);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			throw new RestException(MerchantCode.INVOICE_PAID);
+		case "006":	// Ngay Nop <> Ngay he thong (Chi cho huy cac hoa don tyrong ngay)
+			
+			break;
+		case "007":	// Hoa don nay da gach no ----> Ngan hang ko the xoa
+			changeStatus(TransactionStatus.FAILED);
+			throw new RestException(MerchantCode.INVOICE_PAID);
+		case "008":	// EVN CPC: Khong ket noi duoc database
+			
+			break;
+		case "009":	// Lỗi khác EVN CPC
+			
+			break;
+		case "010":	// Vượt quá số tiền đặt cọc
+			affectedRow = changeStatus(TransactionStatus.FAILED);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code,
+					"Vượt quá số tiền đặt cọc");
+		default:
+			affectedRow = changeStatus(TransactionStatus.PENDING);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			throw new ProviderPendingResultException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ")");
+		}
 		
 		log.info("dataSet: {}", mapper.writeValueAsString(dataSet));
 	}
@@ -285,14 +341,72 @@ public class EvncpcProvider extends CoreProvider {
 
 	@Override
 	public void cancel() throws RemoteException, Exception {
-		// TODO Auto-generated method stub
+		int affectedRow = 0;
+		ResponseWrapper<String> response = evncpcChannel.cancel(invoice.getCustomerId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), invoice.getId(), "CAN" + invoice.getId());
+		DataSet dataSet = null;
+		if(response.getStatusCode() == 200) {
+			dataSet = evncpcChannel.parseXmlToObject2(response.getBody());
+		} else {
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "EVN CPC thông báo lỗi: " + response.getBody());
+		}
 		
+		if(dataSet == null) {
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Không lấy được dữ liệu từ EVN CPC");
+		}
+		
+		String status = dataSet.getAnyTypeStatus();
+		
+		if("000".equals(status)) {
+			affectedRow = changeStatus(TransactionStatus.REFUNDED);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+		} else {
+			switch (status) {
+			
+			default:
+				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ") ");
+			}
+		}
+		
+		
+			
 	}
 
 	@Override
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
-		// TODO Auto-generated method stub
-		
+		if(!invoice.getCustomerId().equals(order.getCustomerId())) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR);
+		}
+		if(Utils.isNotEmpty(order.getBillData())) {
+			String MADL = null;
+			List<List<VO>> billData = order.getBillData();
+			for(List<VO> voList: billData) {
+				for(VO vo: voList) {
+					if(vo.getType().equalsIgnoreCase("MADL")) {
+						MADL = vo.getValue();
+						break;
+					}
+				}
+				if(Utils.isNotEmpty(MADL)) {
+					break;
+				}
+			}
+			ResponseWrapper<String> response = evncpcChannel.inquiry(invoice.getBillId(), MADL);
+			
+			DataSet dataSet = null;
+			if(response.getStatusCode() == 200) {
+				dataSet = evncpcChannel.parseXmlToObject2(response.getBody());
+			} else {
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "EVN CPC thông báo lỗi: " + response.getBody());
+			}
+			
+			if(dataSet == null) {
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Không lấy được dữ liệu EVN CPC");
+			}
+		} else {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Không tìm thấy thông tin bill trên order, cần kiểm tra lại");
+		}
 	}
 
 	@Override
