@@ -30,6 +30,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import vn.paytech.provider.gateway.config.LoggingInterceptor;
+import vn.paytech.provider.gateway.config.ResponseWrapper;
 
 @Component
 @Scope("prototype")
@@ -67,14 +68,14 @@ public abstract class CoreChannel {
 		
 		String responseStr = null;
 		T response = null;
+		
+		ResponseEntity<T> responseEntity = null;
 				
 		try {
-            ResponseEntity<T> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseType);
+            responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseType);
 
             // Get response
             response = responseEntity.getBody();
-            
-//            log.info("{} response: {}", responseType.getSimpleName(), mapper.writeValueAsString(response));
             
             return response;
         } catch (HttpClientErrorException e) {
@@ -111,5 +112,67 @@ public abstract class CoreChannel {
         }
 		
 		return response;
+	}
+	
+	protected <E, R, T> ResponseWrapper<T> requestExtend1(HttpMethod httpMethod, HttpHeaders headers, Class<E> requestType, HttpEntity requestEntity, Class<T> responseType, String url, boolean enableLog) throws JsonProcessingException {
+		LoggingInterceptor interceptor = new LoggingInterceptor(requestType, responseType, enableLog);
+		
+		List<ClientHttpRequestInterceptor> interceptors = restTemplate.getInterceptors();
+		
+		if (CollectionUtils.isEmpty(interceptors)) {
+		    interceptors = new ArrayList<>();
+		}
+		
+		interceptors.removeIf(i -> i instanceof LoggingInterceptor);
+		
+		interceptors.add(interceptor);
+		restTemplate.setInterceptors(interceptors);
+		
+		String responseStr = null;
+		T response = null;
+		
+		ResponseEntity<T> responseEntity = null;
+				
+		try {
+            responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseType);
+
+            // Get response
+            response = responseEntity.getBody();
+                        
+            return new ResponseWrapper<>(responseEntity.getHeaders(), responseEntity.getStatusCodeValue(), response);
+        } catch (HttpClientErrorException e) {
+        	responseStr = e.getResponseBodyAsString();
+            // Handle HTTP client error
+            log.error("HTTP client error: {}", e.getMessage());
+        } catch (HttpServerErrorException e) {
+        	responseStr = e.getResponseBodyAsString();
+            // Handle HTTP server error
+            log.error("HTTP server error: {}", e.getMessage());
+        } catch (ResourceAccessException e) {
+            // Handle resource access error
+        	response = null;
+            log.error("Resource access error: {}", e.getMessage());
+        } catch (HttpMessageNotReadableException e) {
+            // Handle message not readable error
+        	response = null;
+            log.error("Message not readable error: {}", e.getMessage());
+        } catch (Exception e) {
+        	response = null;
+            // Handle error
+            log.error(e.getMessage(), e);
+        }
+		
+//        log.info("{} response: {}", responseType.getSimpleName(), responseStr);
+        
+        if(responseStr != null) {
+        	try {
+				response = mapper.readValue(responseStr, responseType);
+			} catch (JsonProcessingException e) {
+				response = null;
+				log.error(e.getMessage(), e);
+			}
+        }
+		
+        return new ResponseWrapper<>(responseEntity.getHeaders(), responseEntity.getStatusCodeValue(), response);
 	}
 }

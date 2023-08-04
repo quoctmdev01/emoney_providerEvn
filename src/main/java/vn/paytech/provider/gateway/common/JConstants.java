@@ -30,6 +30,8 @@ public class JConstants {
 	public static final String UTC = "yyyyMMdd'T'HHmmss'Z'";
 	public static final String MMddHHmm = "MMddHHmm";
 	public static final String yyyyMMddHHmmss = "yyyyMMddHHmmss";
+	public static final String yyMMddhhmmss = "yyMMddhhmmss";
+	public static final String MMddyyyy_hhmmss_a = "MM/dd/yyyy hh:mm:ss a";
 	public static final String ssmmHHddMMyyyy = "ssmmHHddMMyyyy";
 	// 20210120T092414Z
 	public static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";

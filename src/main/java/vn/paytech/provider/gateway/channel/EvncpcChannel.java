@@ -4,17 +4,9 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Base64;
 import java.util.List;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
@@ -29,28 +21,18 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.ClientHttpRequestInterceptor;
-import org.springframework.http.converter.FormHttpMessageConverter;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.stereotype.Component;
-import org.springframework.util.CollectionUtils;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
-import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
-import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import xmlparser.XmlParser;
 
 import lombok.extern.slf4j.Slf4j;
-import vn.paytech.provider.gateway.config.LoggingInterceptor;
+import vn.paytech.provider.gateway.config.ResponseWrapper;
+import vn.paytech.provider.gateway.io.evncpc.BankConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequest;
 import vn.paytech.provider.gateway.io.evncpc.BaseRequest;
 import vn.paytech.provider.gateway.io.evncpc.DataSet;
@@ -72,7 +54,7 @@ public class EvncpcChannel extends CoreChannel {
 	@Value("${evncpc.pass_conn}")
 	String pass_conn;
 	
-	public DataSet getBill(String customerId, String channel) throws JsonProcessingException, JAXBException {
+	public ResponseWrapper<String> getBill(String customerId, String channel) throws JsonProcessingException, JAXBException {
 		BankRequest bankRequest = new BankRequest();
 		bankRequest.setBankid(bankid);
 		bankRequest.setMa_khang(customerId);
@@ -81,17 +63,44 @@ public class EvncpcChannel extends CoreChannel {
 		
 		String url = baseUrl + "/bankrequest";
 		
+		ResponseWrapper<String> response = processRequest(url, bankRequest, true);
+		
+		return response;
+	}
+	
+	public ResponseWrapper<String> payBill(String dainhd, String hoadon_id, String kieuthu, String ma_khang, String macn, String magiaodich, String ngaygio, String sotien) throws JsonProcessingException, JAXBException {
+		BankConfirmRequest bankConfirm = new BankConfirmRequest();
+		bankConfirm.setBankid(bankid);
+		bankConfirm.setPass_conn(pass_conn);
+		
+		bankConfirm.setDainhd(dainhd);
+		bankConfirm.setHoadon_id(hoadon_id);
+		bankConfirm.setKieuthu(kieuthu);
+		bankConfirm.setMa_khang(ma_khang);
+		bankConfirm.setMacn(macn);
+		bankConfirm.setMagiaodich(magiaodich);
+		bankConfirm.setNgaygio(ngaygio);
+		bankConfirm.setSotien(sotien);
+		
+		String url = baseUrl + "/bankconfirm";
+		
+		ResponseWrapper<String> response = processRequest(url, bankConfirm, true);
+		
+//		DataSet dataSet = parseXmlToObject2(xmlResponse);
+		
+		return response;
+	}
+	
+	private ResponseWrapper<String> processRequest(String url, BaseRequest obj, boolean enableLog) throws JsonProcessingException, JAXBException {
 		HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
         
-        MultiValueMap<String, String> request = bankRequest.convertToMultiValueMap();
+        MultiValueMap<String, String> request = obj.convertToMultiValueMap();
         HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
         
-		String xmlResponse = request(HttpMethod.POST, headers, BankRequest.class, requestEntity, String.class, url, true);
+		ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, BankConfirmRequest.class, requestEntity, String.class, url, enableLog);
 		
-		DataSet dataSet = parseXmlToObject2(xmlResponse);
-		
-		return dataSet;
+		return response;
 	}
 	
 	public Document parseXmlFromString(String xmlString)
@@ -118,30 +127,39 @@ public class EvncpcChannel extends CoreChannel {
             // Parse chuỗi XML thành Document
             Document document = parseXmlFromString(xml);
 
-            // Trích xuất thông tin từ Document
+            // Trích xuất thông tin Khachhang
             List<Khachhang> listKhachHang = new ArrayList();
             NodeList khachhangList = document.getElementsByTagName("Khachhang");
             for (int i = 0; i < khachhangList.getLength(); i++) {
                 Element khachhangElement = (Element) khachhangList.item(i);
-                String MAKH = khachhangElement.getElementsByTagName("MAKH").item(0).getTextContent();
-                String TENKH = khachhangElement.getElementsByTagName("TENKH").item(0).getTextContent();
-                String DIACHIKH = khachhangElement.getElementsByTagName("DIACHIKH").item(0).getTextContent();
+                String MAKH 		= khachhangElement.getElementsByTagName("MAKH").item(0).getTextContent();
+                String TENKH 		= khachhangElement.getElementsByTagName("TENKH").item(0).getTextContent();
+                String DIACHIKH 	= khachhangElement.getElementsByTagName("DIACHIKH").item(0).getTextContent();
+                String MADL 		= khachhangElement.getElementsByTagName("MADL").item(0).getTextContent();
+                String MASOTHUEKH 	= khachhangElement.getElementsByTagName("MASOTHUEKH").item(0).getTextContent();
+                String PHIEN 		= khachhangElement.getElementsByTagName("PHIEN").item(0).getTextContent();
+                String SOGHICSCMIS 	= khachhangElement.getElementsByTagName("SOGHICSCMIS").item(0).getTextContent();
+                String DANHSO 		= khachhangElement.getElementsByTagName("DANHSO").item(0).getTextContent();
+                String SOCONGTO 	= khachhangElement.getElementsByTagName("SOCONGTO").item(0).getTextContent();
+                String NGANHNGHE 	= khachhangElement.getElementsByTagName("NGANHNGHE").item(0).getTextContent();
+                String DIENTHOAI 	= khachhangElement.getElementsByTagName("DIENTHOAI").item(0).getTextContent();
                 
                 Khachhang khachhang = new Khachhang();
                 khachhang.setTENKH(TENKH);
                 khachhang.setDIACHIKH(DIACHIKH);
                 khachhang.setMAKH(MAKH);
+                khachhang.setMADL(MADL);
+                khachhang.setMASOTHUEKH(MASOTHUEKH);
+                khachhang.setPHIEN(PHIEN);
+                khachhang.setSOGHICSCMIS(SOGHICSCMIS);
+                khachhang.setDANHSO(DANHSO);
+                khachhang.setSOCONGTO(SOCONGTO);
+                khachhang.setNGANHNGHE(NGANHNGHE);
+                khachhang.setDIENTHOAI(DIENTHOAI);
                 listKhachHang.add(khachhang);
-                
-                // Trích xuất các thông tin khác cần thiết tại đây
-                System.out.println("Khachhang " + (i + 1) + ":");
-                System.out.println("MAKH: " + MAKH);
-                System.out.println("TENKH: " + TENKH);
-                System.out.println("DIACHIKH: " + DIACHIKH);
-                System.out.println("-------------------------");
             }
 
-            // Tương tự, bạn có thể trích xuất thông tin từ các phần tử khác như HoaDon và DichVuKhac.
+            // Trích xuất HoaDon.
             List<HoaDon> listHoaDon = new ArrayList();
             NodeList hoaDonList = document.getElementsByTagName("HoaDon");
             for (int i = 0; i < hoaDonList.getLength(); i++) {
@@ -170,6 +188,7 @@ public class EvncpcChannel extends CoreChannel {
             	listHoaDon.add(hoaDon);
             }
             
+            // Trích xuất DichVuKhac.
             List<DichVuKhac> listDichVuKhac = new ArrayList();
             NodeList dichVuKhacList = document.getElementsByTagName("DichVuKhac");
             for (int i = 0; i < dichVuKhacList.getLength(); i++) {
@@ -184,6 +203,7 @@ public class EvncpcChannel extends CoreChannel {
             	DichVuKhac dichVuKhac = new DichVuKhac();
             	dichVuKhac.setMADL(MADL);
             	dichVuKhac.setHOADONID(HOADONID);
+            	dichVuKhac.setLOAI_HDON(LOAI_HDON);
             	dichVuKhac.setLOAI_HDON(TEN_LOAI_HDON);
             	dichVuKhac.setTEN_LOAI_HDON(TEN_LOAI_HDON);
             	dichVuKhac.setNGAY_PSINH(NGAY_PSINH);
@@ -191,6 +211,8 @@ public class EvncpcChannel extends CoreChannel {
             	
             	listDichVuKhac.add(dichVuKhac);
             }
+            
+            // Trích xuất ...
             
             dataSet.setKhachhangs(listKhachHang);
             dataSet.setHoaDons(listHoaDon);
