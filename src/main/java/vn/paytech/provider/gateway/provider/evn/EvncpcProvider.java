@@ -81,11 +81,13 @@ public class EvncpcProvider extends CoreProvider {
 //		}
 
 //		EvncpcChannel evncpcChannel = (EvncpcChannel) coreChannelFactory.createCoreChannel("EVNCPC");
-		ResponseWrapper<String> response = evncpcChannel.getBill(order.getCustomerId(), order.getChannel());
+		String context = "bankrequest";
+		
+		ResponseWrapper<String> response = evncpcChannel.getBill(order.getCustomerId(), order.getChannel(), context);
 		
 		DataSet dataSet = null;
 		if(response.getStatusCode() == 200) {
-			dataSet = evncpcChannel.parseXmlToObject2(response.getBody());
+			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
 		} else {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
 		}
@@ -262,11 +264,13 @@ public class EvncpcProvider extends CoreProvider {
 //		invoice.setRefId(transactionCode);
 //		invoice.setRequestIdApprove(transactionCode);
 		
-		ResponseWrapper<String> response = evncpcChannel.payBill(dainhd, hoadon_id, kieuthu, ma_khang, macn, magiaodich, ngaygio, sotien);
+		String context = "bankconfirm";
+		
+		ResponseWrapper<String> response = evncpcChannel.payBill(dainhd, hoadon_id, kieuthu, ma_khang, macn, magiaodich, ngaygio, sotien, context);
 		
 		DataSet dataSet = null;
 		if(response.getStatusCode() == 200) {
-			dataSet = evncpcChannel.parseXmlToObject2(response.getBody());
+			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
 		} else {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
 		}
@@ -337,10 +341,11 @@ public class EvncpcProvider extends CoreProvider {
 	@Override
 	public void cancel() throws RemoteException, Exception {
 		int affectedRow = 0;
-		ResponseWrapper<String> response = evncpcChannel.cancel(invoice.getCustomerId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), invoice.getId(), "CAN" + invoice.getId());
+		String context = "bankcancel";
+		ResponseWrapper<String> response = evncpcChannel.cancel(invoice.getCustomerId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), invoice.getId(), "CAN" + invoice.getId(), context);
 		DataSet dataSet = null;
 		if(response.getStatusCode() == 200) {
-			dataSet = evncpcChannel.parseXmlToObject2(response.getBody());
+			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
 		} else {
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "EVN CPC thông báo lỗi: " + response.getBody());
 		}
@@ -374,34 +379,68 @@ public class EvncpcProvider extends CoreProvider {
 		if(!invoice.getCustomerId().equals(order.getCustomerId())) {
 			throw new RestException(MerchantCode.MERCHANT_ERROR);
 		}
-		if(Utils.isNotEmpty(order.getBillData())) {
-			String MADL = null;
-			List<List<VO>> billData = order.getBillData();
-			for(List<VO> voList: billData) {
-				for(VO vo: voList) {
-					if(vo.getType().equalsIgnoreCase("MADL")) {
-						MADL = vo.getValue();
-						break;
-					}
-				}
-				if(Utils.isNotEmpty(MADL)) {
-					break;
-				}
-			}
-			ResponseWrapper<String> response = evncpcChannel.inquiry(invoice.getBillId(), MADL);
-			
-			DataSet dataSet = null;
-			if(response.getStatusCode() == 200) {
-				dataSet = evncpcChannel.parseXmlToObject2(response.getBody());
-			} else {
-				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "EVN CPC thông báo lỗi: " + response.getBody());
-			}
-			
-			if(dataSet == null) {
-				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Không lấy được dữ liệu EVN CPC");
-			}
+		int affectedRow = 0;
+		
+		String context = "bankcheckconfirm";
+		ResponseWrapper<String> response = evncpcChannel.bankCheckConfirm(invoice.getCustomerId(), invoice.getId(), context);
+		
+		DataSet dataSet = null;
+		if(response.getStatusCode() == 200) {
+			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
 		} else {
-			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Không tìm thấy thông tin bill trên order, cần kiểm tra lại");
+			// trạng thái request mà evncpc trả về không phải là 200 thì cũng cho pending trọn đời
+			affectedRow = changeStatus(TransactionStatus.PENDING);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			return;
+		}
+		
+		if(dataSet == null) {
+			// dataSet mà null tức là parsing xml chưa được, giữ pending
+			affectedRow = changeStatus(TransactionStatus.PENDING);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			return;
+		}
+		
+		List<Khachhang> khachHangList = dataSet.getKhachhangs();
+		List<HoaDon> hoaDonList = dataSet.getHoaDons();
+		
+		if(khachHangList == null || hoaDonList == null || khachHangList.size() < 1 || hoaDonList.size() < 1) {
+			affectedRow = changeStatus(TransactionStatus.FAILED);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			return;
+		}
+		
+		for(Khachhang khachhang: khachHangList) {
+			// mã khách hàng mà EVN CPC trả về không khớp với mã khách hàng khi thanh toán hóa đơn thì cho pending suốt đời :))
+			if(!khachhang.getMAKH().equals(invoice.getCustomerId())) {
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				return;
+			}
+		}
+		
+		for(HoaDon hoadon: hoaDonList) {
+			// nếu mã hóa đơn không khớp hoặc số tiền không khớp thì cũng cho pending tiếp luôn
+			if(!hoadon.getMAHD().equals(invoice.getBillId()) || !hoadon.getSOTIEN().equals(String.valueOf(invoice.getAmount()))) {
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				return;
+			}
+		}
+		
+		int result = changeStatus(TransactionStatus.APPROVED);
+		if (result < 1) {
+			changeStatus(TransactionStatus.PENDING);
 		}
 	}
 
