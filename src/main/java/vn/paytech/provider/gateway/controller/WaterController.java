@@ -252,7 +252,7 @@ public class WaterController extends BaseController {
 		super.validateRequest(request);
 		requestBody = mapper.writeValueAsString(request);
 
-		request.setProviderCode(JConstants.SAWACO);
+		request.setProviderCode(JConstants.WATER);
 		
 		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
 		
@@ -275,7 +275,7 @@ public class WaterController extends BaseController {
 		order.setCustomerId(request.getCustomerId());
 		order.setType(OrderType.PAYMENT.name());
 		order.setMoreInfo(request.getMoreInfo());
-		order.setProviderCode(JConstants.SAWACO);
+		order.setProviderCode(JConstants.WATER);
 		order.setServiceProviderRequest(request.getServiceCode());
 		order.setServiceCode(request.getServiceCode());
 
@@ -435,24 +435,28 @@ public class WaterController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V1 + URI.SAWACO + URI.WATER + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = URI.V1 + URI.SAWACO + URI.WATER + "/inquiry/{orderId}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity inquirySawacoV2(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@NotBlank(message="traceIdRequest cannot be Blank")
-			@PathVariable String traceIdRequest) throws Exception {
-		log.info("Request inquiry: " + traceIdRequest);
-		if(Utils.isEmpty(traceIdRequest)) {
-			throw new RestException(TraceCode.TRACE_NOT_FOUND);
-		}
+			@NotBlank(message="orderId cannot be Blank")
+			@PathVariable String orderId) throws Exception {
+		log.info("Request inquiry: " + orderId);
+//		if(Utils.isEmpty(traceIdRequest)) {
+//			throw new RestException(TraceCode.TRACE_NOT_FOUND);
+//		}
+//		
+//		Optional<Trace> _trace = traceService.findByRequestTraceId(traceIdRequest);
+//		if(!_trace.isPresent()) {
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
+//		Trace trace = _trace.get();
+//		String orderId = mapper.readValue(trace.getRequestBody(), Map.class).getOrDefault("id", "").toString();
+//		if(Utils.isEmpty(orderId)) {
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
 		
-		Optional<Trace> _trace = traceService.findByRequestTraceId(traceIdRequest);
-		if(!_trace.isPresent()) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-		Trace trace = _trace.get();
-		String orderId = mapper.readValue(trace.getRequestBody(), Map.class).getOrDefault("id", "").toString();
 		if(Utils.isEmpty(orderId)) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
@@ -463,6 +467,9 @@ public class WaterController extends BaseController {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Order order = _order.get();
+		if (order.getStatus().equals("APPROVED") || order.getStatus().equals("FAILED")){
+			return response(order.getVO()); 
+		}
 		
 		List<Invoice> lstInvoice = invoiceService.findByOrderId(order.getId());
 		
@@ -526,7 +533,7 @@ public class WaterController extends BaseController {
 			orderService.save(order);
 		}
 		
-		return response(lastInvoice);
+		return response(order.getVO());
 	}
 	
 	@CrossOrigin(origins = "*")
