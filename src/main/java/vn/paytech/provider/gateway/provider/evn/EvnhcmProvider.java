@@ -186,7 +186,7 @@ public class EvnhcmProvider extends CoreProvider {
 				invoice.getId(), bankid, token);
 		if (result != 0)
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
-					"Lỗi nhà cung cấp trả kết quả hủy giao dịch thất bại");
+					"Lỗi nhà cung cấp trả kết quả hủy giao dịch thất bại. Mã lỗi: " + result);
 
 		changeStatus(TransactionStatus.REFUNDED);
 	}

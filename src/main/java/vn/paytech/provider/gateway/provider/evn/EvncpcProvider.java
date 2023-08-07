@@ -25,6 +25,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import vn.paytech.provider.gateway.channel.EvncpcChannel;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
+import vn.paytech.provider.gateway.common.JCode.EvnSpcProviderCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
@@ -357,7 +358,8 @@ public class EvncpcProvider extends CoreProvider {
 			}
 		} else {
 			switch (status) {
-			
+			case "006":
+				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
 			default:
 				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ") ");
 			}

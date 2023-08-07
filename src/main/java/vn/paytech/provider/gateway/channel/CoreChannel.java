@@ -129,7 +129,9 @@ public abstract class CoreChannel {
 		restTemplate.setInterceptors(interceptors);
 		
 		String responseStr = null;
-		T response = null;
+		T responseBody = null;
+		HttpHeaders responseHeaders = null;
+		int responseStatusCode;
 		
 		ResponseEntity<T> responseEntity = null;
 				
@@ -137,27 +139,44 @@ public abstract class CoreChannel {
             responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseType);
 
             // Get response
-            response = responseEntity.getBody();
+            responseBody = responseEntity.getBody();
+            responseHeaders = responseEntity.getHeaders();
+            responseStatusCode = responseEntity.getStatusCodeValue();
                         
-            return new ResponseWrapper<>(responseEntity.getHeaders(), responseEntity.getStatusCodeValue(), response);
+            return new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
         } catch (HttpClientErrorException e) {
+        	responseHeaders = e.getResponseHeaders();
+        	responseStatusCode = e.getRawStatusCode();
+        	
         	responseStr = e.getResponseBodyAsString();
             // Handle HTTP client error
             log.error("HTTP client error: {}", e.getMessage());
         } catch (HttpServerErrorException e) {
+        	responseHeaders = e.getResponseHeaders();
+        	responseStatusCode = e.getRawStatusCode();
+        	
         	responseStr = e.getResponseBodyAsString();
             // Handle HTTP server error
             log.error("HTTP server error: {}", e.getMessage());
         } catch (ResourceAccessException e) {
             // Handle resource access error
-        	response = null;
+        	responseHeaders = null;
+        	responseStatusCode = 500;
+        	
+        	responseBody = null;
             log.error("Resource access error: {}", e.getMessage());
         } catch (HttpMessageNotReadableException e) {
             // Handle message not readable error
-        	response = null;
+        	responseHeaders = null;
+        	responseStatusCode = 500;
+        	
+        	responseBody = null;
             log.error("Message not readable error: {}", e.getMessage());
         } catch (Exception e) {
-        	response = null;
+        	responseHeaders = null;
+        	responseStatusCode = 500;
+        	
+        	responseBody = null;
             // Handle error
             log.error(e.getMessage(), e);
         }
@@ -166,13 +185,22 @@ public abstract class CoreChannel {
         
         if(responseStr != null) {
         	try {
-				response = mapper.readValue(responseStr, responseType);
+        		responseBody = mapper.readValue(responseStr, responseType);
 			} catch (JsonProcessingException e) {
-				response = null;
+				try {
+					responseBody = (T) responseStr;
+				} catch (Exception e2) {
+					responseBody = null;
+					log.error(e2.getMessage(), e2);
+				}
+				
 				log.error(e.getMessage(), e);
 			}
+        } else {
+        	responseBody = null;
+        	log.error("Provider Response null!");
         }
 		
-        return new ResponseWrapper<>(responseEntity.getHeaders(), responseEntity.getStatusCodeValue(), response);
+        return new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 	}
 }
