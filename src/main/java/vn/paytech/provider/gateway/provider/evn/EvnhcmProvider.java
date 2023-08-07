@@ -148,7 +148,7 @@ public class EvnhcmProvider extends CoreProvider {
 		int result = soaphcm.bankCancel(invoice.getCustomerId(), invoice.getBillId(), invoice.getAmount(),
 				invoice.getId(), bankid, token);
 		if (result != 0)
-			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Lỗi nhà cung cấp trả kết quả hủy giao dịch thất bại");
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Lỗi nhà cung cấp trả kết quả hủy giao dịch thất bại. Mã lỗi: " + String.valueOf(result));
 		
 		changeStatus(TransactionStatus.REFUNDED);
 	}
