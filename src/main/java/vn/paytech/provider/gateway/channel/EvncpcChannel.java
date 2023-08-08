@@ -58,8 +58,17 @@ public class EvncpcChannel extends CoreChannel {
 	
 	@Value("${evncpc.pass_conn}")
 	String pass_conn;
-		
-	public ResponseWrapper<String> getBill(String customerId, String channel, String context) throws JsonProcessingException, JAXBException {
+	
+	/**
+	 * Lấy thông tin khách hàng, các hóa đơn
+	 * @param customerId
+	 * @param channel
+	 * @param context
+	 * @return
+	 * @throws JsonProcessingException
+	 * @throws JAXBException
+	 */
+	public ResponseWrapper<String> bankrequest(String customerId, String channel, String context) throws JsonProcessingException, JAXBException {
 		BankRequest bankRequest = new BankRequest();
 		bankRequest.setBankid(bankid);
 		bankRequest.setMa_khang(customerId);
@@ -73,7 +82,22 @@ public class EvncpcChannel extends CoreChannel {
 		return response;
 	}
 	
-	public ResponseWrapper<String> payBill(String dainhd, String hoadon_id, String kieuthu, String ma_khang, String macn, String magiaodich, String ngaygio, String sotien, String context) throws JsonProcessingException, JAXBException {
+	/**
+	 * Thực hiện thanh toán
+	 * @param dainhd
+	 * @param hoadon_id
+	 * @param kieuthu
+	 * @param ma_khang
+	 * @param macn
+	 * @param magiaodich
+	 * @param ngaygio
+	 * @param sotien
+	 * @param context
+	 * @return
+	 * @throws JsonProcessingException
+	 * @throws JAXBException
+	 */
+	public ResponseWrapper<String> bankConfirm(String dainhd, String hoadon_id, String kieuthu, String ma_khang, String macn, String magiaodich, String ngaygio, String sotien, String context) throws JsonProcessingException, JAXBException {
 		BankConfirmRequest bankConfirm = new BankConfirmRequest();
 		bankConfirm.setBankid(bankid);
 		bankConfirm.setPass_conn(pass_conn);
@@ -94,6 +118,16 @@ public class EvncpcChannel extends CoreChannel {
 		return response;
 	}
 	
+	/**
+	 * Lấy thông tin chi tiết hóa đơn
+	 * Tạm thời không dùng gì cả
+	 * @param hoadon_id
+	 * @param ma_dviqly
+	 * @return
+	 * @throws JsonProcessingException
+	 * @throws JAXBException
+	 */
+	@Deprecated
 	public ResponseWrapper<String> bankRequestHoaDon(String hoadon_id, String ma_dviqly) throws JsonProcessingException, JAXBException {
 		BankRequestHoaDon bankRequestHoaDon = new BankRequestHoaDon();
 		bankRequestHoaDon.setBankid(bankid);
@@ -109,6 +143,15 @@ public class EvncpcChannel extends CoreChannel {
 		return response;
 	}
 	
+	/**
+	 * Kiểm tra trạng thái thanh toán
+	 * @param ma_khang
+	 * @param ma_gd
+	 * @param context
+	 * @return
+	 * @throws JsonProcessingException
+	 * @throws JAXBException
+	 */
 	public ResponseWrapper<String> bankCheckConfirm(String ma_khang, String ma_gd, String context) throws JsonProcessingException, JAXBException {
 		BankCheckConfirm bankCheckConfirm = new BankCheckConfirm();
 		bankCheckConfirm.setBankid(bankid);
@@ -124,7 +167,19 @@ public class EvncpcChannel extends CoreChannel {
 		return response;
 	}
 	
-	public ResponseWrapper<String> cancel(String ma_khang, String hoadon_id, String sotien, String magiaodich, String mahuygiaodich, String context) throws JsonProcessingException, JAXBException {
+	/**
+	 * Hủy thanh toán hóa đơn
+	 * @param ma_khang
+	 * @param hoadon_id
+	 * @param sotien
+	 * @param magiaodich
+	 * @param mahuygiaodich
+	 * @param context
+	 * @return
+	 * @throws JsonProcessingException
+	 * @throws JAXBException
+	 */
+	public ResponseWrapper<String> bankCancel(String ma_khang, String hoadon_id, String sotien, String magiaodich, String mahuygiaodich, String context) throws JsonProcessingException, JAXBException {
 		BankCancelRequest bankCancel = new BankCancelRequest();
 		bankCancel.setBankid(bankid);
 		bankCancel.setPass_conn(pass_conn);
@@ -142,6 +197,15 @@ public class EvncpcChannel extends CoreChannel {
 		return response;
 	}
 	
+	/**
+	 * Xử lý request
+	 * @param url
+	 * @param obj
+	 * @param enableLog
+	 * @return
+	 * @throws JsonProcessingException
+	 * @throws JAXBException
+	 */
 	private ResponseWrapper<String> processRequest(String url, BaseRequest obj, boolean enableLog) throws JsonProcessingException, JAXBException {
 		HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
@@ -149,83 +213,222 @@ public class EvncpcChannel extends CoreChannel {
         MultiValueMap<String, String> request = obj.convertToMultiValueMap();
         HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
         if(Utils.isNotProduct(env)) {
-        	if(url.contains("bankrequesthoadon")) {
-        		String fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
-        				"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
-        				"    <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
-        				"        <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
-        				"            <xs:complexType>\r\n" + 
-        				"                <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
-        				"                    <xs:element name=\"ChiSo\">\r\n" + 
-        				"                        <xs:complexType>\r\n" + 
-        				"                            <xs:sequence>\r\n" + 
-        				"                                <xs:element name=\"CHISOID\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"CHISOCU\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"CHISOMOI\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"DNTT\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"LOAIBCS\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"LOAICHISO\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"HESONHAN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
-        				"                            </xs:sequence>\r\n" + 
-        				"                        </xs:complexType>\r\n" + 
-        				"                    </xs:element>\r\n" + 
-        				"                    <xs:element name=\"HDChiTiet\">\r\n" + 
-        				"                        <xs:complexType>\r\n" + 
-        				"                            <xs:sequence>\r\n" + 
-        				"                                <xs:element name=\"HOADONID\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"HDCHITIETID\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"MADL\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"LOAICHISO\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"LOAIGIA\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"DNTT\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"DONGIA\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
-        				"                                <xs:element name=\"THANH_TIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
-        				"                            </xs:sequence>\r\n" + 
-        				"                        </xs:complexType>\r\n" + 
-        				"                    </xs:element>\r\n" + 
-        				"                </xs:choice>\r\n" + 
-        				"            </xs:complexType>\r\n" + 
-        				"        </xs:element>\r\n" + 
-        				"    </xs:schema>\r\n" + 
-        				"    <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
-        				"        <NewDataSet xmlns=\"\">\r\n" + 
-        				"            <ChiSo diffgr:id=\"ChiSo1\" msdata:rowOrder=\"0\">\r\n" + 
-        				"                <CHISOID>1320936824</CHISOID>\r\n" + 
-        				"                <CHISOCU>10653</CHISOCU>\r\n" + 
-        				"                <CHISOMOI>10672</CHISOMOI>\r\n" + 
-        				"                <DNTT>19</DNTT>\r\n" + 
-        				"                <LOAIBCS>KT</LOAIBCS>\r\n" + 
-        				"                <LOAICHISO>DDK</LOAICHISO>\r\n" + 
-        				"                <HESONHAN>1</HESONHAN>\r\n" + 
-        				"            </ChiSo>\r\n" + 
-        				"            <HDChiTiet diffgr:id=\"HDChiTiet1\" msdata:rowOrder=\"0\">\r\n" + 
-        				"                <HOADONID>1298796072</HOADONID>\r\n" + 
-        				"                <HDCHITIETID>1852388928</HDCHITIETID>\r\n" + 
-        				"                <MADL>PC05AA</MADL>\r\n" + 
-        				"                <LOAICHISO>KT</LOAICHISO>\r\n" + 
-        				"                <LOAIGIA>SHBT</LOAIGIA>\r\n" + 
-        				"                <DNTT>15</DNTT>\r\n" + 
-        				"                <DONGIA>1678</DONGIA>\r\n" + 
-        				"                <THANH_TIEN>25170</THANH_TIEN>\r\n" + 
-        				"            </HDChiTiet>\r\n" + 
-        				"            <HDChiTiet diffgr:id=\"HDChiTiet2\" msdata:rowOrder=\"1\">\r\n" + 
-        				"                <HOADONID>1298796072</HOADONID>\r\n" + 
-        				"                <HDCHITIETID>1852388933</HDCHITIETID>\r\n" + 
-        				"                <MADL>PC05AA</MADL>\r\n" + 
-        				"                <LOAICHISO>KT</LOAICHISO>\r\n" + 
-        				"                <LOAIGIA>SHBT</LOAIGIA>\r\n" + 
-        				"                <DNTT>4</DNTT>\r\n" + 
-        				"                <DONGIA>1728</DONGIA>\r\n" + 
-        				"                <THANH_TIEN>6912</THANH_TIEN>\r\n" + 
-        				"            </HDChiTiet>\r\n" + 
-        				"        </NewDataSet>\r\n" + 
-        				"    </diffgr:diffgram>\r\n" + 
-        				"</DataSet>";
+        	HttpHeaders responseHeaders = new HttpHeaders();
+    		int responseStatusCode = 200;
+    		String fakeXml = "";
+        	
+        	if(url.endsWith("bankrequest")) {
+        		BankRequest requestObj = (BankRequest) obj;
         		
-        		HttpHeaders responseHeaders = new HttpHeaders();
-        		int responseStatusCode = 200;
-        		return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        		switch (requestObj.getMa_khang()) {
+				case "PC10II0000000":
+					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+							"      <xs:complexType>\r\n" + 
+							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+							"          <xs:element name=\"Khachhang\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MAKH\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"TENKH\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DIACHIKH\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MADL\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MASOTHUEKH\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"PHIEN\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOGHICSCMIS\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DANHSO\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOCONGTO\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"NGANHNGHE\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DIENTHOAI\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"          <xs:element name=\"HoaDon\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MAHD\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MOTA\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"TUNGAY\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DENNGAY\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"GIABIEU\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"HOADONID\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOHO\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"LOAI_HDON\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"          <xs:element name=\"DichVuKhac\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MADL\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"HOADONID\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"LOAI_HDON\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"TEN_LOAI_HDON\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"NGAY_PSINH\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SO_TIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"        </xs:choice>\r\n" + 
+							"      </xs:complexType>\r\n" + 
+							"    </xs:element>\r\n" + 
+							"  </xs:schema>\r\n" + 
+							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+							"    <NewDataSet xmlns=\"\">\r\n" + 
+							"      <Khachhang diffgr:id=\"Khachhang1\" msdata:rowOrder=\"0\">\r\n" + 
+							"        <MAKH>"+requestObj.getMa_khang()+"</MAKH>\r\n" + 
+							"        <TENKH>Rơ Châm A Viên "+requestObj.getMa_khang()+"</TENKH>\r\n" + 
+							"        <DIACHIKH>1/1H</DIACHIKH>\r\n" + 
+							"        <MADL>PC10II</MADL>\r\n" + 
+							"        <MASOTHUEKH xml:space=\"preserve\"> </MASOTHUEKH>\r\n" + 
+							"        <PHIEN>04</PHIEN>\r\n" + 
+							"        <SOGHICSCMIS>IX6</SOGHICSCMIS>\r\n" + 
+							"        <DANHSO>-</DANHSO>\r\n" + 
+							"        <SOCONGTO>15139685</SOCONGTO>\r\n" + 
+							"        <NGANHNGHE>4402</NGANHNGHE>\r\n" + 
+							"        <DIENTHOAI>0793659197</DIENTHOAI>\r\n" + 
+							"      </Khachhang>\r\n" + 
+							"      <HoaDon diffgr:id=\"HoaDon1\" msdata:rowOrder=\"0\">\r\n" + 
+							"        <MAHD>23071</MAHD>\r\n" + 
+							"        <SOTIEN>42924</SOTIEN>\r\n" + 
+							"        <MOTA>07/23(1): 42924</MOTA>\r\n" + 
+							"        <TUNGAY>2023-06-05T00:00:00+07:00</TUNGAY>\r\n" + 
+							"        <DENNGAY>2023-07-04T00:00:00+07:00</DENNGAY>\r\n" + 
+							"        <GIABIEU xml:space=\"preserve\"> </GIABIEU>\r\n" + 
+							"        <HOADONID>1308245835</HOADONID>\r\n" + 
+							"        <SOHO>1</SOHO>\r\n" + 
+							"        <LOAI_HDON>TD</LOAI_HDON>\r\n" + 
+							"      </HoaDon>\r\n" + 
+							"    </NewDataSet>\r\n" + 
+							"  </diffgr:diffgram>\r\n" + 
+							"</DataSet>";
+					break;
+				case "PC10II0000001":
+					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+							"      <xs:complexType>\r\n" + 
+							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+							"          <xs:element name=\"Khachhang\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MAKH\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"TENKH\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DIACHIKH\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MADL\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MASOTHUEKH\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"PHIEN\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOGHICSCMIS\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DANHSO\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOCONGTO\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"NGANHNGHE\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DIENTHOAI\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"          <xs:element name=\"HoaDon\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MAHD\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MOTA\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"TUNGAY\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DENNGAY\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"GIABIEU\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"HOADONID\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOHO\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"LOAI_HDON\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"          <xs:element name=\"DichVuKhac\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MADL\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"HOADONID\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"LOAI_HDON\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"TEN_LOAI_HDON\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"NGAY_PSINH\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SO_TIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"        </xs:choice>\r\n" + 
+							"      </xs:complexType>\r\n" + 
+							"    </xs:element>\r\n" + 
+							"  </xs:schema>\r\n" + 
+							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+							"    <NewDataSet xmlns=\"\">\r\n" + 
+							"      <Khachhang diffgr:id=\"Khachhang1\" msdata:rowOrder=\"0\">\r\n" + 
+							"        <MAKH>"+requestObj.getMa_khang()+"</MAKH>\r\n" + 
+							"        <TENKH>Rơ Châm A Viên "+requestObj.getMa_khang()+"</TENKH>\r\n" + 
+							"        <DIACHIKH>1/1H</DIACHIKH>\r\n" + 
+							"        <MADL>PC10II</MADL>\r\n" + 
+							"        <MASOTHUEKH xml:space=\"preserve\"> </MASOTHUEKH>\r\n" + 
+							"        <PHIEN>04</PHIEN>\r\n" + 
+							"        <SOGHICSCMIS>IX6</SOGHICSCMIS>\r\n" + 
+							"        <DANHSO>-</DANHSO>\r\n" + 
+							"        <SOCONGTO>15139685</SOCONGTO>\r\n" + 
+							"        <NGANHNGHE>4402</NGANHNGHE>\r\n" + 
+							"        <DIENTHOAI>0793659197</DIENTHOAI>\r\n" + 
+							"      </Khachhang>\r\n" + 
+							"      <HoaDon diffgr:id=\"HoaDon1\" msdata:rowOrder=\"0\">\r\n" + 
+							"        <MAHD>23071</MAHD>\r\n" + 
+							"        <SOTIEN>42924</SOTIEN>\r\n" + 
+							"        <MOTA>07/23(1): 42924</MOTA>\r\n" + 
+							"        <TUNGAY>2023-06-05T00:00:00+07:00</TUNGAY>\r\n" + 
+							"        <DENNGAY>2023-07-04T00:00:00+07:00</DENNGAY>\r\n" + 
+							"        <GIABIEU xml:space=\"preserve\"> </GIABIEU>\r\n" + 
+							"        <HOADONID>1308245835</HOADONID>\r\n" + 
+							"        <SOHO>1</SOHO>\r\n" + 
+							"        <LOAI_HDON>TD</LOAI_HDON>\r\n" + 
+							"      </HoaDon>\r\n" + 
+							"    </NewDataSet>\r\n" + 
+							"  </diffgr:diffgram>\r\n" + 
+							"</DataSet>";
+					break;
+
+				default:
+					break;
+				}
         	}
+        	
+        	
+        	if(url.endsWith("bankconfirm")) {
+        		BankConfirmRequest requestObj = (BankConfirmRequest) obj;
+        		
+        		switch (requestObj.getMa_khang()) {
+				case "PC10II0000000":
+				case "PC10II0000001":
+					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
+					break;
+
+				default:
+					break;
+				}
+        	}
+        	
+        	if(url.endsWith("bankcancel")) {
+        		BankCancelRequest requestObj = (BankCancelRequest) obj;
+        		
+        		switch (requestObj.getMa_khang()) {
+				case "PC10II0000000":
+				case "PC10II0000001":
+					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
+					break;
+
+				default:
+					break;
+				}
+        	}
+        	
+        	return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         }
         
 		ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, BankConfirmRequest.class, requestEntity, String.class, url, enableLog);
@@ -233,6 +436,14 @@ public class EvncpcChannel extends CoreChannel {
 		return response;
 	}
 	
+	/**
+	 * Parse xml string sang Document
+	 * @param xmlString
+	 * @return
+	 * @throws ParserConfigurationException
+	 * @throws SAXException
+	 * @throws IOException
+	 */
 	public Document parseXmlFromString(String xmlString)
 			throws ParserConfigurationException, SAXException, IOException {
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -250,6 +461,13 @@ public class EvncpcChannel extends CoreChannel {
         return (DataSet) unmarshaller.unmarshal(reader);
 	}
 	
+	/**
+	 * Parse xml String thành Object
+	 * @param xml
+	 * @param context
+	 * @return
+	 * @throws JAXBException
+	 */
 	public DataSet parseXmlToObject2(String xml, String context) throws JAXBException {
 		DataSet dataSet = null;
 		try {

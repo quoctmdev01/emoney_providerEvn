@@ -83,7 +83,7 @@ public class EvncpcProvider extends CoreProvider {
 //		EvncpcChannel evncpcChannel = (EvncpcChannel) coreChannelFactory.createCoreChannel("EVNCPC");
 		String context = "bankrequest";
 		
-		ResponseWrapper<String> response = evncpcChannel.getBill(order.getCustomerId(), order.getChannel(), context);
+		ResponseWrapper<String> response = evncpcChannel.bankrequest(order.getCustomerId(), order.getChannel(), context);
 		
 		DataSet dataSet = null;
 		if(response.getStatusCode() == 200) {
@@ -102,7 +102,7 @@ public class EvncpcProvider extends CoreProvider {
 		List<Khachhang> khachHangs = dataSet.getKhachhangs();
 		
 		if(khachHangs == null || khachHangs.size() < 1) {
-			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không lấy được thông tin khách hàng");
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tồn tại/Không lấy được thông tin khách hàng");
 		}
 		
 		if(khachHangs.size() > 1) {
@@ -266,7 +266,7 @@ public class EvncpcProvider extends CoreProvider {
 		
 		String context = "bankconfirm";
 		
-		ResponseWrapper<String> response = evncpcChannel.payBill(dainhd, hoadon_id, kieuthu, ma_khang, macn, magiaodich, ngaygio, sotien, context);
+		ResponseWrapper<String> response = evncpcChannel.bankConfirm(dainhd, hoadon_id, kieuthu, ma_khang, macn, magiaodich, ngaygio, sotien, context);
 		
 		DataSet dataSet = null;
 		if(response.getStatusCode() == 200) {
@@ -342,7 +342,7 @@ public class EvncpcProvider extends CoreProvider {
 	public void cancel() throws RemoteException, Exception {
 		int affectedRow = 0;
 		String context = "bankcancel";
-		ResponseWrapper<String> response = evncpcChannel.cancel(invoice.getCustomerId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), invoice.getId(), "CAN" + invoice.getId(), context);
+		ResponseWrapper<String> response = evncpcChannel.bankCancel(invoice.getCustomerId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), invoice.getId(), "CAN" + invoice.getId(), context);
 		DataSet dataSet = null;
 		if(response.getStatusCode() == 200) {
 			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
