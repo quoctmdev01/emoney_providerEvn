@@ -382,7 +382,7 @@ public class EvncpcProvider extends CoreProvider {
 		int affectedRow = 0;
 		
 		String context = "bankcheckconfirm";
-		ResponseWrapper<String> response = evncpcChannel.bankCheckConfirm(invoice.getCustomerId(), invoice.getId(), context);
+		ResponseWrapper<String> response = evncpcChannel.bankCheckConfirm(invoice.getCustomerId(), invoice.getId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), context);
 		
 		DataSet dataSet = null;
 		if(response.getStatusCode() == 200) {

@@ -14,6 +14,9 @@ public class BankCheckConfirm extends BaseRequest {
 	String ma_khang;
 	String ma_gd;
 	
+	String ma_hd; // không sử dụng để request mà chỉ để phục vụ test thời điểm hiện tại
+	String so_tien; // không sử dụng để request mà chỉ để phục vụ test thời điểm hiện tại
+	
 	public MultiValueMap <String, String> convertToMultiValueMap() {
         MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
         
