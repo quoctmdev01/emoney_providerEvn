@@ -10,6 +10,7 @@ import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
+import javax.xml.bind.JAXBException;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.rpc.ServiceException;
 
@@ -34,7 +35,9 @@ import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.evncpc.DataSet;
+import vn.paytech.provider.gateway.io.evncpc.Guarantee;
 import vn.paytech.provider.gateway.io.evncpc.HoaDon;
 import vn.paytech.provider.gateway.io.evncpc.Khachhang;
 import vn.paytech.provider.gateway.provider.CoreProvider;
@@ -55,6 +58,8 @@ public class EvncpcProvider extends CoreProvider {
 	
 	private List<InvoiceDetailConfigVO> invoiceDetailConfig = new ArrayList<InvoiceDetailConfigVO>();
 	
+	private List<GuaranteeData> listGuarantee = new ArrayList<GuaranteeData>();
+	
 	@PostConstruct
 	private void init() throws ServiceException {
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("BILLID", "Mã hóa đơn", "HOADONID"));
@@ -69,6 +74,21 @@ public class EvncpcProvider extends CoreProvider {
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("DANHSO", "Danh số", "DANHSO"));
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("SOCONGTO", "Số công tơ", "SOCONGTO"));
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("PHONE", "SĐT", "DIENTHOAI"));
+		
+		String bankId = String.valueOf(evncpcChannel.getBankId());
+		listGuarantee.add(new GuaranteeData(bankId, "Quảng Bình", "PC01", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Quảng Trị", "PC02", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Huế", "PC03", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Quảng Nam", "PC05", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Quảng Ngãi", "PC06", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Bình Định", "PC07", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Phú Yên", "PC08", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Gia Lai", "PC10", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Kon Tum", "PC11", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Đăk Lăk", "PC12", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Đăk Nông", "PC13", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Đà Nẵng", "PP", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Khánh Hòa", "PQ", null, null, null, null));
 	}
 
 	@Override
@@ -242,6 +262,20 @@ public class EvncpcProvider extends CoreProvider {
 			JsonProcessingException, InterruptedException, Exception {		
 		String hoadon_id = invoice.getBillId();
 		
+		String context = "bankconfirm";
+		
+		// kiểm tra loại hóa đơn
+		List<List<VO>> billData = order.getBillData();
+		
+		for(List<VO> lstVO: billData) {
+			List<VO> lstVO = billData.get(i);
+			for(VO vo: lstVO) {
+				if(vo.getType().equals("MaLoaiHD") && (vo.getValue().equals("TD") || vo.getValue().equals("VC"))) {
+					
+				}
+			}
+		}
+		
 		String ma_khang = order.getCustomerId();
 		
 		String dainhd = "1";
@@ -263,8 +297,6 @@ public class EvncpcProvider extends CoreProvider {
 //		
 //		invoice.setRefId(transactionCode);
 //		invoice.setRequestIdApprove(transactionCode);
-		
-		String context = "bankconfirm";
 		
 		ResponseWrapper<String> response = evncpcChannel.bankConfirm(dainhd, hoadon_id, kieuthu, ma_khang, macn, magiaodich, ngaygio, sotien, context);
 		
@@ -445,8 +477,28 @@ public class EvncpcProvider extends CoreProvider {
 	}
 
 	@Override
-	public void guarantee() throws JsonProcessingException, RemoteException {
-		// TODO Auto-generated method stub
+	public void guarantee() throws JsonProcessingException, RemoteException, JAXBException {
+		String context = "bankrequest_tiendatcoc";
+		for(GuaranteeData guaranteeItem: listGuarantee) {
+			String ma_dviqly = guaranteeItem.getMgrCode();
+			ResponseWrapper<String> response = evncpcChannel.bankRequestTienDatCoc(ma_dviqly, context);
+			
+			DataSet dataSet = null;
+			if(response.getStatusCode() == 200) {
+				dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
+			} else {
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + response.getStatusCode());
+			}
+			
+			if(dataSet == null) {
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Lỗi không lấy được dữ liệu bảo lãnh");
+			}
+			
+			Guarantee guarantee = dataSet.getGuarantee();
+			
+			GuaranteeData guaranteeData = new GuaranteeData(String.valueOf(evncpcChannel.getBankId()), "CPC", String.valueOf(guarantee.getTONG_THU()), String.valueOf(guarantee.getTIEN_BLANH()), String.valueOf(guarantee.getRate()) + "%", guarantee.getStatus(), DateUtils.toNow());
+			listGuaranteeData.add(guaranteeData);
+		}
 		
 	}
 }

@@ -1,12 +1,15 @@
 package vn.paytech.provider.gateway.io;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
+@AllArgsConstructor
 public class GuaranteeData {
 	String bankCode;
+	String name;
 	String mgrCode;
 	String debtAmount;
 	String guaranteeAmount;

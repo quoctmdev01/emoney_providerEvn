@@ -734,6 +734,7 @@ public class EvnspcProvider extends CoreProvider {
 				
 				// fake for test here
 				switch (order.getCustomerId()) {
+				case "PB16000000018":
 				case "PB16000001111":
 				case "PB16000000010":
 					Status = "0";

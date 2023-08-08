@@ -7,6 +7,7 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.PostConstruct;
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
@@ -33,14 +34,18 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.config.ResponseWrapper;
+import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.evncpc.BankCancelRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankCheckConfirm;
+import vn.paytech.provider.gateway.io.evncpc.BankConfirmDichVuRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequestHoaDon;
+import vn.paytech.provider.gateway.io.evncpc.BankRequestTienDatCoc;
 import vn.paytech.provider.gateway.io.evncpc.BaseRequest;
 import vn.paytech.provider.gateway.io.evncpc.DataSet;
 import vn.paytech.provider.gateway.io.evncpc.DichVuKhac;
+import vn.paytech.provider.gateway.io.evncpc.Guarantee;
 import vn.paytech.provider.gateway.io.evncpc.HoaDon;
 import vn.paytech.provider.gateway.io.evncpc.Khachhang;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -58,6 +63,10 @@ public class EvncpcChannel extends CoreChannel {
 	
 	@Value("${evncpc.pass_conn}")
 	String pass_conn;
+	
+	public int getBankId() {
+		return this.bankid;
+	}
 	
 	/**
 	 * Lấy thông tin khách hàng, các hóa đơn
@@ -114,6 +123,27 @@ public class EvncpcChannel extends CoreChannel {
 		String url = baseUrl + "/" + context;
 		
 		ResponseWrapper<String> response = processRequest(url, bankConfirm, true);
+				
+		return response;
+	}
+	
+	public ResponseWrapper<String> bankConfirmDichVu(String ma_dviqly, String dainhd, String hoadon_id, String loai_hdon, String kieuthu, String ma_khang, String macn, String magiaodich, String ngaygio, String sotien, String context) throws JsonProcessingException, JAXBException {
+		BankConfirmDichVuRequest bankConfirmDichVu = new BankConfirmDichVuRequest();
+		bankConfirmDichVu.setBankid(bankid);
+		bankConfirmDichVu.setPass_conn(pass_conn);
+		
+		bankConfirmDichVu.setDainhd(dainhd);
+		bankConfirmDichVu.setHoadon_id(hoadon_id);
+		bankConfirmDichVu.setKieuthu(kieuthu);
+		bankConfirmDichVu.setMa_khang(ma_khang);
+		bankConfirmDichVu.setMacn(macn);
+		bankConfirmDichVu.setMagiaodich(magiaodich);
+		bankConfirmDichVu.setNgaygio(ngaygio);
+		bankConfirmDichVu.setSotien(sotien);
+		
+		String url = baseUrl + "/" + context;
+		
+		ResponseWrapper<String> response = processRequest(url, bankConfirmDichVu, true);
 				
 		return response;
 	}
@@ -200,6 +230,19 @@ public class EvncpcChannel extends CoreChannel {
 		return response;
 	}
 	
+	public ResponseWrapper<String> bankRequestTienDatCoc(String ma_dviqly, String context) throws JsonProcessingException, JAXBException {
+		BankRequestTienDatCoc bankRequestTienDatCoc = new BankRequestTienDatCoc();
+		bankRequestTienDatCoc.setBankid(bankid);
+		
+		bankRequestTienDatCoc.setMa_dviqly(ma_dviqly);
+		
+		String url = baseUrl + "/" + context;
+		
+		ResponseWrapper<String> response = processRequest(url, bankRequestTienDatCoc, true);
+		
+		return response;
+	}
+	
 	/**
 	 * Xử lý request
 	 * @param url
@@ -224,7 +267,7 @@ public class EvncpcChannel extends CoreChannel {
         		BankRequest requestObj = (BankRequest) obj;
         		
         		switch (requestObj.getMa_khang()) {
-				case "PC10II0000000":
+				case "PC10II0000000": // nợ 1 hóa đơn
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
 							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
@@ -308,7 +351,7 @@ public class EvncpcChannel extends CoreChannel {
 							"    </NewDataSet>\r\n" + 
 							"  </diffgr:diffgram>\r\n" + 
 							"</DataSet>";
-					break;
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 				case "PC10II0000001": // nợ 2 hóa đơn cùng 1 kỳ tháng 07/23
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -404,7 +447,7 @@ public class EvncpcChannel extends CoreChannel {
 							"    </NewDataSet>\r\n" + 
 							"  </diffgr:diffgram>\r\n" + 
 							"</DataSet>";
-					break;
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 				case "PC10II0000002": // nợ 2 hóa đơn tháng 07/23 và 08/23
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -500,7 +543,7 @@ public class EvncpcChannel extends CoreChannel {
 							"    </NewDataSet>\r\n" + 
 							"  </diffgr:diffgram>\r\n" + 
 							"</DataSet>";
-					break;
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 				case "PC10II0000003": // nợ 3 hóa đơn, 2 kỳ tháng 07/23 và 1 kỳ 08/23
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -607,7 +650,7 @@ public class EvncpcChannel extends CoreChannel {
 							"    </NewDataSet>\r\n" + 
 							"  </diffgr:diffgram>\r\n" + 
 							"</DataSet>";
-					break;
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 				case "PC10II0000004": // nợ 3 hóa đơn, kỳ tháng 07/23 nợ 2 hóa đơn TD và VC và 1 kỳ 08/23 nợ 1 TD
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -714,13 +757,12 @@ public class EvncpcChannel extends CoreChannel {
 							"    </NewDataSet>\r\n" + 
 							"  </diffgr:diffgram>\r\n" + 
 							"</DataSet>";
-					break;
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 
 				default:
 					break;
 				}
         	}
-        	
         	
         	if(url.endsWith("bankconfirm")) {
         		BankConfirmRequest requestObj = (BankConfirmRequest) obj;
@@ -733,7 +775,7 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000004":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
-					break;
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 
 				default:
 					break;
@@ -751,7 +793,7 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000004":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
-					break;
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 
 				default:
 					break;
@@ -800,14 +842,14 @@ public class EvncpcChannel extends CoreChannel {
 							"    </NewDataSet>\r\n" + 
 							"  </diffgr:diffgram>\r\n" + 
 							"</DataSet>";
-					break;
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 
 				default:
 					break;
 				}
         	}
         	
-        	return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        	
         }
         
 		ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, BankConfirmRequest.class, requestEntity, String.class, url, enableLog);
@@ -854,7 +896,7 @@ public class EvncpcChannel extends CoreChannel {
             // Parse chuỗi XML thành Document
             Document document = parseXmlFromString(xml);
             
-            if(context.contains("bankrequest")) {
+            if(context.endsWith("bankrequest")) {
             	// Trích xuất thông tin Khachhang
                 List<Khachhang> listKhachHang = new ArrayList();
 	            NodeList khachhangList = document.getElementsByTagName("Khachhang");
@@ -946,7 +988,7 @@ public class EvncpcChannel extends CoreChannel {
             }
             
             // Trích xuất trạng thái thanh toán/trạng thái hủy thanh toán
-            if(context.contains("bankconfirm") || context.contains("bankcancel")) {
+            if(context.endsWith("bankconfirm") || context.contains("bankcancel")) {
                 String anyTypeStatus = null;
                 NodeList anyTypeNodes = document.getElementsByTagName("anyType");
                 if (anyTypeNodes.getLength() > 0) {
@@ -960,15 +1002,15 @@ public class EvncpcChannel extends CoreChannel {
                 dataSet.setAnyTypeStatus(anyTypeStatus);
             }
             
-            if(context.contains("bankcheckconfirm")) {
+            if(context.endsWith("bankcheckconfirm")) {
             	List<Khachhang> listKhachHang = new ArrayList();
             	List<HoaDon> listHoaDon = new ArrayList();
             	NodeList tableList = document.getElementsByTagName("Table");
             	for (int i = 0; i < tableList.getLength(); i++) {
-	            	Element hoaDonElement = (Element) tableList.item(i);
-	            	String MA_KHANG = hoaDonElement.getElementsByTagName("MA_KHANG").item(0).getTextContent();
-	            	String MA_HD = hoaDonElement.getElementsByTagName("MA_HD").item(0).getTextContent();
-	            	String SOTIEN = hoaDonElement.getElementsByTagName("SOTIEN").item(0).getTextContent();
+	            	Element tableElement = (Element) tableList.item(i);
+	            	String MA_KHANG = tableElement.getElementsByTagName("MA_KHANG").item(0).getTextContent();
+	            	String MA_HD = tableElement.getElementsByTagName("MA_HD").item(0).getTextContent();
+	            	String SOTIEN = tableElement.getElementsByTagName("SOTIEN").item(0).getTextContent();
 	            	
 	            	Khachhang khachhang = new Khachhang();
 	            	khachhang.setMAKH(MA_KHANG);
@@ -983,6 +1025,27 @@ public class EvncpcChannel extends CoreChannel {
 	            dataSet.setHoaDons(listHoaDon);
             }
             
+            if(context.endsWith("bankrequest_tiendatcoc")) {
+            	Guarantee guarantee = new Guarantee();
+	            NodeList kiemTraTienDatCocList = document.getElementsByTagName("KIEMTRA_TIEN_DATCOC");
+	            int TIEN_BLANH = 0;
+	            for (int i = 0; i < kiemTraTienDatCocList.getLength(); i++) {
+	            	Element kiemTraTienDatCocElement = (Element) kiemTraTienDatCocList.item(i);
+	            	TIEN_BLANH += Integer.parseInt(kiemTraTienDatCocElement.getElementsByTagName("TIEN_BLANH").item(0).getTextContent());
+	            }
+	            
+	            NodeList table1List = document.getElementsByTagName("Table1");
+	            int TONG_THU = 0;
+	            for (int i = 0; i < table1List.getLength(); i++) {
+	            	Element table1Element = (Element) kiemTraTienDatCocList.item(i);
+	            	TONG_THU += Integer.parseInt(table1Element.getElementsByTagName("TONG_THU").item(0).getTextContent());
+	            }
+	            
+	            guarantee.setTIEN_BLANH(TIEN_BLANH);
+	            guarantee.setTONG_THU(TONG_THU);
+	            
+	            dataSet.setGuarantee(guarantee);
+            }
             
         } catch (Exception e) {
         	log.error(e.getMessage(), e);

@@ -4,6 +4,8 @@ import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.xml.bind.JAXBException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -176,7 +178,7 @@ public class ProviderServiceClient {
 		return invoice;
 	}
 
-	public void checkGuarantee(String providerName) throws JsonProcessingException, RemoteException {
+	public void checkGuarantee(String providerName) throws JsonProcessingException, RemoteException, JAXBException {
 		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(providerName));
 		serviceProvider.guarantee();
 		listGuaranteeData = serviceProvider.getListGuaranteeData();

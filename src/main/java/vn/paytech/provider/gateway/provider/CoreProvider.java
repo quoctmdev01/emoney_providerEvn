@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import javax.xml.bind.JAXBException;
 import javax.xml.parsers.ParserConfigurationException;
 
 import org.slf4j.Logger;
@@ -184,7 +185,7 @@ public abstract class CoreProvider {
 		return changeStatus(TransactionStatus.valueOf(status), content);
 	}
 	
-	public abstract void guarantee() throws JsonProcessingException, RemoteException;
+	public abstract void guarantee() throws JsonProcessingException, RemoteException, JAXBException;
 	public EvnPaymentResponse payments(String fromDate, String toDate, String page) throws JsonMappingException {
 		return null;
 		

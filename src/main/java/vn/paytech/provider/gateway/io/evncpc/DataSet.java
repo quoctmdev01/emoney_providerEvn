@@ -11,6 +11,7 @@ public class DataSet {
     private List<HoaDon> hoaDons;
     private List<DichVuKhac> dichVuKhacs;
     private String anyTypeStatus;
+    private Guarantee guarantee;
 
     @XmlElement(name = "Khachhang")
     public List<Khachhang> getKhachhangs() {
@@ -45,5 +46,13 @@ public class DataSet {
     
     public void setAnyTypeStatus(String anyTypeStatus) {
         this.anyTypeStatus = anyTypeStatus;
+    }
+    
+    public Guarantee getGuarantee() {
+    	return guarantee;
+    }
+    
+    public void setGuarantee(Guarantee guarantee) {
+    	this.guarantee = guarantee;
     }
 }
