@@ -153,7 +153,7 @@ public class EvncpcProvider extends CoreProvider {
 		/**
 		 * Cập nhật dữ liệu hóa đơn 
 		 */
-		HoaDon hoaDonXaNhat 	= hoaDons.get(hoaDons.size() - 1);
+		HoaDon hoaDonXaNhat 	= hoaDons.get(0);
 		String MAHD_XaNhat 		= hoaDonXaNhat.getMAHD();
 		String Nam_XaNhat 		= MAHD_XaNhat.substring(0, 2);
         String Thang_XaNhat 	= MAHD_XaNhat.substring(2, 4);
