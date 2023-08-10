@@ -86,7 +86,7 @@ public class EvncpcChannel extends CoreChannel {
 		
 		String url = baseUrl + "/" + context;
 		
-		ResponseWrapper<String> response = processRequest(url, bankRequest, true);
+		ResponseWrapper<String> response = processRequest(url, bankRequest, false);
 		
 		return response;
 	}
@@ -462,6 +462,7 @@ public class EvncpcChannel extends CoreChannel {
 							"</DataSet>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 				case "PC10II0000202":
+				case "PC10II0000203":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
 							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
@@ -880,11 +881,37 @@ public class EvncpcChannel extends CoreChannel {
         		switch (requestObj.getMa_khang()) {
         		case "PQ05000493650": // case sai định dạng ngày giờ
         			requestObj.setNgaygio("123123");
-        		case "PQ11000516260": // case truyền sai mã ngân hàng
+        			request = requestObj.convertToMultiValueMap();
+        	        requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
+        			ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        			
+        			return response;
+        		case "PQ05000521996": // case truyền sai mã ngân hàng
         			requestObj.setBankid(1111111111);
+        			request = requestObj.convertToMultiValueMap();
+        	        requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
+        			response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        			
+        			return response;
         		case "PC11KK0006700": // case không truyền mã giao dịch
         			requestObj.setMagiaodich(null);
-        			ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        			request = requestObj.convertToMultiValueMap();
+        	        requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
+        			response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        			
+        			return response;
+        		case "PQ10000112143": // case không truyền số tiền
+        			requestObj.setSotien(null);
+        			request = requestObj.convertToMultiValueMap();
+        	        requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
+        			response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        			
+        			return response;
+        		case "PC05BB0900757": // case truyền sai số tiền
+        			requestObj.setSotien("11");
+        			request = requestObj.convertToMultiValueMap();
+        	        requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
+        			response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
         			
         			return response;
 				case "PC10II0000000":
@@ -944,7 +971,7 @@ public class EvncpcChannel extends CoreChannel {
         			response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
         			
         			return response;
-        		case "PC10II0000202": // 2 hóa đơn timeout hóa đơn thứ 2
+        		case "PC10II0000202": // 2 hóa đơn timeout hóa đơn thứ 2 -> inquiry thành công
         			if(requestObj.getHoadon_id().equals("100002")) {
         				url = urlMockup120s;
         				response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
@@ -952,7 +979,18 @@ public class EvncpcChannel extends CoreChannel {
             			return response;
         			} else {
         				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
-    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">010</anyType>";
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
+        		case "PC10II0000203": // 2 hóa đơn timeout hóa đơn thứ 2 -> inquiry thất bại
+        			if(requestObj.getHoadon_id().equals("100002")) {
+        				url = urlMockup120s;
+        				response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+            			
+            			return response;
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
 				default:
@@ -984,6 +1022,103 @@ public class EvncpcChannel extends CoreChannel {
         		requestClass = BankCheckConfirm.class;
         		
         		switch (requestObj.getMa_khang()) {
+        		case "PC10II0000202":
+        			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+							"      <xs:complexType>\r\n" + 
+							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+							"          <xs:element name=\"Table\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"        </xs:choice>\r\n" + 
+							"      </xs:complexType>\r\n" + 
+							"    </xs:element>\r\n" + 
+							"  </xs:schema>\r\n" + 
+							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+							"    <NewDataSet xmlns=\"\">\r\n" + 
+							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
+							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
+							"        <MA_HD>"+requestObj.getMa_gd()+"</MA_HD>\r\n" + 
+							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
+							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
+							"        <DAINHD>0</DAINHD>\r\n" + 
+							"      </Table>\r\n" + 
+							"    </NewDataSet>\r\n" + 
+							"  </diffgr:diffgram>\r\n" + 
+							"</DataSet>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        		case "PC10II0000203":
+        			if(requestObj.getMa_hd().equals("100002")) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+    							"    <NewDataSet xmlns=\"\">\r\n" + 
+    							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
+    							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
+    							"        <MA_HD>"+requestObj.getMa_gd()+"</MA_HD>\r\n" + 
+    							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
+    							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
+    							"        <DAINHD>0</DAINHD>\r\n" + 
+    							"      </Table>\r\n" + 
+    							"    </NewDataSet>\r\n" + 
+    							"  </diffgr:diffgram>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
+        			
 				case "PC10II0000000":
 				case "PC10II0000001":
 				case "PC10II0000002":
