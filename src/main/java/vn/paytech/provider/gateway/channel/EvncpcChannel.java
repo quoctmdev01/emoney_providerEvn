@@ -269,6 +269,15 @@ public class EvncpcChannel extends CoreChannel {
         		requestClass = BankRequest.class;
         		
         		switch (requestObj.getMa_khang()) {
+        		case "PC10II0000100":
+        		case "PC10II0000101":
+        		case "PC10II0000102":
+        		case "PC10II0000103":
+        		case "PC10II0000104":
+        		case "PC10II0000105":
+        		case "PC10II0000106":
+        		case "PC10II0000107":
+        		case "PC10II0000108":
 				case "PC10II0000000": // nợ 1 hóa đơn
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -780,6 +789,44 @@ public class EvncpcChannel extends CoreChannel {
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 
+				// case thất bại
+				// bankid khong phu hop
+				case "PC10II0000100":
+					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">001</anyType>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+				case "PC10II0000101":
+					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">003</anyType>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        		case "PC10II0000102":
+        			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">004</anyType>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        		case "PC10II0000103":
+        			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">005</anyType>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        		case "PC10II0000104":
+        			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">006</anyType>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        		case "PC10II0000105":
+        			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">007</anyType>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        		case "PC10II0000106":
+        			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">008</anyType>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        		case "PC10II0000107":
+        			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">009</anyType>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        		case "PC10II0000108":
+        			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">010</anyType>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 				default:
 					break;
 				}
