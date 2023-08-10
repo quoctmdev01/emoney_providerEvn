@@ -790,40 +790,39 @@ public class EvncpcChannel extends CoreChannel {
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 
 				// case thất bại
-				// bankid khong phu hop
-				case "PC10II0000100":
+				case "PC10II0000100": // bankid khong phu hop
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">001</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
-				case "PC10II0000101":
+				case "PC10II0000101": // Khong tim thay thong tin khach hang
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">003</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
-        		case "PC10II0000102":
+        		case "PC10II0000102": // Tien no <> tien ngan hang
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">004</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
-        		case "PC10II0000103":
+        		case "PC10II0000103": // hoa don nay da het no
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">005</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
-        		case "PC10II0000104":
+        		case "PC10II0000104": // Ngay nop <> ngay he thong (chi cho huy cac hoa don trong ngay)
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">006</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
-        		case "PC10II0000105":
+        		case "PC10II0000105": // hoa don nay da gach no ----> ngan hang ko the xoa
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">007</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
-        		case "PC10II0000106":
+        		case "PC10II0000106": // khong ket noi duoc database
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">008</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
-        		case "PC10II0000107":
+        		case "PC10II0000107": // Lỗi khác
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">009</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
-        		case "PC10II0000108":
+        		case "PC10II0000108": // Vượt quá số tiền đặt cọc
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">010</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
