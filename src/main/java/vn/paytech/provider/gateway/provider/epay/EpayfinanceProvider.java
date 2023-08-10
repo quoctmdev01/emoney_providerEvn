@@ -350,6 +350,9 @@ public class EpayfinanceProvider extends CoreProvider {
 	public void cancel() throws RemoteException, Exception {
 		// TODO Auto-generated method stub
 		
+		
+		
+		
 	}
 
 	@Override
@@ -416,7 +419,7 @@ public class EpayfinanceProvider extends CoreProvider {
 				changeStatus(TransactionStatus.PENDING);
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
-			break;
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + message);
 		case 7: // giao dịch pendding
 			
 			affectedRow = changeStatus(TransactionStatus.PENDING);
