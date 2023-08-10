@@ -469,6 +469,7 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000205":
 				case "PC10II0000206":
 				case "PC10II0000207":
+				case "PC10II0000208":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
 							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
@@ -564,6 +565,7 @@ public class EvncpcChannel extends CoreChannel {
 							"  </diffgr:diffgram>\r\n" + 
 							"</DataSet>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+				case "PC10II0000005":
 				case "PC10II0000002": // nợ 2 hóa đơn tháng 07/23 và 08/23
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -999,6 +1001,17 @@ public class EvncpcChannel extends CoreChannel {
     							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
+        		case "PC10II0000005": // 2 hóa đơn timeout hóa đơn thứ 2 -> inquiry thành công
+        			if(requestObj.getHoadon_id().equals("000004")) {
+        				url = urlMockup120s;
+        				response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+            			
+            			return response;
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
         		case "PC10II0000204": // 2 hóa đơn, hóa đơn thứ 2 hết hạn mức
         			if(requestObj.getHoadon_id().equals("100002")) {
         				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
@@ -1041,6 +1054,19 @@ public class EvncpcChannel extends CoreChannel {
     							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
+        			
+        		
+        		case "PC10II0000208": // 2 hóa đơn timeout hóa đơn thứ nhất -> inquiry thành công
+        			if(requestObj.getHoadon_id().equals("100001")) {
+        				url = urlMockup120s;
+        				response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+            			
+            			return response;
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
 				default:
 					break;
 				}
@@ -1071,6 +1097,7 @@ public class EvncpcChannel extends CoreChannel {
         		
         		switch (requestObj.getMa_khang()) {
         		case "PC10II0000202":
+        		case "PC10II0000005":
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
 							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
