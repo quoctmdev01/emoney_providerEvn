@@ -39,6 +39,7 @@ import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServic
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
@@ -129,6 +130,19 @@ public class Application {
 		restTemplate.setRequestFactory(new HttpComponentsClientHttpRequestFactory());
 		return restTemplate;
 	}
+	
+//	@Bean
+//    public RestTemplate getRestTemplate() {
+//        return new RestTemplate(clientHttpRequestFactory());
+//    }
+//
+//    private ClientHttpRequestFactory clientHttpRequestFactory() {
+//        HttpComponentsClientHttpRequestFactory clientHttpRequestFactory = new HttpComponentsClientHttpRequestFactory();
+//        clientHttpRequestFactory.setConnectionRequestTimeout(4000);
+//        clientHttpRequestFactory.setReadTimeout(4000);
+//        clientHttpRequestFactory.setConnectTimeout(4000);
+//        return clientHttpRequestFactory;
+//    }
 
 	
 //	@Bean

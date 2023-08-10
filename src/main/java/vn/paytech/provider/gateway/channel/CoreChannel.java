@@ -16,7 +16,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.stereotype.Component;
@@ -31,6 +33,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import vn.paytech.provider.gateway.config.LoggingInterceptor;
 import vn.paytech.provider.gateway.config.ResponseWrapper;
+import vn.paytech.provider.gateway.utils.Utils;
 
 @Component
 @Scope("prototype")
@@ -51,6 +54,14 @@ public abstract class CoreChannel {
 	
 	@Value("${mockup.url-mock-120s:http://localhost:9090/provider-gw/api/mockup/wait-120s}")
 	protected String urlMockup120s;
+	
+	private ClientHttpRequestFactory clientHttpRequestFactory() {
+        HttpComponentsClientHttpRequestFactory clientHttpRequestFactory = new HttpComponentsClientHttpRequestFactory();
+        clientHttpRequestFactory.setConnectionRequestTimeout(4000);
+        clientHttpRequestFactory.setReadTimeout(4000);
+        clientHttpRequestFactory.setConnectTimeout(4000);
+        return clientHttpRequestFactory;
+    }
 	
 	protected <E, R, T> T request(HttpMethod httpMethod, HttpHeaders headers, Class<E> requestType, HttpEntity requestEntity, Class<T> responseType, String url, boolean enableLog) throws JsonProcessingException {
 		LoggingInterceptor interceptor = new LoggingInterceptor(requestType, responseType, enableLog);
@@ -115,6 +126,10 @@ public abstract class CoreChannel {
 	}
 	
 	protected <E, R, T> ResponseWrapper<T> requestExtend1(HttpMethod httpMethod, HttpHeaders headers, Class<E> requestType, HttpEntity requestEntity, Class<T> responseType, String url, boolean enableLog) throws JsonProcessingException {
+		if(Utils.isNotProduct(env)) {
+			restTemplate = new RestTemplate(clientHttpRequestFactory());
+		}
+		
 		LoggingInterceptor interceptor = new LoggingInterceptor(requestType, responseType, enableLog);
 		
 		List<ClientHttpRequestInterceptor> interceptors = restTemplate.getInterceptors();
