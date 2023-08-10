@@ -469,8 +469,8 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000203":
 				case "PC10II0000204":
 				case "PC10II0000205":
-				case "PC10II0000206":
-				case "PC10II0000207":
+				
+				
 				case "PC10II0000208":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -569,6 +569,8 @@ public class EvncpcChannel extends CoreChannel {
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 				case "PC10II0000005":
 				case "PC10II0000006":
+				case "PC10II0000206":
+				case "PC10II0000207":
 				case "PC10II0000009":
 				case "PC10II0000010":
 				case "PC10II0000002": // nợ 2 hóa đơn tháng 07/23 và 08/23
@@ -1055,7 +1057,7 @@ public class EvncpcChannel extends CoreChannel {
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
         		case "PC10II0000206": // 2 hóa đơn timeout hóa đơn thứ nhất -> inquiry thất bại
-        			if(requestObj.getHoadon_id().equals("100001")) {
+        			if(requestObj.getHoadon_id().equals("000003")) {
         				url = urlMockup120s;
         				response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
             			
@@ -1066,7 +1068,7 @@ public class EvncpcChannel extends CoreChannel {
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
         		case "PC10II0000207": // 2 hóa đơn timeout hóa đơn thứ nhất -> inquiry thành công
-        			if(requestObj.getHoadon_id().equals("100001")) {
+        			if(requestObj.getHoadon_id().equals("000003")) {
         				url = urlMockup120s;
         				response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
             			
@@ -1484,7 +1486,7 @@ public class EvncpcChannel extends CoreChannel {
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
         		case "PC10II0000206":
-        			if(requestObj.getMa_hd().equals("100001")) {
+        			if(requestObj.getMa_hd().equals("000003")) {
         				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
     							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
     							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 

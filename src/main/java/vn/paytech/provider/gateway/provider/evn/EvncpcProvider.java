@@ -404,11 +404,6 @@ public class EvncpcProvider extends CoreProvider {
 		}
 		
 		log.info("dataSet: {}", mapper.writeValueAsString(dataSet));
-		affectedRow = changeStatus(TransactionStatus.PENDING);
-		if(affectedRow < 1) {
-			throw new RestException(CommonCode.SYSTEM_ERROR);
-		}
-		throw new ProviderPendingResultException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ")");
 	}
 
 	@Override
