@@ -282,6 +282,7 @@ public class EvncpcChannel extends CoreChannel {
         		case "PC10II0000108":
         		case "PC10II0000200":
         		case "PC10II0000300":
+        		case "PC10II0000301":
 				case "PC10II0000000": // nợ 1 hóa đơn
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -977,6 +978,7 @@ public class EvncpcChannel extends CoreChannel {
         			
         			return response;
         		case "PC10II0000300": // timeout 1 hóa đơn
+        		case "PC10II0000301":
         			url = urlMockup120s;
         			response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
         			
@@ -1470,6 +1472,30 @@ public class EvncpcChannel extends CoreChannel {
 							"      </Table>\r\n" + 
 							"    </NewDataSet>\r\n" + 
 							"  </diffgr:diffgram>\r\n" + 
+							"</DataSet>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+				case "PC10II0000301":
+					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+							"      <xs:complexType>\r\n" + 
+							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+							"          <xs:element name=\"Table\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"        </xs:choice>\r\n" + 
+							"      </xs:complexType>\r\n" + 
+							"    </xs:element>\r\n" + 
+							"  </xs:schema>\r\n" + 
 							"</DataSet>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 				default:
