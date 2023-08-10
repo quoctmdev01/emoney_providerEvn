@@ -22,6 +22,8 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.MultiValueMap;
 import org.w3c.dom.Document;
@@ -1365,5 +1367,13 @@ public class EvncpcChannel extends CoreChannel {
         }
 		
 		return dataSet;
+    }
+	
+	public ClientHttpRequestFactory clientHttpRequestFactory() {
+        HttpComponentsClientHttpRequestFactory clientHttpRequestFactory = new HttpComponentsClientHttpRequestFactory();
+        clientHttpRequestFactory.setConnectionRequestTimeout(30000);
+        clientHttpRequestFactory.setReadTimeout(30000);
+        clientHttpRequestFactory.setConnectTimeout(30000);
+        return clientHttpRequestFactory;
     }
 }

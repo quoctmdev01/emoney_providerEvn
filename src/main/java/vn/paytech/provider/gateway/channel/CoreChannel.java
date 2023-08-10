@@ -55,13 +55,7 @@ public abstract class CoreChannel {
 	@Value("${mockup.url-mock-120s:http://localhost:9090/provider-gw/api/mockup/wait-120s}")
 	protected String urlMockup120s;
 	
-	private ClientHttpRequestFactory clientHttpRequestFactory() {
-        HttpComponentsClientHttpRequestFactory clientHttpRequestFactory = new HttpComponentsClientHttpRequestFactory();
-        clientHttpRequestFactory.setConnectionRequestTimeout(4000);
-        clientHttpRequestFactory.setReadTimeout(4000);
-        clientHttpRequestFactory.setConnectTimeout(4000);
-        return clientHttpRequestFactory;
-    }
+	public abstract ClientHttpRequestFactory clientHttpRequestFactory();
 	
 	protected <E, R, T> T request(HttpMethod httpMethod, HttpHeaders headers, Class<E> requestType, HttpEntity requestEntity, Class<T> responseType, String url, boolean enableLog) throws JsonProcessingException {
 		LoggingInterceptor interceptor = new LoggingInterceptor(requestType, responseType, enableLog);
