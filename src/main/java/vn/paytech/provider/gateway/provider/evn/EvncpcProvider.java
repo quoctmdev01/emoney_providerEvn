@@ -364,6 +364,9 @@ public class EvncpcProvider extends CoreProvider {
 			break;
 		case "001": // bankid không phù hợp
 		case "004":	// Tien no <> tien ngan hang
+		case "006":	// Ngay Nop <> Ngay he thong (Chi cho huy cac hoa don tyrong ngay)
+		case "008":	// EVN CPC: Khong ket noi duoc database
+		case "009":	// Lỗi khác EVN CPC
 			affectedRow = changeStatus(TransactionStatus.FAILED);
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -381,18 +384,10 @@ public class EvncpcProvider extends CoreProvider {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
 			throw new RestException(MerchantCode.INVOICE_PAID);
-		case "006":	// Ngay Nop <> Ngay he thong (Chi cho huy cac hoa don tyrong ngay)
-			
-			break;
 		case "007":	// Hoa don nay da gach no ----> Ngan hang ko the xoa
 			changeStatus(TransactionStatus.FAILED);
 			throw new RestException(MerchantCode.INVOICE_PAID);
-		case "008":	// EVN CPC: Khong ket noi duoc database
-			
-			break;
-		case "009":	// Lỗi khác EVN CPC
-			
-			break;
+		
 		case "010":	// Vượt quá số tiền đặt cọc
 			affectedRow = changeStatus(TransactionStatus.FAILED);
 			if(affectedRow < 1) {
@@ -409,6 +404,11 @@ public class EvncpcProvider extends CoreProvider {
 		}
 		
 		log.info("dataSet: {}", mapper.writeValueAsString(dataSet));
+		affectedRow = changeStatus(TransactionStatus.PENDING);
+		if(affectedRow < 1) {
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
+		throw new ProviderPendingResultException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ")");
 	}
 
 	@Override

@@ -524,6 +524,19 @@ public class EvnController extends BaseController {
 				
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
 		
+		Collections.sort(lstInvoiceByOrder, new Comparator<Invoice>() {
+            @Override
+            public int compare(Invoice o1, Invoice o2) {
+                int result = o2.getCreateDate().compareTo(o1.getCreateDate());
+                if (result == 0) {
+                	return Long.compare(o2.getSubId(), o1.getSubId());
+                }
+                return result;
+            }
+        });
+		
+		Invoice lastInvoice = lstInvoiceByOrder.get(0);
+		
 		if(lstInvoiceByOrder.size() == 0) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
@@ -546,17 +559,20 @@ public class EvnController extends BaseController {
 		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
 		log.info("lstBillIds.size = " + lstBillIds.size());
 		
-		if(numberInvoiceCreated > 1 && lstBillIds.size() != numberInvoiceCreated && lstBillIds.size() > 1) {
-			if(!order.getStatus().equals("PENDING")) {
-				order.setStatus("PENDING");
-				orderService.save(order);
+		// nếu hóa đơn cuối trên db không phải hóa đơn đầu tiên trong danh sách hóa đơn ban đầu thì kiểm tra thêm
+		if(!lastInvoice.getBillId().equals(lstBillIds.get(0).get("BILLID"))) {
+			if(lstBillIds.size() != numberInvoiceCreated && lstBillIds.size() > 1) {
+				if(!order.getStatus().equals("PENDING")) {
+					order.setStatus("PENDING");
+					orderService.save(order);
+				}
+				
+				EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+				
+				return response(response);
 			}
-			
-			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
-			
-			return response(response);
 		}
-		
+				
 //		if(lstBillIds.size() != 1
 //				&& lstBillIds.size() != numberInvoiceCreated
 //				&& numberInvoiceCreated > 1
@@ -571,19 +587,8 @@ public class EvnController extends BaseController {
 //			
 //			return response(response);
 //		}
+				
 		
-		Collections.sort(lstInvoiceByOrder, new Comparator<Invoice>() {
-            @Override
-            public int compare(Invoice o1, Invoice o2) {
-                int result = o2.getCreateDate().compareTo(o1.getCreateDate());
-                if (result == 0) {
-                	return Long.compare(o2.getSubId(), o1.getSubId());
-                }
-                return result;
-            }
-        });
-		
-		Invoice lastInvoice = lstInvoiceByOrder.get(0);
 		
 //		providerServiceClient.setInvoice(lastInvoice);
 //		providerServiceClient.setOrder(order);
