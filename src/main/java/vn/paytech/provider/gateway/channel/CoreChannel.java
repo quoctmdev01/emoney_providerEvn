@@ -172,20 +172,20 @@ public abstract class CoreChannel {
         	responseHeaders = null;
         	responseStatusCode = 500;
         	
-        	responseBody = null;
+        	responseStr = e.getMessage();
             log.error("Resource access error: {}", e.getMessage());
         } catch (HttpMessageNotReadableException e) {
             // Handle message not readable error
         	responseHeaders = null;
         	responseStatusCode = 500;
         	
-        	responseBody = null;
+        	responseStr = null;
             log.error("Message not readable error: {}", e.getMessage());
         } catch (Exception e) {
         	responseHeaders = null;
         	responseStatusCode = 500;
         	
-        	responseBody = null;
+        	responseStr = null;
             // Handle error
             log.error(e.getMessage(), e);
         }
