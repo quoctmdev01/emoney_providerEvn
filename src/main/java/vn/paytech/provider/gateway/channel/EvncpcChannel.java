@@ -878,6 +878,15 @@ public class EvncpcChannel extends CoreChannel {
         		requestClass = BankConfirmRequest.class;
         		
         		switch (requestObj.getMa_khang()) {
+        		case "PQ05000493650": // case sai định dạng ngày giờ
+        			requestObj.setNgaygio("123123");
+        		case "PQ11000516260": // case truyền sai mã ngân hàng
+        			requestObj.setBankid(1111111111);
+        		case "PC11KK0006700": // case không truyền mã giao dịch
+        			requestObj.setMagiaodich(null);
+        			ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        			
+        			return response;
 				case "PC10II0000000":
 				case "PC10II0000001":
 				case "PC10II0000002":
@@ -927,11 +936,20 @@ public class EvncpcChannel extends CoreChannel {
 					
         		case "PC10II0000200": // timeout 1 hóa đơn
         			url = urlMockup120s;
+        			response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        			
+        			return response;
         		case "PC10II0000201": // 2 hóa đơn timeout hóa đơn đầu
         			url = urlMockup120s;
+        			response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        			
+        			return response;
         		case "PC10II0000202": // 2 hóa đơn timeout hóa đơn thứ 2
         			if(requestObj.getHoadon_id().equals("100002")) {
         				url = urlMockup120s;
+        				response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+            			
+            			return response;
         			} else {
         				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
     							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">010</anyType>";
