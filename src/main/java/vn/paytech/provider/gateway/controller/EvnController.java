@@ -539,7 +539,7 @@ public class EvnController extends BaseController {
 		log.info("numberInvoiceCreated: " + numberInvoiceCreated);
 		
 		// fake for test
-		String[] testList = new String[] {"PB16000000014"};
+		String[] testList = new String[] {"PC10II0000202","PC10II0000203"};
 		List<String> stringList = Arrays.asList(testList);
 		
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
@@ -595,16 +595,32 @@ public class EvnController extends BaseController {
 		
 		lstInvoiceByOrder.get(0).setStatus(lastInvoice.getStatus());
 		
-		if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED")) {
-			if(!order.getStatus().equals("PENDING")) {
-				order.setStatus("PENDING");
-				orderService.save(order);
+		// định check cả FAILED nhưng để cho chắc thì cứ 2 hóa đơn và lastInvoice ko phải APPROVED thì cho pending hết
+		// chỉ những trường hợp test thì cho FAILED
+		if(stringList.contains(lastInvoice.getCustomerId()) && Utils.isNotProduct(env)) {
+			if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED") && !lastInvoice.getStatus().equals("FAILED")) {
+				if(!order.getStatus().equals("PENDING")) {
+					order.setStatus("PENDING");
+					orderService.save(order);
+				}
+				
+				EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+				
+				return response(response);
 			}
-			
-			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
-			
-			return response(response);
+		} else {
+			if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED")) {
+				if(!order.getStatus().equals("PENDING")) {
+					order.setStatus("PENDING");
+					orderService.save(order);
+				}
+				
+				EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+				
+				return response(response);
+			}
 		}
+		
 		
 		if(!lastInvoice.getStatus().equals(order.getStatus())) {
 			order.setStatus(lastInvoice.getStatus());
