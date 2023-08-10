@@ -466,6 +466,7 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000202": // nợ 2 hóa đơn cùng 1 kỳ
 				case "PC10II0000203":
 				case "PC10II0000204":
+				case "PC10II0000205":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
 							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
@@ -1006,6 +1007,16 @@ public class EvncpcChannel extends CoreChannel {
     							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
+        		case "PC10II0000205": // 2 hóa đơn, hóa đơn thứ 2 hết nợ
+        			if(requestObj.getHoadon_id().equals("100002")) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">007</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
 				default:
 					break;
 				}
@@ -1132,6 +1143,7 @@ public class EvncpcChannel extends CoreChannel {
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
         		case "PC10II0000204":
+        		case "PC10II0000205":
         			if(requestObj.getMa_hd().equals("100002")) {
         				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
     							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
