@@ -260,6 +260,11 @@ public class EvncpcProvider extends CoreProvider {
 	@Override
 	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException,
 			JsonProcessingException, InterruptedException, Exception {		
+		int affectedRow = changeStatus(TransactionStatus.PENDING);
+		if(affectedRow < 1) {
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
+		
 		String hoadon_id = invoice.getBillId();
 		
 		String context = "bankconfirm";
@@ -352,7 +357,7 @@ public class EvncpcProvider extends CoreProvider {
 		String status = dataSet.getAnyTypeStatus();
 		switch (status) {
 		case "000":
-			int affectedRow = changeStatus(TransactionStatus.APPROVED);
+			affectedRow = changeStatus(TransactionStatus.APPROVED);
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}

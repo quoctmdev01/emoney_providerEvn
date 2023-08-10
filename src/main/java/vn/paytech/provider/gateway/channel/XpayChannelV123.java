@@ -16,6 +16,8 @@ import javax.xml.rpc.ServiceException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Scope;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 
 import lombok.Getter;
@@ -441,5 +443,10 @@ public class XpayChannelV123 extends CoreChannel {
 		resultResponse = resultResponse.Deserialize(result);
 		
 		return resultResponse;
+	}
+
+	@Override
+	public ClientHttpRequestFactory clientHttpRequestFactory() {
+		return new HttpComponentsClientHttpRequestFactory();
 	}
 }

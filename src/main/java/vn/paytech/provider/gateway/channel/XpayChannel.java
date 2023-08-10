@@ -10,6 +10,8 @@ import javax.xml.rpc.ServiceException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.xml.sax.SAXException;
 
@@ -100,5 +102,11 @@ public class XpayChannel extends CoreChannel {
 			return;
 		}
 //		telegramService.topupAlert(message, "xpay", isHtml);
+	}
+
+
+	@Override
+	public ClientHttpRequestFactory clientHttpRequestFactory() {
+		return new HttpComponentsClientHttpRequestFactory();
 	}
 }

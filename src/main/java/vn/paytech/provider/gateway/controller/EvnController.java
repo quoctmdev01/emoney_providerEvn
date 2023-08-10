@@ -599,10 +599,8 @@ public class EvnController extends BaseController {
 		// chỉ những trường hợp test thì cho FAILED
 		if(stringList.contains(lastInvoice.getCustomerId()) && Utils.isNotProduct(env)) {
 			if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED") && !lastInvoice.getStatus().equals("FAILED")) {
-				if(!order.getStatus().equals("PENDING")) {
-					order.setStatus("PENDING");
-					orderService.save(order);
-				}
+				order.setStatus("PENDING");
+				orderService.save(order);
 				
 				EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
 				

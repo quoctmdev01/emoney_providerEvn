@@ -13,7 +13,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -2863,4 +2865,13 @@ public class EvnhanoiChannel extends CoreChannel {
 		
 		return response;
 	}
+
+	@Override
+	public ClientHttpRequestFactory clientHttpRequestFactory() {
+        HttpComponentsClientHttpRequestFactory clientHttpRequestFactory = new HttpComponentsClientHttpRequestFactory();
+        clientHttpRequestFactory.setConnectionRequestTimeout(60000);
+        clientHttpRequestFactory.setReadTimeout(60000);
+        clientHttpRequestFactory.setConnectTimeout(60000);
+        return clientHttpRequestFactory;
+    }
 }

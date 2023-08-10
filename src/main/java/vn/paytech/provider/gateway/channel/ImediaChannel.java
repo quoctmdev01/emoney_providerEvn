@@ -26,6 +26,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Scope;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -547,5 +549,10 @@ public class ImediaChannel extends CoreChannel {
 //		} catch (Exception e) {
 //			log.error("Lỗi khi push kafka telegram notification! | " + context);
 //		}
+	}
+
+	@Override
+	public ClientHttpRequestFactory clientHttpRequestFactory() {
+		return new HttpComponentsClientHttpRequestFactory();
 	}
 }

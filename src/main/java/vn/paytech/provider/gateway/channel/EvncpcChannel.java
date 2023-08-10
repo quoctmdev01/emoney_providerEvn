@@ -1050,7 +1050,7 @@ public class EvncpcChannel extends CoreChannel {
 							"    <NewDataSet xmlns=\"\">\r\n" + 
 							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
 							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
-							"        <MA_HD>"+requestObj.getMa_gd()+"</MA_HD>\r\n" + 
+							"        <MA_HD>"+requestObj.getMa_hd()+"</MA_HD>\r\n" + 
 							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
 							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
 							"        <DAINHD>0</DAINHD>\r\n" + 
@@ -1110,7 +1110,7 @@ public class EvncpcChannel extends CoreChannel {
     							"    <NewDataSet xmlns=\"\">\r\n" + 
     							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
     							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
-    							"        <MA_HD>"+requestObj.getMa_gd()+"</MA_HD>\r\n" + 
+    							"        <MA_HD>"+requestObj.getMa_hd()+"</MA_HD>\r\n" + 
     							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
     							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
     							"        <DAINHD>0</DAINHD>\r\n" + 
@@ -1151,7 +1151,7 @@ public class EvncpcChannel extends CoreChannel {
 							"    <NewDataSet xmlns=\"\">\r\n" + 
 							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
 							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
-							"        <MA_HD>"+requestObj.getMa_gd()+"</MA_HD>\r\n" + 
+							"        <MA_HD>"+requestObj.getMa_hd()+"</MA_HD>\r\n" + 
 							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
 							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
 							"        <DAINHD>0</DAINHD>\r\n" + 
@@ -1369,11 +1369,12 @@ public class EvncpcChannel extends CoreChannel {
 		return dataSet;
     }
 	
+	@Override
 	public ClientHttpRequestFactory clientHttpRequestFactory() {
         HttpComponentsClientHttpRequestFactory clientHttpRequestFactory = new HttpComponentsClientHttpRequestFactory();
-        clientHttpRequestFactory.setConnectionRequestTimeout(30000);
-        clientHttpRequestFactory.setReadTimeout(30000);
-        clientHttpRequestFactory.setConnectTimeout(30000);
+        clientHttpRequestFactory.setConnectionRequestTimeout(10000);
+        clientHttpRequestFactory.setReadTimeout(10000);
+        clientHttpRequestFactory.setConnectTimeout(10000);
         return clientHttpRequestFactory;
     }
 }
