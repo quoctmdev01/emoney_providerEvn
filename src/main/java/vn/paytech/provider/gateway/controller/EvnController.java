@@ -595,6 +595,18 @@ public class EvnController extends BaseController {
 		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
 		
 		lastInvoice = providerServiceClient.getInvoice();
+		
+		// nếu chỉ có 1 hóa đơn được tạo ra trong số nhiều hơn 1 hóa đơn
+		// mà trạng thái hóa đơn cuối có check với nhà cung cấp là thành công thì sẽ luôn là pending
+		if(numberInvoiceCreated == 1 && lstBillIds.size() > 1 && lastInvoice.getStatus().equals("APPROVED")) {
+			order.setStatus("PENDING");
+			orderService.save(order);
+			
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+			
+			return response(response);
+		}
+		
 		// để không trả về cho client, response này bảo mật
 		lastInvoice.setResponseData(null);
 		

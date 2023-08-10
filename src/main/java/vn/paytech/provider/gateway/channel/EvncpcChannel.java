@@ -467,7 +467,7 @@ public class EvncpcChannel extends CoreChannel {
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 				case "PC10II0000202": // nợ 2 hóa đơn cùng 1 kỳ
 				case "PC10II0000203":
-				case "PC10II0000204":
+				
 				case "PC10II0000205":
 				
 				
@@ -567,6 +567,7 @@ public class EvncpcChannel extends CoreChannel {
 							"  </diffgr:diffgram>\r\n" + 
 							"</DataSet>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+				case "PC10II0000204":
 				case "PC10II0000005":
 				case "PC10II0000006":
 				case "PC10II0000206":
@@ -1037,7 +1038,7 @@ public class EvncpcChannel extends CoreChannel {
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
         		case "PC10II0000204": // 2 hóa đơn, hóa đơn thứ 2 hết hạn mức
-        			if(requestObj.getHoadon_id().equals("100002")) {
+        			if(requestObj.getHoadon_id().equals("000004")) {
         				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
     							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">010</anyType>";
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
