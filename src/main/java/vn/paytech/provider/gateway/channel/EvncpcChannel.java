@@ -1121,6 +1121,7 @@ public class EvncpcChannel extends CoreChannel {
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
         			
+        		case "PC10II0000200":
 				case "PC10II0000000":
 				case "PC10II0000001":
 				case "PC10II0000002":
