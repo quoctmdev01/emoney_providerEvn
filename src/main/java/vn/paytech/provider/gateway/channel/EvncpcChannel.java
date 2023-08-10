@@ -258,6 +258,7 @@ public class EvncpcChannel extends CoreChannel {
         
         MultiValueMap<String, String> request = obj.convertToMultiValueMap();
         HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
+        Class requestClass = null;
         if(Utils.isNotProduct(env)) {
         	HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = 200;
@@ -265,6 +266,7 @@ public class EvncpcChannel extends CoreChannel {
         	
         	if(url.endsWith("bankrequest")) {
         		BankRequest requestObj = (BankRequest) obj;
+        		requestClass = BankRequest.class;
         		
         		switch (requestObj.getMa_khang()) {
 				case "PC10II0000000": // nợ 1 hóa đơn
@@ -764,8 +766,9 @@ public class EvncpcChannel extends CoreChannel {
 				}
         	}
         	
-        	if(url.endsWith("bankconfirm")) {
+        	if(url.endsWith("bankconfirm") || url.endsWith("bankconfirm_dichvu")) {
         		BankConfirmRequest requestObj = (BankConfirmRequest) obj;
+        		requestClass = BankConfirmRequest.class;
         		
         		switch (requestObj.getMa_khang()) {
 				case "PC10II0000000":
@@ -784,6 +787,7 @@ public class EvncpcChannel extends CoreChannel {
         	
         	if(url.endsWith("bankcancel")) {
         		BankCancelRequest requestObj = (BankCancelRequest) obj;
+        		requestClass = BankCancelRequest.class;
         		
         		switch (requestObj.getMa_khang()) {
 				case "PC10II0000000":
@@ -802,6 +806,7 @@ public class EvncpcChannel extends CoreChannel {
         	
         	if(url.endsWith("bankcheckconfirm")) {
         		BankCheckConfirm requestObj = (BankCheckConfirm) obj;
+        		requestClass = BankCheckConfirm.class;
         		
         		switch (requestObj.getMa_khang()) {
 				case "PC10II0000000":
@@ -848,11 +853,9 @@ public class EvncpcChannel extends CoreChannel {
 					break;
 				}
         	}
-        	
-        	
         }
         
-		ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, BankConfirmRequest.class, requestEntity, String.class, url, enableLog);
+		ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
 		
 		return response;
 	}

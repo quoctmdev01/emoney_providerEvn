@@ -263,24 +263,66 @@ public class EvncpcProvider extends CoreProvider {
 		String hoadon_id = invoice.getBillId();
 		
 		String context = "bankconfirm";
+		String MADL = "";
+		String MaLoaiHD = "";
 		
-		// kiểm tra loại hóa đơn
+		// Lấy index chứa hóa đơn hiện tại trong mảng hóa đơn
 		List<List<VO>> billData = order.getBillData();
-		
-		for(List<VO> lstVO: billData) {
+		Integer indexHasBill = null;
+		for(int i=0; i < billData.size(); i++) {
+			boolean detected = false;
 			List<VO> lstVO = billData.get(i);
 			for(VO vo: lstVO) {
-				if(vo.getType().equals("MaLoaiHD") && (vo.getValue().equals("TD") || vo.getValue().equals("VC"))) {
-					
+				if(vo.getType().equals("BILLID") && vo.getValue().equals(hoadon_id)) {
+					detected = true;
+					indexHasBill = i;
+					break;
 				}
 			}
+			if(detected) {
+				break;
+			}
+		}
+		if(indexHasBill == null) {
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Không lấy được thông tin loại hóa đơn!");
+		}
+		
+		List<VO> listVOHasBill = billData.get(indexHasBill);
+		
+		// Lấy thông tin loại hóa đơn
+		for(VO vo: listVOHasBill) {
+			if(vo.getType().equals("MaLoaiHD")) {
+				MaLoaiHD = vo.getValue();
+				break;
+			}
+		}
+		
+		if(Utils.isEmpty(MaLoaiHD)) {
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Không lấy được thông tin mã loại hóa đơn!");
+		}
+		
+		// Nếu là TD và VC thì phải lấy mã đơn vị quản lý để sử dụng cho hàm bankconfirm_dichvu
+		if(!MaLoaiHD.equals("TD") && !MaLoaiHD.equals("VC")) {
+			// Lấy thông tin mã đơn vị quản lý
+			for(VO vo: listVOHasBill) {
+				if(vo.getType().equals("MADL")) {
+					MADL = vo.getValue();
+					break;
+				}
+			}
+			
+			if(Utils.isEmpty(MADL)) {
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Không lấy được thông tin mã đơn vị quản lý!");
+			}
+			
+			context = "bankconfirm_dichvu";
 		}
 		
 		String ma_khang = order.getCustomerId();
 		
 		String dainhd = "1";
 		
-		String kieuthu = "COUNTER";
+		String kieuthu = "VIDIENTU";
 		
 		String macn = order.getChannel();
 		
