@@ -281,6 +281,7 @@ public class EvncpcChannel extends CoreChannel {
         		case "PC10II0000107":
         		case "PC10II0000108":
         		case "PC10II0000200":
+        		case "PC10II0000300":
 				case "PC10II0000000": // nợ 1 hóa đơn
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -975,6 +976,11 @@ public class EvncpcChannel extends CoreChannel {
         			response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
         			
         			return response;
+        		case "PC10II0000300": // timeout 1 hóa đơn
+        			url = urlMockup120s;
+        			response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        			
+        			return response;
         		case "PC10II0000201": // 2 hóa đơn timeout hóa đơn đầu
         			url = urlMockup120s;
         			response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
@@ -1426,6 +1432,7 @@ public class EvncpcChannel extends CoreChannel {
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			
         		case "PC10II0000200":
+        		case "PC10II0000300":
 				case "PC10II0000000":
 				case "PC10II0000001":
 				case "PC10II0000002":
