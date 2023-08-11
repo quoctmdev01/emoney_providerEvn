@@ -1159,7 +1159,13 @@ public class EvncpcChannel extends CoreChannel {
 								"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
 						return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 					}
-					
+				case "PQ03000275727":
+					requestObj.setHoadon_id("000000");
+        			request = requestObj.convertToMultiValueMap();
+        	        requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
+        	        ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        	        
+        	        return response;
 				default:
 					break;
 				}
