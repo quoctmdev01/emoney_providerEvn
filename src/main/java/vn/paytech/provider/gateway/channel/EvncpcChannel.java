@@ -374,6 +374,7 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000001": // nợ 2 hóa đơn cùng 1 kỳ tháng 07/23
 				case "PC10II0000201":
 				case "PC10II0000501":
+				case "PC10II0000505":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
 							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
@@ -944,6 +945,7 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000502":
 				case "PC10II0000503":
 				case "PC10II0000504":
+				case "PC10II0000505":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
@@ -1174,6 +1176,19 @@ public class EvncpcChannel extends CoreChannel {
         	        ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
         	        
         	        return response;
+				case "PC10II0000505":
+					if(requestObj.getHoadon_id().equals("000001")) {
+						url = urlMockup60s;
+	        			request = requestObj.convertToMultiValueMap();
+	        	        requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
+	        	        response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+	        	        
+	        	        return response;
+					} else {
+						fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+								"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
+						return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+					}
 				case "PQ03000275727":
 					requestObj.setHoadon_id("000000");
 					
