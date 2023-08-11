@@ -470,7 +470,7 @@ public class EvncpcChannel extends CoreChannel {
 				
 				
 				
-				
+				case "PC10II0000210":
 				case "PC10II0000208":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -1038,6 +1038,16 @@ public class EvncpcChannel extends CoreChannel {
     							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
+        		case "PC10II0000210": // 2 hóa đơn, hóa đơn thứ 2 hết hạn mức
+        			if(requestObj.getHoadon_id().equals("100002")) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">010</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
         		case "PC10II0000204": // 2 hóa đơn, hóa đơn thứ 2 hết hạn mức
         			if(requestObj.getHoadon_id().equals("000004")) {
         				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
@@ -1427,7 +1437,7 @@ public class EvncpcChannel extends CoreChannel {
         			}
         		case "PC10II0000204":
         		case "PC10II0000205":
-        			if(requestObj.getMa_hd().equals("100002")) {
+        			if(requestObj.getMa_hd().equals("000004")) {
         				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
     							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
     							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
