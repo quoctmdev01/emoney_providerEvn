@@ -673,6 +673,17 @@ public class EvnController extends BaseController {
 		
 		List<Invoice> lstInvoice  = invoiceService.findByOrderId(order.getId());
 		
+		Collections.sort(lstInvoice, new Comparator<Invoice>() {
+            @Override
+            public int compare(Invoice o1, Invoice o2) {
+                int result = o2.getCreateDate().compareTo(o1.getCreateDate());
+                if (result == 0) {
+                	return Long.compare(o2.getSubId(), o1.getSubId());
+                }
+                return result;
+            }
+        });
+		
 		if(lstInvoice.size() == 0) {
 			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
 		}

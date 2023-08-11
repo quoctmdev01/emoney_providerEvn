@@ -284,6 +284,8 @@ public class EvncpcChannel extends CoreChannel {
         		case "PC10II0000300":
         		case "PC10II0000301":
         		case "PC10II0000502":
+        		case "PC10II0000503":
+        		case "PC10II0000504":
 				case "PC10II0000000": // nợ 1 hóa đơn
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -940,6 +942,8 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000004":
 				case "PC10II0000501":
 				case "PC10II0000502":
+				case "PC10II0000503":
+				case "PC10II0000504":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
@@ -1159,11 +1163,39 @@ public class EvncpcChannel extends CoreChannel {
 								"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
 						return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 					}
-				case "PQ03000275727":
-					requestObj.setHoadon_id("000000");
+				case "PC10II0000503":
+					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">006</anyType>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+				case "PC10II0000504":
+					url = urlMockup60s;
         			request = requestObj.convertToMultiValueMap();
         	        requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
         	        ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        	        
+        	        return response;
+				case "PQ03000275727":
+					requestObj.setHoadon_id("000000");
+					
+        			request = requestObj.convertToMultiValueMap();
+        	        requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
+        	        response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        	        
+        	        return response;
+				case "PQ11000000871":
+					requestObj.setMa_khang("123123");
+					
+        			request = requestObj.convertToMultiValueMap();
+        	        requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
+        	        response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
+        	        
+        	        return response;
+				case "PC05II0944336":
+					requestObj.setSotien("123123");
+					
+        			request = requestObj.convertToMultiValueMap();
+        	        requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
+        	        response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
         	        
         	        return response;
 				default:
