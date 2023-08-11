@@ -17,7 +17,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ResCheckBillEpay extends BaseRequest {
+public class ResCheckBillEpay extends BaseResponse {
 
 	@JsonProperty("DataPayment")
 	DataPayment DataPayment;

@@ -3,6 +3,11 @@ package vn.paytech.provider.gateway.io.epay;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.gson.Gson;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
 public class CancelBillEpay {
 	
 	@JsonProperty("Operation")
@@ -19,6 +24,9 @@ public class CancelBillEpay {
 	
 	@JsonProperty("Note")
 	private String note;
+	
+	@JsonProperty("UpdateContractNo")
+	private String updateContractNo;
 	
 	@JsonProperty("CancelPaymentAmount")
 	private String cancelPaymentAmount;

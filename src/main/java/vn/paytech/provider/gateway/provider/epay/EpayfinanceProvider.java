@@ -43,9 +43,11 @@ import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.epay.BillInfo;
+import vn.paytech.provider.gateway.io.epay.CancelBillEpay;
 import vn.paytech.provider.gateway.io.epay.CheckBillEpay;
 import vn.paytech.provider.gateway.io.epay.PaymentBillEpay;
 import vn.paytech.provider.gateway.io.epay.QueryBillEpay;
+import vn.paytech.provider.gateway.io.epay.ResCancelBillEpay;
 import vn.paytech.provider.gateway.io.epay.ResCheckBillEpay;
 import vn.paytech.provider.gateway.io.epay.ResPayBillEpay;
 import vn.paytech.provider.gateway.io.epay.ResQueryBillEpay;
@@ -113,69 +115,8 @@ public class EpayfinanceProvider extends CoreProvider {
 			int code = res.getReturnCode();
 			switch (code) {
 			case 0:
-				VO detail;
-				List<VO> invoiceVO 	= new ArrayList<VO>();
-				BillInfo billInfo 	= res.getBillInfo();
 				
-				if (Utils.isNotEmpty(res.getCustomerInfo().getCustomerName())) {
-					detail = new VO("Mã hóa đơn", res.getBillInfo().getBillId(), "BILLID");
-					invoiceVO.add(detail);
-				}
-				
-				if (Utils.isNotEmpty(billInfo.getCurrentAmountNeedPayment())) {
-					detail = new VO("Số tiền cần thanh toán", String.valueOf(billInfo.getCurrentAmountNeedPayment()), "CURENT_AMOUNT_PAYMENT");
-					invoiceVO.add(detail);
-				}
-				
-				if (Utils.isNotEmpty(billInfo.getMinAmount())) {
-					detail = new VO("Số tiền tối thiểu", String.valueOf(billInfo.getMinAmount()), "MIN_AMOUNT");
-					invoiceVO.add(detail);
-				}
-				
-				if (Utils.isNotEmpty(billInfo.getMinRange())) {
-					detail = new VO("Số tiền thanh toán nhỏ nhất", String.valueOf(billInfo.getMinRange()), "MIN_RANGE");
-					invoiceVO.add(detail);
-				}
-				
-				if (Utils.isNotEmpty(billInfo.getMaxRange())) {
-					detail = new VO("Số tiền thanh toán lớn nhất", String.valueOf(billInfo.getMinRange()), "MAX_RANGE");
-					invoiceVO.add(detail);
-				}
-				
-				if (Utils.isNotEmpty(billInfo.getCurrentPaymentExpire())) {
-					detail = new VO("Hạn thanh toán", billInfo.getCurrentPaymentExpire(), "CURRENT_DATE_PAYMENT");
-					invoiceVO.add(detail);
-				}
-				
-				if (Utils.isNotEmpty(billInfo.getTotalAmount())) {
-					detail = new VO("Tổng số tiền còn lại", String.valueOf(billInfo.getTotalAmount()), "TOTAL_AMOUNT");
-					invoiceVO.add(detail);
-				}
-				
-				if (Utils.isNotEmpty(billInfo.getOweAmount())) {
-					detail = new VO("Số tiền nợ còn lại", String.valueOf(billInfo.getOweAmount()), "OWE_AMOUNT");
-					invoiceVO.add(detail);
-				}
-				
-				if (Utils.isNotEmpty(billInfo.getExpireDate())) {
-					detail = new VO("Ngày hết hạn thanh toán", billInfo.getExpireDate(), "EXPRICE_DATE");
-					invoiceVO.add(detail);
-				}
-				
-				if (Utils.isNotEmpty(billInfo.getFee())) {
-					detail = new VO("Phí thu hộ", String.valueOf(billInfo.getFee()), "FEE");
-					invoiceVO.add(detail);
-				}
-				
-				if (Utils.isNotEmpty(billInfo.getCycleDate())) {
-					detail = new VO("Kỳ thanh toán",billInfo.getCycleDate(), "KYTT");
-					invoiceVO.add(detail);
-				}
-				
-				
-				detail = new VO("Loại hóa đơn", "--", "MaLoaiHD");
-				invoiceVO.add(detail);
-
+				List<VO> invoiceVO 	= mapVO(res);
 				invoiceDetail.add(invoiceVO);
 
 				if (invoiceDetail.size() == 0) {
@@ -183,6 +124,7 @@ public class EpayfinanceProvider extends CoreProvider {
 					throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
 				}
 
+				BillInfo billInfo 	= res.getBillInfo();
 				String name 				= Utils.isNotEmpty(res.getCustomerInfo().getCustomerName()) 	? res.getCustomerInfo().getCustomerName() 		: "";
 				String address 				= Utils.isNotEmpty(billInfo.getAddress()) 						? billInfo.getAddress()		 					: "";
 				Long totalAmountPayment   	= billInfo.getCurrentAmountNeedPayment() + billInfo.getFee();
@@ -348,11 +290,58 @@ public class EpayfinanceProvider extends CoreProvider {
 
 	@Override
 	public void cancel() throws RemoteException, Exception {
-		// TODO Auto-generated method stub
 		
+		CancelBillEpay req = new CancelBillEpay();
+		req.setOperation("");
+		req.setFinancialCode(serviceCode);
 		
+		String referenceId = prefix + "EP" + DateUtils.toDateYYYYMMDD(new Date()) + Utils.uniqueNumeric(10); // EPAY|EP|20230726|1234567890
+		req.setReferenceId(referenceId);
+		req.setReason("");
+		req.setNote("");
+		req.setUpdateContractNo("");
+		req.setCancelPaymentAmount("");
 		
+		ResponseEntity<String> responseEntity = responseEntity(req, HttpMethod.POST);
+
+		// Kiểm tra mã phản hồi HTTP
+		if (responseEntity == null) {
+			//  error
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+		}
+
+		String jsonResponse = responseEntity.getBody();
+		log.info(">> Execute RESPONSE CancelFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
+
+		int statusCode = responseEntity.getStatusCode().value();
+		if (statusCode != 200) {
+			// error
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+		}
 		
+		ResCancelBillEpay res = new ResCancelBillEpay();
+		int code = res.getReturnCode();
+		
+		int affectedRow = 0;
+		switch (code) {
+		case 0: // Thành công
+			if (res.getCancel() == 0){
+				affectedRow = changeStatus(TransactionStatus.REFUNDED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+			}else {
+				// hủy pendding
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code,"Nhà cung cấp phản hồi hủy pendding: (" + code + ") " + res.getMessage());
+			}
+			break;
+
+		case 14: // Hủy thất bại
+			throw new RestException(CommonCode.SYSTEM_ERROR.code,"Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
+
+		default:
+			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi: (" + code + ") " + res.getMessage());
+
+		}
 	}
 
 	@Override
@@ -438,9 +427,6 @@ public class EpayfinanceProvider extends CoreProvider {
 			}
 			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
 		}
-		
-		
-		
 	}
 
 	@Override
@@ -522,6 +508,50 @@ public class EpayfinanceProvider extends CoreProvider {
 	            .setDefaultRequestConfig(config)
 	            .build();
 	    return new HttpComponentsClientHttpRequestFactory(client);
+	}
+	
+	private List<VO> mapVO(ResQueryBillEpay  res){
+		VO detail;
+		List<VO> invoiceVO 	= new ArrayList<VO>();
+		
+		BillInfo billInfo 	= res.getBillInfo();
+		
+		invoiceVO.add(createVO("Họ Tên", res.getCustomerInfo().getCustomerName(), "CUSTOMER_NAME"));
+		
+		invoiceVO.add(createVO("CCCD/CMT", res.getCustomerInfo().getIdNo(), "Id_NO"));
+		
+		invoiceVO.add(createVO("Mã hóa đơn", billInfo.getBillId(), "BILLID"));
+
+		invoiceVO.add(createVO("Số tiền cần thanh toán", billInfo.getCurrentAmountNeedPayment(), "CURENT_AMOUNT_PAYMENT"));
+		
+		invoiceVO.add(createVO("Số tiền tối thiểu", billInfo.getMinAmount(), "MIN_AMOUNT"));
+		
+		invoiceVO.add(createVO("Số tiền thanh toán nhỏ nhất", billInfo.getMinRange(), "MIN_RANGE"));
+		
+		invoiceVO.add(createVO("Số tiền thanh toán lớn nhất",billInfo.getMaxRange(), "MAX_RANGE"));
+		
+		invoiceVO.add(createVO("Hạn thanh toán", billInfo.getCurrentPaymentExpire(), "CURRENT_DATE_PAYMENT"));
+		
+		invoiceVO.add(createVO("Tổng số tiền còn lại", billInfo.getTotalAmount(), "TOTAL_AMOUNT"));
+		
+		invoiceVO.add(createVO("Số tiền nợ còn lại", billInfo.getOweAmount(), "OWE_AMOUNT"));
+		
+		invoiceVO.add(createVO("Ngày hết hạn thanh toán", billInfo.getExpireDate(), "EXPRICE_DATE"));
+		
+		invoiceVO.add(createVO("Phí thu hộ", billInfo.getFee(), "FEE"));
+		
+		invoiceVO.add(createVO("Kỳ thanh toán",billInfo.getCycleDate(), "KYTT"));
+		
+		detail = new VO("Loại hóa đơn", "--", "MaLoaiHD");
+		
+		invoiceVO.add(detail);
+		
+		return invoiceVO;
+	}
+	
+	
+	private VO createVO(String name, Object value, String type) {
+		return new VO(name, value != null  ? value.toString() : "", type);
 	}
 
 }

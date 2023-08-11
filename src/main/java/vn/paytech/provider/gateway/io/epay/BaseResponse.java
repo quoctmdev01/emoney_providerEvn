@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class BaseRequest {
+public class BaseResponse {
 
 	@JsonProperty("ReturnCode")
 	private int ReturnCode;
