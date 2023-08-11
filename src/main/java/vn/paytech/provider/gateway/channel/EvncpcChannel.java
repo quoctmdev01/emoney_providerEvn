@@ -468,7 +468,7 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000202": // nợ 2 hóa đơn cùng 1 kỳ
 				case "PC10II0000203":
 				
-				case "PC10II0000205":
+				
 				
 				
 				case "PC10II0000208":
@@ -568,6 +568,7 @@ public class EvncpcChannel extends CoreChannel {
 							"</DataSet>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
 				case "PC10II0000204":
+				case "PC10II0000205":
 				case "PC10II0000005":
 				case "PC10II0000006":
 				case "PC10II0000206":
