@@ -2223,6 +2223,10 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			RevertResponse resp = new RevertResponse();
 			switch (custCode) {
+			case "PD01000000033":
+				resp.setCode("004");
+				resp.setMessage("Test chữ ký không khớp");
+				return resp;
 			case "PD01000000062":
 				resp.setCode("9999");
 				resp.setMessage("Test mã lỗi không xác định");
