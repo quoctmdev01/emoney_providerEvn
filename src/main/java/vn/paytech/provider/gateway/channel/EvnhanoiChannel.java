@@ -2261,7 +2261,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setMessage("Test mã lỗi " + code);
 				return resp;
 			case "PD01000000069":
-				code = "072";
+				code = "049";
 				resp.setCode(code);
 				resp.setMessage("Test mã lỗi " + code);
 				return resp;
