@@ -91,7 +91,7 @@ public class EvnhanoiProvider extends CoreProvider {
 
 	@Override
 	public void authorize() throws JsonProcessingException, NoSuchAlgorithmException {
-		SearchCustomerResponse getCustomerResponse = evnhanoi.searchCustomer("null", order.getCustomerId(), "null", "null", 50);
+		SearchCustomerResponse getCustomerResponse = evnhanoi.searchCustomer("", order.getCustomerId(), "", "", 50);
 		// timeout or any exception
 		if(getCustomerResponse == null) {
 			log.error("searchCustomer response null! >> ERROR!");
