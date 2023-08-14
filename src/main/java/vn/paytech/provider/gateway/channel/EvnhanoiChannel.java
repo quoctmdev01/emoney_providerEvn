@@ -2800,7 +2800,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		ZoneId timeZone = ZoneId.of("Asia/Ho_Chi_Minh");
         Instant instant = Instant.now().atZone(timeZone).toInstant();
         long timeStamp = instant.toEpochMilli();
-		String plainText = mapper.writeValueAsString(requestObj).replaceAll("\\s+", "") + "_" + timeStamp + "_" + apiAccId;
+		String plainText = mapper.writeValueAsString(requestObj).replaceAll("\\s+", "") + "_" + apiAccId + "_" + timeStamp;
 		
 		log.info("{} plainText for sign: {}", requestType.getSimpleName(), plainText);
 		
