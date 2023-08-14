@@ -503,6 +503,9 @@ public class EvnController extends BaseController {
 		return response(order.getVO());
 	}
 	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = URI.V1 + URI.EVN + "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
 	public ResponseEntity inquiry(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
