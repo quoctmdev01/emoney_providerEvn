@@ -503,9 +503,6 @@ public class EvnController extends BaseController {
 		return response(order.getVO());
 	}
 	
-	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V1 + URI.EVN + "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-	@ResponseBody
 	public ResponseEntity inquiry(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
@@ -524,6 +521,19 @@ public class EvnController extends BaseController {
 				
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
 		
+		Collections.sort(lstInvoiceByOrder, new Comparator<Invoice>() {
+            @Override
+            public int compare(Invoice o1, Invoice o2) {
+                int result = o2.getCreateDate().compareTo(o1.getCreateDate());
+                if (result == 0) {
+                	return Long.compare(o2.getSubId(), o1.getSubId());
+                }
+                return result;
+            }
+        });
+		
+		Invoice lastInvoice = lstInvoiceByOrder.get(0);
+		
 		if(lstInvoiceByOrder.size() == 0) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
@@ -539,24 +549,27 @@ public class EvnController extends BaseController {
 		log.info("numberInvoiceCreated: " + numberInvoiceCreated);
 		
 		// fake for test
-		String[] testList = new String[] {"PB16000000014"};
+		String[] testList = new String[] {"PC10II0000202","PC10II0000203"};
 		List<String> stringList = Arrays.asList(testList);
 		
 		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
 		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
 		log.info("lstBillIds.size = " + lstBillIds.size());
 		
-		if(lstBillIds.size() != numberInvoiceCreated && lstBillIds.size() > 1) {
-			if(!order.getStatus().equals("PENDING")) {
-				order.setStatus("PENDING");
-				orderService.save(order);
+		// nếu hóa đơn cuối trên db không phải hóa đơn đầu tiên trong danh sách hóa đơn ban đầu thì kiểm tra thêm
+		if(!lastInvoice.getBillId().equals(lstBillIds.get(0).get("BILLID"))) {
+			if(lstBillIds.size() != numberInvoiceCreated && lstBillIds.size() > 1) {
+				if(!order.getStatus().equals("PENDING")) {
+					order.setStatus("PENDING");
+					orderService.save(order);
+				}
+				
+				EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+				
+				return response(response);
 			}
-			
-			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
-			
-			return response(response);
 		}
-		
+				
 //		if(lstBillIds.size() != 1
 //				&& lstBillIds.size() != numberInvoiceCreated
 //				&& numberInvoiceCreated > 1
@@ -571,40 +584,55 @@ public class EvnController extends BaseController {
 //			
 //			return response(response);
 //		}
+				
 		
-		Collections.sort(lstInvoiceByOrder, new Comparator<Invoice>() {
-            @Override
-            public int compare(Invoice o1, Invoice o2) {
-                int result = o2.getCreateDate().compareTo(o1.getCreateDate());
-                if (result == 0) {
-                	return Long.compare(o2.getSubId(), o1.getSubId());
-                }
-                return result;
-            }
-        });
-		
-		Invoice lastInvoice = lstInvoiceByOrder.get(0);
 		
 //		providerServiceClient.setInvoice(lastInvoice);
 //		providerServiceClient.setOrder(order);
 		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
 		
 		lastInvoice = providerServiceClient.getInvoice();
-		// để không trả về cho client, response này bảo mật
-		lastInvoice.setResponseData(null);
 		
-		lstInvoiceByOrder.get(0).setStatus(lastInvoice.getStatus());
-		
-		if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED")) {
-			if(!order.getStatus().equals("PENDING")) {
-				order.setStatus("PENDING");
-				orderService.save(order);
-			}
+		// nếu chỉ có 1 hóa đơn được tạo ra trong số nhiều hơn 1 hóa đơn
+		// mà trạng thái hóa đơn cuối có check với nhà cung cấp là thành công thì sẽ luôn là pending
+		if(numberInvoiceCreated == 1 && lstBillIds.size() > 1 && lastInvoice.getStatus().equals("APPROVED")) {
+			order.setStatus("PENDING");
+			orderService.save(order);
 			
 			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
 			
 			return response(response);
 		}
+		
+		// để không trả về cho client, response này bảo mật
+		lastInvoice.setResponseData(null);
+		
+		lstInvoiceByOrder.get(0).setStatus(lastInvoice.getStatus());
+		
+		// định check cả FAILED nhưng để cho chắc thì cứ 2 hóa đơn và lastInvoice ko phải APPROVED thì cho pending hết
+		// chỉ những trường hợp test thì cho FAILED
+		if(stringList.contains(lastInvoice.getCustomerId()) && Utils.isNotProduct(env)) {
+			if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED") && !lastInvoice.getStatus().equals("FAILED")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+				
+				EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+				
+				return response(response);
+			}
+		} else {
+			if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED")) {
+				if(!order.getStatus().equals("PENDING")) {
+					order.setStatus("PENDING");
+					orderService.save(order);
+				}
+				
+				EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+				
+				return response(response);
+			}
+		}
+		
 		
 		if(!lastInvoice.getStatus().equals(order.getStatus())) {
 			order.setStatus(lastInvoice.getStatus());
