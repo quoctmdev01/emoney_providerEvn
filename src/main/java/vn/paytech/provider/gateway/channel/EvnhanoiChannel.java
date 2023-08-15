@@ -811,9 +811,9 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"custSogcs\" : \"PD11931\"," + 
 						"    \"custType\" : \"TD\"," + 
 						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
-						"    \"month\" : \"11\"," + 
+						"    \"month\" : \"12\"," + 
 						"    \"year\" : \"2022\"," + 
-						"    \"period\" : \"2\"" + 
+						"    \"period\" : \"1\"" + 
 						"  } ]" + 
 						"}";
 				resp = mapper.readValue(src, GetBillResponse.class);
@@ -883,6 +883,19 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"custSogcs\" : \"D27815811\",\r\n" + 
 						"    \"custType\" : \"TD\",\r\n" + 
 						"    \"custPeriodDate\" : \"08/10/2022 07/11/2022\",\r\n" + 
+						"    \"month\" : \"10\",\r\n" + 
+						"    \"year\" : \"2022\",\r\n" + 
+						"    \"period\" : \"2\"\r\n" + 
+						"  }, {\r\n" + 
+						"    \"mgrCode\" : \"PD2700\",\r\n" + 
+						"    \"custCode\" : \"PD27007685885\",\r\n" + 
+						"    \"billId\" : \"456456\",\r\n" + 
+						"    \"totalAmount\" : \"6702724\",\r\n" + 
+						"    \"custName\" : \"Công Ty Môi Trường Đô Thị Xuân Mai\",\r\n" + 
+						"    \"custAddress\" : \"Khu Đồng Vai, Thị trấn Xuân Mai, Huyện Chương Mỹ, thành phố Hà Nội, Việt Nam\",\r\n" + 
+						"    \"custSogcs\" : \"D27815811\",\r\n" + 
+						"    \"custType\" : \"TD\",\r\n" + 
+						"    \"custPeriodDate\" : \"08/10/2022 07/11/2022\",\r\n" + 
 						"    \"month\" : \"11\",\r\n" + 
 						"    \"year\" : \"2022\",\r\n" + 
 						"    \"period\" : \"1\"\r\n" + 
@@ -909,6 +922,19 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"month\" : \"10\",\r\n" + 
 						"    \"year\" : \"2022\",\r\n" + 
 						"    \"period\" : \"1\"\r\n" + 
+						"  }, {\r\n" + 
+						"    \"mgrCode\" : \"PD1400\",\r\n" + 
+						"    \"custCode\" : \"PD14000151173\",\r\n" + 
+						"    \"billId\" : \"456456\",\r\n" + 
+						"    \"totalAmount\" : \"223400\",\r\n" + 
+						"    \"custName\" : \"Nguyễn Văn Hùng\",\r\n" + 
+						"    \"custAddress\" : \"P608 CT19A8 KĐT Việt Hưng, P.Giang Biên, Q.Long Biên\",\r\n" + 
+						"    \"custSogcs\" : \"PD1427314\",\r\n" + 
+						"    \"custType\" : \"TD\",\r\n" + 
+						"    \"custPeriodDate\" : \"07/10/2022 06/11/2022\",\r\n" + 
+						"    \"month\" : \"10\",\r\n" + 
+						"    \"year\" : \"2022\",\r\n" + 
+						"    \"period\" : \"2\"\r\n" + 
 						"  }, {\r\n" + 
 						"    \"mgrCode\" : \"PD1400\",\r\n" + 
 						"    \"custCode\" : \"PD14000151173\",\r\n" + 
