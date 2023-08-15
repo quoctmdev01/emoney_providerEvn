@@ -532,7 +532,7 @@ public class EpayfinanceProvider extends CoreProvider {
 		
 		invoiceVO.add(createVO("Hạn thanh toán", billInfo.getCurrentPaymentExpire(), "CURRENT_DATE_PAYMENT"));
 		
-		invoiceVO.add(createVO("Tổng số tiền còn lại", billInfo.getTotalAmount(), "TOTAL_AMOUNT"));
+		invoiceVO.add(createVO("Tổng số tiền còn lại", billInfo.getTotalAmount() == null ? 0L : billInfo.getTotalAmount(), "TOTAL_AMOUNT"));
 		
 		invoiceVO.add(createVO("Số tiền nợ còn lại", billInfo.getOweAmount(), "OWE_AMOUNT"));
 		
