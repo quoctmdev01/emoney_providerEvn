@@ -97,11 +97,18 @@ public class EvnhanoiChannel extends CoreChannel {
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			
-				
-			case "PD01000000005":
+			case "PD01000000060":
 				List<SearchCustomerDataResponse> data = new ArrayList<>();
-				String src = "{\"time\":1681438286029,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"4OOMKu18gvcSkQPsmOKKbQtk1X3BaSa/9/QROJZs8a5KY41Koktr11HlF6cnsmekz+0K8Q7EdPsvFsniqJy1LQ==\",\"data\":[{\"custCode\":\"PD01000000005\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\"}]}";
+				String src = "{\"time\":1681438286029,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"4OOMKu18gvcSkQPsmOKKbQtk1X3BaSa/9/QROJZs8a5KY41Koktr11HlF6cnsmekz+0K8Q7EdPsvFsniqJy1LQ==\",\"data\":[{\"custCode\":\"PD01000000060\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\"}]}";
 				SearchCustomerResponse resp = mapper.readValue(src, SearchCustomerResponse.class);
+						
+				resp.setCode("000");
+				resp.setMessage("success");
+				return resp;
+			case "PD01000000005":
+				data = new ArrayList<>();
+				src = "{\"time\":1681438286029,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"4OOMKu18gvcSkQPsmOKKbQtk1X3BaSa/9/QROJZs8a5KY41Koktr11HlF6cnsmekz+0K8Q7EdPsvFsniqJy1LQ==\",\"data\":[{\"custCode\":\"PD01000000005\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\"}]}";
+				resp = mapper.readValue(src, SearchCustomerResponse.class);
 						
 				resp.setCode("000");
 				resp.setMessage("success");
@@ -379,6 +386,10 @@ public class EvnhanoiChannel extends CoreChannel {
 			switch (custCode) {
 			case "PD06000044026":
 				String src = "{\"time\":1680677170743,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"gvL/Yl+ogs1HzxhImoYdpeQzpQyuWxzp5END1uqYAz99X7GtXJQzF+QUyJ1Wgy466wajZdkQlR7InoK7KWBtNw==\",\"data\":[{\"mgrCode\":\"PD0600\",\"custCode\":\"PD06000044026\",\"billId\":\"1289506166\",\"totalAmount\":\"1809700\",\"custName\":\"Ngô Văn Hùng\",\"custAddress\":\"Đội 2 Tả Thanh Oai Xã Tả Thanh Oai(cộtI.12.4)\",\"custSogcs\":\"PD0624212\",\"custType\":\"TD\",\"custPeriodDate\":\"11/10/2022 10/11/2022\",\"month\":\"11\",\"year\":\"2022\",\"period\":\"1\"}]}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+			case "PD01000000060":
+				src = "{\"time\":1680677170743,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"gvL/Yl+ogs1HzxhImoYdpeQzpQyuWxzp5END1uqYAz99X7GtXJQzF+QUyJ1Wgy466wajZdkQlR7InoK7KWBtNw==\",\"data\":[{\"mgrCode\":\"PD0600\",\"custCode\":\"PD01000000060\",\"billId\":\"1289506166\",\"totalAmount\":\"1809700\",\"custName\":\"Ngô Văn Hùng\",\"custAddress\":\"Đội 2 Tả Thanh Oai Xã Tả Thanh Oai(cộtI.12.4)\",\"custSogcs\":\"PD0624212\",\"custType\":\"TD\",\"custPeriodDate\":\"11/10/2022 10/11/2022\",\"month\":\"11\",\"year\":\"2022\",\"period\":\"1\"}]}";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
 			case "PD01000000051":
