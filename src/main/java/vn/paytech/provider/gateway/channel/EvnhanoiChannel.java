@@ -2452,6 +2452,14 @@ public class EvnhanoiChannel extends CoreChannel {
 					resp.setMessage("thành công test");
 					return resp;
 				}
+			case "PD01000000092":
+				resp.setCode("047");
+				resp.setMessage("Test chỉ có thể hủy hóa đơn tiền điện");
+				return resp;
+			case "PD01000000093":
+				resp.setCode("046");
+				resp.setMessage("Test không tồn tại hóa đơn hủy");
+				return resp;
 			default:
 				break;
 			}
