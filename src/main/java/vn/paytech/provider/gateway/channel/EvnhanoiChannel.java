@@ -2540,6 +2540,10 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setCode("047");
 				resp.setMessage("Test chỉ có thể hủy hóa đơn tiền điện");
 				return resp;
+			case "PD01000000042":
+				resp.setCode("023");
+				resp.setMessage("Test mã ngân hàng chưa được nhập");
+				return resp;
 			case "PD01000000095":
 				resp.setCode("046");
 				resp.setMessage("Test không tồn tại hóa đơn hủy");
