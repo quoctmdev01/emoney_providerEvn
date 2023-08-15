@@ -1963,6 +1963,19 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setCode("027");
 				resp.setMessage("Test mã ngân hàng ko tồn tại");
 				return resp;
+			case "PD01000000016":
+			case "PD01000000017":
+				data = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				doPaymentDataResponse1.setTransId("123123");
+				doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+				
+				data.add(doPaymentDataResponse1);
+				
+				resp.setData(data);
+				resp.setCode("007");
+				resp.setMessage("Test chưa nhập apiAccountId hoặc apiAccountId chưa chính xác");
+				return resp;
 			default:
 				break;
 			}
