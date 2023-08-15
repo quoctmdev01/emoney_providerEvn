@@ -1718,6 +1718,13 @@ public class EvnhanoiChannel extends CoreChannel {
 					resp.setMessage("Hóa đơn đã được chấm bởi đơn vị khác");
 					return resp;
 				}
+			case "PD01000000060":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				resp.setData(dataRespList);
+				resp.setCode("027");
+				resp.setMessage("Hóa đơn đã được chấm nhưng chưa xóa nợ");
+				return resp;
 			case "PD01000000056":
 				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 thất bại");
 				dataRespList = new ArrayList<>();
@@ -1921,6 +1928,30 @@ public class EvnhanoiChannel extends CoreChannel {
 					return resp;
 				}
 				break;
+			case "PD01000000015":
+				data = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				doPaymentDataResponse1.setTransId("123123");
+				doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+				
+				data.add(doPaymentDataResponse1);
+				
+				resp.setData(data);
+				resp.setCode("004");
+				resp.setMessage("Test chữ ký không khớp");
+				return resp;
+			case "PD01000000030":
+				data = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				doPaymentDataResponse1.setTransId("123123");
+				doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+				
+				data.add(doPaymentDataResponse1);
+				
+				resp.setData(data);
+				resp.setCode("027");
+				resp.setMessage("Test mã ngân hàng ko tồn tại");
+				return resp;
 			default:
 				break;
 			}
