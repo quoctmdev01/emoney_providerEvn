@@ -269,6 +269,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000092":
 			case "PD01000000093":
 			case "PD01000000094":
+			case "PD01000000095":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -475,6 +476,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000089":
 			case "PD01000000091":
 			case "PD01000000092":
+			case "PD01000000095":
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
 						"  \"code\" : \"000\"," + 
@@ -1645,6 +1647,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000090":
 			case "PD01000000091":	
 			case "PD01000000092":
+			case "PD01000000095":
 			
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
@@ -2537,7 +2540,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setCode("047");
 				resp.setMessage("Test chỉ có thể hủy hóa đơn tiền điện");
 				return resp;
-			case "PD01000000093":
+			case "PD01000000095":
 				resp.setCode("046");
 				resp.setMessage("Test không tồn tại hóa đơn hủy");
 				return resp;
