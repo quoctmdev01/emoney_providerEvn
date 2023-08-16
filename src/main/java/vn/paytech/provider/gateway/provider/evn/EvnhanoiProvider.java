@@ -417,24 +417,23 @@ public class EvnhanoiProvider extends CoreProvider {
 				}
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + response.getCode() + ")" + response.getMessage());
 				
-			case "038":
-			case "036":
-			case "088":
-			case "050":
-			case "004":
-			case "007":
-			case "035":
-			case "089":
-			case "002":
-			case "107":
-			case "009":
-			case "021":
-			case "023":
-			case "031":
-			case "032":
-			case "033":
-			case "091":
-			case "027":
+			case "038": // Tổng trả khác tổng nợ
+			case "036": // Không tồn tại hóa đơn cần chấm
+			case "088": // Chưa nhập mã hóa đơn
+			case "050": // Chưa nhập time
+			case "004": // Chữ ký không khớp
+			case "007": // Chưa nhập 'apiAccountId' hoặc 'apiAccountId' là không chính xác
+			case "089": // Chưa nhập ngày giao dịch
+			case "002": // Chưa nhập mã đơn vị quản lý
+			case "107": // Mã giao dịch phải có độ dài bằng 10
+			case "009": // Mã đơn vị quản lý không khớp
+			case "021": // Mã khách hàng chưa được nhập.
+			case "023": // Mã ngân hàng chưa được nhập
+			case "031": // Mã số giao dịch chưa được nhập.
+			case "032": // Số tiền thanh toán chưa được nhập
+			case "033": // Ngày giao dịch không đúng định dạng
+			case "091": // Chưa nhập kênh giao dịch
+			case "027": // Mã ngân hàng không tồn tại
 			case "114": // API Account không khớp mã ngân hàng
 			case "098": // 603: theo tài liệu thì là do request không hợp lệ
 				affectedRow = changeStatus(TransactionStatus.FAILED);
@@ -443,6 +442,7 @@ public class EvnhanoiProvider extends CoreProvider {
 				}
 				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Nhà cung cấp phản hồi mã lỗi: " + response.getCode());
 				
+			case "035": // Phải thanh toán hóa đơn xa nhất
 			case "096":
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, response.getCode() + " - " + response.getMessage());
 				
