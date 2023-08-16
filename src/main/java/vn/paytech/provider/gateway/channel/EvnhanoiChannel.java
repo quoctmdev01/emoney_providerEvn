@@ -401,12 +401,45 @@ public class EvnhanoiChannel extends CoreChannel {
 				src = "{\"time\":1681438286102,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"yNf2Me5Z4KUBJgT3Dcg/S3d1fDMeZcWXCEyk5a99bpEPYr735DycS/gj9Kw/Vzw0/4kkspM/9JpESkw1ebjbDw==\",\"data\":[{\"mgrCode\":\"PD2900\",\"custCode\":\"PD29007366726\",\"billId\":\"123123\",\"totalAmount\":\"817859\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\",\"custType\":\"TD\",\"custPeriodDate\":\"\",\"month\":\"3\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD2900\",\"custCode\":\"PD29007366726\",\"billId\":\"456456\",\"totalAmount\":\"867144\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\",\"custType\":\"TD\",\"custPeriodDate\":\"\",\"month\":\"4\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD2900\",\"custCode\":\"PD29007366726\",\"billId\":\"789789\",\"totalAmount\":\"1151217\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\",\"custType\":\"TD\",\"custPeriodDate\":\"\",\"month\":\"5\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD2900\",\"custCode\":\"PD29007366726\",\"billId\":\"1273864526\",\"totalAmount\":\"1423631\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\",\"custType\":\"TD\",\"custPeriodDate\":\"\",\"month\":\"6\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD2900\",\"custCode\":\"PD29007366726\",\"billId\":\"1276974267\",\"totalAmount\":\"3164417\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\",\"custType\":\"TD\",\"custPeriodDate\":\"\",\"month\":\"7\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD2900\",\"custCode\":\"PD29007366726\",\"billId\":\"1280113203\",\"totalAmount\":\"2299294\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\",\"custType\":\"TD\",\"custPeriodDate\":\"11/07/2022 10/08/2022\",\"month\":\"8\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD2900\",\"custCode\":\"PD29007366726\",\"billId\":\"1283121042\",\"totalAmount\":\"1525729\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\",\"custType\":\"TD\",\"custPeriodDate\":\"11/08/2022 10/09/2022\",\"month\":\"9\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD2900\",\"custCode\":\"PD29007366726\",\"billId\":\"1286294301\",\"totalAmount\":\"1158176\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\",\"custType\":\"TD\",\"custPeriodDate\":\"11/09/2022 10/10/2022\",\"month\":\"10\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD2900\",\"custCode\":\"PD29007366726\",\"billId\":\"1289491746\",\"totalAmount\":\"909801\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\",\"custType\":\"TD\",\"custPeriodDate\":\"11/10/2022 10/11/2022\",\"month\":\"11\",\"year\":\"2022\",\"period\":\"1\"}]}";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
-			case "PD080080204":
-				src = "{\"time\":1681444182259,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"y0/ztpAGc9Sq03yuNaWzPU5KivCC4RFlPrF3BPsS7YqCxQfK0SpNmXiY3OdzyhJZqc2vQR6l9fpLg6k9g3mv0Q==\",\"data\":[{\"mgrCode\":\"PD0800\",\"custCode\":\"PD080080204\",\"billId\":\"1281267362\",\"totalAmount\":\"1761037\",\"custName\":\"Công Ty TNHH Một Thành Viên Đầu Tư Phát Triển Thủy Lợi Hà Nội\",\"custAddress\":\"Thôn Cổ Dương, xã Tiên Dương, huyện Đông Anh, Thành Phố Hà Nội, Việt Nam.\",\"custSogcs\":\"D08826911\",\"custType\":\"TD\",\"custPeriodDate\":\"15/07/2022 14/08/2022\",\"month\":\"8\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD0800\",\"custCode\":\"PD080080204\",\"billId\":\"999999\",\"totalAmount\":\"318038\",\"custName\":\"Công Ty TNHH Một Thành Viên Đầu Tư Phát Triển Thủy Lợi Hà Nội\",\"custAddress\":\"Thôn Cổ Dương, xã Tiên Dương, huyện Đông Anh, Thành Phố Hà Nội, Việt Nam.\",\"custSogcs\":\"D08826911\",\"custType\":\"TD\",\"custPeriodDate\":\"15/09/2022 14/10/2022\",\"month\":\"10\",\"year\":\"2022\",\"period\":\"1\"}]}";
-				resp = mapper.readValue(src, GetBillResponse.class);
-				return resp;
 			case "PD18007255149":
 				src = "{\"time\":1681462332151,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"TaG+DCcw7WxNcAQtBE59LPzpCzy+bE2LSbZfz3Zx+9m2Ga7IlsizH8VDTsj33IJ3ukptpSZcdocPtkQevFilFA==\",\"data\":[{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"123123\",\"totalAmount\":\"43096838\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"\",\"month\":\"5\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"456456\",\"totalAmount\":\"100308845\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"\",\"month\":\"6\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"789789\",\"totalAmount\":\"34623936\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"\",\"month\":\"7\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"1281510585\",\"totalAmount\":\"27005357\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"30/07/2022 29/08/2022\",\"month\":\"8\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"1284592355\",\"totalAmount\":\"2607898\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"30/08/2022 29/09/2022\",\"month\":\"9\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"1287714437\",\"totalAmount\":\"11760250\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"30/09/2022 29/10/2022\",\"month\":\"10\",\"year\":\"2022\",\"period\":\"1\"}]}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD080080204":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0800\"," + 
+						"    \"custCode\" : \"PD080080204\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD0800\"," + 
+						"    \"custCode\" : \"PD080080204\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"2\"" + 
+						"  } ]" + 
+						"}";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
 				
@@ -1579,7 +1612,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD080080204":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
-				if(billId.equals("999999")) {
+				if(billId.equals("456456")) {
 					log.info("Test case hóa đơn cuối pending");
 					resp = null;
 					return resp;
@@ -2701,7 +2734,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				return resp;
 			case "PD080080204":
 				data = new ArrayList<>();
-				dailyPaymentDataResponse1 = new DailyPaymentDataResponse("1", "999999", billId, custCode, "Address Test" + custCode, "123123", "Đã chấm nợ");
+				dailyPaymentDataResponse1 = new DailyPaymentDataResponse("1", "456456", billId, custCode, "Address Test" + custCode, "123123", "Đã chấm nợ");
 				data.add(dailyPaymentDataResponse1);
 				resp.setCode("000");
 				resp.setMessage("success");
