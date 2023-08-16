@@ -96,11 +96,18 @@ public class EvnhanoiChannel extends CoreChannel {
 		// setup testcase
 		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
-			
 			case "PD01000000060":
 				List<SearchCustomerDataResponse> data = new ArrayList<>();
 				String src = "{\"time\":1681438286029,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"4OOMKu18gvcSkQPsmOKKbQtk1X3BaSa/9/QROJZs8a5KY41Koktr11HlF6cnsmekz+0K8Q7EdPsvFsniqJy1LQ==\",\"data\":[{\"custCode\":\"PD01000000060\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\"}]}";
 				SearchCustomerResponse resp = mapper.readValue(src, SearchCustomerResponse.class);
+						
+				resp.setCode("000");
+				resp.setMessage("success");
+				return resp;
+			case "PD01000000100":
+				data = new ArrayList<>();
+				src = "{\"time\":1681438286029,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"4OOMKu18gvcSkQPsmOKKbQtk1X3BaSa/9/QROJZs8a5KY41Koktr11HlF6cnsmekz+0K8Q7EdPsvFsniqJy1LQ==\",\"data\":[{\"custCode\":\"PD01000000100\",\"custName\":\"Công ty T.N.H.H một thành viên đầu tư phát triển thủy lợi Sông Nhuệ\",\"custAddress\":\"Tầng 4, tầng 5 Tòa nhà 21 tầng New House Xa La, Khu đô thị Xa La, Phường Phúc La, quận Hà Đông, Thành phố Hà Nội\",\"custSogcs\":\"D29839111\"}]}";
+				resp = mapper.readValue(src, SearchCustomerResponse.class);
 						
 				resp.setCode("000");
 				resp.setMessage("success");
@@ -405,7 +412,42 @@ public class EvnhanoiChannel extends CoreChannel {
 				src = "{\"time\":1681462332151,\"code\":\"000\",\"message\":\"Thành công\",\"signature\":\"TaG+DCcw7WxNcAQtBE59LPzpCzy+bE2LSbZfz3Zx+9m2Ga7IlsizH8VDTsj33IJ3ukptpSZcdocPtkQevFilFA==\",\"data\":[{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"123123\",\"totalAmount\":\"43096838\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"\",\"month\":\"5\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"456456\",\"totalAmount\":\"100308845\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"\",\"month\":\"6\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"789789\",\"totalAmount\":\"34623936\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"\",\"month\":\"7\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"1281510585\",\"totalAmount\":\"27005357\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"30/07/2022 29/08/2022\",\"month\":\"8\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"1284592355\",\"totalAmount\":\"2607898\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"30/08/2022 29/09/2022\",\"month\":\"9\",\"year\":\"2022\",\"period\":\"1\"},{\"mgrCode\":\"PD1800\",\"custCode\":\"PD18007255149\",\"billId\":\"1287714437\",\"totalAmount\":\"11760250\",\"custName\":\"Công ty TNHH MTV đầu tư phát triển thủy lợi Sông Đáy\",\"custAddress\":\"Đường Lê Trọng Tấn, Phường Dương Nội, Quận Hà Đông, TP Hà Nội, VN\",\"custSogcs\":\"PD18911\",\"custType\":\"TD\",\"custPeriodDate\":\"30/09/2022 29/10/2022\",\"month\":\"10\",\"year\":\"2022\",\"period\":\"1\"}]}";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
-				
+			case "PD01000000100":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0800\"," + 
+						"    \"custCode\" : \"PD080080204\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD0800\"," + 
+						"    \"custCode\" : \"PD080080204\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"2\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
 			case "PD080080204":
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
@@ -1591,6 +1633,18 @@ public class EvnhanoiChannel extends CoreChannel {
 					resp = null;
 					return resp;
 				}
+			case "PD01000000100":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				doPaymentDataResponse1.setTransId("123123_test");
+				doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+				
+				dataRespList.add(doPaymentDataResponse1);
+				
+				resp.setData(dataRespList);
+				resp.setCode("025");
+				resp.setMessage("Test hóa đơn đã được chấm nhưng chưa xóa");
+				return resp;
 			case "PD11000038042":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
