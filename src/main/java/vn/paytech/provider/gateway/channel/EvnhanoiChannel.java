@@ -1235,6 +1235,56 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setMessage("Test mã lỗi ko xác định");
 				return resp;
 				
+			case "PD01000000003":
+				data = new ArrayList<>();
+				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
+				data.add(getBillDataResponse1);
+				resp.setData(data);
+				resp.setCode("050");
+				resp.setMessage("Test chưa nhập thời gian hoặc nhập thời gian không đúng");
+				return resp;
+				
+			case "PD01000000004":
+				data = new ArrayList<>();
+				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
+				data.add(getBillDataResponse1);
+				resp.setData(data);
+				resp.setCode("004");
+				resp.setMessage("Test Chữ ký không khớp");
+				return resp;
+			case "PD01000000009":
+				data = new ArrayList<>();
+				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
+				data.add(getBillDataResponse1);
+				resp.setData(data);
+				resp.setCode("027");
+				resp.setMessage("Test Mã ngân hàng không tồn tại");
+				return resp;
+			case "PD01000000008":
+				data = new ArrayList<>();
+				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
+				data.add(getBillDataResponse1);
+				resp.setData(data);
+				resp.setCode("002");
+				resp.setMessage("Test Chưa nhập mã đơn vị quản lý");
+				return resp;
+			case "PD01000000007":
+				data = new ArrayList<>();
+				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
+				data.add(getBillDataResponse1);
+				resp.setData(data);
+				resp.setCode("021");
+				resp.setMessage("Test Mã khách hàng chưa được nhập");
+				return resp;
+			case "PD01000000005":
+				data = new ArrayList<>();
+				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
+				data.add(getBillDataResponse1);
+				resp.setData(data);
+				resp.setCode("021");
+				resp.setMessage("Test Mã khách hàng chưa được nhập");
+				return resp;
+				
 			default:
 				break;
 			}
