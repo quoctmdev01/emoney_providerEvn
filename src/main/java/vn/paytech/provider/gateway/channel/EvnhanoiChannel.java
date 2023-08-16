@@ -855,7 +855,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"  }, {" + 
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \"PD23008161337\"," + 
-						"    \"billId\" : \"456456\"," + 
+						"    \"billId\" : \"789789\"," + 
 						"    \"totalAmount\" : \"65895120\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
@@ -953,7 +953,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"  }, {\r\n" + 
 						"    \"mgrCode\" : \"PD1400\",\r\n" + 
 						"    \"custCode\" : \"PD14000151173\",\r\n" + 
-						"    \"billId\" : \"456456\",\r\n" + 
+						"    \"billId\" : \"789789\",\r\n" + 
 						"    \"totalAmount\" : \"223400\",\r\n" + 
 						"    \"custName\" : \"Nguyễn Văn Hùng\",\r\n" + 
 						"    \"custAddress\" : \"P608 CT19A8 KĐT Việt Hưng, P.Giang Biên, Q.Long Biên\",\r\n" + 
@@ -1922,7 +1922,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD14000151173":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
-				if(billId.equals("456456")) {
+				if(billId.equals("789789")) {
 					
 					dataRespList.add(doPaymentDataResponse1);
 					
