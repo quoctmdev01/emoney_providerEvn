@@ -440,7 +440,7 @@ public class EvnhanoiProvider extends CoreProvider {
 				if(affectedRow < 1) {
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
-				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Nhà cung cấp phản hồi mã lỗi: " + response.getCode());
+				throw new ProviderFailedResultException("Nhà cung cấp phản hồi mã lỗi: " + response.getCode());
 				
 			case "035": // Phải thanh toán hóa đơn xa nhất
 			case "096":

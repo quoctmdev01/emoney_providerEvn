@@ -1282,9 +1282,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				data.add(getBillDataResponse1);
 				resp.setData(data);
 				resp.setCode("007");
-				resp.setMessage("Test Chưa nhập 'apiAccountId' \r\n" + 
-						"hoặc 'apiAccountId' là không chính xác\r\n" + 
-						"");
+				resp.setMessage("Test Chưa nhập 'apiAccountId' hoặc 'apiAccountId' là không chính xác");
 				return resp;
 				
 			default:
