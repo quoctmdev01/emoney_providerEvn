@@ -846,7 +846,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"custSogcs\" : \"PD11931\"," + 
 						"    \"custType\" : \"TD\"," + 
 						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
-						"    \"month\" : \"12\"," + 
+						"    \"month\" : \"11\"," + 
 						"    \"year\" : \"2022\"," + 
 						"    \"period\" : \"1\"" + 
 						"  } ]" + 
