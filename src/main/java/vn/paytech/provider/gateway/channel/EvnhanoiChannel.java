@@ -1281,8 +1281,10 @@ public class EvnhanoiChannel extends CoreChannel {
 				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
 				data.add(getBillDataResponse1);
 				resp.setData(data);
-				resp.setCode("021");
-				resp.setMessage("Test Mã khách hàng chưa được nhập");
+				resp.setCode("007");
+				resp.setMessage("Test Chưa nhập 'apiAccountId' \r\n" + 
+						"hoặc 'apiAccountId' là không chính xác\r\n" + 
+						"");
 				return resp;
 				
 			default:
