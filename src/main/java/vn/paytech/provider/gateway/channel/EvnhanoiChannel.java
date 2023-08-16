@@ -852,6 +852,19 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"month\" : \"11\"," + 
 						"    \"year\" : \"2022\"," + 
 						"    \"period\" : \"2\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \"PD23008161337\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"12\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
 						"  } ]" + 
 						"}";
 				resp = mapper.readValue(src, GetBillResponse.class);
