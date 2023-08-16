@@ -1257,8 +1257,8 @@ public class EvnhanoiChannel extends CoreChannel {
 				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
 				data.add(getBillDataResponse1);
 				resp.setData(data);
-				resp.setCode("027");
-				resp.setMessage("Test Mã ngân hàng không tồn tại");
+				resp.setCode("023");
+				resp.setMessage("Test Mã ngân hàng chưa được nhập");
 				return resp;
 			case "PD01000000008":
 				data = new ArrayList<>();
