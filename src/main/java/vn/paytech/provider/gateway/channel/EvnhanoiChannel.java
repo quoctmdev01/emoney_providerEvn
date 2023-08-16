@@ -419,8 +419,8 @@ public class EvnhanoiChannel extends CoreChannel {
 						"  \"message\" : \"Thành công\"," + 
 						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
 						"  \"data\" : [ {" + 
-						"    \"mgrCode\" : \"PD0800\"," + 
-						"    \"custCode\" : \"PD080080204\"," + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000100\"," + 
 						"    \"billId\" : \"123123\"," + 
 						"    \"totalAmount\" : \"357280\"," + 
 						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
@@ -432,8 +432,8 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"year\" : \"2022\"," + 
 						"    \"period\" : \"1\"" + 
 						"  }, {" + 
-						"    \"mgrCode\" : \"PD0800\"," + 
-						"    \"custCode\" : \"PD080080204\"," + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000000100\"," + 
 						"    \"billId\" : \"456456\"," + 
 						"    \"totalAmount\" : \"80928\"," + 
 						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
