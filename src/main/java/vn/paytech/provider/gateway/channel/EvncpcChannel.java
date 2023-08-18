@@ -1939,9 +1939,9 @@ public class EvncpcChannel extends CoreChannel {
 	@Override
 	public ClientHttpRequestFactory clientHttpRequestFactory() {
         HttpComponentsClientHttpRequestFactory clientHttpRequestFactory = new HttpComponentsClientHttpRequestFactory();
-        clientHttpRequestFactory.setConnectionRequestTimeout(10000);
-        clientHttpRequestFactory.setReadTimeout(10000);
-        clientHttpRequestFactory.setConnectTimeout(10000);
+        clientHttpRequestFactory.setConnectionRequestTimeout(60000);
+        clientHttpRequestFactory.setReadTimeout(60000);
+        clientHttpRequestFactory.setConnectTimeout(60000);
         return clientHttpRequestFactory;
     }
 }
