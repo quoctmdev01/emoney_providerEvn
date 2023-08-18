@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class GuaranteeData {
+public class GuaranteeData implements Comparable<GuaranteeData> {
 	String bankCode;
 	String mgrCode;
 	String debtAmount;
@@ -22,5 +22,10 @@ public class GuaranteeData {
 		this.rate = rate;
 		this.status = status;
 		this.reportDate = reportDate;
+	}
+
+	@Override
+	public int compareTo(GuaranteeData other) {
+		return this.mgrCode.compareTo(other.mgrCode);
 	}
 }

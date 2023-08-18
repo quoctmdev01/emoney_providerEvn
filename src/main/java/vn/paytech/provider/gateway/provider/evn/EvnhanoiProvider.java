@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -611,6 +612,8 @@ public class EvnhanoiProvider extends CoreProvider {
 				GuaranteeData guaranteeData = new GuaranteeData(data.getBankCode(), data.getMgrCode(), data.getDebtAmount(), data.getGuaranteeAmount(), data.getRate(), data.getStatus(), data.getReportDate());
 				listGuaranteeData.add(guaranteeData);
 			}
+			
+			Collections.sort(listGuaranteeData);
 			
 			break;
 

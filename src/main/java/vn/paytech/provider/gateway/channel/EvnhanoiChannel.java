@@ -2976,7 +2976,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		GuaranteeResponse response = null;
 		String responseStr = null;
 //		String mgrCode = "null";
-		String url = baseUrl + "/ws2/evng2/V1/notify-guarantee";
+		String url = baseUrl + "/ws/evnpg/3.0/notify-guarantee";
 		
 		GuaranteeRequest request = new GuaranteeRequest();
 		request.setApiAccId(apiAccId);
@@ -2988,83 +2988,13 @@ public class EvnhanoiChannel extends CoreChannel {
 		
 		request.setMgrCode("");
 		
-		// Create HMAC instance with SHA-512 algorithm and API key
-        Mac hmac = null;
 		try {
-			hmac = Mac.getInstance("HmacSHA512");
-			SecretKeySpec keySpec = new SecretKeySpec(apiKey.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
-			hmac.init(keySpec);
-		} catch (Exception e) {
-			log.error(e.getMessage(), e);
-			return null;
+			response = requestEvnHanoi(HttpMethod.POST, GuaranteeRequest.class, request, GuaranteeResponse.class, url, true);
+		} catch (JsonProcessingException e) {
+			log.info("error: " + e.getMessage(), e);
 		}
 		
-		// Create plain text
-		String plainText = String.valueOf(bankCode) + "_" + String.valueOf(request.getMgrCode()) + "_" + String.valueOf(request.getDateFrom()) + "_" + String.valueOf(request.getDateTo()) + "_" + String.valueOf(request.getTime()) + "_" + String.valueOf(request.getApiAccId());
-		log.info("plainText: " + plainText);
 		
-		// Encode plain text with HMAC and Base64
-        byte[] hmacResult = hmac.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
-        String encodedResult = Base64.getEncoder().encodeToString(hmacResult);
-        
-        // Set encoded signature to request
-        request.setSignature(encodedResult);
-        
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        
-        // Create request entity
-        HttpEntity<GuaranteeRequest> requestEntity = new HttpEntity<>(request, headers);
-        
-        try {
-        	log.info("guarantee URL : " + url);
-			log.info("guarantee Request: " + mapper.writeValueAsString(request));
-		} catch (JsonProcessingException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-		
-		try {
-            ResponseEntity<GuaranteeResponse> responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, GuaranteeResponse.class);
-
-            // Get response
-            response = responseEntity.getBody();
-            
-            log.info("guarantee response: " + mapper.writeValueAsString(response));
-            
-            return response;
-        } catch (HttpClientErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP client error
-            log.error("HTTP client error: {}", e.getMessage());
-        } catch (HttpServerErrorException e) {
-        	responseStr = e.getResponseBodyAsString();
-            // Handle HTTP server error
-            log.error("HTTP server error: {}", e.getMessage());
-        } catch (ResourceAccessException e) {
-            // Handle resource access error
-        	response = null;
-            log.error("Resource access error: {}", e.getMessage());
-        } catch (HttpMessageNotReadableException e) {
-            // Handle message not readable error
-        	response = null;
-            log.error("Message not readable error: {}", e.getMessage());
-        } catch (Exception e) {
-        	response = null;
-            // Handle error
-            log.error(e.getMessage(), e);
-        }
-		
-        log.info("guarantee response: " + responseStr);
-        
-        if(responseStr != null) {
-        	try {
-				response = mapper.readValue(responseStr, GuaranteeResponse.class);
-			} catch (JsonProcessingException e) {
-				response = null;
-				log.error(e.getMessage(), e);
-			}
-        }
 		
 		return response;
 	}
