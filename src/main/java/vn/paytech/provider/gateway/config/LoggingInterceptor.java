@@ -27,6 +27,7 @@ public class LoggingInterceptor implements ClientHttpRequestInterceptor {
     @Override
     public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution) throws IOException {
     	if(enableLog) {
+    		LOGGER.info("enable log for simpleName: {}, URI: {}", String.valueOf(requestType.getSimpleName()), String.valueOf(request.getURI()));
 	    	LOGGER.info("<{}> Request URL		:	{}", 		requestType.getSimpleName(), 	request.getURI());
 	    	LOGGER.info("<{}> Request Method	:	{}",		requestType.getSimpleName(), 	request.getMethod());
 	    	LOGGER.info("<{}> Request Headers	:	{}", 		requestType.getSimpleName(), 	request.getHeaders());
