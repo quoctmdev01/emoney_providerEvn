@@ -88,7 +88,7 @@ public class EvncpcChannel extends CoreChannel {
 		
 		String url = baseUrl + "/" + context;
 		
-		ResponseWrapper<String> response = processRequest(url, bankRequest, false);
+		ResponseWrapper<String> response = processRequest(url, bankRequest, true);
 		
 		return response;
 	}
@@ -262,7 +262,6 @@ public class EvncpcChannel extends CoreChannel {
         HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
         Class requestClass = null;
         if(url.endsWith("bankrequest")) {
-        	
         	requestClass = BankRequest.class;
         }
         
