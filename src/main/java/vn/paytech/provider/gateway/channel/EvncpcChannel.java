@@ -261,6 +261,24 @@ public class EvncpcChannel extends CoreChannel {
         MultiValueMap<String, String> request = obj.convertToMultiValueMap();
         HttpEntity<MultiValueMap<String, String>> requestEntity = new HttpEntity<MultiValueMap<String, String>>(request, headers);
         Class requestClass = null;
+        if(url.endsWith("bankrequest")) {
+        	
+        	requestClass = BankRequest.class;
+        }
+        
+        if(url.endsWith("bankconfirm") || url.endsWith("bankconfirm_dichvu")) {
+    		requestClass = BankConfirmRequest.class;
+        }
+        
+        if(url.endsWith("bankcancel")) {
+        	requestClass = BankCancelRequest.class;
+        }
+        
+        if(url.endsWith("bankcheckconfirm")) {
+    		requestClass = BankCheckConfirm.class;
+        }
+        
+        
         if(Utils.isNotProduct(env)) {
         	HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = 200;
