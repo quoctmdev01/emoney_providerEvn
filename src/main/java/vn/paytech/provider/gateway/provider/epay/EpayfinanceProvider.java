@@ -292,15 +292,15 @@ public class EpayfinanceProvider extends CoreProvider {
 	public void cancel() throws RemoteException, Exception {
 		
 		CancelBillEpay req = new CancelBillEpay();
-		req.setOperation("");
+		req.setOperation("9004");
 		req.setFinancialCode(serviceCode);
 		
-		String referenceId = prefix + "EP" + DateUtils.toDateYYYYMMDD(new Date()) + Utils.uniqueNumeric(10); // EPAY|EP|20230726|1234567890
-		req.setReferenceId(referenceId);
-		req.setReason("");
-		req.setNote("");
-		req.setUpdateContractNo("");
-		req.setCancelPaymentAmount("");
+		//String referenceId = prefix + "EP" + DateUtils.toDateYYYYMMDD(new Date()) + Utils.uniqueNumeric(10); // EPAY|EP|20230726|1234567890
+		req.setReferenceId(invoice.getRefId());
+		req.setReason(invoice.getReason());
+		req.setNote(invoice.getNote());
+		req.setUpdateContractNo(invoice.getUpdateContactNo());
+		req.setCancelPaymentAmount(invoice.getAmountCancel());
 		
 		ResponseEntity<String> responseEntity = responseEntity(req, HttpMethod.POST);
 
@@ -311,7 +311,7 @@ public class EpayfinanceProvider extends CoreProvider {
 		}
 
 		String jsonResponse = responseEntity.getBody();
-		log.info(">> Execute RESPONSE CancelFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
+		log.info(">> Execute RESPONSE CancelFinance Epay: [CustomerId: " + invoice.getCustomerId() + " | " + jsonResponse + "]");
 
 		int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode != 200) {
@@ -319,7 +319,7 @@ public class EpayfinanceProvider extends CoreProvider {
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
 		}
 		
-		ResCancelBillEpay res = new ResCancelBillEpay();
+		ResCancelBillEpay res = mapper.readValue(jsonResponse, ResCancelBillEpay.class);
 		int code = res.getReturnCode();
 		
 		int affectedRow = 0;
@@ -377,7 +377,7 @@ public class EpayfinanceProvider extends CoreProvider {
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
 		}
 		
-		ResCheckBillEpay res = new ResCheckBillEpay();
+		ResCheckBillEpay res = mapper.readValue(jsonResponse, ResCheckBillEpay.class);
 		int code = res.getReturnCode();
 		String message = res.getMessage();
 		

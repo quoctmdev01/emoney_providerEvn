@@ -115,6 +115,7 @@ public class FinanceAction extends CoreInvoice {
 	public void cancel() throws Exception {
 		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
 		serviceProvider.setInvoice(invoice);
+		serviceProvider.setServiceCode(serviceCode.getServiceId());
 		serviceProvider.cancel();
 	}
 

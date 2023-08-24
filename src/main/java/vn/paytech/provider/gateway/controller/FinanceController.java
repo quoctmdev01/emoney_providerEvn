@@ -47,6 +47,7 @@ import vn.paytech.provider.gateway.io.ApproveOrderRequest;
 import vn.paytech.provider.gateway.io.EvnRevertRequest;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
+import vn.paytech.provider.gateway.io.epay.EpayRevertRequest;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
 import vn.paytech.provider.gateway.service.ProviderService;
@@ -289,24 +290,24 @@ public class FinanceController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V1 + URI.EPAY + URI.FINANCE + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = URI.V1 + URI.EPAY + URI.FINANCE + "/inquiry/{orderId}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity inquiryEpayFinance(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@NotBlank(message="traceIdRequest cannot be Blank")
-			@PathVariable String traceIdRequest) throws Exception {
-		log.info("Request inquiry: " + traceIdRequest);
-		if(Utils.isEmpty(traceIdRequest)) {
-			throw new RestException(TraceCode.TRACE_NOT_FOUND);
-		}
-		
-		Optional<Trace> _trace = traceService.findByRequestTraceId(traceIdRequest);
-		if(!_trace.isPresent()) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-		Trace trace = _trace.get();
-		String orderId = mapper.readValue(trace.getRequestBody(), Map.class).getOrDefault("id", "").toString();
+			@PathVariable String orderId) throws Exception {
+		log.info("Request inquiry: " + orderId);
+//		if(Utils.isEmpty(traceIdRequest)) {
+//			throw new RestException(TraceCode.TRACE_NOT_FOUND);
+//		}
+//		
+//		Optional<Trace> _trace = traceService.findByRequestTraceId(traceIdRequest);
+//		if(!_trace.isPresent()) {
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
+//		Trace trace = _trace.get();
+//		String orderId = mapper.readValue(trace.getRequestBody(), Map.class).getOrDefault("id", "").toString();
 		if(Utils.isEmpty(orderId)) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
@@ -387,12 +388,12 @@ public class FinanceController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@PostMapping(value = URI.V1 + URI.FINANCE + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(value = URI.V1 + URI.EPAY + URI.FINANCE + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity revertEpayFinance(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@RequestBody EvnRevertRequest request) throws Exception {
+			@RequestBody EpayRevertRequest request) throws Exception {
 		log.info("Request revert: " + request);
 		super.validateRequest(request);
 
@@ -410,7 +411,7 @@ public class FinanceController extends BaseController {
 			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
 		}
 		
-		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(JConstants.SAWACO));
+		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(JConstants.FINANCE));
 		boolean flagSuccessPartial = false;
 		try {
 			for(Invoice invoice: lstInvoice) {
@@ -425,11 +426,10 @@ public class FinanceController extends BaseController {
 					invoiceRequest.getOrder().setServiceProvider(order.getServiceProvider());
 					
 					//
-					Map<String, String> queryParams = Utils.getQueryParams(invoice.getRequestApprove());
-			        String month = queryParams.get("thang");
-			        String year = queryParams.get("nam");
-			        invoice.setMonth(month);
-			        invoice.setYear(year);
+					invoice.setReason(request.getReason());
+					invoice.setNote(request.getNote());
+					invoice.setUpdateContactNo(request.getUpdateContactNo());
+					invoice.setAmountCancel(request.getAmountCancel());
 					
 					action.setOrder(order);
 					action.setBean(invoiceRequest);

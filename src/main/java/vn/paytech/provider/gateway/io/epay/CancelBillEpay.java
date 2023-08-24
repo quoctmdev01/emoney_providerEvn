@@ -29,7 +29,7 @@ public class CancelBillEpay {
 	private String updateContractNo;
 	
 	@JsonProperty("CancelPaymentAmount")
-	private String cancelPaymentAmount;
+	private Long cancelPaymentAmount;
 	
 	public String toJSON() {
 		String json = "";

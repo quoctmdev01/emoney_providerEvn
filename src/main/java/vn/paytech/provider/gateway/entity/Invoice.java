@@ -101,6 +101,15 @@ public class Invoice implements Serializable {
 	private String month;
 	@Transient
 	private String year;
+	
+	@Transient
+	private String reason;
+	@Transient
+	private String note;
+	@Transient
+	private String updateContactNo;
+	@Transient
+	private Long amountCancel;
 
 	public Invoice() {
 

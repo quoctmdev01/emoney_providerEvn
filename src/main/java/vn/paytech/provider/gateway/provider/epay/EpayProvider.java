@@ -73,8 +73,10 @@ public class EpayProvider extends CoreProvider {
 
 	@Override
 	public void cancel() throws RemoteException, Exception {
-		// TODO Auto-generated method stub
-		
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider("Epayfinance"));
+		serviceProvider.setInvoice(invoice);
+		serviceProvider.setServiceCode(serviceCode);
+		serviceProvider.cancel();
 	}
 
 	@Override
