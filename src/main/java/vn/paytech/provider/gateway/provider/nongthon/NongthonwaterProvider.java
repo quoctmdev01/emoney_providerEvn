@@ -99,10 +99,10 @@ public class NongthonwaterProvider extends CoreProvider {
         String jsonResponse = responseEntity.getBody();
         log.info(">> Execute RESPONSE QueryWater NongThon: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
-      // data test
-      String emulatorError 	= TestNongthon.emulatorQuery(order.getCustomerId());
-      jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
-      //
+//      // data test
+//      String emulatorError 	= TestNongthon.emulatorQuery(order.getCustomerId());
+//      jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+//      //
         
         invoice.setRequestAuthorize(getBillRequset.toJSON());
         invoice.setResponseAuthorize(jsonResponse);
@@ -272,10 +272,10 @@ public class NongthonwaterProvider extends CoreProvider {
 			// Kiểm tra mã code
 			int code = res.getErrorCode();
 			
-			// data test
-	        String emulatorError 	= TestNongthon.emulatorPay(order.getCustomerId(), invoice.getBillId());
-	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
-	        //
+//			// data test
+//	        String emulatorError 	= TestNongthon.emulatorPay(order.getCustomerId(), invoice.getBillId());
+//	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
+//	        //
 			
 			switch (code) {
 			case 0: // Thành công
@@ -352,10 +352,10 @@ public class NongthonwaterProvider extends CoreProvider {
 			// Kiểm tra mã code
 			int code = res.getErrorCode();
 			
-			// data test
-	        String emulatorError 	= TestNongthon.emulatorCancel(invoice.getCustomerId(), invoice.getBillId());
-	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
-	        //
+//			// data test
+//	        String emulatorError 	= TestNongthon.emulatorCancel(invoice.getCustomerId(), invoice.getBillId());
+//	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
+//	        //
 
 	        int affectedRow = 0;
 			switch (code) {
