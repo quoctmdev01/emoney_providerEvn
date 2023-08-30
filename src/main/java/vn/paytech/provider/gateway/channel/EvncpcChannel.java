@@ -277,6 +277,10 @@ public class EvncpcChannel extends CoreChannel {
     		requestClass = BankCheckConfirm.class;
         }
         
+        if(url.endsWith("bankrequest_tiendatcoc")) {
+        	requestClass = BankRequestTienDatCoc.class;
+        }
+        
         
         if(Utils.isNotProduct(env)) {
         	HttpHeaders responseHeaders = new HttpHeaders();
