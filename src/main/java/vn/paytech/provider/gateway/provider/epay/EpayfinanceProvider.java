@@ -162,7 +162,7 @@ public class EpayfinanceProvider extends CoreProvider {
 		String referenceId = prefix + "EP" + DateUtils.toDateYYYYMMDD(new Date()) + Utils.uniqueNumeric(10); // EPAY|EP|20230726|1234567890
 		req.setReferenceId(referenceId);
 		req.setBillId(invoice.getBillId());
-		req.setCurrentPaymentAmount(order.getAmount());
+		req.setCurrentPaymentAmount(invoice.getAmount());
 		req.setPostCode("paytech");
 		
 		log.info(">> Execute Request PaymentFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + req.toJSON() + "]");
@@ -345,7 +345,7 @@ public class EpayfinanceProvider extends CoreProvider {
 		case 161: // Đơn vị tài chính này không hỗ trợ điều chỉnh giao dịch một phần
 		case 162: // Số tiền muốn hủy là bắt buộc với yêu cầu điều chỉnh số tiền giao dịch
 		case 163: // Số tiền muốn hủy phải lớn hơn hoặc bằng 20.000 vnđ và không được lớn hơn số tiền thanh toán ban đầu – 50.000 vnđ
-			throw new RestException(CommonCode.SYSTEM_ERROR.code,"Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code,"Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
 
 		default:
 			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi: (" + code + ") " + res.getMessage());
