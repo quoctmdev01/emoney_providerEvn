@@ -76,19 +76,19 @@ public class EvncpcProvider extends CoreProvider {
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("PHONE", "SĐT", "DIENTHOAI"));
 		
 		String bankId = String.valueOf(evncpcChannel.getBankId());
-		listGuarantee.add(new GuaranteeData(bankId, "Quảng Bình", "PC01", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Quảng Trị", "PC02", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Huế", "PC03", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Quảng Nam", "PC05", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Quảng Ngãi", "PC06", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Bình Định", "PC07", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Phú Yên", "PC08", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Gia Lai", "PC10", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Kon Tum", "PC11", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Đăk Lăk", "PC12", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Đăk Nông", "PC13", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Đà Nẵng", "PP", null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Khánh Hòa", "PQ", null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Quảng Bình", "PC01", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Quảng Trị", "PC02", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Huế", "PC03", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Quảng Nam", "PC05", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Quảng Ngãi", "PC06", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Bình Định", "PC07", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Phú Yên", "PC08", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Gia Lai", "PC10", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Kon Tum", "PC11", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Đăk Lăk", "PC12", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Đăk Nông", "PC13", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Đà Nẵng", "PP", null, null, null, null, null));
+		listGuarantee.add(new GuaranteeData(bankId, "Khánh Hòa", "PQ", null, null, null, null, null));
 	}
 
 	@Override
