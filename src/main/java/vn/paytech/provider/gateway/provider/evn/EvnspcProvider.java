@@ -1900,7 +1900,7 @@ public class EvnspcProvider extends CoreProvider {
 		
 		String reportDate = DateUtils.formatDate(new Date(), JConstants.DDMMYYYY);
 		
-		int percent = (int) (tienDuocThu * 100.0 / tienBaoLanh + 0.5);
+		int percent = (int) ((tienBaoLanh - tienDuocThu) * 100.0 / tienBaoLanh + 0.5);
 		
 		String status = "Chưa CB";
 		
