@@ -28,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.URI;
+import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.OrderType;
@@ -436,6 +437,9 @@ public class FinanceController extends BaseController {
 					action.setInvoice(invoice);
 					action.doCancel();
 					flagSuccessPartial = true;
+					
+					//
+					order.setStatus(TransactionStatus.REFUNDED.name());
 					break;
 				default:
 					continue;
@@ -449,7 +453,7 @@ public class FinanceController extends BaseController {
 			throw e;
 		}
 		catch (Exception e) {
-			// TODO: handle exception
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
 		}
 		
 		

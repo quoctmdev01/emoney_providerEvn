@@ -101,6 +101,11 @@ public class EpayfinanceProvider extends CoreProvider {
         String jsonResponse = responseEntity.getBody();
         log.info(">> Execute RESPONSE QueryFinance Epay: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
+		// data test
+		String emulatorError = TestEpay.emulatorFinanceQuery(order.getCustomerId());
+		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
+		//
+        
         invoice.setRequestAuthorize(queryBillEpay.toJSON());
         invoice.setResponseAuthorize(jsonResponse);
         
@@ -193,6 +198,10 @@ public class EpayfinanceProvider extends CoreProvider {
 
 			int code = res.getReturnCode();
 
+			// data test
+	        String emulatorError 	= TestEpay.emulatorFinancePay(order.getCustomerId(), invoice.getBillId());
+	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
+	        //
 
 			switch (code) {
 			case 0: // Thành công
@@ -314,6 +323,11 @@ public class EpayfinanceProvider extends CoreProvider {
 		String jsonResponse = responseEntity.getBody();
 		log.info(">> Execute RESPONSE CancelFinance Epay: [CustomerId: " + invoice.getCustomerId() + " | " + jsonResponse + "]");
 
+		// data test
+		String emulatorError = TestEpay.emulatorFinanceCancel(invoice.getCustomerId());
+		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
+		//
+		
 		int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode != 200) {
 			// error
