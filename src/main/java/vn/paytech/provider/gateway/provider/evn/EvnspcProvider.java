@@ -1944,7 +1944,7 @@ public class EvnspcProvider extends CoreProvider {
 			status = "Mức 3";
 		}
 		
-		GuaranteeData guaranteeData = new GuaranteeData(bankid, "SPC", String.valueOf(tienDuocThu), String.valueOf(tienBaoLanh), String.valueOf(percent) + "%", status, reportDate);
+		GuaranteeData guaranteeData = new GuaranteeData(bankid, "SPC", String.valueOf(tienBaoLanh - tienDuocThu), String.valueOf(tienBaoLanh), String.valueOf(percent) + "%", status, reportDate);
 		listGuaranteeData.add(guaranteeData);
 	}
 	
