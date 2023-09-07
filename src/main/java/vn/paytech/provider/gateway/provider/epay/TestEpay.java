@@ -31,12 +31,12 @@ public class TestEpay {
 				"    \"MinAmount\": 20000,\r\n" + 
 				"    \"MaxRange\": \"100000000\",\r\n" + 
 				"    \"MinRange\": \"1\",\r\n" + 
-				"    \"CurrentPaymentExpire\": \"2023-12-12\",\r\n" + 
+				"    \"CurrentPaymentExpire\": \"2023-09-30\",\r\n" + 
 				"    \"TotalAmount\": 18000000,\r\n" + 
 				"    \"Fee\": 2000,\r\n" + 
 				"    \"OweAmount\": 18000000,\r\n" + 
 				"    \"Month\": \"09\",\r\n" + 
-				"    \"ExpireDate\": \"2023-09-30\",\r\n" + 
+				"    \"ExpireDate\": \"2023-12-12\",\r\n" + 
 				"    \"PackOfData\": \"\",\r\n" + 
 				"    \"CycleDate\": \"01/10/2023\",\r\n" + 
 				"    \"Address\": \"Bốc bát họ đê, Bốc cái bát họ\"\r\n" + 
