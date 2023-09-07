@@ -21,7 +21,7 @@ public class TestEpay {
 				"  \"ReturnCode\": 0,\r\n" + 
 				"  \"Message\": \"Success\",\r\n" + 
 				"  \"CustomerInfo\": {\r\n" + 
-				"    \"IdNo\": \"\",\r\n" + 
+				"    \"IdNo\": \"0350960065465\",\r\n" + 
 				"    \"CustomerName\": \"Bốc bát họ\"\r\n" + 
 				"  },\r\n" + 
 				"  \"BillInfo\": {\r\n" + 
