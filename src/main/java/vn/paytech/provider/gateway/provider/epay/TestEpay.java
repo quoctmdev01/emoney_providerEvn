@@ -29,8 +29,8 @@ public class TestEpay {
 				"    \"ContractNo\": \"FE0000001\",\r\n" + 
 				"    \"CurrentAmountNeedPayment\": 500000,\r\n" + 
 				"    \"MinAmount\": 20000,\r\n" + 
-				"    \"MaxRange\": \"100000000\",\r\n" + 
-				"    \"MinRange\": \"1\",\r\n" + 
+				"    \"MaxRange\": \"18000000\",\r\n" + 
+				"    \"MinRange\": \"10000\",\r\n" + 
 				"    \"CurrentPaymentExpire\": \"2023-09-30\",\r\n" + 
 				"    \"TotalAmount\": 18000000,\r\n" + 
 				"    \"Fee\": 2000,\r\n" + 
