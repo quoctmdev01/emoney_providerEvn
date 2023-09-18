@@ -16,7 +16,33 @@ public class TestEpay {
 		case "FE199900009":
 		case "FE1999000010":
 		case "FE1999000011":
+			
 		case "FE1999000028":
+		case "FE1999000013":
+		case "FE1999000014":
+		case "FE1999000015":
+		case "FE1999000016":
+		case "FE1999000017":
+		case "FE1999000018":
+		case "FE1999000019":
+		case "FE1999000020":
+		case "FE1999000021":
+		case "FE1999000029":
+		case "FE1999000032":
+		case "FE1999000033":
+		case "FE1999000034":
+		case "FE1999000038":
+		case "FE1999000039":
+		case "FE1999000040":
+		case "FE1999000041":
+		case "FE1999000042":
+		case "FE1999000043":
+		case "FE1999000044":
+		case "FE1999000045":
+		case "FE1999000046":
+		case "FE1999000047":
+		case "FE1999000049":
+		case "FE1999000048":
 		response="{\r\n" + 
 				"  \"ReturnCode\": 0,\r\n" + 
 				"  \"Message\": \"Success\",\r\n" + 
@@ -49,66 +75,6 @@ public class TestEpay {
 					"  \"Message\": \"Giao dịch pendding\"\r\n" + 
 					"}";
 			break;
-		case "FE1999000013":
-		case "FE1999000014":
-		case "FE1999000015":
-		case "FE1999000016":
-		case "FE1999000017":
-		case "FE1999000018":
-		case "FE1999000019":
-		case "FE1999000020":
-		case "FE1999000021":
-		case "FE1999000029":
-		case "FE1999000032":
-		case "FE1999000033":
-		case "FE1999000034":
-		case "FE1999000038":
-		case "FE1999000039":
-		case "FE1999000040":
-		case "FE1999000041":
-		case "FE1999000042":
-		case "FE1999000043":
-		case "FE1999000044":
-		case "FE1999000045":
-		case "FE1999000046":
-		case "FE1999000047":
-		case "FE1999000049":
-		case "FE1999000048":
-			response="{\r\n" + 
-					"  \"code\": \"200\",\r\n" + 
-					"  \"data\": [\r\n" + 
-					"    {\r\n" + 
-					"      \"idkh\": \"0000000076\",\r\n" + 
-					"       \"sodb\": \""+customerId+"\",\r\n" + 
-					"      \"makv\": \"CG\",\r\n" + 
-					"      \"tenkh\": \"NGUYEN THI TEST\",\r\n" + 
-					"      \"cmnd\": \"\",\r\n" + 
-					"      \"sdt\": \"\",\r\n" + 
-					"      \"sonha\": null,\r\n" + 
-					"      \"diachi\": \"TO 2 AP AN NGHIA, \",\r\n" + 
-					"      \"thang\": 3,\r\n" + 
-					"      \"nam\": 2022,\r\n" + 
-					"      \"chisocu\": 815,\r\n" + 
-					"      \"chisomoi\": 844,\r\n" + 
-					"      \"kltieuthu\": 29,\r\n" + 
-					"      \"tiennuoc\": 194300.0,\r\n" + 
-					"      \"tienphi\": 0.0,\r\n" + 
-					"      \"tienthue\": 9715.0,\r\n" + 
-					"      \"tongtien\": 236075.0,\r\n" + 
-					"      \"tiendathu\": 0.0,\r\n" + 
-					"      \"tienconno\": 236075.0,\r\n" + 
-					"      \"hetno\": false,\r\n" + 
-					"      \"bank_id\": null,\r\n" + 
-					"      \"transaction_id\": null,\r\n" + 
-					"      \"kenh_giao_dich\": null,\r\n" + 
-					"      \"manvnhap\": null\r\n" + 
-					"    }\r\n" + 
-					"  ],\r\n" + 
-					"  \"datadetail\": null,\r\n" + 
-					"  \"message\": \"1\",\r\n" + 
-					"  \"description\": \"\"\r\n" + 
-					"}";
-			break;
 			
 		case "FE1999000022":
 		case "FE1999000023":
@@ -121,67 +87,139 @@ public class TestEpay {
 		case "FE1999000036":
 		case "FE1999000037":
 		case "FE1999000050":
-			response="{\r\n" + 
-					"   \"code\": \"200\",\r\n" + 
-					"   \"data\": [\r\n" + 
-					"     {\r\n" + 
-					"       \"idkh\": \"76\",\r\n" + 
-					"       \"sodb\": \""+customerId+"\",\r\n" + 
-					"       \"makv\": \"CG\",\r\n" + 
-					"       \"tenkh\": \"NGUYEN THI TEST\",\r\n" + 
-					"       \"cmnd\": \"\",\r\n" + 
-					"       \"sdt\": \"\",\r\n" + 
-					"       \"sonha\": null,\r\n" + 
-					"       \"diachi\": \"TO 2 AP AN NGHIA, \",\r\n" + 
-					"       \"thang\": 3,\r\n" + 
-					"       \"nam\": 2022,\r\n" + 
-					"       \"chisocu\": 815,\r\n" + 
-					"       \"chisomoi\": 844,\r\n" + 
-					"       \"kltieuthu\": 29,\r\n" + 
-					"       \"tiennuoc\": 1943.0,\r\n" + 
-					"       \"tienphi\": 0.0,\r\n" + 
-					"       \"tienthue\": 9715.0,\r\n" + 
-					"       \"tongtien\": 23675.0,\r\n" + 
-					"       \"tiendathu\": 0.0,\r\n" + 
-					"       \"tienconno\": 23675.0,\r\n" + 
-					"       \"hetno\": false,\r\n" + 
-					"       \"bank_id\": null,\r\n" + 
-					"       \"transaction_id\": null,\r\n" + 
-					"       \"kenh_giao_dich\": null,\r\n" + 
-					"       \"manvnhap\": null\r\n" + 
-					"     },\r\n" + 
-					"     {\r\n" + 
-					"       \"idkh\": \"76\",\r\n" + 
-					"       \"sodb\": \""+customerId+"\",\r\n" + 
-					"       \"makv\": \"CG\",\r\n" + 
-					"       \"tenkh\": \"NGUYEN THI TEST\",\r\n" + 
-					"       \"cmnd\": \"\",\r\n" + 
-					"       \"sdt\": \"\",\r\n" + 
-					"       \"sonha\": null,\r\n" + 
-					"       \"diachi\": \"TO 2 AP AN NGHIA, \",\r\n" + 
-					"       \"thang\": 4,\r\n" + 
-					"       \"nam\": 2022,\r\n" + 
-					"       \"chisocu\": 844,\r\n" + 
-					"       \"chisomoi\": 872,\r\n" + 
-					"       \"kltieuthu\": 28,\r\n" + 
-					"       \"tiennuoc\": 1876.0,\r\n" + 
-					"       \"tienphi\": 0.0,\r\n" + 
-					"       \"tienthue\": 938.0,\r\n" + 
-					"       \"tongtien\": 227934.0,\r\n" + 
-					"       \"tiendathu\": 0.0,\r\n" + 
-					"       \"tienconno\": 227934.0,\r\n" + 
-					"       \"hetno\": false,\r\n" + 
-					"       \"bank_id\": null,\r\n" + 
-					"       \"transaction_id\": null,\r\n" + 
-					"       \"kenh_giao_dich\": null,\r\n" + 
-					"       \"manvnhap\": null\r\n" + 
-					"     }\r\n" + 
-					"   ],\r\n" + 
-					"   \"datadetail\": null,\r\n" + 
-					"   \"message\": \"2\",\r\n" + 
-					"   \"description\": \"\"\r\n" + 
-					" }";
+			response="";
 			break;
+			
+		case "FE1999000051":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 143,\r\n" + 
+					"  \"Message\": \"Đã thanh toán cho hóa đơn này\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000052":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 110,\r\n" + 
+					"  \"Message\": \"ClientID không chính xác\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000053":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 111,\r\n" + 
+					"  \"Message\": \"ClientID đã bị xóa khỏi hệ thống\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000054":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 112,\r\n" + 
+					"  \"Message\": \"ClientID chưa được kích hoạt\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000055":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 113,\r\n" + 
+					"  \"Message\": \"Client IP không chính xác với danh sách IP đăng ký\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000056":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 114,\r\n" + 
+					"  \"Message\": \"Chữ ký không chính xác\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000057":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 115,\r\n" + 
+					"  \"Message\": \"Thời gian truyền lên không được quá 5 phút so với Request\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000058":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 116,\r\n" + 
+					"  \"Message\": \"Thời gian truyền lên sai vì lý do khá\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000059":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 120,\r\n" + 
+					"  \"Message\": \"Mã Operation là bắt buộc\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000060":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 121,\r\n" + 
+					"  \"Message\": \"Mã Operation không chính xác\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000062":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 122,\r\n" + 
+					"  \"Message\": \"Mã đơn vị tài chính không chính xác\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000063":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 123,\r\n" + 
+					"  \"Message\": \"Chứng minh nhân dân gửi lên không đúng định dạng\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000064":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 130,\r\n" + 
+					"  \"Message\": \"Mã hợp đồng là bắt buộc\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000065":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 134,\r\n" + 
+					"  \"Message\": \"Không tìm thấy mã hợp đồng\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000066":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 131,\r\n" + 
+					"  \"Message\": \"Mã hợp đồng bắt buộc có độ dài từ 10->22 ký tự\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000067":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 133,\r\n" + 
+					"  \"Message\": \"Lỗi xử lý từ đơn vị tài chính\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000068":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 132,\r\n" + 
+					"  \"Message\": \"Lỗi kết nối tới đơn vị tài chính\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000069":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 135,\r\n" + 
+					"  \"Message\": \"Lỗi xử lý giữa Epay và đơn vị tài chính\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000070":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 136,\r\n" + 
+					"  \"Message\": \"Chứng minh nhân dân gửi lên không khớp với hợp đồng\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000071":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 206,\r\n" + 
+					"  \"Message\": \"Loại hợp đồng là bắt buộc\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000072":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 207,\r\n" + 
+					"  \"Message\": \"Loại hợp đồng không chính xác.\"\r\n" + 
+					"}";
+			break;
+			
+			
+			
+			
 		case "FE199900032":
 			try {
 				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
