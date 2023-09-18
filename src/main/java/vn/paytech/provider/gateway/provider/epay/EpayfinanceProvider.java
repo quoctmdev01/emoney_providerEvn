@@ -121,6 +121,9 @@ public class EpayfinanceProvider extends CoreProvider {
 			int code = res.getReturnCode();
 			switch (code) {
 			case 0:
+				if(!res.getBillInfo().getContractNo().equals(order.getCustomerId()))
+					// error
+					throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp | Không khớp customerId");
 				
 				List<VO> invoiceVO 	= mapVO(res);
 				invoiceDetail.add(invoiceVO);
@@ -186,6 +189,11 @@ public class EpayfinanceProvider extends CoreProvider {
 
 		String jsonResponse = responseEntity.getBody();
 		log.info(">> Execute RESPONSE PaymentFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
+		
+		// data test
+        String emulatorError 	= TestEpay.emulatorFinancePay(order.getCustomerId(), referenceId);
+        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+        //
 
 		invoice.setRequestApprove(req.toJSON());
 		invoice.setResponseApprove(jsonResponse);
@@ -198,13 +206,11 @@ public class EpayfinanceProvider extends CoreProvider {
 
 			int code = res.getReturnCode();
 
-			// data test
-	        String emulatorError 	= TestEpay.emulatorFinancePay(order.getCustomerId(), invoice.getBillId());
-	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
-	        //
-
 			switch (code) {
 			case 0: // Thành công
+				if (!res.getPaymentInfo().getReferenceId().equals(referenceId))
+					throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp | Không khớp referenceId");
+					
 				invoice.setRefId(referenceId);
 				affectedRow = changeStatus(TransactionStatus.APPROVED);
 				if (affectedRow < 1)
@@ -393,6 +399,11 @@ public class EpayfinanceProvider extends CoreProvider {
 
 		String jsonResponse = responseEntity.getBody();
 		log.info(">> Execute RESPONSE InquiryFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
+		
+		// data test
+		String emulatorError = TestEpay.emulatorFinanceInquiry(order.getCustomerId(), invoice.getRefId());
+		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
+		//
 
 		int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode != 200) {
@@ -407,7 +418,7 @@ public class EpayfinanceProvider extends CoreProvider {
 		switch (code) {
 		case 0: // thành công
 			DataPayment dataPayment = res.getDataPayment();
-			
+
 			switch (dataPayment.getPaymentStatus()) {
 			case 0:
 				affectedRow = changeStatus(TransactionStatus.APPROVED);
@@ -455,7 +466,7 @@ public class EpayfinanceProvider extends CoreProvider {
 				}
 				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
 			}
-			
+			return;
 			
 		case 99: 	// Giao dịch pendding
 			affectedRow = changeStatus(TransactionStatus.PENDING);
