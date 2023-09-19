@@ -76,6 +76,8 @@ public class Order {
 	private String moreInfo;
 	private Date createDate;
 	private Date updateDate;
+	private Long feeFromProvider;
+	private Long totalAmount;
 	
 	public String toString() {
 		return this.id + "," + this.customerId ;

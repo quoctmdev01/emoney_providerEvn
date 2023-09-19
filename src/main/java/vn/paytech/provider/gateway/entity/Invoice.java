@@ -110,6 +110,8 @@ public class Invoice implements Serializable {
 	private String updateContactNo;
 	@Transient
 	private Long amountCancel;
+	@Transient
+	private Long fee;
 
 	public Invoice() {
 

@@ -55,6 +55,9 @@ public class OrderVO implements Serializable {
 	private String client;
 	private boolean kyXaNhat;
 	
+	//
+	private Long totalAmount =0L;
+	
 	public OrderVO() {
 		
 	}

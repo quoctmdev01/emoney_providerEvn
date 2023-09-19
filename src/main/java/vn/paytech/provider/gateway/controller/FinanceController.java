@@ -120,10 +120,16 @@ public class FinanceController extends BaseController {
 		order.setProviderCode(JConstants.FINANCE);
 		order.setServiceProviderRequest(request.getServiceCode());
 		order.setServiceCode(request.getServiceCode());
-
+		order.setFeeFromProvider(invoiceVO.getFee());
+		
+		// Tổng tiền cần thanh toán
+		Long totalAmount = order.getAmount() + order.getFeeFromProvider();
+		order.setTotalAmount(totalAmount);
+		
 		if(saveOrder)
 			order = orderService.save(order);
 		OrderVO orderVO = order.getVO();
+		orderVO.setFee(order.getFeeFromProvider());
 		
 		return response(orderVO);
 	}
@@ -166,6 +172,13 @@ public class FinanceController extends BaseController {
 		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
 		taction.setOrder(order);
 		
+		if (request.getAmount() == 0) {
+			// Lỗi amount
+			throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID);
+		} else {
+			taction.setAmount(request.getAmount());
+		}
+		
 		if (!provider.isPartialPayment()) {
 			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
 			
@@ -176,12 +189,6 @@ public class FinanceController extends BaseController {
 			}
 			taction.setBillId(billId);
 			
-			if(request.getAmount() == 0) {
-				taction.setAmount(order.getAmount());
-			}else {
-				taction.setAmount(request.getAmount());
-			}
-
 			try {
 				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - ApprovePayment.");
 				taction.authorize();

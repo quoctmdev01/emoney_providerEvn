@@ -136,11 +136,13 @@ public class EpayfinanceProvider extends CoreProvider {
 				BillInfo billInfo 	= res.getBillInfo();
 				String name 				= Utils.isNotEmpty(res.getCustomerInfo().getCustomerName()) 	? res.getCustomerInfo().getCustomerName() 		: "";
 				String address 				= Utils.isNotEmpty(billInfo.getAddress()) 						? billInfo.getAddress()		 					: "";
-				Long totalAmountPayment   	= billInfo.getCurrentAmountNeedPayment() + billInfo.getFee();
+				Long amountPayment   	= Utils.isNotEmpty(billInfo.getCurrentAmountNeedPayment())   		? billInfo.getCurrentAmountNeedPayment() 		: 0L;
+				Long fee				= Utils.isNotEmpty(billInfo.getFee())								? billInfo.getFee()								: 0L;
 
-				invoice.setAmount(totalAmountPayment);
+				invoice.setAmount(amountPayment);
 				invoice.setPayerName(name);
 				invoice.setPayerAddress(address);
+				invoice.setFee(fee);
 				
 				break;
 			
