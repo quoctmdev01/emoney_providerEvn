@@ -72,7 +72,7 @@ public class TestEpay {
 		case "FE1999000012":  // ggiao dịch pendding
 			response="{\r\n" + 
 					"  \"ReturnCode\": 99,\r\n" + 
-					"  \"Message\": \"Giao dịch pendding\"\r\n" + 
+					"  \"Message\": \"Giao dịch pending\"\r\n" + 
 					"}";
 			break;
 			
@@ -275,6 +275,40 @@ public class TestEpay {
 		case "FE1999000011":
 			code = "{\"ReturnCode\":141,\"Message\":\"Hệ thống không tìm thấy hóa đơn\"}";  
 			break;
+		case "FE1999000013":
+			code = "{\"ReturnCode\":143,\"Message\":\"Đã thanh toán cho hóa đơn này\"}";  
+			break;
+		case "FE1999000014":
+			code = "{\"ReturnCode\":144,\"Message\":\"Số tiền thanh toán là bắt buộc\"}";  
+			break;
+		case "FE1999000015":
+			code = "{\"ReturnCode\":145,\"Message\":\"Số tiền thanh toán không đúng định dạng số hoặc quá lớn\"}";  
+			break;
+		case "FE1999000016":
+			code = "{\"ReturnCode\":146,\"Message\":\"Sai về số tiền thanh toán, thanh toán số tiền lớn hoặc nhỏ hơn số tiền được phép thanh toán\"}";  
+			break;
+		case "FE1999000017":
+			code = "{\"ReturnCode\":147,\"Message\":\"Mã giao dịch bên đối tác gửi lên là bắt buộc\"}";  
+			break;
+		case "FE1999000018":
+			code = "{\"ReturnCode\":148,\"Message\":\"Mã giao dịch bên đối tác gửi lên đã thanh toán\"}";  
+			break;
+		case "FE1999000019":
+			code = "{\"ReturnCode\":149,\"Message\":\"Hệ thống không tìm thấy giao dịch\"}";  
+			break;
+		case "FE1999000020":
+			code = "{\"ReturnCode\":150,\"Message\":\"Mã đơn vị tài chính hoặc mã giao dịch bên đối tác gửi lên không chính xác\"}";  
+			break;
+		case "FE1999000021":
+			code = "{\"ReturnCode\":141,\"Message\":\"Hệ thống không tìm thấy hóa đơn\"}";  
+			break;
+		case "FE1999000029":
+			code = "{\"ReturnCode\":202,\"Message\":\"postCode không được để trống\"}";  
+			break;
+		case "FE1999000033":
+			code = "{\"ReturnCode\":205,\"Message\":\"Giao dịch thanh toán trùng với một giao dịch đang chờ xử lý trước đó.\"}";  
+			break;
+		
 			
 		default:
 			break;
