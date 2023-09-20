@@ -5,6 +5,7 @@ package vn.paytech.provider.gateway.controller;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -12,6 +13,7 @@ import java.util.Optional;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -33,7 +35,6 @@ import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.OrderType;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
-import vn.paytech.provider.gateway.common.JCode.TraceCode;
 import vn.paytech.provider.gateway.common.JConstants.FormatType;
 import vn.paytech.provider.gateway.common.JConstants.InvoiceType;
 import vn.paytech.provider.gateway.common.JConstants.OrderStatus;
@@ -41,12 +42,10 @@ import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.entity.Provider;
-import vn.paytech.provider.gateway.entity.Trace;
 import vn.paytech.provider.gateway.exception.NotFoundOrderException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.ApproveOrderRequest;
-import vn.paytech.provider.gateway.io.EvnRevertRequest;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.io.epay.EpayRevertRequest;
@@ -55,6 +54,7 @@ import vn.paytech.provider.gateway.service.OrderService;
 import vn.paytech.provider.gateway.service.ProviderService;
 import vn.paytech.provider.gateway.transaction.CoreInvoice;
 import vn.paytech.provider.gateway.transaction.PaymentAction;
+import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.InvoiceVO;
 import vn.paytech.provider.gateway.vo.OrderVO;
@@ -69,6 +69,12 @@ import vn.paytech.provider.gateway.vo.ServiceVO;
 @RequestMapping(URI.PROVIDER_GW + URI.API)
 @Slf4j
 public class FinanceController extends BaseController {
+	
+	@Value("${epay.prefix}")
+	private String prefix;
+	
+	@Value("${epay.clientId}")
+	private String clientId;
 	
 	OrderService orderService;
 	InvoiceService invoiceService;
@@ -109,9 +115,13 @@ public class FinanceController extends BaseController {
 		if (amount == null || amount == 0) {
 			throw new RestException(MerchantCode.INVOICE_PAID);
 		}
+		
+		// Sử dụng để đối soát với Epay và MainAPI
+		String referenceId = clientId.concat(prefix).concat( DateUtils.toDateYYYYMMDD(new Date()) ).concat(Utils.uniqueNumeric(10)); // EPAY|EP|20230726|1234567890
+		
 		order.setChannel(channel);
 		order.setAmount(amount);
-		order.setRefId(traceId);
+		order.setRefId(referenceId);
 		order.setPayerId(request.getPayerId());
 		order.setServiceProvider(JConstants.EPAY);
 		order.setData(invoiceVO.getContent());
@@ -122,6 +132,7 @@ public class FinanceController extends BaseController {
 		order.setServiceProviderRequest(request.getServiceCode());
 		order.setServiceCode(request.getServiceCode());
 		order.setFeeFromProvider(invoiceVO.getFee());
+		order.setReferer(referenceId);
 		
 		// Tổng tiền cần thanh toán
 		Long totalAmount = order.getAmount() + order.getFeeFromProvider();

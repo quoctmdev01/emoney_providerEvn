@@ -170,7 +170,7 @@ public class EpayfinanceProvider extends CoreProvider {
 		req.setOperation("9002");
 		req.setFinancialCode(serviceCode);
 		
-		String referenceId = prefix + "EP" + DateUtils.toDateYYYYMMDD(new Date()) + Utils.uniqueNumeric(10); // EPAY|EP|20230726|1234567890
+		String referenceId = order.getReferer(); // EPAY|EP|20230726|1234567890
 		req.setReferenceId(referenceId);
 		req.setBillId(invoice.getBillId());
 		req.setCurrentPaymentAmount(invoice.getAmount());
