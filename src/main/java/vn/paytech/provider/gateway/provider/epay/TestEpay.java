@@ -46,6 +46,7 @@ public class TestEpay {
 		case "FE1999000080":
 		case "FE1999000081":
 		case "FE1999000082":
+		case "FE1999000083":
 		response="{\r\n" + 
 				"  \"ReturnCode\": 0,\r\n" + 
 				"  \"Message\": \"Success\",\r\n" + 
@@ -245,6 +246,7 @@ public class TestEpay {
 		case "FE1999000080":
 		case "FE1999000081":
 		case "FE1999000082":
+		case "FE1999000083":
 				code = "{\r\n" + 
 						"  \"ReturnCode\": 0,\r\n" + 
 						"  \"Message\": \"Success\",\r\n" + 
@@ -328,6 +330,7 @@ public class TestEpay {
 		String response ="";
 		switch (customerId) {
 		case "FE199900004":
+		case "FE1999000083":
 			response = "{\r\n" + 
 					"  \"ReturnCode\": 0,\r\n" + 
 					"  \"Message\": \"Success\",\r\n" + 
