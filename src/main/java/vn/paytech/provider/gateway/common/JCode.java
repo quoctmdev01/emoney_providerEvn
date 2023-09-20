@@ -105,7 +105,8 @@ public class JCode {
     }
 	
 	public static enum InvoiceCode {
-		INVOICE_STATUS_NOT_APPROVED("801"),
+		INVOICE_STATUS_NOT_APPROVED("801"), INVOICE_CANCEL_NOT_FOUND("804"),
+        ;
         ;
     	public final String code;
 

@@ -1,5 +1,7 @@
 package vn.paytech.provider.gateway.exception;
 
+import org.HdrHistogram.packedarray.IterationValue;
+
 import lombok.Getter;
 import vn.paytech.provider.gateway.common.JCode.*;
 
@@ -64,6 +66,10 @@ public class RestException extends RuntimeException{
 	}
 
 	public RestException(EvnCode message) {
+		super(message.code);
+	}
+	
+	public RestException(InvoiceCode message) {
 		super(message.code);
 	}
 }

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.rmi.RemoteException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 
@@ -28,6 +29,7 @@ import lombok.Getter;
 import lombok.Setter;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Invoice;
+import vn.paytech.provider.gateway.entity.InvoiceCancel;
 import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
@@ -37,6 +39,7 @@ import vn.paytech.provider.gateway.io.EvnPaymentData;
 import vn.paytech.provider.gateway.io.EvnPaymentResponse;
 import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.service.I18nService;
+import vn.paytech.provider.gateway.service.InvoiceCancelService;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.vo.InvoiceVO;
 import vn.paytech.provider.gateway.vo.OrderVO;
@@ -60,8 +63,13 @@ public abstract class CoreProvider {
 	
 	protected Invoice invoice;
 	
+	protected InvoiceCancel invoiceCancel;
+	
 	@Autowired
 	protected InvoiceService invoiceService;
+	
+	@Autowired
+	protected InvoiceCancelService invoiceCancelService;
 	
 	@Value("${mockup.url-mock-60s:http://localhost:9090/provider-gw/api/mockup/wait-60s}")
 	protected String urlMockup60s;
@@ -186,6 +194,30 @@ public abstract class CoreProvider {
 	public EvnPaymentResponse payments(String fromDate, String toDate, String page) throws JsonMappingException {
 		return null;
 		
+	}
+	
+	
+	public int changeStatusCancel(TransactionStatus status) {
+		return changeStatusCancel(status.name());
+	}
+	public int changeStatusCancel(String status) {
+		return changeStatusCancel(TransactionStatus.valueOf(status), invoiceCancel.getStatus() + " => " + status);
+	}
+	public int changeStatusCancel(TransactionStatus status, String message) {
+		invoiceCancel.setContent(message);
+		invoiceCancel.setStatus(status.name());
+		invoiceCancel.setUpdateDate(new Date());
+		log.info("changeStatus invoiceCancel to: "+status.name()+". invoiceCancel id : " + invoice.getId());
+		
+		int affected_row = invoiceCancelService.updateStatusByInvoiceCancel(invoiceCancel);
+		
+		log.info("changeStatus invoiceCancel to: "+status.name()+". invoiceCancel id : " + invoiceCancel.getId() + ", affected_row: " + affected_row);
+		
+		return affected_row;
+	}
+
+	public int changeStatusCancel(String status, String content) {
+		return changeStatus(TransactionStatus.valueOf(status), content);
 	}
 	
 }

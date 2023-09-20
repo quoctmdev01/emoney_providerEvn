@@ -102,7 +102,7 @@ public class JConstants {
 		PROCESSING("PROCESSING"), PENDING("PENDING"), LINKED("ĐÃ LIÊN KẾT"), INIT_LINK("TẠO LIÊN KẾT"),
 		OTP("CONFIRM OTP"), BLOCK("BLOCK"), CONFIRMED("CONFIRMED"), PASSWORD("PASSWORD"), SETTLED("SETTLED"),
 		AUTHORIZING("AUTHORIZING"), AUTHORIZED("AUTHORIZED"), REFUNDED("HOÀN TIỀN"), UNLINK("HỦY LIÊN KẾT"),
-		REFUND_PENDING("Đang chờ hoàn tiền");
+		REFUND_PENDING("Đang chờ hoàn tiền"), REFUND_FAILED("REFUND THẤT BẠI");
 
 		public final String value;
 
@@ -150,4 +150,9 @@ public class JConstants {
 			this.value = value;
 		}
 	}
+	
+	public enum InvoiceType {
+		INQUIRY_APPROVED, INQUIRY_REFUND
+	}
+	
 }

@@ -35,6 +35,7 @@ import vn.paytech.provider.gateway.common.JCode.OrderType;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JCode.TraceCode;
 import vn.paytech.provider.gateway.common.JConstants.FormatType;
+import vn.paytech.provider.gateway.common.JConstants.InvoiceType;
 import vn.paytech.provider.gateway.common.JConstants.OrderStatus;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.entity.Invoice;
@@ -366,8 +367,8 @@ public class FinanceController extends BaseController {
 		
 		Invoice lastInvoice = lstInvoice.get(0);
 		
-		// providerServiceClient.setInvoice(lastInvoice);
-		// providerServiceClient.setOrder(order);
+		// Set type = INQUIRY_APPROVED
+		lastInvoice.setTypeInvoice(InvoiceType.INQUIRY_APPROVED.toString());
 		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
 		
 		lastInvoice = providerServiceClient.getInvoice();
@@ -466,4 +467,93 @@ public class FinanceController extends BaseController {
 		
 		return response(order.getVO());
 	}
+	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = URI.V1 + URI.EPAY + URI.FINANCE + "/revert/inquiry/{orderId}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity inquiryRevertEpayFinance(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@NotBlank(message="traceIdRequest cannot be Blank")
+			@PathVariable String orderId) throws Exception {
+		log.info("Request inquiryRevertEpayFinance: " + orderId);
+		if(Utils.isEmpty(orderId)) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		
+		Optional<Order> _order = orderService.findByIdAndChannel(orderId, channel);
+		
+		if(!_order.isPresent()) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		Order order = _order.get();
+//		if(order.getStatus().equals("APPROVED")) {
+//			return response(order.getVO());
+//		}
+		
+		List<Invoice> lstInvoice = invoiceService.findByOrderId(order.getId());
+		
+		if(lstInvoice.size() == 0) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		
+		//
+		List<String> listInvoiceBillIdTemp = new ArrayList<>();
+		int numberInvoiceCreated = 0;
+		for(Invoice invoiceItem: lstInvoice) {
+			if(!listInvoiceBillIdTemp.contains(invoiceItem.getBillId())) {
+				listInvoiceBillIdTemp.add(invoiceItem.getBillId());
+				numberInvoiceCreated++;
+			}
+		}
+		log.info("numberInvoiceCreated: " + numberInvoiceCreated);
+		
+		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
+		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
+		log.info("lstBillIds.size = " + lstBillIds.size());
+		
+		if(lstBillIds.size() != numberInvoiceCreated && lstBillIds.size() > 1 && lstInvoice.size() > 1) {
+			if(!order.getStatus().equals("PENDING")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+			}
+			
+			//EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoice);
+			return response(order.getVO());
+		}
+		//
+		
+		Collections.sort(lstInvoice, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
+		
+		Invoice lastInvoice = lstInvoice.get(0);
+		
+		// Set type = INQUIRY_REFUND
+		lastInvoice.setTypeInvoice(InvoiceType.INQUIRY_REFUND.toString());
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
+		
+		lastInvoice = providerServiceClient.getInvoice();
+		// để không trả về cho client, response này bảo mật
+		lastInvoice.setResponseData(null);
+		
+		lstInvoice.get(0).setStatus(lastInvoice.getStatus());
+		
+		if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED")) {
+			if(!order.getStatus().equals("PENDING")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+			}
+			
+			///EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoice);
+			
+			return response(order.getVO());
+		}
+		
+		if(!lastInvoice.getStatus().equals(order.getStatus())) {
+			order.setStatus(lastInvoice.getStatus());
+			orderService.save(order);
+		}
+		//EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoice);
+		return response(order.getVO());
+	}
+	
 }

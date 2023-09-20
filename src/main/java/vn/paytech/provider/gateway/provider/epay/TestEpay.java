@@ -43,6 +43,9 @@ public class TestEpay {
 		case "FE1999000047":
 		case "FE1999000049":
 		case "FE1999000048":
+		case "FE1999000080":
+		case "FE1999000081":
+		case "FE1999000082":
 		response="{\r\n" + 
 				"  \"ReturnCode\": 0,\r\n" + 
 				"  \"Message\": \"Success\",\r\n" + 
@@ -238,6 +241,10 @@ public class TestEpay {
 		String code ="";
 		switch (customerId) {
 		case "FE199900001":
+		case "FE199900002":
+		case "FE1999000080":
+		case "FE1999000081":
+		case "FE1999000082":
 				code = "{\r\n" + 
 						"  \"ReturnCode\": 0,\r\n" + 
 						"  \"Message\": \"Success\",\r\n" + 
@@ -273,7 +280,7 @@ public class TestEpay {
 			code = "{\"ReturnCode\":140,\"Message\":\"Mã hóa đơn là bắt buộc\"}";  
 			break;
 		case "FE1999000011":
-			code = "{\"ReturnCode\":141,\"Message\":\"Hệ thống không tìm thấy hóa đơn\"}";  
+			code = "{\"ReturnCode\":142,\"Message\":\"Hệ thống không tìm thấy hóa đơn\"}";  
 			break;
 		case "FE1999000013":
 			code = "{\"ReturnCode\":143,\"Message\":\"Đã thanh toán cho hóa đơn này\"}";  
@@ -347,6 +354,65 @@ public class TestEpay {
 					"}";
 		
 			break;
+			
+		case "FE1999000080":
+			response = "{\r\n" + 
+					"  \"ReturnCode\": 0,\r\n" + 
+					"  \"Message\": \"Success\",\r\n" + 
+					"  \"DataPayment\": {\r\n" + 
+					"    \"OrgPaymentStatus\": 0,\r\n" + 
+					"    \"OrgPaymentMessage\": \"Success\",\r\n" + 
+					"    \"ReferenceId\": \""+referenceId+"\",\r\n" + 
+					"    \"PaymentDate\": \"2023-09-18 10:58:18\",\r\n" + 
+					"    \"PaymentAmount\": 880158,\r\n" + 
+					"    \"RequestCancelAmount\": 0,\r\n" + 
+					"    \"ApproveCancelAmount\": 0,\r\n" + 
+					"    \"ContractNo\": \""+customerId+"\",\r\n" + 
+					"    \"UpdateContractNo\": \"\",\r\n" + 
+					"    \"PaymentStatus\": 1\r\n" +   // hủy thành công
+					"  }\r\n" + 
+					"}";
+			break;
+			
+		case "FE1999000081":
+			response = "{\r\n" + 
+					"  \"ReturnCode\": 0,\r\n" + 
+					"  \"Message\": \"Success\",\r\n" + 
+					"  \"DataPayment\": {\r\n" + 
+					"    \"OrgPaymentStatus\": 0,\r\n" + 
+					"    \"OrgPaymentMessage\": \"Success\",\r\n" + 
+					"    \"ReferenceId\": \""+referenceId+"\",\r\n" + 
+					"    \"PaymentDate\": \"2023-09-18 10:58:18\",\r\n" + 
+					"    \"PaymentAmount\": 880158,\r\n" + 
+					"    \"RequestCancelAmount\": 0,\r\n" + 
+					"    \"ApproveCancelAmount\": 0,\r\n" + 
+					"    \"ContractNo\": \""+customerId+"\",\r\n" + 
+					"    \"UpdateContractNo\": \"\",\r\n" + 
+					"    \"PaymentStatus\": 3\r\n" +   // hủy Thất bại
+					"  }\r\n" + 
+					"}";
+		
+			break;
+			
+		case "FE1999000082":
+			response = "{\r\n" + 
+					"  \"ReturnCode\": 0,\r\n" + 
+					"  \"Message\": \"Success\",\r\n" + 
+					"  \"DataPayment\": {\r\n" + 
+					"    \"OrgPaymentStatus\": 0,\r\n" + 
+					"    \"OrgPaymentMessage\": \"Success\",\r\n" + 
+					"    \"ReferenceId\": \""+referenceId+"\",\r\n" + 
+					"    \"PaymentDate\": \"2023-09-18 10:58:18\",\r\n" + 
+					"    \"PaymentAmount\": 880158,\r\n" + 
+					"    \"RequestCancelAmount\": 0,\r\n" + 
+					"    \"ApproveCancelAmount\": 0,\r\n" + 
+					"    \"ContractNo\": \""+customerId+"\",\r\n" + 
+					"    \"UpdateContractNo\": \"\",\r\n" + 
+					"    \"PaymentStatus\": 4\r\n" +   // hủy Pending
+					"  }\r\n" + 
+					"}";
+		
+			break;
 		
 		default:
 			break;
@@ -363,8 +429,18 @@ public class TestEpay {
 		
 			break;
 		
+		case "FE1999000080":
+			response = "{\"ReturnCode\":0,\"Message\":\"Nhận yêu cầu Refund thành công\", \"Cancel\": 1}";
+		case "FE1999000081":
+			response = "{\"ReturnCode\":0,\"Message\":\"Nhận yêu cầu Refund thành công\", \"Cancel\": 1}";
+		case "FE1999000082":
+			response = "{\"ReturnCode\":0,\"Message\":\"Nhận yêu cầu Refund thành công\", \"Cancel\": 1}";
+		
+			break;
+		
 		default:
 			break;
+			
 		}
 
 		return response;

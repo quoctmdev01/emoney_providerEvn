@@ -38,6 +38,7 @@ import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JConstants.InvoiceType;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
@@ -320,6 +321,9 @@ public class EpayfinanceProvider extends CoreProvider {
 		req.setUpdateContractNo(invoice.getUpdateContactNo());
 		req.setCancelPaymentAmount(invoice.getAmountCancel());
 		
+		// Update pending Table InvoiceCancel
+		changeStatusCancel(TransactionStatus.REFUND_PENDING);
+		
 		ResponseEntity<String> responseEntity = responseEntity(req, HttpMethod.POST);
 
 		// Kiểm tra mã phản hồi HTTP
@@ -336,6 +340,9 @@ public class EpayfinanceProvider extends CoreProvider {
 		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
 		//
 		
+		invoiceCancel.setRequestRefund(req.toJSON());
+		invoiceCancel.setResponseRefund(jsonResponse);
+		
 		int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode != 200) {
 			// error
@@ -346,14 +353,26 @@ public class EpayfinanceProvider extends CoreProvider {
 		int code = res.getReturnCode();
 		
 		int affectedRow = 0;
+		int affectedRowCancel = 0;
 		switch (code) {
 		case 0: // Thành công
 			if (res.getCancel() == 0){
 				affectedRow = changeStatus(TransactionStatus.REFUNDED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
+				
+				// Update table InvoiceCancel
+				affectedRowCancel = changeStatusCancel(TransactionStatus.REFUNDED);
+				if (affectedRowCancel < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				
 			}else {
 				// hủy pendding
+				// Update table InvoiceCancel
+				affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_PENDING);
+				if (affectedRowCancel < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				
 				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code,"Nhà cung cấp phản hồi hủy pendding: (" + code + ") " + res.getMessage());
 			}
 			break;
@@ -367,9 +386,16 @@ public class EpayfinanceProvider extends CoreProvider {
 		case 161: // Đơn vị tài chính này không hỗ trợ điều chỉnh giao dịch một phần
 		case 162: // Số tiền muốn hủy là bắt buộc với yêu cầu điều chỉnh số tiền giao dịch
 		case 163: // Số tiền muốn hủy phải lớn hơn hoặc bằng 20.000 vnđ và không được lớn hơn số tiền thanh toán ban đầu – 50.000 vnđ
+			affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_FAILED);
+			if (affectedRowCancel < 1)
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code,"Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
 
 		default:
+			affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_PENDING);
+			if (affectedRowCancel < 1)
+				throw new RestException(CommonCode.SYSTEM_ERROR);
 			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi: (" + code + ") " + res.getMessage());
 
 		}
@@ -383,13 +409,7 @@ public class EpayfinanceProvider extends CoreProvider {
 		req.setFinancialCode(serviceCode);
 		req.setReferenceId(invoice.getRefId());
 
-		log.info(">> Execute Request InquiryFinance Epay: [CustomerId: " + order.getCustomerId() + " | " +req.toJSON() + "]");
-
-		// 
-		int affectedRow = changeStatus(TransactionStatus.PENDING);
-		if (affectedRow < 1) {
-			throw new RestException(CommonCode.SYSTEM_ERROR);
-		}
+		log.info(">> Execute Request InquiryFinance Epay: [ Type:"+invoice.getTypeInvoice()+" | CustomerId: " + order.getCustomerId() + " | " +req.toJSON() + "]");
 
 		ResponseEntity<String> responseEntity = responseEntity(req, HttpMethod.POST);
 
@@ -400,7 +420,7 @@ public class EpayfinanceProvider extends CoreProvider {
 		}
 
 		String jsonResponse = responseEntity.getBody();
-		log.info(">> Execute RESPONSE InquiryFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
+		log.info(">> Execute RESPONSE InquiryFinance Epay: [Type:"+invoice.getTypeInvoice()+" | CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
 		
 		// data test
 		String emulatorError = TestEpay.emulatorFinanceInquiry(order.getCustomerId(), invoice.getRefId());
@@ -414,100 +434,12 @@ public class EpayfinanceProvider extends CoreProvider {
 		}
 		
 		ResCheckBillEpay res = mapper.readValue(jsonResponse, ResCheckBillEpay.class);
-		int code = res.getReturnCode();
-		String message = res.getMessage();
 		
-		switch (code) {
-		case 0: // thành công
-			DataPayment dataPayment = res.getDataPayment();
-
-			switch (dataPayment.getPaymentStatus()) {
-			case 0:
-				affectedRow = changeStatus(TransactionStatus.APPROVED);
-				if (affectedRow < 1) {
-					changeStatus(TransactionStatus.PENDING);
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				break;
-			case 1: // hủy thành công
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if (affectedRow < 1) {
-					changeStatus(TransactionStatus.PENDING);
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				break;
-			case 2: // đổi hợp đồng thành công
-				break;
-			case 3: // hủy/đổi/điều chỉnh không được chấp nhận
-				break;
-			case 4: // hủy/đổi/điều chỉnh đang chờ phản hồi
-				break;
-			case 5: // điều chỉnh tiền thành công
-				break;
-			case 6: // giao dịch thất bại
-
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if (affectedRow < 1) {
-					changeStatus(TransactionStatus.PENDING);
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + message);
-			case 7: // giao dịch pendding
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if (affectedRow < 1) {
-					changeStatus(TransactionStatus.PENDING);
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
-
-			default:
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if (affectedRow < 1) {
-					changeStatus(TransactionStatus.PENDING);
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
-			}
-			return;
-			
-		case 99: 	// Giao dịch pendding
-			affectedRow = changeStatus(TransactionStatus.PENDING);
-			if (affectedRow < 1) {
-				changeStatus(TransactionStatus.PENDING);
-				throw new RestException(CommonCode.SYSTEM_ERROR);
-			}
-			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
-			
-		case 101: 	// Lỗi trong quá trình xử lý bên Epay
-		case 110: 	// ClientID không chính xác
-		case 111: 	// ClientID đã bị xóa khỏi hệ thống
-		case 112: 	// ClientID chưa được kích hoạt
-		case 113: 	// Client IP không chính xác với danh sách IP đăng ký
-		case 114: 	// Chữ ký không chính xác
-		case 120: 	// Mã Operation là bắt buộc
-		case 121: 	// Mã Operation không chính xác
-		case 122: 	// Mã đơn vị tài chính không chính xác
-		case 147: 	// Mã giao dịch bên đối tác gửi lên là bắt buộc
-		case 148: 	// Mã giao dịch bên đối tác gửi lên đã thanh toán
-		case 149: 	// Hệ thống không tìm thấy giao dịch
-		case 150: 	// Mã đơn vị tài chính hoặc mã giao dịch bên đối tác gửi lên không chính xác
-		case 151: 	// Mã giao dịch đối tác gửi lên không đúng định dạng
-		case 205: 	// Giao dịch thanh toán trùng với một giao dịch đang chờ xử lý trước đó.
-			affectedRow = changeStatus(TransactionStatus.FAILED);
-			if (affectedRow < 1) {
-				changeStatus(TransactionStatus.PENDING);
-				throw new RestException(CommonCode.SYSTEM_ERROR);
-			}
-			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + message);
-			
-		default :
-			affectedRow = changeStatus(TransactionStatus.PENDING);
-			if (affectedRow < 1) {
-				changeStatus(TransactionStatus.PENDING);
-				throw new RestException(CommonCode.SYSTEM_ERROR);
-			}
-			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
-		}
+		if (invoice.getTypeInvoice().equals(InvoiceType.INQUIRY_APPROVED.toString())) 
+			handleErrorInquiryApproved(res);
+		else 
+			handleErrorInquiryRefund(res);
+		
 	}
 
 	@Override
@@ -633,6 +565,205 @@ public class EpayfinanceProvider extends CoreProvider {
 	
 	private VO createVO(String name, Object value, String type) {
 		return new VO(name, value != null  ? value.toString() : "", type);
+	}
+	
+	private void handleErrorInquiryApproved(ResCheckBillEpay res) {
+		int code = res.getReturnCode();
+		String message = res.getMessage();
+		int affectedRow = 0;
+		
+		switch (code) {
+		case 0: // thành công
+			DataPayment dataPayment = res.getDataPayment();
+
+			switch (dataPayment.getPaymentStatus()) {
+			case 0: // thanh toán thành công
+				affectedRow = changeStatus(TransactionStatus.APPROVED);
+				if (affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				break;
+			case 1: // GD hủy thành công
+				affectedRow = changeStatus(TransactionStatus.REFUNDED);
+				if (affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				break;
+			case 2: // đổi hợp đồng thành công
+				break;
+			case 3: // hủy/đổi/điều chỉnh không được chấp nhận
+				break;
+			case 4: // hủy/đổi/điều chỉnh đang chờ phản hồi
+				break;
+			case 5: // điều chỉnh tiền thành công
+				break;
+			case 6: // giao dịch thất bại
+
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + message);
+			case 7: // giao dịch pendding
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if (affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+
+			default:
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if (affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+			}
+			return;
+			
+		case 99: 	// Giao dịch pendding
+			affectedRow = changeStatus(TransactionStatus.PENDING);
+			if (affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+			
+		case 101: 	// Lỗi trong quá trình xử lý bên Epay
+		case 110: 	// ClientID không chính xác
+		case 111: 	// ClientID đã bị xóa khỏi hệ thống
+		case 112: 	// ClientID chưa được kích hoạt
+		case 113: 	// Client IP không chính xác với danh sách IP đăng ký
+		case 114: 	// Chữ ký không chính xác
+		case 120: 	// Mã Operation là bắt buộc
+		case 121: 	// Mã Operation không chính xác
+		case 122: 	// Mã đơn vị tài chính không chính xác
+		case 147: 	// Mã giao dịch bên đối tác gửi lên là bắt buộc
+		case 148: 	// Mã giao dịch bên đối tác gửi lên đã thanh toán
+		case 149: 	// Hệ thống không tìm thấy giao dịch
+		case 150: 	// Mã đơn vị tài chính hoặc mã giao dịch bên đối tác gửi lên không chính xác
+		case 151: 	// Mã giao dịch đối tác gửi lên không đúng định dạng
+		case 205: 	// Giao dịch thanh toán trùng với một giao dịch đang chờ xử lý trước đó.
+			affectedRow = changeStatus(TransactionStatus.FAILED);
+			if (affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + message);
+			
+		default :
+			affectedRow = changeStatus(TransactionStatus.PENDING);
+			if (affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+		}
+		
+	}
+	
+	private void handleErrorInquiryRefund(ResCheckBillEpay res) {
+		int code = res.getReturnCode();
+		String message = res.getMessage();
+		
+		int affectedRow = 0;
+		int affectedRowCancel = 0;
+		
+		switch (code) {
+		case 0: // thành công
+			DataPayment dataPayment = res.getDataPayment();
+
+			switch (dataPayment.getPaymentStatus()) {
+//			case 0: // thanh toán thành công
+//				affectedRow = changeStatus(TransactionStatus.APPROVED);
+//				if (affectedRow < 1) {
+//					changeStatus(TransactionStatus.PENDING);
+//					throw new RestException(CommonCode.SYSTEM_ERROR);
+//				}
+//				break;
+			case 1: // GD hủy thành công
+				affectedRow = changeStatus(TransactionStatus.REFUNDED);
+				if (affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				
+				affectedRowCancel = changeStatusCancel(TransactionStatus.REFUNDED);
+				if (affectedRowCancel < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				break;
+			case 2: // đổi hợp đồng thành công
+				break;
+			case 3: // hủy/đổi/điều chỉnh không được chấp nhận
+				
+				affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_FAILED);
+				if (affectedRowCancel < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + message);
+				
+			case 4: // hủy/đổi/điều chỉnh đang chờ phản hồi
+				
+				affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_PENDING);
+				if (affectedRowCancel < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				break;
+			case 5: // điều chỉnh tiền thành công
+				break;
+			case 6: // giao dịch thất bại
+
+//				affectedRow = changeStatus(TransactionStatus.FAILED);
+//				if (affectedRow < 1) {
+//					changeStatus(TransactionStatus.PENDING);
+//					throw new RestException(CommonCode.SYSTEM_ERROR);
+//				}
+//				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + message);
+				
+			case 7: // giao dịch pendding
+//				affectedRow = changeStatus(TransactionStatus.PENDING);
+//				if (affectedRow < 1) {
+//					changeStatus(TransactionStatus.PENDING);
+//					throw new RestException(CommonCode.SYSTEM_ERROR);
+//				}
+//				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+
+			default:
+				affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_PENDING);
+				if (affectedRowCancel < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+			}
+			return;
+			
+		case 99: 	// Giao dịch pendding
+			affectedRow = changeStatusCancel(TransactionStatus.PENDING);
+			if (affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+			
+		case 101: 	// Lỗi trong quá trình xử lý bên Epay
+		case 110: 	// ClientID không chính xác
+		case 111: 	// ClientID đã bị xóa khỏi hệ thống
+		case 112: 	// ClientID chưa được kích hoạt
+		case 113: 	// Client IP không chính xác với danh sách IP đăng ký
+		case 114: 	// Chữ ký không chính xác
+		case 120: 	// Mã Operation là bắt buộc
+		case 121: 	// Mã Operation không chính xác
+		case 122: 	// Mã đơn vị tài chính không chính xác
+		case 147: 	// Mã giao dịch bên đối tác gửi lên là bắt buộc
+		case 148: 	// Mã giao dịch bên đối tác gửi lên đã thanh toán
+		case 149: 	// Hệ thống không tìm thấy giao dịch
+		case 150: 	// Mã đơn vị tài chính hoặc mã giao dịch bên đối tác gửi lên không chính xác
+		case 151: 	// Mã giao dịch đối tác gửi lên không đúng định dạng
+		case 205: 	// Giao dịch thanh toán trùng với một giao dịch đang chờ xử lý trước đó.
+			
+		default :
+			affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_PENDING);
+			if (affectedRowCancel < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
+		}
+		
 	}
 
 }
