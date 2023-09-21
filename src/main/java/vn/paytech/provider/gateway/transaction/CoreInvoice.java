@@ -134,7 +134,7 @@ public abstract class CoreInvoice {
 	public Invoice save(Invoice invoice) {
 		invoice = invoiceService.save(invoice);
 		String id = invoice.getId();
-		log.debug("saved " + id);
+		log.debug("saved " + id+", amount:"+invoice.getAmount());
 		return invoice;
 	}
 	
