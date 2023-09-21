@@ -87,7 +87,18 @@ public class WaterAction extends CoreInvoice {
 			invoice = serviceProvider.getInvoice();
 			invoice.setStatus(TransactionStatus.AUTHORIZED.name());
 			log.info("authorize after" + invoice +", amountInvoice: "+invoice.getAmount());
+			try {
+				Thread.sleep(5000); // Tạm dừng thực thi trong 180 giây (180000 ms)
+			} catch (InterruptedException e) {
+				// Xử lý ngoại lệ nếu cần
+			}
 			save(invoice);
+			log.info("authorize after insser" + invoice +", amountInvoice: "+invoice.getAmount());
+			try {
+				Thread.sleep(5000); // Tạm dừng thực thi trong 180 giây (180000 ms)
+			} catch (InterruptedException e) {
+				// Xử lý ngoại lệ nếu cần
+			}
 			break;
 		case AUTHORIZED:
 			
