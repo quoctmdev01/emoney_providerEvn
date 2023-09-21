@@ -47,6 +47,55 @@ public class TestEpay {
 		case "FE1999000081":
 		case "FE1999000082":
 		case "FE1999000083":
+		case "FE1999000084":
+		case "FE1999000085":
+		case "FE1999000086":
+		case "FE1999000087":
+		case "FE1999000088":
+		case "FE1999000089":
+		case "FE1999000090":
+		case "FE1999000091":
+		case "FE1999000092":
+		case "FE1999000093":
+		
+		case "FE1999000094":
+		case "FE1999000095":
+		case "FE1999000096":
+		case "FE1999000097":
+		case "FE1999000098":
+		case "FE1999000099":
+		case "FE1999000100":
+		case "FE1999000101":
+		case "FE1999000102":
+		case "FE1999000103":
+		case "FE1999000104":
+		case "FE1999000105":
+		case "FE1999000106":
+		case "FE1999000107":
+		case "FE1999000108":
+		case "FE1999000109":
+		case "FE1999000110":
+		case "FE1999000112":
+		case "FE1999000113":
+		case "FE1999000114":
+		case "FE1999000121":
+		case "FE1999000122":
+		case "FE1999000123":
+		case "FE1999000124":
+		case "FE1999000125":
+		case "FE1999000126":
+		case "FE1999000127":
+		case "FE1999000128":
+		case "FE1999000129":
+		case "FE1999000130":
+		case "FE1999000131":
+		case "FE1999000132":
+		case "FE1999000133":
+		case "FE1999000134":
+		case "FE1999000135":
+
+		case "FE1999000136":
+
 		response="{\r\n" + 
 				"  \"ReturnCode\": 0,\r\n" + 
 				"  \"Message\": \"Success\",\r\n" + 
@@ -221,6 +270,43 @@ public class TestEpay {
 					"}";
 			break;
 			
+		
+		case "FE1999000115":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 150,\r\n" + 
+					"  \"Message\": \"Mã đơn vị tài chính hoặc mã giao dịch bên đối tác gửi lên không chính xác\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000116":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 202020,\r\n" + 
+					"  \"Message\": \"Mã lỗi khác\"\r\n" + 
+					"}";
+			break;
+//		case "FE1999000117":
+//			response="{\r\n" + 
+//					"  \"ReturnCode\": 207,\r\n" + 
+//					"  \"Message\": \"Loại hợp đồng không chính xác.\"\r\n" + 
+//					"}";
+//			break;
+//		case "FE1999000118":
+//			response="{\r\n" + 
+//					"  \"ReturnCode\": 207,\r\n" + 
+//					"  \"Message\": \"Loại hợp đồng không chính xác.\"\r\n" + 
+//					"}";
+//			break;
+//		case "FE1999000119":
+//			response="{\r\n" + 
+//					"  \"ReturnCode\": 207,\r\n" + 
+//					"  \"Message\": \"Loại hợp đồng không chính xác.\"\r\n" + 
+//					"}";
+//			break;
+//		case "FE1999000120":
+//			response="{\r\n" + 
+//					"  \"ReturnCode\": 207,\r\n" + 
+//					"  \"Message\": \"Loại hợp đồng không chính xác.\"\r\n" + 
+//					"}";
+//			break;
 			
 			
 			
@@ -261,11 +347,82 @@ public class TestEpay {
 						"}";
 			break;
 			
+		case "FE1999000084":
+			code="{\r\n" + 
+					"  \"ReturnCode\": 99,\r\n" + 
+					"  \"Message\": \"Giao dịch pending\"\r\n" + 
+					"}";
+			break;
+			
 		case "FE199900003":
 		case "FE199900004":
 		case "FE199900005":
 			code = "{\"ReturnCode\":101,\"Message\":\"Giao dịch pending\"}";  // pendding
 			break;
+			
+		case "FE1999000085":
+			code="{\r\n" + 
+					"  \"ReturnCode\": 110,\r\n" + 
+					"  \"Message\": \"ClientID không chính xác\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000086":
+			code="{\r\n" + 
+					"  \"ReturnCode\": 111,\r\n" + 
+					"  \"Message\": \"ClientID đã bị xóa khỏi hệ thống\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000087":
+			code="{\r\n" + 
+					"  \"ReturnCode\": 112,\r\n" + 
+					"  \"Message\": \"ClientID chưa được kích hoạt\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000088":
+			code="{\r\n" + 
+					"  \"ReturnCode\": 113,\r\n" + 
+					"  \"Message\": \"Client IP không chính xác với danh sách IP đăng ký\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000089":
+			code="{\r\n" + 
+					"  \"ReturnCode\": 114,\r\n" + 
+					"  \"Message\": \"Chữ ký không chính xác\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000090":
+			code="{\r\n" + 
+					"  \"ReturnCode\": 115,\r\n" + 
+					"  \"Message\": \"Thời gian truyền lên không được quá 5 phút so với Request\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000091":
+			code="{\r\n" + 
+					"  \"ReturnCode\": 116,\r\n" + 
+					"  \"Message\": \"Thời gian truyền lên sai vì lý do khác\"\r\n" + 
+					"}";
+			break;
+		case "FE1999000092":
+			code = "{\"ReturnCode\":132,\"Message\":\"Lỗi kết nối tới đơn vị tài chính\"}";  
+			break;
+		case "FE1999000093":
+			code = "{\"ReturnCode\":133,\"Message\":\"Lỗi xử lý từ đơn vị tài chính\"}";  
+			break;
+		case "FE1999000094":
+			code = "{\"ReturnCode\":134,\"Message\":\"Không tìm thấy mã hợp đồng\"}";  
+			break;	
+		case "FE1999000095":
+			code = "{\"ReturnCode\":135,\"Message\":\"Lỗi xử lý giữa Epay và đơn vị tài chính\"}";  
+			break;
+		case "FE1999000096":
+			code = "{\"ReturnCode\":201,\"Message\":\"Giao dịch thất bại do thanh toán vượt quá số lần cho phép trên một hợp đồng\"}";  
+			break;
+			
+		case "FE1999000097":
+			code = "{\"ReturnCode\":20202,\"Message\":\"Trả tiền đi\"}";  
+			break;
+			
+			
 		case "FE199900006":
 			code = "{\"ReturnCode\":120,\"Message\":\"Mã Operation là bắt buộc\"}"; 
 			break;
@@ -316,6 +473,50 @@ public class TestEpay {
 			break;
 		case "FE1999000033":
 			code = "{\"ReturnCode\":205,\"Message\":\"Giao dịch thanh toán trùng với một giao dịch đang chờ xử lý trước đó.\"}";  
+			break;
+			
+		case "FE1999000121":
+			code = "{\"ReturnCode\":123,\"Message\":\"Chứng minh nhân dân gửi lên không đúng định dạng (9 hoặc 12 số).\"}";  
+			break;
+		case "FE1999000122":
+			code = "{\"ReturnCode\":124,\"Message\":\"Mã thu ngân không được quá 30 ký tự\"}";  
+			break;
+		case "FE1999000123":
+			code = "{\"ReturnCode\":125,\"Message\":\"Tên thu ngân không được quá 40 ký tự\"}";  
+			break;
+		case "FE1999000124":
+			code = "{\"ReturnCode\":126,\"Message\":\"Địa chỉ thanh toán không được quá 100 ký tự\"}";  
+			break;
+			
+		case "FE1999000125":
+			code = "{\"ReturnCode\":131,\"Message\":\"Mã hợp đồng bắt buộc có độ dài từ 10->22 ký tự\"}";  
+			break;
+		case "FE1999000126":
+			code = "{\"ReturnCode\":198,\"Message\":\"Hợp đồng này của Fe Credit, không phải của VPBank\"}";  
+			break;
+		case "FE1999000127":
+			code = "{\"ReturnCode\":199,\"Message\":\"Hợp đồng này của VPBank, không phải của Fe Credit\"}";  
+			break;
+			
+		case "FE1999000128":
+			code = "{\"ReturnCode\":202,\"Message\":\"postCode không được để trống\"}";  
+			break;
+			
+		case "FE1999000129":
+			code = "{\"ReturnCode\":199,\"Message\":\"Hợp đồng này của VPBank, không phải của Fe Credit\"}";  
+			break;
+			
+		case "FE1999000130":
+			code = "{\"ReturnCode\":205,\"Message\":\"Giao dịch thanh toán trùng với một giao dịch đang chờ xử lý trước đó.\"}";  
+			break;
+		case "FE1999000131":
+			code = "{\"ReturnCode\":207,\"Message\":\"Loại hợp đồng không chính xác.\"}";  
+			break;
+		case "FE1999000132":
+			code = "{\"ReturnCode\":208,\"Message\":\"Mục đích thành toán là bắt buộc.\"}";  
+			break;
+		case "FE1999000133":
+			code = "{\"ReturnCode\":209,\"Message\":\"Mục đích thành toán không chính xác.\"}";  
 			break;
 		
 			

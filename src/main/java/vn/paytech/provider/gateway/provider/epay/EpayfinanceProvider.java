@@ -54,7 +54,6 @@ import vn.paytech.provider.gateway.io.epay.ResCheckBillEpay;
 import vn.paytech.provider.gateway.io.epay.ResPayBillEpay;
 import vn.paytech.provider.gateway.io.epay.ResQueryBillEpay;
 import vn.paytech.provider.gateway.provider.CoreProvider;
-import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.EpayUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.VO;
@@ -68,6 +67,9 @@ import vn.paytech.provider.gateway.vo.VO;
 @Slf4j
 @RefreshScope
 public class EpayfinanceProvider extends CoreProvider {
+	@Value("${epay.clientId}")
+	private String clientId;
+	
 	@Value("${epay.prefix}")
 	private String prefix;
 	
@@ -149,7 +151,7 @@ public class EpayfinanceProvider extends CoreProvider {
 			
 			case 134: // không tìm thấy mã hợp đồng
 			case 141: // không tìm thấy mã hóa đơn
-			case 142: // đơn vj tài hính hoặc hóa đơn không chính xác
+			case 142: // Đơn vị tài hính hoặc hóa đơn không chính xác
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ")" + "Không tìm thấy mã KH");
 				
 			case 143: // hóa đơn đã được thanh toán
@@ -282,6 +284,8 @@ public class EpayfinanceProvider extends CoreProvider {
 			case 207: // Loại hợp đồng không chính xác.
 			case 208: // Mục đích thành toán là bắt buộc.
 			case 209: // Mục đích thành toán không chính xác.
+			case 198: // Hợp đồng này của Fe Credit, không phải của VPBank
+			case 199: // Hợp đồng này của VPBank, không phải của Fe Credit
 				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
@@ -356,24 +360,24 @@ public class EpayfinanceProvider extends CoreProvider {
 		int affectedRowCancel = 0;
 		switch (code) {
 		case 0: // Thành công
-			if (res.getCancel() == 0){
+			if (res.getCancel() == 0) {
 				affectedRow = changeStatus(TransactionStatus.REFUNDED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				
+
 				// Update table InvoiceCancel
 				affectedRowCancel = changeStatusCancel(TransactionStatus.REFUNDED);
 				if (affectedRowCancel < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				
-			}else {
+
+			} else {
 				// hủy pendding
 				// Update table InvoiceCancel
 				affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_PENDING);
 				if (affectedRowCancel < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				
-				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code,"Nhà cung cấp phản hồi hủy pendding: (" + code + ") " + res.getMessage());
+
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "Nhà cung cấp phản hồi hủy pendding: (" + code + ") " + res.getMessage());
 			}
 			break;
 
@@ -453,14 +457,14 @@ public class EpayfinanceProvider extends CoreProvider {
 		SimpleDateFormat formatter= new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 		Date date = new Date(time);
 		
-		String requestData 	= prefix.concat(String.valueOf(time/1000));
+		String requestData 	= clientId.concat(String.valueOf(time/1000));
 		String requestTime 	= formatter.format(date);
 		//String data 		= mapper.writeValueAsString(requestObj);
 		String sign			= EpayUtils.signV2(requestData);
 
 		HttpHeaders headers = new HttpHeaders();
 		
-		headers.set("ClientID", 	prefix);
+		headers.set("ClientID", 	clientId);
 		headers.set("RequestData", 	requestData);
 		headers.set("Signature", 	sign);
 		headers.set("RequestTime", 	requestTime);
@@ -620,14 +624,14 @@ public class EpayfinanceProvider extends CoreProvider {
 			}
 			return;
 			
+		case 101: 	// Lỗi trong quá trình xử lý bên Epay	
 		case 99: 	// Giao dịch pendding
 			affectedRow = changeStatus(TransactionStatus.PENDING);
 			if (affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
 			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
-			
-		case 101: 	// Lỗi trong quá trình xử lý bên Epay
+		
 		case 110: 	// ClientID không chính xác
 		case 111: 	// ClientID đã bị xóa khỏi hệ thống
 		case 112: 	// ClientID chưa được kích hoạt
@@ -733,6 +737,7 @@ public class EpayfinanceProvider extends CoreProvider {
 			}
 			return;
 			
+		case 101: 	// Lỗi trong quá trình xử lý bên Epay	
 		case 99: 	// Giao dịch pendding
 			affectedRow = changeStatusCancel(TransactionStatus.PENDING);
 			if (affectedRow < 1) {
@@ -740,7 +745,7 @@ public class EpayfinanceProvider extends CoreProvider {
 			}
 			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
 			
-		case 101: 	// Lỗi trong quá trình xử lý bên Epay
+		
 		case 110: 	// ClientID không chính xác
 		case 111: 	// ClientID đã bị xóa khỏi hệ thống
 		case 112: 	// ClientID chưa được kích hoạt
@@ -755,6 +760,11 @@ public class EpayfinanceProvider extends CoreProvider {
 		case 150: 	// Mã đơn vị tài chính hoặc mã giao dịch bên đối tác gửi lên không chính xác
 		case 151: 	// Mã giao dịch đối tác gửi lên không đúng định dạng
 		case 205: 	// Giao dịch thanh toán trùng với một giao dịch đang chờ xử lý trước đó.
+			affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_FAILED);
+			if (affectedRowCancel < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+		throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "(" + code + ")" + message);	
 			
 		default :
 			affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_PENDING);
