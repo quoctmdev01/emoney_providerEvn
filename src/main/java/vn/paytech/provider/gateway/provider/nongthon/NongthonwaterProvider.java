@@ -232,10 +232,11 @@ public class NongthonwaterProvider extends CoreProvider {
 	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, JsonProcessingException, InterruptedException, Exception {
 		
 		// 
-		int affectedRow = changeStatus(TransactionStatus.PENDING);
-		if(affectedRow < 1) {
-			throw new ProviderPendingResultException(CommonCode.SYSTEM_ERROR);
-		}
+//		int affectedRow = changeStatus(TransactionStatus.PENDING);
+//		if(affectedRow < 1) {
+//			throw new ProviderPendingResultException(CommonCode.SYSTEM_ERROR);
+//		}
+		int affectedRow = 0;
 		
 		String url = baseUrl + "/api/Bill/PayBill";
 		
@@ -276,6 +277,12 @@ public class NongthonwaterProvider extends CoreProvider {
 //	        String emulatorError 	= TestNongthon.emulatorPay(order.getCustomerId(), invoice.getBillId());
 //	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
 //	        //
+			
+			try {
+				Thread.sleep(5000); // Tạm dừng thực thi trong 180 giây (180000 ms)
+			} catch (InterruptedException e) {
+				// Xử lý ngoại lệ nếu cần
+			}
 			
 			switch (code) {
 			case 0: // Thành công
