@@ -5,7 +5,6 @@ public class TestEpay {
 	public static String emulatorFinanceQuery(String customerId) {
 		String response ="";
 		switch (customerId) {
-		case "FE199900001":
 		case "FE199900002":
 		case "FE199900003":
 		case "FE199900004":
@@ -167,6 +166,36 @@ public class TestEpay {
 				"  }\r\n" + 
 				"}";
 		break;
+		
+		
+		case "FE199900001":
+			response="{\r\n" + 
+					"  \"ReturnCode\": 0,\r\n" + 
+					"  \"Message\": \"Success\",\r\n" + 
+					"  \"CustomerInfo\": {\r\n" + 
+					"    \"IdNo\": \"0350960065465\",\r\n" + 
+					"    \"CustomerName\": \"Thu họ tài chính\"\r\n" + 
+					"  },\r\n" + 
+					"  \"BillInfo\": {\r\n" + 
+					"    \"BillId\": \"EP64EEEB75D7F29\",\r\n" + 
+					"    \"ContractNo\": \""+customerId+"\",\r\n" + 
+					"    \"CurrentAmountNeedPayment\": 400000,\r\n" + 
+					"    \"MinAmount\": 20000,\r\n" + 
+					"    \"MaxRange\": \"1000000\",\r\n" + 
+					"    \"MinRange\": \"100000\",\r\n" + 
+					"    \"CurrentPaymentExpire\": \"2023-09-30\",\r\n" + 
+					"    \"TotalAmount\": 18000000,\r\n" + 
+					"    \"Fee\": 5000,\r\n" + 
+					"    \"OweAmount\": 18000000,\r\n" + 
+					"    \"Month\": \"09\",\r\n" + 
+					"    \"ExpireDate\": \"2023-12-12\",\r\n" + 
+					"    \"PackOfData\": \"\",\r\n" + 
+					"    \"CycleDate\": \"01/10/2023\",\r\n" + 
+					"    \"Address\": \"Bốc bát họ đê, Bốc cái bát họ\"\r\n" + 
+					"  }\r\n" + 
+					"}";
+			break;
+		
 		case "FE1999000012":  // ggiao dịch pendding
 			response="{\r\n" + 
 					"  \"ReturnCode\": 99,\r\n" + 
