@@ -95,6 +95,51 @@ public class TestEpay {
 		case "FE1999000135":
 
 		case "FE1999000136":
+			
+		case "FE1999000138":
+		case "FE1999000139":
+		case "FE1999000140":
+		case "FE1999000141":
+		case "FE1999000142":
+		case "FE1999000143":
+		case "FE1999000144":
+		case "FE1999000145":
+		case "FE1999000146":
+		case "FE1999000147":
+		case "FE1999000148":
+		case "FE1999000149":
+		case "FE1999000150":
+		case "FE1999000151":
+		case "FE1999000152":
+		case "FE1999000153":
+		case "FE1999000154":
+		case "FE1999000155":
+		case "FE1999000156":
+			
+		case "FE1999000157":  // ggiao dịch pendding
+		case "FE1999000158":  // ggiao dịch pendding
+		case "FE1999000159":  // ggiao dịch pendding
+			
+		case "FE1999000160":  // ggiao dịch pendding
+		case "FE1999000161":  // ggiao dịch pendding
+		case "FE1999000162":  // ggiao dịch pendding
+		case "FE1999000163":  // ggiao dịch pendding
+		case "FE1999000164":  // ggiao dịch pendding
+		case "FE1999000165":  // ggiao dịch pendding
+		case "FE1999000166":  // ggiao dịch pendding
+		case "FE1999000167":  // ggiao dịch pendding
+		case "FE1999000168":  // ggiao dịch pendding
+		case "FE1999000169":  // ggiao dịch pendding
+		case "FE1999000170":  // ggiao dịch pendding
+		case "FE1999000171":  // ggiao dịch pendding
+		case "FE1999000172":  // ggiao dịch pendding
+		case "FE1999000173":  // ggiao dịch pendding
+		case "FE1999000174":  // ggiao dịch pendding
+		case "FE1999000175":  // ggiao dịch pendding
+		case "FE1999000176":  // ggiao dịch pendding
+		case "FE1999000177":  // ggiao dịch pendding
+		case "FE1999000178":  // ggiao dịch pendding
+		case "FE1999000179":  // ggiao dịch pendding
 
 		response="{\r\n" + 
 				"  \"ReturnCode\": 0,\r\n" + 
@@ -383,6 +428,32 @@ public class TestEpay {
 			break;
 			
 		case "FE1999000084":
+		case "FE1999000157":  // ggiao dịch pendding
+		case "FE1999000158":  // ggiao dịch pendding
+		case "FE1999000159":  // ggiao dịch pendding
+			
+			
+		case "FE1999000160":  // ggiao dịch pendding
+		case "FE1999000161":  // ggiao dịch pendding
+		case "FE1999000162":  // ggiao dịch pendding
+		case "FE1999000163":  // ggiao dịch pendding
+		case "FE1999000164":  // ggiao dịch pendding
+		case "FE1999000165":  // ggiao dịch pendding
+		case "FE1999000166":  // ggiao dịch pendding
+		case "FE1999000167":  // ggiao dịch pendding
+		case "FE1999000168":  // ggiao dịch pendding
+		case "FE1999000169":  // ggiao dịch pendding
+		case "FE1999000170":  // ggiao dịch pendding
+		case "FE1999000171":  // ggiao dịch pendding
+		case "FE1999000172":  // ggiao dịch pendding
+		case "FE1999000173":  // ggiao dịch pendding
+		case "FE1999000174":  // ggiao dịch pendding
+		case "FE1999000175":  // ggiao dịch pendding
+		case "FE1999000176":  // ggiao dịch pendding
+		case "FE1999000177":  // ggiao dịch pendding
+		case "FE1999000178":  // ggiao dịch pendding
+		case "FE1999000179":  // ggiao dịch pendding
+			
 			code="{\r\n" + 
 					"  \"ReturnCode\": 99,\r\n" + 
 					"  \"Message\": \"Giao dịch pending\"\r\n" + 
@@ -553,6 +624,13 @@ public class TestEpay {
 		case "FE1999000133":
 			code = "{\"ReturnCode\":209,\"Message\":\"Mục đích thành toán không chính xác.\"}";  
 			break;
+			
+		case "FE1999000138":
+			code = "{\"ReturnCode\":151,\"Message\":\"Mã giao dịch đối tác gửi lên không đúng định dạng\"}";  
+			break;
+		case "FE1999000139":
+			code = "{\"ReturnCode\":204,\"Message\":\"Số điện thoại không đúng định dạng\"}";  
+			break;
 		
 			
 		default:
@@ -567,6 +645,7 @@ public class TestEpay {
 		switch (customerId) {
 		case "FE199900004":
 		case "FE1999000083":
+		case "FE1999000157":
 			response = "{\r\n" + 
 					"  \"ReturnCode\": 0,\r\n" + 
 					"  \"Message\": \"Success\",\r\n" + 
@@ -585,14 +664,98 @@ public class TestEpay {
 					"}";
 		
 			break;
+		
+		case "FE1999000158": // giao dịch thất bại
+			response = "{\r\n" + 
+					"  \"ReturnCode\": 0,\r\n" + 
+					"  \"Message\": \"Success\",\r\n" + 
+					"  \"DataPayment\": {\r\n" + 
+					"    \"OrgPaymentStatus\": 0,\r\n" + 
+					"    \"OrgPaymentMessage\": \"Success\",\r\n" + 
+					"    \"ReferenceId\": \""+referenceId+"\",\r\n" + 
+					"    \"PaymentDate\": \"2023-09-18 10:58:18\",\r\n" + 
+					"    \"PaymentAmount\": 880158,\r\n" + 
+					"    \"RequestCancelAmount\": 0,\r\n" + 
+					"    \"ApproveCancelAmount\": 0,\r\n" + 
+					"    \"ContractNo\": \""+customerId+"\",\r\n" + 
+					"    \"UpdateContractNo\": \"\",\r\n" + 
+					"    \"PaymentStatus\": 6\r\n" +  // giao dịch thất bại
+					"  }\r\n" + 
+					"}";
+		
+			break;
 			
 		case "FE199900005":
+		case "FE1999000159":
 			response = "{\r\n" + 
 					"  \"ReturnCode\": 101,\r\n" + 
 					"  \"Message\": \"Errors in processing from Epay\"\r\n" + 
 					"}";
 		
 			break;
+			
+			
+		case "FE1999000160":
+			response = "{\"ReturnCode\":101,\"Message\":\"Lỗi trong quá trình xử lý bên Epay\"}";  
+			break;
+		case "FE1999000161":
+			response = "{\"ReturnCode\":110,\"Message\":\"ClientID không chính xác\"}";  
+			break;
+		case "FE1999000162":
+			response = "{\"ReturnCode\":111,\"Message\":\"ClientID đã bị xóa khỏi hệ thống\"}";  
+			break;
+		case "FE1999000163":
+			response = "{\"ReturnCode\":112,\"Message\":\"ClientID chưa được kích hoạt\"}";  
+			break;
+		case "FE1999000164":
+			response = "{\"ReturnCode\":113,\"Message\":\"Client IP không chính xác với danh sách IP đăng ký\"}";  
+			break;
+		case "FE1999000165":
+			response = "{\"ReturnCode\":114,\"Message\":\"Chữ ký không chính xác\"}";  
+			break;
+		case "FE1999000166":
+			response = "{\"ReturnCode\":115,\"Message\":\"Thời gian truyền lên không được quá 5 phút so với thời điểm Epay nhận được request\"}";  
+			break;
+		case "FE1999000167":
+			response = "{\"ReturnCode\":116,\"Message\":\"Thời gian truyền lên sai vì lý do khác\"}";  
+			break;
+		case "FE1999000168":
+			response = "{\"ReturnCode\":120,\"Message\":\"Mã Operation là bắt buộc\"}";  
+			break;
+		case "FE1999000169":
+			response = "{\"ReturnCode\":121,\"Message\":\"Mã Operation không chính xác\"}";  
+			break;
+		case "FE1999000170":
+			response = "{\"ReturnCode\":122,\"Message\":\"Mã đơn vị tài chính không chính xác\"}";  
+			break;
+		case "FE1999000171":
+			response = "{\"ReturnCode\":132,\"Message\":\"Lỗi kết nối tới đơn vị tài chính\"}";  
+			break;
+		case "FE1999000172":
+			response = "{\"ReturnCode\":133,\"Message\":\"Lỗi xử lý từ đơn vị tài chính\"}";  
+			break;
+		case "FE1999000173":
+			response = "{\"ReturnCode\":135,\"Message\":\"Lỗi xử lý giữa Epay và đơn vị tài chính\"}";  
+			break;
+		case "FE1999000174":
+			response = "{\"ReturnCode\":147,\"Message\":\"Mã giao dịch bên đối tác gửi lên là bắt buộc\"}";  
+			break;
+		case "FE1999000175":
+			response = "{\"ReturnCode\":148,\"Message\":\"Mã giao dịch bên đối tác gửi lên đã thanh toán\"}";  
+			break;
+		case "FE1999000176":
+			response = "{\"ReturnCode\":149,\"Message\":\"Hệ thống không tìm thấy giao dịch\"}";  
+			break;
+		case "FE1999000177":
+			response = "{\"ReturnCode\":150,\"Message\":\"Mã đơn vị tài chính hoặc mã giao dịch bên đối tác gửi lên không chính xác\"}";  
+			break;
+		case "FE1999000178":
+			response = "{\"ReturnCode\":151,\"Message\":\"Mã giao dịch đối tác gửi lên không đúng định dạng\"}";  
+			break;
+		case "FE1999000179":
+			response = "{\"ReturnCode\":205,\"Message\":\"Giao dịch thanh toán trùng với một giao dịch đang chờ xử lý trước đó\"}";  
+			break;
+			
 			
 		case "FE1999000080":
 			response = "{\r\n" + 
