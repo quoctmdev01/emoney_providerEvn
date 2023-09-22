@@ -180,7 +180,7 @@ public class TestEpay {
 					"    \"BillId\": \"EP64EEEB75D7F29\",\r\n" + 
 					"    \"ContractNo\": \""+customerId+"\",\r\n" + 
 					"    \"CurrentAmountNeedPayment\": 400000,\r\n" + 
-					"    \"MinAmount\": 20000,\r\n" + 
+					"    \"MinAmount\": 200000,\r\n" + 
 					"    \"MaxRange\": \"1000000\",\r\n" + 
 					"    \"MinRange\": \"100000\",\r\n" + 
 					"    \"CurrentPaymentExpire\": \"2023-09-30\",\r\n" + 
