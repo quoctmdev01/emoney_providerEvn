@@ -140,6 +140,45 @@ public class TestEpay {
 		case "FE1999000178":  // ggiao dịch pendding
 		case "FE1999000179":  // ggiao dịch pendding
 
+		case "FE1999000180":
+		case "FE1999000181":
+		case "FE1999000182":
+		case "FE1999000183":
+		case "FE1999000184":
+		case "FE1999000185":
+		case "FE1999000186":
+		case "FE1999000187":
+		case "FE1999000188":
+		case "FE1999000189":
+		case "FE1999000190":
+		case "FE1999000191":
+		case "FE1999000192":
+		case "FE1999000193":
+		case "FE1999000194":
+		case "FE1999000195":
+		case "FE1999000196":
+		case "FE1999000197":
+		case "FE1999000198":
+		case "FE1999000199":
+		case "FE1999000200":
+		case "FE1999000201":
+		case "FE1999000202":
+		case "FE1999000203":
+		case "FE1999000204":
+		case "FE1999000205":
+		case "FE1999000206":
+		case "FE1999000207":
+		case "FE1999000208":
+		case "FE1999000209":
+		case "FE1999000210":
+		case "FE1999000211":
+		case "FE1999000212":
+		case "FE1999000213":
+		case "FE1999000214":
+		case "FE1999000215":
+		case "FE1999000216":
+		case "FE1999000217":
+			
 		response="{\r\n" + 
 				"  \"ReturnCode\": 0,\r\n" + 
 				"  \"Message\": \"Success\",\r\n" + 
@@ -203,40 +242,40 @@ public class TestEpay {
 					"}";
 			break;
 			
-//		case "FE1999000137":  // ggiao dịch pendding
-//			response="{\r\n" + 
-//					"  \"ReturnCode\": 99,\r\n" + 
-//					"  \"Message\": \"Giao dịch pending\"\r\n" + 
-//					"}";
-//			break;
-			
 		case "FE1999000137":  // ggiao dịch pendding
 			response="{\r\n" + 
-					"  \"ReturnCode\": 0,\r\n" + 
-					"  \"Message\": \"Success\",\r\n" + 
-					"  \"CustomerInfo\": {\r\n" + 
-					"    \"IdNo\": \"0350960065465\",\r\n" + 
-					"    \"CustomerName\": \"Bốc bát họ\"\r\n" + 
-					"  },\r\n" + 
-					"  \"BillInfo\": {\r\n" + 
-					"    \"BillId\": \"EP64EEEB75D7F29\",\r\n" + 
-					"    \"ContractNo\": \""+customerId+"\",\r\n" + 
-					"    \"CurrentAmountNeedPayment\": 500000,\r\n" + 
-					"    \"MinAmount\": 20000,\r\n" + 
-					"    \"MaxRange\": \"18000000\",\r\n" + 
-					"    \"MinRange\": \"10000\",\r\n" + 
-					"    \"CurrentPaymentExpire\": \"2023-09-30\",\r\n" + 
-					"    \"TotalAmount\": 18000000,\r\n" + 
-					"    \"Fee\": 2000,\r\n" + 
-					"    \"OweAmount\": 18000000,\r\n" + 
-					"    \"Month\": \"09\",\r\n" + 
-					"    \"ExpireDate\": \"2023-12-12\",\r\n" + 
-					"    \"PackOfData\": \"\",\r\n" + 
-					"    \"CycleDate\": \"01/10/2023\",\r\n" + 
-					"    \"Address\": \"Bốc bát họ đê, Bốc cái bát họ\"\r\n" + 
-					"  }\r\n" + 
+					"  \"ReturnCode\": 99,\r\n" + 
+					"  \"Message\": \"Giao dịch pending\"\r\n" + 
 					"}";
 			break;
+			
+//		case "FE1999000137":  // ggiao dịch pendding
+//			response="{\r\n" + 
+//					"  \"ReturnCode\": 0,\r\n" + 
+//					"  \"Message\": \"Success\",\r\n" + 
+//					"  \"CustomerInfo\": {\r\n" + 
+//					"    \"IdNo\": \"0350960065465\",\r\n" + 
+//					"    \"CustomerName\": \"Bốc bát họ\"\r\n" + 
+//					"  },\r\n" + 
+//					"  \"BillInfo\": {\r\n" + 
+//					"    \"BillId\": \"EP64EEEB75D7F29\",\r\n" + 
+//					"    \"ContractNo\": \""+customerId+"\",\r\n" + 
+//					"    \"CurrentAmountNeedPayment\": 500000,\r\n" + 
+//					"    \"MinAmount\": 20000,\r\n" + 
+//					"    \"MaxRange\": \"18000000\",\r\n" + 
+//					"    \"MinRange\": \"10000\",\r\n" + 
+//					"    \"CurrentPaymentExpire\": \"2023-09-30\",\r\n" + 
+//					"    \"TotalAmount\": 18000000,\r\n" + 
+//					"    \"Fee\": 2000,\r\n" + 
+//					"    \"OweAmount\": 18000000,\r\n" + 
+//					"    \"Month\": \"09\",\r\n" + 
+//					"    \"ExpireDate\": \"2023-12-12\",\r\n" + 
+//					"    \"PackOfData\": \"\",\r\n" + 
+//					"    \"CycleDate\": \"01/10/2023\",\r\n" + 
+//					"    \"Address\": \"Bốc bát họ đê, Bốc cái bát họ\"\r\n" + 
+//					"  }\r\n" + 
+//					"}";
+//			break;
 			
 		case "FE1999000022":
 		case "FE1999000023":
@@ -442,6 +481,45 @@ public class TestEpay {
 		case "FE1999000081":
 		case "FE1999000082":
 		case "FE1999000083":
+			
+		case "FE1999000180":
+		case "FE1999000181":
+		case "FE1999000182":
+		case "FE1999000183":
+		case "FE1999000184":
+		case "FE1999000185":
+		case "FE1999000186":
+		case "FE1999000187":
+		case "FE1999000188":
+		case "FE1999000189":
+		case "FE1999000190":
+		case "FE1999000191":
+		case "FE1999000192":
+		case "FE1999000193":
+		case "FE1999000194":
+		case "FE1999000195":
+		case "FE1999000196":
+		case "FE1999000197":
+		case "FE1999000198":
+		case "FE1999000199":
+		case "FE1999000200":
+		case "FE1999000201":
+		case "FE1999000202":
+		case "FE1999000203":
+		case "FE1999000204":
+		case "FE1999000205":
+		case "FE1999000206":
+		case "FE1999000207":
+		case "FE1999000208":
+		case "FE1999000209":
+		case "FE1999000210":
+		case "FE1999000211":
+		case "FE1999000212":
+		case "FE1999000213":
+		case "FE1999000214":
+		case "FE1999000215":
+		case "FE1999000216":
+		case "FE1999000217":
 				code = "{\r\n" + 
 						"  \"ReturnCode\": 0,\r\n" + 
 						"  \"Message\": \"Success\",\r\n" + 
@@ -873,7 +951,42 @@ public class TestEpay {
 			response = "{\"ReturnCode\":152,\"Message\":\"Lý do hủy là bắt buộc\"}";
 		
 			break;
-		
+			
+		case "FE1999000180":
+			response = "{\"ReturnCode\":99,\"Message\":\"Giao dịch pending\"}";
+			break;
+		case "FE1999000181":
+			response = "{\"ReturnCode\":101,\"Message\":\"Lỗi trong quá trình xử lý bên Epay\"}";
+			break;
+		case "FE1999000182":
+			response = "{\"ReturnCode\":110,\"Message\":\"ClientID không chính xác\"}";
+			break;
+		case "FE1999000183":
+			response = "{\"ReturnCode\":111,\"Message\":\"ClientID đã bị xóa khỏi hệ thống\"}";
+			break;
+		case "FE1999000184":
+			response = "{\"ReturnCode\":112,\"Message\":\"ClientID chưa được kích hoạt\"}";
+			break;
+		case "FE1999000186":
+			response = "{\"ReturnCode\":113,\"Message\":\"Client IP không chính xác với danh sách IP đăng ký\"}";  
+			break;
+		case "FE1999000187":
+			response = "{\"ReturnCode\":114,\"Message\":\"Chữ ký không chính xác\"}";  
+			break;
+		case "FE1999000188":
+			response = "{\"ReturnCode\":115,\"Message\":\"Thời gian truyền lên không được quá 5 phút so với thời điểm Epay nhận được request\"}";  
+			break;
+		case "FE1999000189":
+			response = "{\"ReturnCode\":116,\"Message\":\"Thời gian truyền lên sai vì lý do khác\"}";  
+			break;
+		case "FE1999000190":
+			response = "{\"ReturnCode\":120,\"Message\":\"Mã Operation là bắt buộc\"}";  
+			break;
+		case "FE1999000191":
+			response = "{\"ReturnCode\":121,\"Message\":\"Mã Operation không chính xác\"}";  
+			break;
+			
+			
 		default:
 			break;
 			
