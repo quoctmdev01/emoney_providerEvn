@@ -242,40 +242,40 @@ public class TestEpay {
 					"}";
 			break;
 			
-//		case "FE1999000137":  // ggiao dịch pendding
-//			response="{\r\n" + 
-//					"  \"ReturnCode\": 99,\r\n" + 
-//					"  \"Message\": \"Giao dịch pending\"\r\n" + 
-//					"}";
-//			break;
-			
 		case "FE1999000137":  // ggiao dịch pendding
 			response="{\r\n" + 
-					"  \"ReturnCode\": 0,\r\n" + 
-					"  \"Message\": \"Success\",\r\n" + 
-					"  \"CustomerInfo\": {\r\n" + 
-					"    \"IdNo\": \"0350960065465\",\r\n" + 
-					"    \"CustomerName\": \"Bốc bát họ\"\r\n" + 
-					"  },\r\n" + 
-					"  \"BillInfo\": {\r\n" + 
-					"    \"BillId\": \"EP64EEEB75D7F29\",\r\n" + 
-					"    \"ContractNo\": \""+customerId+"\",\r\n" + 
-					"    \"CurrentAmountNeedPayment\": 500000,\r\n" + 
-					"    \"MinAmount\": 20000,\r\n" + 
-					"    \"MaxRange\": \"18000000\",\r\n" + 
-					"    \"MinRange\": \"10000\",\r\n" + 
-					"    \"CurrentPaymentExpire\": \"2023-09-30\",\r\n" + 
-					"    \"TotalAmount\": 18000000,\r\n" + 
-					"    \"Fee\": 2000,\r\n" + 
-					"    \"OweAmount\": 18000000,\r\n" + 
-					"    \"Month\": \"09\",\r\n" + 
-					"    \"ExpireDate\": \"2023-12-12\",\r\n" + 
-					"    \"PackOfData\": \"\",\r\n" + 
-					"    \"CycleDate\": \"01/10/2023\",\r\n" + 
-					"    \"Address\": \"Bốc bát họ đê, Bốc cái bát họ\"\r\n" + 
-					"  }\r\n" + 
+					"  \"ReturnCode\": 99,\r\n" + 
+					"  \"Message\": \"Giao dịch pending\"\r\n" + 
 					"}";
 			break;
+			
+//		case "FE1999000137":  // ggiao dịch pendding
+//			response="{\r\n" + 
+//					"  \"ReturnCode\": 0,\r\n" + 
+//					"  \"Message\": \"Success\",\r\n" + 
+//					"  \"CustomerInfo\": {\r\n" + 
+//					"    \"IdNo\": \"0350960065465\",\r\n" + 
+//					"    \"CustomerName\": \"Bốc bát họ\"\r\n" + 
+//					"  },\r\n" + 
+//					"  \"BillInfo\": {\r\n" + 
+//					"    \"BillId\": \"EP64EEEB75D7F29\",\r\n" + 
+//					"    \"ContractNo\": \""+customerId+"\",\r\n" + 
+//					"    \"CurrentAmountNeedPayment\": 500000,\r\n" + 
+//					"    \"MinAmount\": 20000,\r\n" + 
+//					"    \"MaxRange\": \"18000000\",\r\n" + 
+//					"    \"MinRange\": \"10000\",\r\n" + 
+//					"    \"CurrentPaymentExpire\": \"2023-09-30\",\r\n" + 
+//					"    \"TotalAmount\": 18000000,\r\n" + 
+//					"    \"Fee\": 2000,\r\n" + 
+//					"    \"OweAmount\": 18000000,\r\n" + 
+//					"    \"Month\": \"09\",\r\n" + 
+//					"    \"ExpireDate\": \"2023-12-12\",\r\n" + 
+//					"    \"PackOfData\": \"\",\r\n" + 
+//					"    \"CycleDate\": \"01/10/2023\",\r\n" + 
+//					"    \"Address\": \"Bốc bát họ đê, Bốc cái bát họ\"\r\n" + 
+//					"  }\r\n" + 
+//					"}";
+//			break;
 			
 		case "FE1999000022":
 		case "FE1999000023":
@@ -985,6 +985,79 @@ public class TestEpay {
 		case "FE1999000191":
 			response = "{\"ReturnCode\":121,\"Message\":\"Mã Operation không chính xác\"}";  
 			break;
+			
+		case "FE1999000192":
+			response = "{\"ReturnCode\":132,\"Message\":\"Lỗi kết nối tới đơn vị tài chính\"}";  
+			break;
+		case "FE1999000193":
+			response = "{\"ReturnCode\":133,\"Message\":\"Lỗi xử lý từ đơn vị tài chính\"}";  
+			break;
+		case "FE1999000194":
+			response = "{\"ReturnCode\":135,\"Message\":\"Lỗi xử lý giữa Epay và đơn vị tài chính\"}";  
+			break;
+		case "FE1999000195":
+			response = "{\"ReturnCode\":149,\"Message\":\"Hệ thống không tìm thấy giao dịch\"}";  
+			break;
+		case "FE1999000196":
+			response = "{\"ReturnCode\":150,\"Message\":\"Mã đơn vị tài chính hoặc mã giao dịch bên đối tác gửi lên không chính xác\"}";  
+			break;
+			
+		case "FE1999000197":
+			response = "{\"ReturnCode\":152,\"Message\":\"Lý do hủy là bắt buộc\"}";  
+			break;
+		case "FE1999000198":
+			response = "{\"ReturnCode\":153,\"Message\":\"Lý do hủy không chính xác\"}";  
+			break;
+		case "FE1999000199":
+			response = "{\"ReturnCode\":154,\"Message\":\"Mã hợp đồng mới là bắt buộc\"}";  
+			break;
+		case "FE1999000200":
+			response = "{\"ReturnCode\":155,\"Message\":\"Mã hợp đồng mới bắt buộc có độ dài từ 10->22 ký tự\"}";  
+			break;
+		case "FE1999000201":
+			response = "{\"ReturnCode\":156,\"Message\":\"Mã hợp đồng sai\"}";  
+			break;
+		case "FE1999000202":
+			response = "{\"ReturnCode\":157,\"Message\":\"Giao dịch yêu cầu hủy đã được ghi nhận trước đó (sẽ gửi sang đơn vị tài chính)\"}";  
+			break;
+		case "FE1999000203":
+			response = "{\"ReturnCode\":158,\"Message\":\"Giao dịch yêu cầu hủy đã được hủy thành công trước đó\"}";  
+			break;
+			
+		case "FE1999000204":
+			response = "{\"ReturnCode\":160,\"Message\":\"Mô tả lý do hủy không được chứa các ký tự đặc biệt\"}";  
+			break;
+			
+		case "FE1999000205":
+			response = "{\"ReturnCode\":162,\"Message\":\"Số tiền muốn hủy là bắt buộc với yêu cầu điều chỉnh số tiền giao dịch\"}";  
+			break;
+		case "FE1999000206":
+			response = "{\"ReturnCode\":160,\"Message\":\"Mô tả lý do hủy không được chứa các ký tự đặc biệt\"}";  
+			break;
+			
+			
+			
+			
+			
+		case "FE1999000207":
+			response = "{\"ReturnCode\":203,\"Message\":\"Ghi chú hủy GD là bắt buôc và có độ dài < 500 ký tự\"}";  
+			break;
+		case "FE1999000208":
+			response = "{\"ReturnCode\":160,\"Message\":\"Mô tả lý do hủy không được chứa các ký tự đặc biệt\"}";  
+			break;
+		case "FE1999000209":
+			response = "{\"ReturnCode\":160,\"Message\":\"Mô tả lý do hủy không được chứa các ký tự đặc biệt\"}";  
+			break;
+		case "FE1999000210":
+			response = "{\"ReturnCode\":160,\"Message\":\"Mô tả lý do hủy không được chứa các ký tự đặc biệt\"}";  
+			break;
+		case "FE1999000211":
+			response = "{\"ReturnCode\":160,\"Message\":\"Mô tả lý do hủy không được chứa các ký tự đặc biệt\"}";  
+			break;
+		case "FE1999000212":
+			response = "{\"ReturnCode\":160,\"Message\":\"Mô tả lý do hủy không được chứa các ký tự đặc biệt\"}";  
+			break;
+			
 			
 			
 		default:
