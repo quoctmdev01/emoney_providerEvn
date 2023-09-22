@@ -381,6 +381,15 @@ public class EpayfinanceProvider extends CoreProvider {
 			}
 			break;
 
+		case 110: // ClientID không chính xác
+		case 111: // ClientID đã bị xóa khỏi hệ thống
+		case 112: // ClientID chưa được kích hoạt
+		case 113: // Client IP không chính xác với danh sách IP đăng ký
+		case 114: // Chữ ký không chính xác
+		case 115: // Thời gian truyền lên không được quá 5 phút so với thời điểm Epay nhận được request
+		case 116: // Thời gian truyền lên sai vì lý do khác
+		case 120: // Mã Operation là bắt buộc
+		case 121: // Mã Operation không chính xác
 		case 152: // Lý do hủy là bắt buộc
 		case 153: // Lý do hủy không chính xác (không nằm trong danh sách mà Epay cung cấp)
 		case 157: // Giao dịch yêu cầu hủy đã được ghi nhận trước đó
@@ -390,6 +399,14 @@ public class EpayfinanceProvider extends CoreProvider {
 		case 161: // Đơn vị tài chính này không hỗ trợ điều chỉnh giao dịch một phần
 		case 162: // Số tiền muốn hủy là bắt buộc với yêu cầu điều chỉnh số tiền giao dịch
 		case 163: // Số tiền muốn hủy phải lớn hơn hoặc bằng 20.000 vnđ và không được lớn hơn số tiền thanh toán ban đầu – 50.000 vnđ
+		case 203: // (Note) Ghi chú hủy GD là bắt buôc và có độ dài < 500 ký tự
+		case 134: // Không tìm thấy mã hợp đồng
+		case 141: // Hệ thống không tìm thấy hóa đơn
+		case 149: // Hệ thống không tìm thấy giao dịch
+		case 154: // Mã hợp đồng mới là bắt buộc
+		case 155: // Mã hợp đồng mới bắt buộc có độ dài từ 10->22 ký tự
+		case 156: // Mã hợp đồng sai (do trùng với mã cũ, format không chính xác…)
+			
 			affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_FAILED);
 			if (affectedRowCancel < 1)
 				throw new RestException(CommonCode.SYSTEM_ERROR);
