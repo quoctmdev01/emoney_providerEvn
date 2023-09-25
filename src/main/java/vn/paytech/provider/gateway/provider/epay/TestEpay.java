@@ -1,6 +1,9 @@
 package vn.paytech.provider.gateway.provider.epay;
 
 public class TestEpay {
+	private static int test1 = 1;
+	private static int test2 = 1;
+	private static int test3 = 1;
 
 	public static String emulatorFinanceQuery(String customerId) {
 		String response ="";
@@ -200,6 +203,10 @@ public class TestEpay {
 		case "FE1999000236":
 		case "FE1999000237":
 		case "FE1999000238":
+			
+		case "FE1999000239":
+		case "FE1999000240":
+		case "FE1999000241":
 			
 		response="{\r\n" + 
 				"  \"ReturnCode\": 0,\r\n" + 
@@ -502,6 +509,7 @@ public class TestEpay {
 	}
 	
 	public static String emulatorFinancePay(String customerId, String referenceId) {
+		
 		String code ="";
 		switch (customerId) {
 		case "FE199900001":
@@ -557,9 +565,6 @@ public class TestEpay {
 		case "FE1999000229":
 		case "FE1999000230":
 		case "FE1999000231":
-		case "FE1999000232":
-		case "FE1999000233":
-		case "FE1999000234":
 		case "FE1999000235":
 		case "FE1999000236":
 		case "FE1999000237":
@@ -611,7 +616,6 @@ public class TestEpay {
 					"}";
 			break;
 			
-		case "FE199900003":
 		case "FE199900004":
 		case "FE199900005":
 			code = "{\"ReturnCode\":101,\"Message\":\"Lỗi trong quá trình xử lý bên Epay\"}";  // pendding
@@ -821,6 +825,59 @@ public class TestEpay {
 					"}";
 			break;
 			
+			
+		//retry: lẻ pendding/ chẵn thành công
+		case "FE1999000232":
+			if (test1 % 2 ==0){
+				code = "{\r\n" + 
+						"  \"ReturnCode\": 0,\r\n" + 
+						"  \"Message\": \"Success\",\r\n" + 
+						"  \"PaymentInfo\": {\r\n" + 
+						"    \"BillId\": \"EP6507F431A1B21\",\r\n" + 
+						"    \"ReferenceId\": \""+referenceId+"\",\r\n" + 
+						"    \"PaymentDate\": \"2023-09-18 13:59:59\",\r\n" + 
+						"    \"PaymentAmount\": 500000,\r\n" + 
+						"    \"BehalfCode\": \"EPAY\",\r\n" + 
+						"    \"PaymentStatus\": 0\r\n" + 
+						"  }\r\n" + 
+						"}";
+				
+			}else {
+				code="{\r\n" + 
+						"  \"ReturnCode\": 99,\r\n" + 
+						"  \"Message\": \"Giao dịch pending\"\r\n" + 
+						"}";
+			}
+			test1++;
+			break;
+			
+		case "FE1999000233":
+			if (test2 % 2 ==0){
+				code = "{\"ReturnCode\":143,\"Message\":\"Đã thanh toán cho hóa đơn này\"}";  
+				
+			}else {
+				code="{\r\n" + 
+						"  \"ReturnCode\": 99,\r\n" + 
+						"  \"Message\": \"Giao dịch pending\"\r\n" + 
+						"}";
+			}
+			test2++;
+			break;
+			
+		case "FE1999000234":
+			if (test3 % 2 ==0){
+				code = "{\"ReturnCode\":101,\"Message\":\"Lỗi trong quá trình xử lý bên Epay\"}";  // pendding
+				
+			}else {
+				code="{\r\n" + 
+						"  \"ReturnCode\": 99,\r\n" + 
+						"  \"Message\": \"Giao dịch pending\"\r\n" + 
+						"}";
+			}
+			test3++;
+			break;
+		
+			
 		default:
 			break;
 		}
@@ -892,6 +949,10 @@ public class TestEpay {
 		case "FE1999000162":
 			response = "{\"ReturnCode\":111,\"Message\":\"ClientID đã bị xóa khỏi hệ thống\"}";  
 			break;
+			
+		case "FE1999000232":
+		case "FE1999000233":
+		case "FE1999000234":
 		case "FE1999000163":
 			response = "{\"ReturnCode\":112,\"Message\":\"ClientID chưa được kích hoạt\"}";  
 			break;
@@ -1160,9 +1221,7 @@ public class TestEpay {
 		case "FE1999000231":
 			response = "{\"ReturnCode\":160,\"Message\":\"Mô tả lý do hủy không được chứa các ký tự đặc biệt\"}";  
 			break;
-		case "FE1999000232":
-		case "FE1999000233":
-		case "FE1999000234":
+	
 		case "FE1999000235":
 		case "FE1999000236":
 		case "FE1999000237":

@@ -181,10 +181,10 @@ public class EpayfinanceProvider extends CoreProvider {
 		log.info(">> Execute Request PaymentFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + req.toJSON() + "]");
 
 
-		int affectedRow = changeStatus(TransactionStatus.PENDING);
-		if (affectedRow < 1) {
-			throw new RestException(CommonCode.SYSTEM_ERROR);
-		}
+//		int affectedRow = changeStatus(TransactionStatus.PENDING);
+//		if (affectedRow < 1) {
+//			throw new RestException(CommonCode.SYSTEM_ERROR);
+//		}
 
 		ResponseEntity<String> responseEntity = responseEntity(req, HttpMethod.POST);
 
@@ -198,11 +198,17 @@ public class EpayfinanceProvider extends CoreProvider {
 		// data test
         String emulatorError 	= TestEpay.emulatorFinancePay(order.getCustomerId(), referenceId);
         jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+        // giả lập timeout
+        if (order.getCustomerId().equals("FE199900003")){
+        	throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+        }
+        
         //
 
 		invoice.setRequestApprove(req.toJSON());
 		invoice.setResponseApprove(jsonResponse);
 
+		int affectedRow = 0;
 		int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode != 200) {
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
