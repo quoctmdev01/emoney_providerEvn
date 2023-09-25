@@ -406,6 +406,11 @@ public class EpayfinanceProvider extends CoreProvider {
 		case 154: // Mã hợp đồng mới là bắt buộc
 		case 155: // Mã hợp đồng mới bắt buộc có độ dài từ 10->22 ký tự
 		case 156: // Mã hợp đồng sai (do trùng với mã cũ, format không chính xác…)
+		case 142: // Đơn vị tài chính hoặc hóa đơn không chính xác
+		case 147: // Mã giao dịch bên đối tác gửi lên là bắt buộc
+		case 150: // Mã đơn vị tài chính hoặc mã giao dịch bên đối tác gửi lên không chính xác
+		case 151: // Mã giao dịch đối tác gửi lên không đúng định dạng
+		case 122: // Mã đơn vị tài chính không chính xác
 			
 			affectedRowCancel = changeStatusCancel(TransactionStatus.REFUND_FAILED);
 			if (affectedRowCancel < 1)
