@@ -207,6 +207,7 @@ public class TestEpay {
 		case "FE1999000239":
 		case "FE1999000240":
 		case "FE1999000241":
+		case "FE1999000242":
 			
 		response="{\r\n" + 
 				"  \"ReturnCode\": 0,\r\n" + 
@@ -851,6 +852,15 @@ public class TestEpay {
 					"  \"ReturnCode\": 206,\r\n" + 
 					"  \"Message\": \"Loại hợp đồng là bắt buộc\"\r\n" + 
 					"}";
+			break;
+			
+		// timeOut
+		case "FE1999000242":
+			try {
+				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
+			} catch (InterruptedException e) {
+				// Xử lý ngoại lệ nếu cần
+			}
 			break;
 			
 			
