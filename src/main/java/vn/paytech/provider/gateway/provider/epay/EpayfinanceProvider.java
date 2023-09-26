@@ -326,10 +326,20 @@ public class EpayfinanceProvider extends CoreProvider {
 		
 		//String referenceId = prefix + "EP" + DateUtils.toDateYYYYMMDD(new Date()) + Utils.uniqueNumeric(10); // EPAY|EP|20230726|1234567890
 		req.setReferenceId(invoice.getRefId());
-		req.setReason(invoice.getReason());
-		req.setNote(invoice.getNote());
-		req.setUpdateContractNo(invoice.getUpdateContactNo());
-		req.setCancelPaymentAmount(invoice.getAmountCancel());
+		
+		if (Utils.isNotEmpty(invoice.getReason()))
+			req.setReason(invoice.getReason());
+		
+		if (Utils.isNotEmpty(invoice.getNote()))
+			req.setNote(invoice.getNote());
+		
+		if (Utils.isNotEmpty(invoice.getUpdateContactNo()))
+			req.setUpdateContractNo(invoice.getUpdateContactNo());
+		
+		if (Utils.isNotEmpty(invoice.getAmountCancel()))
+			req.setCancelPaymentAmount(invoice.getAmountCancel());
+		
+		log.info(">> Execute Request CancelFinance Epay: [CustomerId: " + invoice.getCustomerId() + " | " + req.toJSON() + "]");
 		
 		// Update pending Table InvoiceCancel
 		changeStatusCancel(TransactionStatus.REFUND_PENDING);
@@ -665,6 +675,8 @@ public class EpayfinanceProvider extends CoreProvider {
 		case 112: 	// ClientID chưa được kích hoạt
 		case 113: 	// Client IP không chính xác với danh sách IP đăng ký
 		case 114: 	// Chữ ký không chính xác
+		case 115: 	// Thời gian truyền lên không được quá 5 phút so với thời điểm Epay nhận được request
+		case 116: 	// Thời gian truyền lên sai vì lý do khác
 		case 120: 	// Mã Operation là bắt buộc
 		case 121: 	// Mã Operation không chính xác
 		case 122: 	// Mã đơn vị tài chính không chính xác

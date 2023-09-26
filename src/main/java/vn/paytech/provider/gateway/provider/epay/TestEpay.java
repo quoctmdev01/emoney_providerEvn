@@ -4,6 +4,10 @@ public class TestEpay {
 	private static int test1 = 1;
 	private static int test2 = 1;
 	private static int test3 = 1;
+	
+	private static int test4 = 1;
+	private static int test5 = 1;
+	private static int test6 = 1;
 
 	public static String emulatorFinanceQuery(String customerId) {
 		String response ="";
@@ -208,6 +212,10 @@ public class TestEpay {
 		case "FE1999000240":
 		case "FE1999000241":
 		case "FE1999000242":
+			
+		case "FE1999000260":
+		case "FE1999000261":
+		case "FE1999000262":
 			
 		response="{\r\n" + 
 				"  \"ReturnCode\": 0,\r\n" + 
@@ -639,6 +647,10 @@ public class TestEpay {
 		case "FE1999000178":  // ggiao dịch pendding
 		case "FE1999000179":  // ggiao dịch pendding
 			
+		case "FE1999000243":
+		case "FE1999000244":
+		case "FE1999000245":
+			
 			code="{\r\n" + 
 					"  \"ReturnCode\": 99,\r\n" + 
 					"  \"Message\": \"Giao dịch pending\"\r\n" + 
@@ -729,7 +741,7 @@ public class TestEpay {
 			code = "{\"ReturnCode\":140,\"Message\":\"Mã hóa đơn là bắt buộc\"}";  
 			break;
 		case "FE1999000011":
-			code = "{\"ReturnCode\":142,\"Message\":\"Hệ thống không tìm thấy hóa đơn\"}";  
+			code = "{\"ReturnCode\":142,\"Message\":\"Đơn vị tài chính hoặc hóa đơn không chính xác\"}";  
 			break;
 		case "FE1999000013":
 			code = "{\"ReturnCode\":143,\"Message\":\"Đã thanh toán cho hóa đơn này\"}";  
@@ -803,10 +815,10 @@ public class TestEpay {
 			code = "{\"ReturnCode\":207,\"Message\":\"Loại hợp đồng không chính xác.\"}";  
 			break;
 		case "FE1999000132":
-			code = "{\"ReturnCode\":208,\"Message\":\"Mục đích thành toán là bắt buộc.\"}";  
+			code = "{\"ReturnCode\":208,\"Message\":\"Mục đích thanh toán là bắt buộc.\"}";  
 			break;
 		case "FE1999000133":
-			code = "{\"ReturnCode\":209,\"Message\":\"Mục đích thành toán không chính xác.\"}";  
+			code = "{\"ReturnCode\":209,\"Message\":\"Mục đích thanh toán không chính xác.\"}";  
 			break;
 			
 		case "FE1999000138":
@@ -914,6 +926,56 @@ public class TestEpay {
 			}
 			test3++;
 			break;
+			
+			
+		case "FE1999000260":
+			if (test4 > 1){
+				code = "{\r\n" + 
+						"  \"ReturnCode\": 0,\r\n" + 
+						"  \"Message\": \"Success\",\r\n" + 
+						"  \"PaymentInfo\": {\r\n" + 
+						"    \"BillId\": \"EP6507F431A1B21\",\r\n" + 
+						"    \"ReferenceId\": \""+referenceId+"\",\r\n" + 
+						"    \"PaymentDate\": \"2023-09-18 13:59:59\",\r\n" + 
+						"    \"PaymentAmount\": 500000,\r\n" + 
+						"    \"BehalfCode\": \"EPAY\",\r\n" + 
+						"    \"PaymentStatus\": 0\r\n" + 
+						"  }\r\n" + 
+						"}";
+				
+			}else {
+				code="{\r\n" + 
+						"  \"ReturnCode\": 99,\r\n" + 
+						"  \"Message\": \"Giao dịch pending\"\r\n" + 
+						"}";
+			}
+			test4++;
+			break;
+			
+		case "FE1999000261":
+			if (test5 > 1){
+				code = "{\"ReturnCode\":143,\"Message\":\"Đã thanh toán cho hóa đơn này\"}";
+				
+			}else {
+				code="{\r\n" + 
+						"  \"ReturnCode\": 99,\r\n" + 
+						"  \"Message\": \"Giao dịch pending\"\r\n" + 
+						"}";
+			}
+			test5++;
+			break;
+		case "FE1999000262":
+			if (test6 > 1){
+				code = "{\"ReturnCode\":101,\"Message\":\"Lỗi trong quá trình xử lý bên Epay\"}";  // pendding
+				
+			}else {
+				code="{\r\n" + 
+						"  \"ReturnCode\": 99,\r\n" + 
+						"  \"Message\": \"Giao dịch pending\"\r\n" + 
+						"}";
+			}
+			test6++;
+			break;
 		
 			
 		default:
@@ -969,12 +1031,15 @@ public class TestEpay {
 			break;
 			
 		case "FE199900005":
-		case "FE1999000159":
 			response = "{\r\n" + 
 					"  \"ReturnCode\": 101,\r\n" + 
 					"  \"Message\": \"Errors in processing from Epay\"\r\n" + 
 					"}";
-		
+		case "FE1999000159":
+			response = "{\r\n" + 
+					"  \"ReturnCode\": 99,\r\n" + 
+					"  \"Message\": \"Giao dịch pending\"\r\n" + 
+					"}";
 			break;
 			
 			
@@ -992,6 +1057,10 @@ public class TestEpay {
 		case "FE1999000233":
 		case "FE1999000234":
 		case "FE1999000163":
+			
+		case "FE1999000260":
+		case "FE1999000261":
+		case "FE1999000262":
 			response = "{\"ReturnCode\":112,\"Message\":\"ClientID chưa được kích hoạt\"}";  
 			break;
 		case "FE1999000164":
@@ -1212,7 +1281,7 @@ public class TestEpay {
 			response = "{\"ReturnCode\":162,\"Message\":\"Số tiền muốn hủy là bắt buộc với yêu cầu điều chỉnh số tiền giao dịch\"}";  
 			break;
 		case "FE1999000206":
-			response = "{\"ReturnCode\":160,\"Message\":\"Mô tả lý do hủy không được chứa các ký tự đặc biệt\"}";  
+			response = "{\"ReturnCode\":163,\"Message\":\"Số tiền muốn hủy phải lớn hơn hoặc bằng 20.000 vnđ và không được lớn hơn số tiền thanh toán ban đầu\"}";  
 			break;
 			
 			
@@ -1239,7 +1308,7 @@ public class TestEpay {
 			break;
 			
 		case "FE1999000225":
-			response = "{\"ReturnCode\":160,\"Message\":\"Mã đơn vị tài chính không chính xác\"}";  
+			response = "{\"ReturnCode\":122,\"Message\":\"Mã đơn vị tài chính không chính xác\"}";  
 			break;
 		case "FE1999000226":
 			response = "{\"ReturnCode\":142,\"Message\":\"Đơn vị tài chính hoặc hóa đơn không chính xác\"}";  
