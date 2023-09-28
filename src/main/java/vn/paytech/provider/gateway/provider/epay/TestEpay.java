@@ -1197,6 +1197,7 @@ public class TestEpay {
 		String response ="";
 		switch (customerId) {
 		case "FE199900001":
+		case "FE1999000267":
 			response = "{\"ReturnCode\":0,\"Message\":\"Refund thành công\", \"Cancel\": 0}";
 		
 			break;
@@ -1219,8 +1220,8 @@ public class TestEpay {
 			}
 			break;
 			
+		
 		case "FE1999000266":
-		case "FE1999000267":
 		case "FE1999000268":	
 			response = "{\"ReturnCode\":0,\"Message\":\"Nhận yêu cầu Refund thành công\", \"Cancel\": 1}";
 			break;
