@@ -217,6 +217,13 @@ public class TestEpay {
 		case "FE1999000261":
 		case "FE1999000262":
 			
+		case "FE1999000263":
+		case "FE1999000264":
+		case "FE1999000265":
+		case "FE1999000266":
+		case "FE1999000267":
+		case "FE1999000268":
+			
 		response="{\r\n" + 
 				"  \"ReturnCode\": 0,\r\n" + 
 				"  \"Message\": \"Success\",\r\n" + 
@@ -606,6 +613,13 @@ public class TestEpay {
 		case "FE1999000236":
 		case "FE1999000237":
 		case "FE1999000238":
+			
+		case "FE1999000263":
+		case "FE1999000264":
+		case "FE1999000265":
+		case "FE1999000266":
+		case "FE1999000267":
+		case "FE1999000268":
 				code = "{\r\n" + 
 						"  \"ReturnCode\": 0,\r\n" + 
 						"  \"Message\": \"Success\",\r\n" + 
@@ -1188,13 +1202,29 @@ public class TestEpay {
 			break;
 		
 		case "FE1999000080":
-			response = "{\"ReturnCode\":0,\"Message\":\"Nhận yêu cầu Refund thành công\", \"Cancel\": 1}";
 		case "FE1999000081":
-			response = "{\"ReturnCode\":0,\"Message\":\"Nhận yêu cầu Refund thành công\", \"Cancel\": 1}";
 		case "FE1999000082":
 			response = "{\"ReturnCode\":0,\"Message\":\"Nhận yêu cầu Refund thành công\", \"Cancel\": 1}";
 		
 			break;
+			
+		case "FE1999000263":
+			response = "{\"ReturnCode\":22333,\"Message\":\"Hủy lỗi khác\"}";  
+			
+		case "FE1999000265":
+			try {
+				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
+			} catch (InterruptedException e) {
+				// Xử lý ngoại lệ nếu cần
+			}
+			break;
+			
+		case "FE1999000266":
+		case "FE1999000267":
+		case "FE1999000268":	
+			response = "{\"ReturnCode\":0,\"Message\":\"Nhận yêu cầu Refund thành công\", \"Cancel\": 1}";
+			break;
+			
 			
 		case "FE199900002":
 			response = "{\"ReturnCode\":152,\"Message\":\"Lý do hủy là bắt buộc\"}";

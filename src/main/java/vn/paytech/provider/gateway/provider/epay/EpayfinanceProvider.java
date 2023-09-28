@@ -78,6 +78,10 @@ public class EpayfinanceProvider extends CoreProvider {
 	
 	@Value("${epay.url}")
 	private String urlEpay;
+	
+	@Value("${epay.postCode}")
+	private String postCode;
+	
 	@Autowired
 	EpayUtils epayUtils;
 
@@ -88,7 +92,7 @@ public class EpayfinanceProvider extends CoreProvider {
 		queryBillEpay.setOperation("9001");
 		queryBillEpay.setFinancialCode(serviceCode);
 		queryBillEpay.setContractNo(order.getCustomerId());
-		queryBillEpay.setIdNo("");
+		//queryBillEpay.setIdNo("");
 		
 		
 		log.info(">> Execute Request QueryFinance Epay: [CustomerId: "+order.getCustomerId()+" | "+queryBillEpay.toJSON()+"]");
@@ -176,7 +180,7 @@ public class EpayfinanceProvider extends CoreProvider {
 		req.setReferenceId(referenceId);
 		req.setBillId(invoice.getBillId());
 		req.setCurrentPaymentAmount(invoice.getAmount());
-		req.setPostCode("paytech");
+		req.setPostCode(postCode);
 		
 		log.info(">> Execute Request PaymentFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + req.toJSON() + "]");
 
@@ -344,6 +348,15 @@ public class EpayfinanceProvider extends CoreProvider {
 		// Update pending Table InvoiceCancel
 		changeStatusCancel(TransactionStatus.REFUND_PENDING);
 		
+		// data test
+		if (invoice.getCustomerId().equals("FE1999000267")) {
+			try {
+				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
+			} catch (InterruptedException e) {
+				// Xử lý ngoại lệ nếu cần
+			}
+		}
+		
 		ResponseEntity<String> responseEntity = responseEntity(req, HttpMethod.POST);
 
 		// Kiểm tra mã phản hồi HTTP
@@ -359,6 +372,15 @@ public class EpayfinanceProvider extends CoreProvider {
 		String emulatorError = TestEpay.emulatorFinanceCancel(invoice.getCustomerId());
 		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
 		//
+		
+		// data test
+		if (invoice.getCustomerId().equals("FE1999000264")) {
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+		}
+		if (invoice.getCustomerId().equals("FE1999000266")) {
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+		}
+		
 		
 		invoiceCancel.setRequestRefund(req.toJSON());
 		invoiceCancel.setResponseRefund(jsonResponse);
