@@ -1,5 +1,6 @@
 package vn.paytech.provider.gateway.repository;
 
+import java.util.Date;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.Modifying;
@@ -23,5 +24,13 @@ public interface OrderRepository  extends PagingAndSortingRepository<Order, Stri
 	public void updateMoreInfo(@Param("moreInfo") String more_info, @Param("id") String id);
 
 	Optional<Order> findByRefIdAndChannel(String refId, String channel);
+	
+	@Modifying
+	@Query(value = "UPDATE Order o SET o.status = :status, o.updateDate = :updateDate WHERE o.id = :id AND o.status != :status")
+	int updateOrderStatus(String id, String status, Date updateDate);
+	
+	@Modifying
+	@Query(value = "UPDATE Order o SET o.status = :status, o.updateDate = :updateDate WHERE o.id = :id AND o.status = :currentStatus")
+	int updateOrderStatus(String id, String status, String currentStatus,  Date updateDate);
 
 }

@@ -1,12 +1,16 @@
 package vn.paytech.provider.gateway.service;
 
+import java.util.Date;
 import java.util.List;
+
+import javax.transaction.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import vn.paytech.provider.gateway.common.JConstants.InvoiceStatus;
 import vn.paytech.provider.gateway.common.JConstants.Status;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.io.InvoiceRequest;
@@ -52,6 +56,14 @@ public class InvoiceService {
 		return invoiceRepository.findByOrderId(orderId);
 	}
 	
-	
+	@Transactional
+	public int updateInvoiceStatus(String id, InvoiceStatus status, Date updateDate) {
+		return invoiceRepository.updateInvoiceStatus(id, status.name(), updateDate);
+	}
+
+	@Transactional
+	public int updateInvoiceStatus(String id, InvoiceStatus status, InvoiceStatus currentStatus, Date updateDate) {
+		return invoiceRepository.updateInvoiceStatus(id, status.name(), currentStatus.name(), updateDate);
+	}
 
 }

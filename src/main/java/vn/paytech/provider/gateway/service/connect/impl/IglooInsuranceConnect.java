@@ -1,0 +1,418 @@
+package vn.paytech.provider.gateway.service.connect.impl;
+
+import java.io.IOException;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.Properties;
+
+import javax.annotation.PostConstruct;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.support.PropertiesLoaderUtils;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import vn.paytech.provider.gateway.common.JCode.CommonCode;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JConstants.InsuranceIssuer;
+import vn.paytech.provider.gateway.entity.Invoice;
+import vn.paytech.provider.gateway.entity.Provider;
+import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.exception.result.FailedResultRestException;
+import vn.paytech.provider.gateway.io.insurance.InsuranceOrderRequest;
+import vn.paytech.provider.gateway.io.insurance.igloo.AddOns;
+import vn.paytech.provider.gateway.io.insurance.igloo.Address;
+import vn.paytech.provider.gateway.io.insurance.igloo.CreatePolicyRequest;
+import vn.paytech.provider.gateway.io.insurance.igloo.CreatePolicyResponse;
+import vn.paytech.provider.gateway.io.insurance.igloo.CustomerInfo;
+import vn.paytech.provider.gateway.io.insurance.igloo.Extension;
+import vn.paytech.provider.gateway.io.insurance.igloo.GetPolicyResponse;
+import vn.paytech.provider.gateway.io.insurance.igloo.IglooResponse;
+import vn.paytech.provider.gateway.io.insurance.igloo.Insured;
+import vn.paytech.provider.gateway.io.insurance.igloo.Options;
+import vn.paytech.provider.gateway.io.insurance.igloo.Premium;
+import vn.paytech.provider.gateway.service.ProviderService;
+import vn.paytech.provider.gateway.service.connect.InsuranceConnect;
+import vn.paytech.provider.gateway.vo.VO;
+
+@Component
+public class IglooInsuranceConnect implements InsuranceConnect {
+
+	private static final Logger logger = LoggerFactory.getLogger(IglooInsuranceConnect.class);
+
+	@Autowired
+	private RestTemplate restTemplate;
+
+	@Autowired
+	private ObjectMapper mapper;
+
+	@Autowired
+	private ProviderService providerService;
+
+	@Value("${igloo.baseUrl}")
+	private String baseUrl;
+
+	@Value("${igloo.username}")
+	private String username;
+
+	private Provider provider;
+
+	private Properties vehicleTypeProps;
+
+	private Properties originTypeProps;
+
+	private Properties periodProps;
+
+	private DateFormat formatter;
+
+	@PostConstruct
+	private void init() throws IOException {
+		this.provider = providerService.findByName(InsuranceIssuer.IGLOO.name());
+		this.formatter = new SimpleDateFormat("dd/MM/yyyy");
+		this.periodProps = PropertiesLoaderUtils
+				.loadProperties(new ClassPathResource("Insurance/Igloo/period-config.properties"));
+		this.originTypeProps = PropertiesLoaderUtils
+				.loadProperties(new ClassPathResource("Insurance/Igloo/origin-config.properties"));
+		this.vehicleTypeProps = PropertiesLoaderUtils
+				.loadProperties(new ClassPathResource("Insurance/Igloo/vehicle-type-config.properties"));
+	}
+
+	@Override
+	public Provider getProvider() {
+		return provider;
+	}
+
+	@Override
+	public Long calculatePremium(InsuranceOrderRequest request) {
+		switch (request.getInsuranceProduct()) {
+		case CAR_TPL:
+			return calculateCarTPLPremium(request);
+		default:
+			throw new FailedResultRestException(CommonCode.FEATURE_NOT_AVAILABLE);
+		}
+	}
+
+	public Long calculateCarTPLPremium(InsuranceOrderRequest request) {
+		IglooResponse<Premium> response = null;
+		String responseStr = null;
+
+		Extension requestDto = new Extension();
+		requestDto.setAdd_ons(new AddOns());
+		requestDto.setSeats_number(request.getSeatsNumber());
+		requestDto.setPeriod(getPeriod(request.getPeriod()));
+		requestDto.setTonnage(request.getTonnage());
+		requestDto.setVehicle_type(getVehicleType(request.getVehicleType()));
+
+		String url = baseUrl + String.format("/v1/%s/partner/car/calculate_premium", username);
+
+		try {
+			logger.info("IGLOO - Caculate Premium url: {}", url);
+			logger.info("IGLOO - Caculate Premium body request: {}", mapper.writeValueAsString(requestDto));
+		} catch (JsonProcessingException e) {
+			logger.warn("Lỗi khi log json");
+			logger.error(e.getMessage(), e);
+		}
+
+		try {
+			HttpEntity<Extension> requestEntity = new HttpEntity<>(requestDto);
+			response = restTemplate.exchange(url, HttpMethod.POST, requestEntity,
+					new ParameterizedTypeReference<IglooResponse<Premium>>() {
+					}).getBody();
+		} catch (HttpClientErrorException e) {
+			responseStr = e.getResponseBodyAsString();
+			logger.error("HTTP client error: {}", e.getMessage());
+		} catch (HttpServerErrorException e) {
+			responseStr = e.getResponseBodyAsString();
+			// Handle HTTP server error
+			logger.error("HTTP server error: {}", e.getMessage());
+		} catch (ResourceAccessException e) {
+			// Handle resource access error
+			response = null;
+			logger.error("Resource access error: {}", e.getMessage());
+		} catch (HttpMessageNotReadableException e) {
+			// Handle message not readable error
+			response = null;
+			logger.error("Message not readable error: {}", e.getMessage());
+		} catch (Exception e) {
+			response = null;
+			// Handle error
+			logger.error(e.getMessage(), e);
+		}
+
+		if (StringUtils.hasText(responseStr)) {
+			try {
+				response = mapper.readValue(responseStr, new TypeReference<IglooResponse<Premium>>() {
+				});
+			} catch (JsonProcessingException e) {
+				response = null;
+				logger.error(e.getMessage(), e);
+			}
+		}
+
+		try {
+			logger.info("IGLOO - Caculate Premium body response: {}", mapper.writeValueAsString(response));
+		} catch (JsonProcessingException e) {
+			logger.warn("Lỗi khi log json");
+			logger.error(e.getMessage(), e);
+		}
+
+		if (response == null) {
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
+		}
+
+		switch (Optional.ofNullable(response.getCode()).orElse("")) {
+		case "200":
+			break;
+		default:
+			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
+					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode());
+		}
+
+		try {
+			return (long) Double.parseDouble(response.getData().getPremium());
+		} catch (Exception e) {
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
+		}
+	}
+
+	@Override
+	public String createPolicy(InsuranceOrderRequest request) {
+		IglooResponse<CreatePolicyResponse> response = null;
+		String responseStr = null;
+
+		Extension extension = new Extension();
+		AddOns addOns = new AddOns();
+		Options options = new Options();
+		addOns.setOptions(options);
+		extension.setAdd_ons(new AddOns());
+		extension.setSeats_number(request.getSeatsNumber());
+		extension.setPeriod(getPeriod(request.getPeriod()));
+		extension.setTonnage(request.getTonnage());
+		extension.setVehicle_type(getVehicleType(request.getVehicleType()));
+
+		CustomerInfo customerInfo = new CustomerInfo();
+		customerInfo.setCustomer_id(request.getCustomerId());
+		customerInfo.setFull_name(request.getCustomerName());
+		customerInfo.setPhone_area_code("+84");
+		customerInfo.setPhone_number(request.getPhoneNumber());
+		customerInfo.setEmail(request.getEmail());
+		Address address = new Address();
+		address.setAddressLine(request.getAddress());
+		address.setPostcode("122400");
+		customerInfo.setAddress(address);
+
+		Insured insured = new Insured();
+		insured.setChassis_number(request.getChassisNumber());
+		insured.setEngine_number(request.getEngineNumber());
+		insured.setPlate_number(request.getPlateNumber());
+
+		CreatePolicyRequest requestDto = new CreatePolicyRequest();
+
+		switch (request.getInsuranceProduct()) {
+		case CAR_TPL:
+			insured.setBrand(request.getBrand());
+			insured.setModel(request.getModel());
+			insured.setOrigin(getOrigin(request.getOrigin()));
+			requestDto.setProduct_type("Car-TPL");
+			requestDto.setProduct_key("BSH-TPL-Car");
+			requestDto.setPlan_key("BSH-TPL-Car-Yearly");
+			break;
+		default:
+			throw new FailedResultRestException(CommonCode.REQUEST_INVALID.code,
+					"Sản phẩm không được ncc hỗ trợ : " + request.getInsuranceProduct());
+		}
+
+		requestDto.setPartner_order_id(request.getInvoiceId());
+		requestDto.setCoverage_period(request.getPeriod());
+		requestDto.setPolicy_start_date(request.getPolicyStartDate());
+
+		requestDto.setCustomer_info(customerInfo);
+		requestDto.setInsured(insured);
+		requestDto.setExtension(extension);
+
+		String url = baseUrl + String.format("/v1/%s/partner/policies", username);
+
+		try {
+			logger.info("IGLOO - Create Policy url: {}", url);
+			logger.info("IGLOO - Create Policy body request: {}", mapper.writeValueAsString(requestDto));
+		} catch (JsonProcessingException e) {
+			logger.warn("Lỗi khi log json");
+			logger.error(e.getMessage(), e);
+		}
+
+		try {
+			HttpEntity<CreatePolicyRequest> requestEntity = new HttpEntity<>(requestDto);
+			response = restTemplate.exchange(url, HttpMethod.POST, requestEntity,
+					new ParameterizedTypeReference<IglooResponse<CreatePolicyResponse>>() {
+					}).getBody();
+			logger.info("Igloo calculate premium response : {}", response);
+		} catch (HttpClientErrorException e) {
+			responseStr = e.getResponseBodyAsString();
+			logger.error("HTTP client error: {}", e.getMessage());
+		} catch (HttpServerErrorException e) {
+			responseStr = e.getResponseBodyAsString();
+			// Handle HTTP server error
+			logger.error("HTTP server error: {}", e.getMessage());
+		} catch (ResourceAccessException e) {
+			// Handle resource access error
+			response = null;
+			logger.error("Resource access error: {}", e.getMessage());
+		} catch (HttpMessageNotReadableException e) {
+			// Handle message not readable error
+			response = null;
+			logger.error("Message not readable error: {}", e.getMessage());
+		} catch (Exception e) {
+			response = null;
+			// Handle error
+			logger.error(e.getMessage(), e);
+		}
+
+		if (StringUtils.hasText(responseStr)) {
+			try {
+				response = mapper.readValue(responseStr, new TypeReference<IglooResponse<CreatePolicyResponse>>() {
+				});
+			} catch (JsonProcessingException e) {
+				response = null;
+				logger.error(e.getMessage(), e);
+			}
+		}
+
+		try {
+			logger.info("IGLOO - Create Policy body response: {}", mapper.writeValueAsString(response));
+		} catch (JsonProcessingException e) {
+			logger.warn("Lỗi khi log json");
+			logger.error(e.getMessage(), e);
+		}
+
+		if (response == null) {
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
+		}
+
+		switch (Optional.ofNullable(response.getCode()).orElse("")) {
+		case "200":
+			break;
+		default:
+			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
+					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode());
+		}
+
+		return response.getData().getPolicy_id();
+	}
+
+	@Override
+	public List<List<VO>> getPolicyData(Invoice invoice) {
+		IglooResponse<GetPolicyResponse> response = null;
+		String responseStr = null;
+
+		String url = baseUrl + String.format("/v1/%s/partner/policies/%s", username, invoice.getRefId());
+
+		logger.info("IGLOO - Get Policy url: {}", url);
+
+		try {
+			response = restTemplate.exchange(url, HttpMethod.GET, null,
+					new ParameterizedTypeReference<IglooResponse<GetPolicyResponse>>() {
+					}).getBody();
+		} catch (HttpClientErrorException e) {
+			responseStr = e.getResponseBodyAsString();
+			logger.error("HTTP client error: {}", e.getMessage());
+		} catch (HttpServerErrorException e) {
+			responseStr = e.getResponseBodyAsString();
+			// Handle HTTP server error
+			logger.error("HTTP server error: {}", e.getMessage());
+		} catch (ResourceAccessException e) {
+			// Handle resource access error
+			response = null;
+			logger.error("Resource access error: {}", e.getMessage());
+		} catch (HttpMessageNotReadableException e) {
+			// Handle message not readable error
+			response = null;
+			logger.error("Message not readable error: {}", e.getMessage());
+		} catch (Exception e) {
+			response = null;
+			// Handle error
+			logger.error(e.getMessage(), e);
+		}
+
+		if (StringUtils.hasText(responseStr)) {
+			try {
+				response = mapper.readValue(responseStr, new TypeReference<IglooResponse<GetPolicyResponse>>() {
+				});
+			} catch (JsonProcessingException e) {
+				response = null;
+				logger.error(e.getMessage(), e);
+			}
+		}
+
+		try {
+			logger.info("IGLOO - Get Policy body response: {}", mapper.writeValueAsString(response));
+		} catch (JsonProcessingException e) {
+			logger.warn("Lỗi khi log json");
+			logger.error(e.getMessage(), e);
+		}
+
+		if (response == null) {
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
+		}
+
+		switch (Optional.ofNullable(response.getCode()).orElse("")) {
+		case "200":
+			break;
+		default:
+			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
+					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode());
+		}
+
+		List<List<VO>> result = new ArrayList<List<VO>>();
+		List<VO> vos = new ArrayList<VO>();
+		result.add(vos);
+
+		vos.add(new VO("Ngày kết thúc", formatter.format(new Date(response.getData().getEnd_at())), "END_AT"));
+		vos.add(new VO("Ngày hết hạn", formatter.format(new Date(response.getData().getExpire_at())), "EXPIRE_AT"));
+		vos.add(new VO("Ngày kích hoạt", formatter.format(new Date(response.getData().getIssued_at())), "ISSUED_AT"));
+		vos.add(new VO("Ngày bắt đầu", formatter.format(new Date(response.getData().getStart_at())), "START_AT"));
+		vos.add(new VO("Phí", response.getData().getPremium(), "PREMIUM"));
+		vos.add(new VO("Url bảo hiểm", response.getData().getCoi_url(), "CONTRACT_URL"));
+		vos.add(new VO("Số bảo hiểm", response.getData().getCoi_no(), "POLICY_NO"));
+
+		return result;
+	}
+
+	private String getPeriod(String key) {
+		return Optional.ofNullable(periodProps.get(key))
+				.orElseThrow(() -> new RestException(CommonCode.REQUEST_INVALID.code, "Period không hợp lệ."))
+				.toString();
+	}
+
+	private String getOrigin(String key) {
+		return Optional.ofNullable(originTypeProps.get(key))
+				.orElseThrow(() -> new RestException(CommonCode.REQUEST_INVALID.code, "Origin không hợp lệ."))
+				.toString();
+	}
+
+	private String getVehicleType(String key) {
+		return Optional.ofNullable(vehicleTypeProps.get(key))
+				.orElseThrow(() -> new RestException(CommonCode.REQUEST_INVALID.code, "Vehicle type không hợp lệ."))
+				.toString();
+	}
+
+}

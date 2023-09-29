@@ -1,0 +1,98 @@
+package vn.paytech.provider.gateway.io.insurance;
+
+import javax.validation.constraints.NotBlank;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import vn.paytech.provider.gateway.common.JCode.CommonCode;
+import vn.paytech.provider.gateway.common.JConstants.InsuranceIssuer;
+import vn.paytech.provider.gateway.common.JConstants.InsuranceProduct;
+import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CalculatePremium;
+import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CreateCarPolicy;
+import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CreatePolicy;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@JsonInclude(Include.NON_NULL)
+public class InsuranceOrderRequest {
+
+	@NotBlank(groups = CalculatePremium.class, message = "customerId không hợp lệ.")
+	private String customerId;
+
+	@NotBlank(groups = CalculatePremium.class, message = "serviceProvider không hợp lệ.")
+	private String serviceProvider;
+
+	@NotBlank(groups = CalculatePremium.class, message = "serviceCode không hợp lệ.")
+	private String serviceCode;
+
+	@NotBlank(groups = CalculatePremium.class, message = "period không hợp lệ.")
+	private String period;
+	
+	@NotBlank(groups = CalculatePremium.class, message = "policyStartDate không hợp lệ.")
+	private String policyStartDate;
+
+	private int seatsNumber;
+
+	private int tonnage;
+
+	@NotBlank(groups = CalculatePremium.class, message = "vehicleType không hợp lệ.")
+	private String vehicleType;
+
+	// ----------------------------------------
+	
+	@NotBlank(groups = CreatePolicy.class, message = "requestId không hợp lệ")
+	private String requestId;
+	
+	@NotBlank(groups = CreatePolicy.class, message = "customerName không hợp lệ")
+	private String customerName;
+
+	@NotBlank(groups = CreatePolicy.class, message = "address không hợp lệ")
+	private String address;
+
+	@NotBlank(groups = CreatePolicy.class, message = "phoneNumber không hợp lệ")
+	private String phoneNumber;
+
+	@NotBlank(groups = CreatePolicy.class, message = "email không hợp lệ")
+	private String email;
+
+	private String chassisNumber;
+
+	private String engineNumber;
+
+	private String plateNumber;
+
+	@NotBlank(groups = CreateCarPolicy.class, message = "origin không hợp lệ")
+	private String origin;
+
+	private String brand;
+
+	private String model;
+
+	private String invoiceId;
+	
+	@JsonIgnore
+	public InsuranceIssuer getInsuranceIssuer() {
+		try {
+			return InsuranceIssuer.valueOf(serviceProvider);
+		} catch (Exception e) {
+			throw new RestException(CommonCode.REQUEST_INVALID.code, "Không tìm thấy nhà cung cấp.");
+		}
+	}
+
+	@JsonIgnore
+	public InsuranceProduct getInsuranceProduct() {
+		try {
+			return InsuranceProduct.valueOf(serviceCode);
+		} catch (Exception e) {
+			throw new RestException(CommonCode.REQUEST_INVALID.code, "Không tìm thấy sản phẩm.");
+		}
+	}
+
+}

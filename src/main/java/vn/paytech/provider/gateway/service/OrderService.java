@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import javax.transaction.Transactional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -106,4 +108,15 @@ public class OrderService {
 	public Optional<Order> findByRefIdAndChannel(String refId, String channel) {
 		return orderRepository.findByRefIdAndChannel(refId, channel);
 	}
+	
+	@Transactional
+	public int updateOrderStatus(String id, OrderStatus status, Date updateDate) {
+		return orderRepository.updateOrderStatus(id, status.name(), updateDate);
+	}
+
+	@Transactional
+	public int updateOrderStatus(String id, OrderStatus status, OrderStatus currentStatus, Date updateDate) {
+		return orderRepository.updateOrderStatus(id, status.name(), currentStatus.name(), updateDate);
+	}
+	
 }

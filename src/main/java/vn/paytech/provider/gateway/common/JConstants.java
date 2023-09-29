@@ -1,6 +1,11 @@
 package vn.paytech.provider.gateway.common;
 
 import lombok.Getter;
+import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CreateCarPolicy;
+import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CreateMotorPolicy;
+import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CreatePolicy;
+import vn.paytech.provider.gateway.service.connect.InsuranceConnect;
+import vn.paytech.provider.gateway.service.connect.impl.IglooInsuranceConnect;
 
 public class JConstants {
 	public static final String WATER = "WATER";
@@ -9,22 +14,22 @@ public class JConstants {
 	public static final String EVN_HN = "EVNHaNoi";
 	public static final String FINVIET_WATER = "FinvietWater";
 	public static final String FINVIET_INTERNET = "FinvietInternet";
-	
+
 	public static final String TOPUP = "TOPUP";
 	public static final String TOPUP_DATA = "TOPUPDATA";
-	
+
+	public static final String INSURANCE = "INSURANCE";
 
 	public static final String XPAY = "xpay";
 	public static final String IMEDIA = "imedia";
-	
+
 	public static final String EPOINT = "EPOINT";
 	public static final String MYPOINT = "MYPOINT";
 	public static final String TELLER_V2 = "TELLER_V2";
 	public static final String TEST = "TEST";
-	
-	
+
 	public static int HOUR_LOCAL = 7;
-	
+
 	public static final String UTC_FORMAT = "yyyy-MM-dd'T'HH:mm:ss'Z'";
 	public static final String GLOBAL_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'";
 	public static final String UTC = "yyyyMMdd'T'HHmmss'Z'";
@@ -56,24 +61,24 @@ public class JConstants {
 	public static final String TIME_ZONE = "yyyy-MM-dd'T'HH:mm:ss";// 2017-07-27T06:43:04.541-07:00
 	public static final String HHmmssSSSddMMyyyy = "HHmmssSSSddMMyyyy";
 	public static final String MMddHHmmss = "MMddHHmmss";
-	
+
 	public enum TopupAccountType {
 		PREPAID, POSTPAID
 	}
-	
+
 	public enum Env {
 		local, dev, stg, prod,
 
 	}
-	
+
 	public static enum FormatType {
 		BILLID, CURRENCY, STRING, NUMBER, DATE, FEE
 	}
-	
+
 	public enum Telco {
 		Viettel, Vinaphone, Mobifone, Vietnamobile, VNmobile, Gmobile
 	}
-	
+
 	public static enum ChannelType {
 		EPOINT("EPOINT"), AUTO("AUTO"), DEFAULT("DEFAULT");
 
@@ -83,17 +88,18 @@ public class JConstants {
 			this.value = value;
 		}
 	}
-	
+
 	public static enum OrderStatus {
-		CREATED("KHỞI TẠO"), PENDING("KHỞI TẠO"), APPROVED("CHẤP NHẬN"), COMPLETED("HOÀN THÀNH"), FAILED("FAILED"), NOT_FOUND("Không tìm thấy order");
-		
+		CREATED("KHỞI TẠO"), PENDING("KHỞI TẠO"), APPROVED("CHẤP NHẬN"), COMPLETED("HOÀN THÀNH"), FAILED("FAILED"),
+		NOT_FOUND("Không tìm thấy order");
+
 		public final String value;
 
 		OrderStatus(String value) {
 			this.value = value;
 		}
 	}
-	
+
 	public static enum TransactionStatus {
 		CREATED("KHỞI TẠO"), REDIRECT("CHUYỂN TIẾP"), APPROVED("CHẤP NHẬN"), COMPLETED("HOÀN THÀNH"), FAILED("FAILED"),
 		PROCESSING("PROCESSING"), PENDING("PENDING"), LINKED("ĐÃ LIÊN KẾT"), INIT_LINK("TẠO LIÊN KẾT"),
@@ -107,13 +113,13 @@ public class JConstants {
 			this.value = value;
 		}
 	}
-	
+
 	@Getter
 	public static enum Status {
 		INIT("INIT"), INACTIVE("CHƯA KÍCH HOẠT"), ACTIVE("ĐANG HOẠT ĐỘNG"), UNVERIFY("CHƯA XÁC THỰC"),
 		// WAITINGTOVERIFY("CHỜ XÁC THỰC"),
 		VERIFIED("ĐÃ XÁC THỰC"), BLOCK("KHÓA"), SUCCESS("THÀNH CÔNG"), ERROR("LỖI"),
-		
+
 		MAINTAIN("Bảo trì");
 
 		public final String value;
@@ -137,14 +143,61 @@ public class JConstants {
 		}
 
 	}
-	
+
+	public static enum InvoiceStatus {
+		CREATED("KHỞI TẠO"), REDIRECT("CHUYỂN TIẾP"), APPROVED("CHẤP NHẬN"), COMPLETED("HOÀN THÀNH"), FAILED("FAILED"),
+		PROCESSING("PROCESSING"), PENDING("PENDING"), LINKED("ĐÃ LIÊN KẾT"), INIT_LINK("TẠO LIÊN KẾT"),
+		OTP("CONFIRM OTP"), BLOCK("BLOCK"), CONFIRMED("CONFIRMED"), PASSWORD("PASSWORD"), SETTLED("SETTLED"),
+		AUTHORIZING("AUTHORIZING"), AUTHORIZED("AUTHORIZED"), REFUNDED("HOÀN TIỀN"), UNLINK("HỦY LIÊN KẾT"),
+		REFUND_PENDING("Đang chờ hoàn tiền");
+
+		public final String value;
+
+		InvoiceStatus(String value) {
+			this.value = value;
+		}
+	}
+
 	public static enum RoutingStatus {
 		INACTIVE(0), ACTIVE(1), MAINTAIN(2);
-		
+
 		public final int value;
 
 		RoutingStatus(int value) {
 			this.value = value;
 		}
 	}
+
+	public enum InsuranceProduct {
+
+		CAR_TPL(CreateCarPolicy.class), MOTOR_TPL(CreateMotorPolicy.class);
+
+		private final Class<? extends CreatePolicy> validationGroupClazz;
+
+		private InsuranceProduct(Class<? extends CreatePolicy> validationGroupClazz) {
+			this.validationGroupClazz = validationGroupClazz;
+		}
+
+		public Class<? extends CreatePolicy> getValidationGroupClazz() {
+			return validationGroupClazz;
+		}
+
+	}
+
+	public enum InsuranceIssuer {
+
+		IGLOO(IglooInsuranceConnect.class);
+
+		private final Class<? extends InsuranceConnect> connectClazz;
+
+		private InsuranceIssuer(Class<? extends InsuranceConnect> connectClazz) {
+			this.connectClazz = connectClazz;
+		}
+
+		public Class<? extends InsuranceConnect> getConnectClazz() {
+			return connectClazz;
+		}
+
+	}
+
 }
