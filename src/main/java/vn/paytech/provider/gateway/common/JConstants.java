@@ -170,7 +170,7 @@ public class JConstants {
 
 	public enum InsuranceProduct {
 
-		CAR_TPL(CreateCarPolicy.class), MOTOR_TPL(CreateMotorPolicy.class);
+		INSURANCE_CAR(CreateCarPolicy.class), INSURANCE_MOTOR(CreateMotorPolicy.class);
 
 		private final Class<? extends CreatePolicy> validationGroupClazz;
 

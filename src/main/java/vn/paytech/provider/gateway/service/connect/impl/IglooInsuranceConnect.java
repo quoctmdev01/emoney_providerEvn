@@ -35,6 +35,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants.InsuranceIssuer;
+import vn.paytech.provider.gateway.entity.InsurancePremium;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.exception.RestException;
@@ -51,6 +52,7 @@ import vn.paytech.provider.gateway.io.insurance.igloo.IglooResponse;
 import vn.paytech.provider.gateway.io.insurance.igloo.Insured;
 import vn.paytech.provider.gateway.io.insurance.igloo.Options;
 import vn.paytech.provider.gateway.io.insurance.igloo.Premium;
+import vn.paytech.provider.gateway.service.InsurancePremiumService;
 import vn.paytech.provider.gateway.service.ProviderService;
 import vn.paytech.provider.gateway.service.connect.InsuranceConnect;
 import vn.paytech.provider.gateway.vo.VO;
@@ -69,6 +71,9 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	@Autowired
 	private ProviderService providerService;
 
+	@Autowired
+	private InsurancePremiumService insurancePremiumService;
+
 	@Value("${igloo.baseUrl}")
 	private String baseUrl;
 
@@ -79,22 +84,29 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 
 	private Properties vehicleTypeProps;
 
+	private Properties motorVehicleTypeProps;
+
 	private Properties originTypeProps;
 
 	private Properties periodProps;
 
 	private DateFormat formatter;
 
+	private DateFormat defaultFormatter;
+
 	@PostConstruct
 	private void init() throws IOException {
 		this.provider = providerService.findByName(InsuranceIssuer.IGLOO.name());
 		this.formatter = new SimpleDateFormat("dd/MM/yyyy");
+		this.defaultFormatter = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 		this.periodProps = PropertiesLoaderUtils
 				.loadProperties(new ClassPathResource("Insurance/Igloo/period-config.properties"));
 		this.originTypeProps = PropertiesLoaderUtils
 				.loadProperties(new ClassPathResource("Insurance/Igloo/origin-config.properties"));
 		this.vehicleTypeProps = PropertiesLoaderUtils
 				.loadProperties(new ClassPathResource("Insurance/Igloo/vehicle-type-config.properties"));
+		this.motorVehicleTypeProps = PropertiesLoaderUtils
+				.loadProperties(new ClassPathResource("Insurance/Igloo/motor-vehicle-type-config.properties"));
 	}
 
 	@Override
@@ -105,8 +117,10 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	@Override
 	public Long calculatePremium(InsuranceOrderRequest request) {
 		switch (request.getInsuranceProduct()) {
-		case CAR_TPL:
+		case INSURANCE_CAR:
 			return calculateCarTPLPremium(request);
+		case INSURANCE_MOTOR:
+			return calculateMotorTPLPremium(request);
 		default:
 			throw new FailedResultRestException(CommonCode.FEATURE_NOT_AVAILABLE);
 		}
@@ -195,6 +209,15 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		}
 	}
 
+	public Long calculateMotorTPLPremium(InsuranceOrderRequest request) {
+		InsurancePremium insurancePremium = insurancePremiumService
+				.findInsurancePremium(request.getInsuranceIssuer(), request.getVehicleType(), request.getPeriod(), null,
+						null, false, false, "ACTIVE")
+				.orElseThrow(
+						() -> new RestException(CommonCode.NOT_FOUND.code, "Không tìm thấy thông tin cấu hình phí."));
+		return insurancePremium.getPremium();
+	}
+
 	@Override
 	public String createPolicy(InsuranceOrderRequest request) {
 		IglooResponse<CreatePolicyResponse> response = null;
@@ -205,10 +228,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		Options options = new Options();
 		addOns.setOptions(options);
 		extension.setAdd_ons(new AddOns());
-		extension.setSeats_number(request.getSeatsNumber());
 		extension.setPeriod(getPeriod(request.getPeriod()));
-		extension.setTonnage(request.getTonnage());
-		extension.setVehicle_type(getVehicleType(request.getVehicleType()));
 
 		CustomerInfo customerInfo = new CustomerInfo();
 		customerInfo.setCustomer_id(request.getCustomerId());
@@ -229,13 +249,22 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		CreatePolicyRequest requestDto = new CreatePolicyRequest();
 
 		switch (request.getInsuranceProduct()) {
-		case CAR_TPL:
+		case INSURANCE_CAR:
 			insured.setBrand(request.getBrand());
 			insured.setModel(request.getModel());
 			insured.setOrigin(getOrigin(request.getOrigin()));
+			extension.setSeats_number(request.getSeatsNumber());
+			extension.setTonnage(request.getTonnage());
+			extension.setVehicle_type(getVehicleType(request.getVehicleType()));
 			requestDto.setProduct_type("Car-TPL");
 			requestDto.setProduct_key("BSH-TPL-Car");
 			requestDto.setPlan_key("BSH-TPL-Car-Yearly");
+			break;
+		case INSURANCE_MOTOR:
+			requestDto.setProduct_type("Motor-TPL");
+			requestDto.setProduct_key("BSH-TPL-Motor");
+			requestDto.setPlan_key("BSH-TPL-Motor-Yearly");
+			extension.setVehicle_type(getMotorVehicleType(request.getVehicleType()));
 			break;
 		default:
 			throw new FailedResultRestException(CommonCode.REQUEST_INVALID.code,
@@ -243,9 +272,12 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		}
 
 		requestDto.setPartner_order_id(request.getInvoiceId());
-		requestDto.setCoverage_period(request.getPeriod());
-		requestDto.setPolicy_start_date(request.getPolicyStartDate());
-
+		requestDto.setCoverage_period(getPeriod(request.getPeriod()));
+		try {
+			requestDto.setPolicy_start_date(formatter.format(defaultFormatter.parse(request.getPolicyStartDate())));
+		} catch (Exception e) {
+			throw new FailedResultRestException(CommonCode.REQUEST_INVALID.code, "policyStartDate không hợp lệ");
+		}
 		requestDto.setCustomer_info(customerInfo);
 		requestDto.setInsured(insured);
 		requestDto.setExtension(extension);
@@ -386,10 +418,13 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		List<VO> vos = new ArrayList<VO>();
 		result.add(vos);
 
-		vos.add(new VO("Ngày kết thúc", formatter.format(new Date(response.getData().getEnd_at())), "END_AT"));
-		vos.add(new VO("Ngày hết hạn", formatter.format(new Date(response.getData().getExpire_at())), "EXPIRE_AT"));
-		vos.add(new VO("Ngày kích hoạt", formatter.format(new Date(response.getData().getIssued_at())), "ISSUED_AT"));
-		vos.add(new VO("Ngày bắt đầu", formatter.format(new Date(response.getData().getStart_at())), "START_AT"));
+		vos.add(new VO("Ngày kết thúc", defaultFormatter.format(new Date(response.getData().getEnd_at())), "END_AT"));
+		vos.add(new VO("Ngày hết hạn", defaultFormatter.format(new Date(response.getData().getExpire_at())),
+				"EXPIRE_AT"));
+		vos.add(new VO("Ngày kích hoạt", defaultFormatter.format(new Date(response.getData().getIssued_at())),
+				"ISSUED_AT"));
+		vos.add(new VO("Ngày bắt đầu", defaultFormatter.format(new Date(response.getData().getStart_at())),
+				"START_AT"));
 		vos.add(new VO("Phí", response.getData().getPremium(), "PREMIUM"));
 		vos.add(new VO("Url bảo hiểm", response.getData().getCoi_url(), "CONTRACT_URL"));
 		vos.add(new VO("Số bảo hiểm", response.getData().getCoi_no(), "POLICY_NO"));
@@ -410,8 +445,14 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	}
 
 	private String getVehicleType(String key) {
-		return Optional.ofNullable(vehicleTypeProps.get(key))
-				.orElseThrow(() -> new RestException(CommonCode.REQUEST_INVALID.code, "Vehicle type không hợp lệ."))
+		return Optional.ofNullable(vehicleTypeProps.get(key)).orElseThrow(
+				() -> new RestException(CommonCode.REQUEST_INVALID.code, "Vehicle type không được hỗ trợ : " + key))
+				.toString();
+	}
+
+	private String getMotorVehicleType(String key) {
+		return Optional.ofNullable(motorVehicleTypeProps.get(key)).orElseThrow(
+				() -> new RestException(CommonCode.REQUEST_INVALID.code, "Vehicle type không được hỗ trợ : " + key))
 				.toString();
 	}
 

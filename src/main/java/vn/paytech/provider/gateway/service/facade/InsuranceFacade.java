@@ -79,7 +79,7 @@ public class InsuranceFacade {
 
 	@PostConstruct
 	private void init() {
-		this.formatter = new SimpleDateFormat("dd/MM/yyyy");
+		this.formatter = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 	}
 
 	public OrderVO calculatePremium(InsuranceOrderRequest request, String requestId, String channel) throws Exception {
@@ -159,7 +159,7 @@ public class InsuranceFacade {
 			throw new RestException(CommonCode.REQUEST_INVALID.code, msg);
 		}
 
-		if (InsuranceProduct.valueOf(order.getServiceCode()) == InsuranceProduct.CAR_TPL
+		if (InsuranceProduct.valueOf(order.getServiceCode()) == InsuranceProduct.INSURANCE_CAR
 				&& !StringUtils.hasText(request.getPlateNumber()) && (!StringUtils.hasText(request.getChassisNumber())
 						|| !StringUtils.hasText(request.getChassisNumber()))) {
 			throw new RestException(CommonCode.REQUEST_INVALID.code, "Vui lòng nhập đầy đủ thông tin xe.");
