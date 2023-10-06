@@ -120,6 +120,9 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		case INSURANCE_CAR:
 			return calculateCarTPLPremium(request);
 		case INSURANCE_MOTOR:
+			request.setPaPersonNumber(0);
+			request.setSeatsNumber(0);
+			request.setTonnage(0);
 			return calculateMotorTPLPremium(request);
 		default:
 			throw new FailedResultRestException(CommonCode.FEATURE_NOT_AVAILABLE);
@@ -129,6 +132,18 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	public Long calculateCarTPLPremium(InsuranceOrderRequest request) {
 		IglooResponse<Premium> response = null;
 		String responseStr = null;
+
+		switch (request.getVehicleType()) {
+		case "OTO_TAI":
+		case "XDB_TT":
+			if (request.getTonnage() <= 0) {
+				throw new FailedResultRestException(CommonCode.REQUEST_INVALID.code,
+						"Trọng tải không hợp lệ với loại xe : " + request.getVehicleType());
+			}
+			break;
+		default:
+			request.setTonnage(0);
+		}
 
 		Extension requestDto = new Extension();
 		requestDto.setAdd_ons(new AddOns());
@@ -199,11 +214,19 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			break;
 		default:
 			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
-					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode());
+					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode() + ", message : "
+							+ response.getMessage());
 		}
 
 		try {
-			return (long) Double.parseDouble(response.getData().getPremium());
+			long amount = (long) Double.parseDouble(response.getData().getPremium());
+			request.setInsuranceAmount(amount);
+			if (request.getPaPersonNumber() > 0) {
+				long paPersonAmount = request.getPaPersonNumber() * 20000;
+				request.setPaPersonAmount(paPersonAmount);
+				amount += paPersonAmount;
+			}
+			return amount;
 		} catch (Exception e) {
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
 		}
@@ -345,14 +368,15 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			break;
 		default:
 			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
-					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode());
+					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode() + ", message : "
+							+ response.getMessage());
 		}
 
 		return response.getData().getPolicy_id();
 	}
 
 	@Override
-	public List<List<VO>> getPolicyData(Invoice invoice) {
+	public List<VO> getPolicyData(Invoice invoice) {
 		IglooResponse<GetPolicyResponse> response = null;
 		String responseStr = null;
 
@@ -411,12 +435,11 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			break;
 		default:
 			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
-					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode());
+					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode() + ", message : "
+							+ response.getMessage());
 		}
 
-		List<List<VO>> result = new ArrayList<List<VO>>();
 		List<VO> vos = new ArrayList<VO>();
-		result.add(vos);
 
 		vos.add(new VO("Ngày kết thúc", defaultFormatter.format(new Date(response.getData().getEnd_at())), "END_AT"));
 		vos.add(new VO("Ngày hết hạn", defaultFormatter.format(new Date(response.getData().getExpire_at())),
@@ -429,7 +452,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		vos.add(new VO("Url bảo hiểm", response.getData().getCoi_url(), "CONTRACT_URL"));
 		vos.add(new VO("Số bảo hiểm", response.getData().getCoi_no(), "POLICY_NO"));
 
-		return result;
+		return vos;
 	}
 
 	private String getPeriod(String key) {

@@ -1,6 +1,7 @@
 package vn.paytech.provider.gateway.io.insurance;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.PositiveOrZero;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -38,10 +39,15 @@ public class InsuranceOrderRequest {
 	@NotBlank(groups = CalculatePremium.class, message = "policyStartDate không hợp lệ.")
 	private String policyStartDate;
 
+	@PositiveOrZero(groups = CalculatePremium.class, message = "seatsNumber không hợp lệ.")
 	private int seatsNumber;
 
+	@PositiveOrZero(groups = CalculatePremium.class, message = "tonnage không hợp lệ.")
 	private int tonnage;
-
+	
+	@PositiveOrZero(groups = CalculatePremium.class, message = "paPersonNumber không hợp lệ.")
+	private int paPersonNumber;
+	
 	@NotBlank(groups = CalculatePremium.class, message = "vehicleType không hợp lệ.")
 	private String vehicleType;
 
@@ -71,11 +77,18 @@ public class InsuranceOrderRequest {
 	@NotBlank(groups = CreateCarPolicy.class, message = "origin không hợp lệ")
 	private String origin;
 
+	@NotBlank(groups = CreateCarPolicy.class, message = "brand không hợp lệ")
 	private String brand;
 
+	@NotBlank(groups = CreateCarPolicy.class, message = "model không hợp lệ")
 	private String model;
 
 	private String invoiceId;
+	
+	// ----
+	private long insuranceAmount;
+	
+	private long paPersonAmount;
 	
 	@JsonIgnore
 	public InsuranceIssuer getInsuranceIssuer() {

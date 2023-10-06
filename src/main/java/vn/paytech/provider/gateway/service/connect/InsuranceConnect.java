@@ -15,6 +15,6 @@ public interface InsuranceConnect {
 
 	String createPolicy(InsuranceOrderRequest request);
 
-	List<List<VO>> getPolicyData(Invoice invoice);
+	List<VO> getPolicyData(Invoice invoice);
 
 }

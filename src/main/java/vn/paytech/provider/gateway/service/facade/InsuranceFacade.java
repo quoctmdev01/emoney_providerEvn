@@ -2,6 +2,7 @@ package vn.paytech.provider.gateway.service.facade;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -45,6 +46,7 @@ import vn.paytech.provider.gateway.service.commander.InvoiceCommander;
 import vn.paytech.provider.gateway.service.commander.OrderCommander;
 import vn.paytech.provider.gateway.service.connect.InsuranceConnect;
 import vn.paytech.provider.gateway.vo.OrderVO;
+import vn.paytech.provider.gateway.vo.VO;
 
 @Service
 public class InsuranceFacade {
@@ -136,7 +138,7 @@ public class InsuranceFacade {
 		);
 		// @formatter:on
 
-		return getVO(order);
+		return getVO(order, request);
 	}
 
 	public OrderVO createPolicy(InsuranceOrderRequest request, String channel) throws Exception {
@@ -236,13 +238,13 @@ public class InsuranceFacade {
 		);
 		// @formatter:on
 
-		OrderVO response = getVO(order);
+		OrderVO response = getVO(order, orderRequest);
 		logger.info("Đang lấy policy data Invoice[{}]", invoice.getId());
-		response.setBillData(insuranceConnect.getPolicyData(invoice));
+		response.getBillData().get(0).addAll(insuranceConnect.getPolicyData(invoice));
 		return response;
 	}
 
-	public OrderVO inquiry(String requestId, String channel) {
+	public OrderVO inquiry(String requestId, String channel) throws Exception {
 		Order order = orderService
 				.findByRefIdAndChannel(
 						Optional.ofNullable(requestId).orElseThrow(
@@ -250,7 +252,7 @@ public class InsuranceFacade {
 						channel)
 				.orElseThrow(() -> new RestException(OrderCode.ORDER_NOT_FOUND));
 
-		OrderVO response = getVO(order);
+		OrderVO response = getVO(order, mapper.readValue(order.getData(), InsuranceOrderRequest.class));
 
 		if (OrderStatus.valueOf(order.getStatus()) == OrderStatus.APPROVED) {
 			List<Invoice> invoices = invoiceService.findByOrderId(order.getId());
@@ -259,15 +261,58 @@ public class InsuranceFacade {
 			}
 			InsuranceConnect insuranceConnect = applicationContext
 					.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
-			response.setBillData(insuranceConnect.getPolicyData(invoices.get(0)));
+			response.getBillData().get(0).addAll(insuranceConnect.getPolicyData(invoices.get(0)));
 		}
 		return response;
 	}
 
-	public OrderVO getVO(Order order) {
+	public OrderVO getVO(Order order, InsuranceOrderRequest request) {
 		OrderVO response = new OrderVO();
 		BeanUtils.copyProperties(order, response);
+
+		List<List<VO>> list = new ArrayList<List<VO>>();
+		List<VO> data = new ArrayList<VO>();
+		list.add(data);
+		
+//		addVOData(data, "Mã khách hàng", request.getCustomerId(), "CUSTOMER_ID");
+//		addVOData(data, "Nhà cung cấp", request.getServiceProvider(), "SERVICE_PROVIDER");
+//		addVOData(data, "Sản phẩm", request.getServiceCode(), "SERVICE_CODE");
+//		addVOData(data, "Thời hạn", request.getPeriod(), "PERIOD");
+//		if (request.getInsuranceProduct() == InsuranceProduct.INSURANCE_CAR) {
+//			addVOData(data, "Số ghế xe", String.valueOf(request.getSeatsNumber()), "SEATS_NUMBER");
+//			addVOData(data, "Trọng tải", String.valueOf(request.getTonnage()), "TONNAGE");
+//			addVOData(data, "Xuất xứ xe", request.getOrigin(), "ORIGIN");
+//			addVOData(data, "Hãng xe", request.getBrand(), "BRAND");
+//			addVOData(data, "Mẫu xe", request.getModel(), "MODEL");
+//		}
+//		addVOData(data, "Loại xe", request.getVehicleType(), "VEHICLE_TYPE");
+//		addVOData(data, "Tên khách hàng", request.getCustomerName(), "CUSTOMER_NAME");
+//		addVOData(data, "Địa chỉ", request.getVehicleType(), "ADDRESS");
+//		addVOData(data, "Số điện thoại", request.getPhoneNumber(), "PHONE_NUMBER");
+//		addVOData(data, "Email", request.getEmail(), "EMAIL");
+//		addVOData(data, "Số khung", request.getChassisNumber(), "CHASSIS_NUMBER");
+//		addVOData(data, "Số máy", request.getEngineNumber(), "ENGINE_NUMBER");
+//		addVOData(data, "Biển số xe", request.getPlateNumber(), "PLATE_NUMBER");
+		
+		addVOData(data, "Tổng phí bảo hiểm và lái phụ", order.getAmount(), "TOTAL_AMOUNT");
+		addVOData(data, "Phí bảo hiểm", request.getInsuranceAmount(), "AMOUNT");
+		addVOData(data, "Phí lái phụ", request.getPaPersonAmount(), "AMOUNT_EXTRA");
+		addVOData(data, "Ngày hết hạn thanh toán", request.getPolicyStartDate(), "EXPRICE_DATE");
+		addVOData(data, "Phí thu hộ", 0, "FEE");
+		addVOData(data, "Loại hóa đơn", "--", "MaLoaiHD");
+
+		response.setBillData(list);
 		return response;
+	}
+	
+	private void addVOData(List<VO> list, String key, Number value, String type) {
+		addVOData(list, key, String.valueOf(value), type);
+	}
+
+	private void addVOData(List<VO> list, String key, String value, String type) {
+		if (StringUtils.hasText(value)) {
+			list.add(new VO(key, value, type));
+		}
 	}
 
 }
