@@ -174,6 +174,7 @@ public class InsuranceFacade {
 		request.setPolicyStartDate(orderRequest.getPolicyStartDate());
 		request.setPeriod(orderRequest.getPeriod());
 		request.setSeatsNumber(orderRequest.getSeatsNumber());
+		request.setPaPersonAmount(orderRequest.getPaPersonNumber());
 		request.setTonnage(orderRequest.getTonnage());
 		request.setVehicleType(orderRequest.getVehicleType());
 
