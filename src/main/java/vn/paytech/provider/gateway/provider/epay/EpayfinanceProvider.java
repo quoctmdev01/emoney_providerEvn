@@ -109,8 +109,8 @@ public class EpayfinanceProvider extends CoreProvider {
         log.info(">> Execute RESPONSE QueryFinance Epay: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
 		// data test
-		String emulatorError = TestEpay.emulatorFinanceQuery(order.getCustomerId());
-		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
+//		String emulatorError = TestEpay.emulatorFinanceQuery(order.getCustomerId());
+//		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
 		//
         
         invoice.setRequestAuthorize(queryBillEpay.toJSON());
@@ -200,12 +200,12 @@ public class EpayfinanceProvider extends CoreProvider {
 		log.info(">> Execute RESPONSE PaymentFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
 		
 		// data test
-        String emulatorError 	= TestEpay.emulatorFinancePay(order.getCustomerId(), referenceId);
-        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
-        // giả lập timeout
-        if (order.getCustomerId().equals("FE199900003")){
-        	throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
-        }
+//        String emulatorError 	= TestEpay.emulatorFinancePay(order.getCustomerId(), referenceId);
+//        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+//        // giả lập timeout
+//        if (order.getCustomerId().equals("FE199900003")){
+//        	throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+//        }
         
         //
 
@@ -349,13 +349,13 @@ public class EpayfinanceProvider extends CoreProvider {
 		changeStatusCancel(TransactionStatus.REFUND_PENDING);
 		
 		// data test
-		if (invoice.getCustomerId().equals("FE1999000267")) {
-			try {
-				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
-			} catch (InterruptedException e) {
-				// Xử lý ngoại lệ nếu cần
-			}
-		}
+//		if (invoice.getCustomerId().equals("FE1999000267")) {
+//			try {
+//				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
+//			} catch (InterruptedException e) {
+//				// Xử lý ngoại lệ nếu cần
+//			}
+//		}
 		
 		ResponseEntity<String> responseEntity = responseEntity(req, HttpMethod.POST);
 
@@ -369,17 +369,17 @@ public class EpayfinanceProvider extends CoreProvider {
 		log.info(">> Execute RESPONSE CancelFinance Epay: [CustomerId: " + invoice.getCustomerId() + " | " + jsonResponse + "]");
 
 		// data test
-		String emulatorError = TestEpay.emulatorFinanceCancel(invoice.getCustomerId());
-		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
+//		String emulatorError = TestEpay.emulatorFinanceCancel(invoice.getCustomerId());
+//		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
 		//
 		
 		// data test
-		if (invoice.getCustomerId().equals("FE1999000264")) {
-			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
-		}
-		if (invoice.getCustomerId().equals("FE1999000266")) {
-			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
-		}
+//		if (invoice.getCustomerId().equals("FE1999000264")) {
+//			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+//		}
+//		if (invoice.getCustomerId().equals("FE1999000266")) {
+//			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+//		}
 		
 		
 		invoiceCancel.setRequestRefund(req.toJSON());
@@ -487,8 +487,8 @@ public class EpayfinanceProvider extends CoreProvider {
 		log.info(">> Execute RESPONSE InquiryFinance Epay: [Type:"+invoice.getTypeInvoice()+" | CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
 		
 		// data test
-		String emulatorError = TestEpay.emulatorFinanceInquiry(order.getCustomerId(), invoice.getRefId());
-		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
+//		String emulatorError = TestEpay.emulatorFinanceInquiry(order.getCustomerId(), invoice.getRefId());
+//		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
 		//
 
 		int statusCode = responseEntity.getStatusCode().value();
