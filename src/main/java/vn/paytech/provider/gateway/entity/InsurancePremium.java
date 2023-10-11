@@ -40,7 +40,7 @@ public class InsurancePremium {
 	private int tonnageMax;
 
 	private long premium;
-
+	
 	private String status;
 
 }

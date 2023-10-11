@@ -48,6 +48,9 @@ public class InsuranceOrderRequest {
 	@PositiveOrZero(groups = CalculatePremium.class, message = "paPersonNumber không hợp lệ.")
 	private int paPersonNumber;
 	
+	@PositiveOrZero(groups = CalculatePremium.class, message = "paPersonAmount không hợp lệ.")
+	private long paPersonAmount;
+	
 	@NotBlank(groups = CalculatePremium.class, message = "vehicleType không hợp lệ.")
 	private String vehicleType;
 
@@ -86,9 +89,9 @@ public class InsuranceOrderRequest {
 	private String invoiceId;
 	
 	// ----
-	private long insuranceAmount;
+	private long insurancePremium;
 	
-	private long paPersonAmount;
+	private long paPersonPremium;
 	
 	@JsonIgnore
 	public InsuranceIssuer getInsuranceIssuer() {

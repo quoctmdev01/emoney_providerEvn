@@ -80,6 +80,9 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	@Value("${igloo.username}")
 	private String username;
 
+	@Value("${igloo.motor.paPersonPremium:20000}")
+	private long paPersonMotorPremium;
+
 	private Provider provider;
 
 	private Properties vehicleTypeProps;
@@ -120,7 +123,6 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		case INSURANCE_CAR:
 			return calculateCarTPLPremium(request);
 		case INSURANCE_MOTOR:
-			request.setPaPersonNumber(0);
 			request.setSeatsNumber(0);
 			request.setTonnage(0);
 			return calculateMotorTPLPremium(request);
@@ -146,11 +148,24 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		}
 
 		Extension requestDto = new Extension();
-		requestDto.setAdd_ons(new AddOns());
+		AddOns addOns = new AddOns();
+		requestDto.setAdd_ons(addOns);
 		requestDto.setSeats_number(request.getSeatsNumber());
 		requestDto.setPeriod(getPeriod(request.getPeriod()));
 		requestDto.setTonnage(request.getTonnage());
 		requestDto.setVehicle_type(getVehicleType(request.getVehicleType()));
+
+		if (request.getPaPersonNumber() > 0) {
+			addOns.setEnabled(true);
+			switch (new Long(request.getPaPersonAmount()).intValue()) {
+			case 20000000:
+				addOns.setOptions(new Options(String.valueOf(request.getPaPersonNumber())));
+				break;
+			default:
+				throw new RestException(CommonCode.REQUEST_INVALID.code,
+						"Mức trách nhiệm lái phụ không hỗ trợ : " + request.getPaPersonAmount());
+			}
+		}
 
 		String url = baseUrl + String.format("/v1/%s/partner/car/calculate_premium", username);
 
@@ -219,16 +234,22 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		}
 
 		try {
-			long amount = (long) Double.parseDouble(response.getData().getPremium());
-			request.setInsuranceAmount(amount);
-			if (request.getPaPersonNumber() > 0) {
-				long paPersonAmount = request.getPaPersonNumber() * 20000;
-				request.setPaPersonAmount(paPersonAmount);
-				amount += paPersonAmount;
+			long amount = (long) Double.parseDouble(response.getData().getBase_premium());
+			long total = (long) Double.parseDouble(response.getData().getTotal_premium_include_tax());
+			long addOnPremium = (long) Double.parseDouble(response.getData().getAdd_on_premium());
+			long amountIncludedTax = amount + amount * 10 / 100;
+			if (amountIncludedTax + addOnPremium != total) {
+				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code,
+						"Dữ liệu phí của nhà cung cấp không hợp lệ.");
 			}
-			return amount;
+			request.setInsurancePremium(amountIncludedTax);
+			request.setPaPersonPremium(addOnPremium);
+			return total;
+		} catch (RestException e) {
+			throw e;
 		} catch (Exception e) {
-			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
+			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code,
+					"Dữ liệu phí của nhà cung cấp không hợp lệ.");
 		}
 	}
 
@@ -238,7 +259,12 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 						null, false, false, "ACTIVE")
 				.orElseThrow(
 						() -> new RestException(CommonCode.NOT_FOUND.code, "Không tìm thấy thông tin cấu hình phí."));
-		return insurancePremium.getPremium();
+
+		long paPersonPremium = getPaPersonPremium(request.getPaPersonNumber(), request.getPaPersonAmount(),
+				request.getPeriod());
+		request.setInsurancePremium(insurancePremium.getPremium());
+		request.setPaPersonPremium(paPersonPremium);
+		return insurancePremium.getPremium() + paPersonPremium;
 	}
 
 	@Override
@@ -380,7 +406,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		IglooResponse<GetPolicyResponse> response = null;
 		String responseStr = null;
 
-		String url = baseUrl + String.format("/v1/%s/partner/policies/%s", username, invoice.getRefId());
+		String url = baseUrl + String.format("/v1/%s/partner/policy?partner_order_id=%s", username, invoice.getId());
 
 		logger.info("IGLOO - Get Policy url: {}", url);
 
@@ -453,6 +479,31 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		vos.add(new VO("Số bảo hiểm", response.getData().getCoi_no(), "POLICY_NO"));
 
 		return vos;
+	}
+
+	private long getPaPersonPremium(int paPersonNumber, long paPersonAmount, String period) {
+		switch (paPersonNumber) {
+		case 0:
+			return 0l;
+		case 1:
+			switch (new Long(paPersonAmount).intValue()) {
+			case 10000000:
+				switch (period) {
+				case "1":
+					return paPersonMotorPremium;
+				case "2":
+					return paPersonMotorPremium * 2;
+				default:
+					throw new RestException(CommonCode.REQUEST_INVALID.code,
+							"period không hợp lệ cho tính phí người ngồi trên xe : " + period);
+				}
+			default:
+				throw new RestException(CommonCode.REQUEST_INVALID.code,
+						"paPersonAmount không hợp lệ : " + paPersonAmount);
+			}
+		default:
+			throw new RestException(CommonCode.REQUEST_INVALID.code, "paPersonNumber không hợp lệ : " + paPersonNumber);
+		}
 	}
 
 	private String getPeriod(String key) {

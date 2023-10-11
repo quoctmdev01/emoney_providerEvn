@@ -130,15 +130,18 @@ public class InsuranceFacade {
 		order.setCreateDate(date);
 		order.setUpdateDate(date);
 
-		order.setData(mapper.writeValueAsString(request));
+		InsuranceOrderRequest orderRequest = new InsuranceOrderRequest();
+		BeanUtils.copyProperties(request, orderRequest, "customerName", "address", "phoneNumber", "email",
+				"chassisNumber", "engineNumber", "plateNumber", "origin", "brand", "model", "invoiceId");
+
+		order.setData(mapper.writeValueAsString(orderRequest));
 
 		// @formatter:off
 		transactionalExecutorService.transactionalExecute(
 				orderCommander.doPersistOrder(order)
 		);
 		// @formatter:on
-
-		return getVO(order, request);
+		return getVO(order, orderRequest);
 	}
 
 	public OrderVO createPolicy(InsuranceOrderRequest request, String channel) throws Exception {
@@ -171,12 +174,16 @@ public class InsuranceFacade {
 		request.setCustomerId(order.getCustomerId());
 		request.setServiceProvider(order.getServiceProvider());
 		request.setServiceCode(order.getServiceCode());
-		request.setPolicyStartDate(orderRequest.getPolicyStartDate());
 		request.setPeriod(orderRequest.getPeriod());
+		request.setPolicyStartDate(orderRequest.getPolicyStartDate());
 		request.setSeatsNumber(orderRequest.getSeatsNumber());
-		request.setPaPersonAmount(orderRequest.getPaPersonNumber());
 		request.setTonnage(orderRequest.getTonnage());
+		request.setPaPersonNumber(orderRequest.getPaPersonNumber());
+		request.setPaPersonAmount(orderRequest.getPaPersonAmount());
 		request.setVehicleType(orderRequest.getVehicleType());
+		request.setInsurancePremium(orderRequest.getInsurancePremium());
+		request.setPaPersonPremium(orderRequest.getPaPersonPremium());
+		request.setInvoiceId(null);
 
 		InsuranceConnect insuranceConnect = applicationContext
 				.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
@@ -185,6 +192,7 @@ public class InsuranceFacade {
 		order.setPayerAddress(request.getAddress());
 		order.setPayerPhone(request.getPhoneNumber());
 		order.setPayerEmail(request.getEmail());
+		order.setData(mapper.writeValueAsString(request));
 
 		Date date = new Date();
 		Invoice invoice = new Invoice();
@@ -253,17 +261,56 @@ public class InsuranceFacade {
 						channel)
 				.orElseThrow(() -> new RestException(OrderCode.ORDER_NOT_FOUND));
 
-		OrderVO response = getVO(order, mapper.readValue(order.getData(), InsuranceOrderRequest.class));
+		List<VO> policyData = new ArrayList<VO>();
+		List<Invoice> invoices = null;
+		InsuranceConnect insuranceConnect = null;
 
-		if (OrderStatus.valueOf(order.getStatus()) == OrderStatus.APPROVED) {
-			List<Invoice> invoices = invoiceService.findByOrderId(order.getId());
+		switch (OrderStatus.valueOf(order.getStatus())) {
+		case PENDING:
+			insuranceConnect = applicationContext
+					.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
+			invoices = invoiceService.findByOrderId(order.getId());
 			if (invoices.size() != 1) {
 				throw new RestException("Không tìm thấy hóa đơn sang nhà cung cấp.");
 			}
-			InsuranceConnect insuranceConnect = applicationContext
+
+			try {
+				policyData = insuranceConnect.getPolicyData(invoices.get(0));
+				// @formatter:off
+				transactionalExecutorService.transactionalExecute(
+						orderCommander.doUpdateOrderStatus(order, OrderStatus.APPROVED),
+						invoiceCommander.doUpdateInvoiceStatus(invoices.get(0), InvoiceStatus.APPROVED)
+				);
+				// @formatter:on
+			} catch (FailedResultRestException e) {
+				logger.info("Nhà cung cấp trả về kết quả thất bại, order -> FAILED");
+				logger.error(e.getMessage());
+				// @formatter:off
+				transactionalExecutorService.transactionalExecute(
+						orderCommander.doUpdateOrderStatus(order, OrderStatus.FAILED),
+						invoiceCommander.doUpdateInvoiceStatus(invoices.get(0), InvoiceStatus.FAILED)
+				);
+				// @formatter:on
+			} catch (Exception e) {
+				logger.error(e.getMessage());
+				order.setStatus(OrderStatus.PENDING.name());
+			}
+			break;
+		case APPROVED:
+			insuranceConnect = applicationContext
 					.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
-			response.getBillData().get(0).addAll(insuranceConnect.getPolicyData(invoices.get(0)));
+			invoices = invoiceService.findByOrderId(order.getId());
+			if (invoices.size() != 1) {
+				throw new RestException("Không tìm thấy hóa đơn sang nhà cung cấp.");
+			}
+			policyData = insuranceConnect.getPolicyData(invoices.get(0));
+			break;
+		default:
+			break;
 		}
+
+		OrderVO response = getVO(order, mapper.readValue(order.getData(), InsuranceOrderRequest.class));
+		response.getBillData().get(0).addAll(policyData);
 		return response;
 	}
 
@@ -274,7 +321,7 @@ public class InsuranceFacade {
 		List<List<VO>> list = new ArrayList<List<VO>>();
 		List<VO> data = new ArrayList<VO>();
 		list.add(data);
-		
+
 //		addVOData(data, "Mã khách hàng", request.getCustomerId(), "CUSTOMER_ID");
 //		addVOData(data, "Nhà cung cấp", request.getServiceProvider(), "SERVICE_PROVIDER");
 //		addVOData(data, "Sản phẩm", request.getServiceCode(), "SERVICE_CODE");
@@ -294,10 +341,10 @@ public class InsuranceFacade {
 //		addVOData(data, "Số khung", request.getChassisNumber(), "CHASSIS_NUMBER");
 //		addVOData(data, "Số máy", request.getEngineNumber(), "ENGINE_NUMBER");
 //		addVOData(data, "Biển số xe", request.getPlateNumber(), "PLATE_NUMBER");
-		
+
 		addVOData(data, "Tổng phí bảo hiểm và lái phụ", order.getAmount(), "TOTAL_AMOUNT");
-		addVOData(data, "Phí bảo hiểm", request.getInsuranceAmount(), "AMOUNT");
-		addVOData(data, "Phí lái phụ", request.getPaPersonAmount(), "AMOUNT_EXTRA");
+		addVOData(data, "Phí bảo hiểm", request.getInsurancePremium(), "AMOUNT");
+		addVOData(data, "Phí lái phụ", request.getPaPersonPremium(), "AMOUNT_EXTRA");
 		addVOData(data, "Ngày hết hạn thanh toán", request.getPolicyStartDate(), "EXPRICE_DATE");
 		addVOData(data, "Phí thu hộ", 0, "FEE");
 		addVOData(data, "Loại hóa đơn", "--", "MaLoaiHD");
@@ -305,7 +352,7 @@ public class InsuranceFacade {
 		response.setBillData(list);
 		return response;
 	}
-	
+
 	private void addVOData(List<VO> list, String key, Number value, String type) {
 		addVOData(list, key, String.valueOf(value), type);
 	}
