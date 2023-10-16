@@ -153,7 +153,7 @@ public class InsuranceFacade {
 				.orElseThrow(() -> new RestException(OrderCode.ORDER_NOT_FOUND));
 
 		if (OrderStatus.valueOf(order.getStatus()) != OrderStatus.CREATED) {
-			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Đơn hàng đang xử lý, không thể tạo thêm.");
+			throw new RestException(OrderCode.ORDER_STATUS_INVALID.code, "Đơn hàng đang xử lý, không thể tạo thêm.");
 		}
 
 		Set<ConstraintViolation<InsuranceOrderRequest>> violations = validator.validate(request,
@@ -249,7 +249,12 @@ public class InsuranceFacade {
 
 		OrderVO response = getVO(order, orderRequest);
 		logger.info("Đang lấy policy data Invoice[{}]", invoice.getId());
-		response.getBillData().get(0).addAll(insuranceConnect.getPolicyData(invoice));
+		try {
+			response.getBillData().get(0).addAll(insuranceConnect.getPolicyData(invoice));
+		} catch (Exception e) {
+			logger.error(e.getMessage(), e);
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
+		}
 		return response;
 	}
 
@@ -271,7 +276,7 @@ public class InsuranceFacade {
 					.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
 			invoices = invoiceService.findByOrderId(order.getId());
 			if (invoices.size() != 1) {
-				throw new RestException("Không tìm thấy hóa đơn sang nhà cung cấp.");
+				throw new RestException(OrderCode.BILL_NOT_FOUND.code, "Không tìm thấy hóa đơn sang nhà cung cấp.");
 			}
 
 			try {
@@ -301,7 +306,7 @@ public class InsuranceFacade {
 					.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
 			invoices = invoiceService.findByOrderId(order.getId());
 			if (invoices.size() != 1) {
-				throw new RestException("Không tìm thấy hóa đơn sang nhà cung cấp.");
+				throw new RestException(OrderCode.BILL_NOT_FOUND.code, "Không tìm thấy hóa đơn sang nhà cung cấp.");
 			}
 			policyData = insuranceConnect.getPolicyData(invoices.get(0));
 			break;

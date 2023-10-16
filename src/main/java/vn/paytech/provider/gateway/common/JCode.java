@@ -96,6 +96,8 @@ public class JCode {
 	public static enum OrderCode {
 		ORDER_STATUS_APPROVED("501"),
 		ORDER_NOT_FOUND("504"),
+		BILL_NOT_FOUND("505"), 
+		ORDER_STATUS_INVALID("506")
         ;
     	public final String code;
 

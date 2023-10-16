@@ -117,6 +117,9 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		return provider;
 	}
 
+	/**
+	 * Calculate Premium
+	 */
 	@Override
 	public Long calculatePremium(InsuranceOrderRequest request) {
 		switch (request.getInsuranceProduct()) {
@@ -267,6 +270,9 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		return insurancePremium.getPremium() + paPersonPremium;
 	}
 
+	/**
+	 * Create Policy
+	 */
 	@Override
 	public String createPolicy(InsuranceOrderRequest request) {
 		IglooResponse<CreatePolicyResponse> response = null;
@@ -314,6 +320,10 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			requestDto.setProduct_key("BSH-TPL-Motor");
 			requestDto.setPlan_key("BSH-TPL-Motor-Yearly");
 			extension.setVehicle_type(getMotorVehicleType(request.getVehicleType()));
+
+			request.setBrand(null);
+			request.setModel(null);
+			request.setOrigin(null);
 			break;
 		default:
 			throw new FailedResultRestException(CommonCode.REQUEST_INVALID.code,
@@ -392,15 +402,22 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		switch (Optional.ofNullable(response.getCode()).orElse("")) {
 		case "200":
 			break;
-		default:
+		case "400000":
 			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
 					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode() + ", message : "
+							+ response.getMessage());
+		default:
+			throw new FailedResultRestException(ProviderCode.PROVIDER_PENDING_RESULT.code,
+					"Nhà cung cấp trả về kết quả chưa xác định : " + response.getCode() + ", message : "
 							+ response.getMessage());
 		}
 
 		return response.getData().getPolicy_id();
 	}
 
+	/**
+	 * Inquiry
+	 */
 	@Override
 	public List<VO> getPolicyData(Invoice invoice) {
 		IglooResponse<GetPolicyResponse> response = null;
@@ -459,10 +476,19 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		switch (Optional.ofNullable(response.getCode()).orElse("")) {
 		case "200":
 			break;
-		default:
+		case "400000":
 			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
 					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode() + ", message : "
 							+ response.getMessage());
+		default:
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code,
+					"Nhà cung cấp trả về kết quả chưa xác định : " + response.getCode() + ", message : "
+							+ response.getMessage());
+		}
+
+		if (Long.parseLong(response.getData().getPremium()) != invoice.getAmount()) {
+			throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID.code, "Số tiền không khớp : PolicyPremium["
+					+ response.getData().getPremium() + "], InvoiceAmount[" + invoice.getAmount() + "]");
 		}
 
 		List<VO> vos = new ArrayList<VO>();

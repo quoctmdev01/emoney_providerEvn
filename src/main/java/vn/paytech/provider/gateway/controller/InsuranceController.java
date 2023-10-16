@@ -2,6 +2,7 @@ package vn.paytech.provider.gateway.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -11,6 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import vn.paytech.provider.gateway.common.URI;
 import vn.paytech.provider.gateway.io.insurance.InsuranceOrderRequest;
+import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CalculatePremium;
+import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CreatePolicy;
 import vn.paytech.provider.gateway.service.facade.InsuranceFacade;
 
 @RestController
@@ -25,7 +28,7 @@ public class InsuranceController extends BaseController {
 	public ResponseEntity<?> calculatePremium(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@RequestBody InsuranceOrderRequest request) throws Exception {
+			@RequestBody @Validated(CalculatePremium.class) InsuranceOrderRequest request) throws Exception {
 	// @formatter:on
 		log.info("Request insurance calculate premium : " + mapper.writeValueAsString(request));
 		return response(insuranceFacade.calculatePremium(request, traceId, channel));
@@ -36,7 +39,7 @@ public class InsuranceController extends BaseController {
 	public ResponseEntity<?> createPolicy(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@RequestBody InsuranceOrderRequest request) throws Exception {
+			@RequestBody @Validated(CreatePolicy.class) InsuranceOrderRequest request) throws Exception {
 		// @formatter:on
 		log.info("Request create policy : " + mapper.writeValueAsString(request));
 		return response(insuranceFacade.createPolicy(request, channel));
