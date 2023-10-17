@@ -109,8 +109,8 @@ public class EpayfinanceProvider extends CoreProvider {
         log.info(">> Execute RESPONSE QueryFinance Epay: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
 		// data test
-//		String emulatorError = TestEpay.emulatorFinanceQuery(order.getCustomerId());
-//		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
+		String emulatorError = TestEpay.emulatorFinanceQuery(order.getCustomerId());
+		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
 		//
         
         invoice.setRequestAuthorize(queryBillEpay.toJSON());
@@ -200,12 +200,12 @@ public class EpayfinanceProvider extends CoreProvider {
 		log.info(">> Execute RESPONSE PaymentFinance Epay: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
 		
 		// data test
-//        String emulatorError 	= TestEpay.emulatorFinancePay(order.getCustomerId(), referenceId);
-//        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
-//        // giả lập timeout
-//        if (order.getCustomerId().equals("FE199900003")){
-//        	throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
-//        }
+        String emulatorError 	= TestEpay.emulatorFinancePay(order.getCustomerId(), referenceId);
+        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+        // giả lập timeout
+        if (order.getCustomerId().equals("FE199900003")){
+        	throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+        }
         
         //
 
