@@ -100,8 +100,8 @@ public class NongthonwaterProvider extends CoreProvider {
         log.info(">> Execute RESPONSE QueryWater NongThon: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
 //      // data test
-//      String emulatorError 	= TestNongthon.emulatorQuery(order.getCustomerId());
-//      jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+      String emulatorError 	= TestNongthon.emulatorQuery(order.getCustomerId());
+      jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
 //      //
         
         invoice.setRequestAuthorize(getBillRequset.toJSON());
@@ -274,8 +274,8 @@ public class NongthonwaterProvider extends CoreProvider {
 			int code = res.getErrorCode();
 			
 //			// data test
-//	        String emulatorError 	= TestNongthon.emulatorPay(order.getCustomerId(), invoice.getBillId());
-//	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
+	        String emulatorError 	= TestNongthon.emulatorPay(order.getCustomerId(), invoice.getBillId());
+	        code = emulatorError !="" ? Integer.valueOf(emulatorError) 	: code;
 //	        //
 			
 			switch (code) {
