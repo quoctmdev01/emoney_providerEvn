@@ -282,7 +282,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		AddOns addOns = new AddOns();
 		Options options = new Options();
 		addOns.setOptions(options);
-		extension.setAdd_ons(new AddOns());
+		extension.setAdd_ons(addOns);
 		extension.setPeriod(getPeriod(request.getPeriod()));
 
 		CustomerInfo customerInfo = new CustomerInfo();
@@ -328,6 +328,11 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		default:
 			throw new FailedResultRestException(CommonCode.REQUEST_INVALID.code,
 					"Sản phẩm không được ncc hỗ trợ : " + request.getInsuranceProduct());
+		}
+
+		if (request.getPaPersonNumber() > 0) {
+			addOns.setEnabled(true);
+			options.setPa_person_num(String.valueOf(request.getPaPersonNumber()));
 		}
 
 		requestDto.setPartner_order_id(request.getInvoiceId());
@@ -486,7 +491,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 							+ response.getMessage());
 		}
 
-		if (Long.parseLong(response.getData().getPremium()) != invoice.getAmount()) {
+		if (new Double(response.getData().getPremium()).longValue() != invoice.getAmount()) {
 			throw new RestException(ProviderCode.PROVIDER_AMOUNT_INVALID.code, "Số tiền không khớp : PolicyPremium["
 					+ response.getData().getPremium() + "], InvoiceAmount[" + invoice.getAmount() + "]");
 		}
