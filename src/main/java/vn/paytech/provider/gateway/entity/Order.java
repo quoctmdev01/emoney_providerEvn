@@ -131,6 +131,51 @@ public class Order {
 		return response;
 	}
 	
+	@JsonIgnore
+	public OrderVO getVOPvcb() {
+		OrderVO response = new OrderVO();
+		
+		response.setId(this.id);
+		response.setRefId(this.refId);
+		response.setStatus(this.status);
+		response.setFee(this.feeFromProvider);
+		response.setAccountName(this.payerName);
+		response.setChannel(this.channel);
+		response.setProviderCode(this.providerCode);
+		response.setServiceProvider(this.serviceProvider);
+		response.setServiceCode(this.serviceCode);
+		response.setType(this.type);
+		response.setRefId(this.referer);
+		response.setBillId(this.billId);
+		response.setAmount(this.amount);
+		response.setFee(this.feeFromProvider);
+		
+		return response;
+	}
+	
+	@JsonIgnore
+	public OrderVO getVOPvcbDeposit() {
+		OrderVO response = new OrderVO();
+		
+		response.setId(this.id);
+		response.setRefId(this.referer);
+		response.setStatus(this.status);
+		response.setFee(this.feeFromProvider);
+		
+		response.setAccountName(this.payerName);
+		response.setAccountNumber(this.customerId);
+		response.setAccountType(this.customerType);
+		response.setAmount(this.amount);
+		
+		response.setType(this.type);
+		response.setBillId(this.billId);
+		
+		response.setFee(this.feeFromProvider);
+		response.setTotalAmount(this.totalAmount);
+		
+		return response;
+	}
+	
 	public boolean isApproved() {
 		return this.status.equals(OrderStatus.APPROVED.name());
 	}

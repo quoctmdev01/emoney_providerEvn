@@ -10,12 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import lombok.Getter;
 import lombok.Setter;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
@@ -37,7 +34,6 @@ import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.transaction.CoreInvoice;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.InvoiceVO;
-import vn.paytech.provider.gateway.vo.OrderVO;
 import vn.paytech.provider.gateway.vo.VO;
 
 @Service
@@ -151,7 +147,7 @@ public class ProviderServiceClient {
 		action.setRepay(request.isRepay());
 		action.createInvoice();
 
-		action.authorize();
+		//action.authorize();
 		invoiceDetail = action.getInvoiceDetail();
 		
 		return action.getInvoice();

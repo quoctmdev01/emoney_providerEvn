@@ -20,4 +20,7 @@ public class URI {
 	
 	public static final String SAWACO 				= "/sawaco";
 	public static final String EPAY 				= "/epay";
+	
+	public static final String PVCB 				= "/pvcb";
+	public static final String PAYROLL 				= "/payroll";
 }

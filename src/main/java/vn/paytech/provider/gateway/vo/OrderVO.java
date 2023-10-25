@@ -4,13 +4,12 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
+import javax.persistence.Transient;
+
 import org.springframework.beans.BeanUtils;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
-
 import lombok.Getter;
 import lombok.Setter;
-import vn.paytech.provider.gateway.io.OrderBatchRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.utils.Utils;
 
@@ -24,14 +23,21 @@ public class OrderVO implements Serializable {
 	private String returnUrl;
 	private String backUrl;
 	private String serviceProviderRequest;
+	
 	private String customerId;
 	private String customerType;
+	
+	
 	private String billId;
+	
 	private String refId;
+	
 	private String payerId;
 	private String payerName;
 	private String payerEmail;
+	
 	private String payerPhone;
+	
 	private String payerAddress;
 	private String referer;
 	private String ipAddress;
@@ -54,6 +60,10 @@ public class OrderVO implements Serializable {
 	private String url;
 	private String client;
 	private boolean kyXaNhat;
+	
+	private String accountName;
+	private String accountNumber;
+	private String accountType;
 	
 	//
 	private Long totalAmount =0L;

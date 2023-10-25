@@ -13,6 +13,10 @@ public class JConstants {
 	public static final String EPAY = "EPAY";
 	public static final String FINANCE = "FINANCE";
 	
+	public static final String PAYROLL = "PAYROLL";
+	public static final String PVCB    = "PVCB";
+
+	
 	public static final String TOPUP = "TOPUP";
 	public static final String TOPUP_DATA = "TOPUPDATA";
 	

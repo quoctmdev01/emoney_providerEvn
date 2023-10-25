@@ -47,6 +47,7 @@ public class PaymentAction extends CoreTransaction {
 		
 		invoice.setBillId(billId);
 		invoice.setAmount(amount);
+		invoice.setTransDesc(transDesc);
 		
 		invoice.setMonth(month);
 		invoice.setYear(year);

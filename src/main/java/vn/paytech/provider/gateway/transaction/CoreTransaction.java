@@ -36,4 +36,5 @@ public abstract class CoreTransaction {
 	
 	protected String month;
 	protected String year;
+	protected String transDesc;
 }

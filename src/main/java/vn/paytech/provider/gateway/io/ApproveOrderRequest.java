@@ -1,15 +1,28 @@
 package vn.paytech.provider.gateway.io;
 
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Pattern;
+
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
 public class ApproveOrderRequest {
+	
+	@NotBlank(message = "id cannot be Blank")
 	private String id;
+	
 	private String billId;
+	
 	private boolean repay;
+	
+	@Min(value = 1, message = "amount must be greater than 0")
 	private long  amount = 0;
+	
+	 @Pattern(regexp = "^[a-zA-Z0-9 ]{1,500}$", message = "transDesc must be alphanumeric, not exceed 500 characters, and contain no special characters")
+	private String transDesc;
 	
 	public String toString() {
 		return "id: " + id + ", repay" + (repay ? "true" : "false");

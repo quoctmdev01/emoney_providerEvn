@@ -87,7 +87,7 @@ public class JCode {
 	}
 	
 	public static enum OrderType {
-		PAYMENT, AUTO_PAYMENT;
+		PAYMENT, AUTO_PAYMENT, PAYROLL;
 
 		private OrderType() {
 		}

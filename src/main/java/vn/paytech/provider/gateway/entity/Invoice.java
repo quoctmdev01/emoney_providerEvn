@@ -114,6 +114,8 @@ public class Invoice implements Serializable {
 	private Long fee;
 	@Transient
 	private String typeInvoice;
+	@Transient
+	private String transDesc;
 
 	public Invoice() {
 
