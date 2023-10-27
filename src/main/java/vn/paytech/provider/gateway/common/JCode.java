@@ -124,4 +124,23 @@ public class JCode {
 			this.code = code;
 		}
     }
+	
+	public static enum PvcbCode {
+		PVCB_ACCOUNT_NOT_FOUND("414"),
+		PVCB_ACCOUNT_LOCKED("614"),
+		PVCB_NOT_USED("407"),
+		PVCB_INVALID_RECEIVER("405"),
+		PVCB_FAILED_RESULT("603"),
+		PVCB_PENDING_RESULT("606"),
+		PVCB_TIME_OUT("610"),
+		PVCB_LIMIT_DEPOSIT("409"),
+		PVCB_AMOUNT_INVALID("605"),
+		;
+		
+		public final String code;
+
+		PvcbCode(String code) {
+			this.code = code;
+		}
+	}
 }

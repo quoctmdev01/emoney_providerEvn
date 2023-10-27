@@ -7,6 +7,7 @@ public class TestPvcb {
 		String response = "";
 		switch (customerId) {
 		case "9704000000000018":
+		case "9704000000000002":
 			
 			response = "{\r\n" + 
 					"  \"Data\": {\r\n" + 
@@ -22,6 +23,14 @@ public class TestPvcb {
 					"    \"RefNum\": \"313213498231\",\r\n" + 
 					"    \"AuId\": \"193243\"\r\n" + 
 					"  }\r\n" + 
+					"}";
+			break;
+		
+		case "9704000000000001":
+			response = "{\r\n" + 
+					"  \"type\": \"ESB_ERROR\",\r\n" + 
+					"  \"code\": \"401\",\r\n" + 
+					"  \"message\": \"Card number/Account not found\"\r\n" + 
 					"}";
 			break;
 		default:
@@ -60,6 +69,18 @@ public class TestPvcb {
 					"  }\r\n" + 
 					"}";
 			break;
+		
+			case "9704000000000002":
+				response = "{\r\n" + 
+						"  \"code\": \"400\",\r\n" + 
+						"  \"data\": {\r\n" + 
+						"    \"type\": \"validate\",\r\n" + 
+						"    \"code\": \"304\",\r\n" + 
+						"    \"message\": \"The amount in the account is not enough to make the transaction\"\r\n" + 
+						"  }\r\n" + 
+						"}";
+				break;
+			
 		default:
 			break;
 

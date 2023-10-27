@@ -4,6 +4,9 @@ import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -26,5 +29,16 @@ public class ApproveOrderRequest {
 	
 	public String toString() {
 		return "id: " + id + ", repay" + (repay ? "true" : "false");
+	}
+	
+	public String toJSON() {
+		String json = "";
+		try {
+			Gson gson = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create();
+			json = gson.toJson(this);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return json;
 	}
 }

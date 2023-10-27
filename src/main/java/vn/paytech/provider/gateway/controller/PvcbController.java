@@ -105,10 +105,9 @@ public class PvcbController extends BaseController {
 		order.setPayerId(request.getCustomerId());
 		order.setCustomerType(request.getCustomerType());
 		
-		
 		order.setChannel(channel);
 		order.setAmount(0L);
-		order.setRefId("");
+		order.setRefId(referenceId);
 		order.setServiceProvider(JConstants.PVCB);
 		order.setData(invoiceVO.getContent());
 		order.setType(OrderType.PAYROLL.name());
@@ -123,10 +122,6 @@ public class PvcbController extends BaseController {
 			order = orderService.save(order);
 		OrderVO orderVO = order.getVOPvcb();
 
-		orderVO.setAccountNumber(request.getCustomerId());
-		orderVO.setAccountName(invoiceVO.getPayerName());
-		orderVO.setAccountType(request.getCustomerType());
-		
 		return response(orderVO);
 	}
 	
@@ -138,14 +133,16 @@ public class PvcbController extends BaseController {
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestBody ApproveOrderRequest request) throws Exception {
 		
-		log.info("STEP 1: Request payBill: " + request);
+		log.info("STEP 1: Request payBill: " + request.toJSON());
 		super.validateRequest(request);
 		requestBody = mapper.writeValueAsString(request);
+		
 		Optional<Order> _order = orderService.findOne(request.getId());
 		if(!_order.isPresent()) {
 			log.warn("STEP 1: Request payBill: " + request + " - order not found!");
 			throw new NotFoundOrderException(OrderCode.ORDER_NOT_FOUND.code);
 		}
+		
 		Order order = _order.get();
 		if(order.isApproved()) {
 			log.warn("STEP 1: Request payBill: " + request + " - order approved before!");

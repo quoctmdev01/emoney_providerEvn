@@ -15,6 +15,8 @@ public class ResponseConfirmDeposit extends ResponseBase {
 	@JsonProperty("Meta")
 	private Meta meta;
 	
+	@JsonProperty("data")
+	private DataError dataError;
 	
 	
 }

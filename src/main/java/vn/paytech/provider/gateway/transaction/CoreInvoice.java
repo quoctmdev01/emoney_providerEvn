@@ -134,6 +134,8 @@ public abstract class CoreInvoice {
 		invoice.setProvider(provider);
 		invoice.setStatus(TransactionStatus.CREATED.name());
 		invoice.setType(Utils.getTransactionType(this.getClass()));
+		invoice.setPayerId(bean.getOrder().getCustomerId());
+		invoice.setPayerName(bean.getOrder().getPayerName());
 		save(invoice);
 	}
 	

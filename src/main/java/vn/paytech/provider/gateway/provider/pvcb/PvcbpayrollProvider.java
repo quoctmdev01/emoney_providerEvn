@@ -3,6 +3,8 @@ package vn.paytech.provider.gateway.provider.pvcb;
 import java.io.IOException;
 import java.rmi.RemoteException;
 import java.security.NoSuchAlgorithmException;
+import java.util.Date;
+
 import javax.xml.parsers.ParserConfigurationException;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -32,6 +34,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JCode.PvcbCode;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
@@ -46,6 +49,7 @@ import vn.paytech.provider.gateway.io.pvcb.ResponseQueryAccount;
 import vn.paytech.provider.gateway.io.pvcb.Risk;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
+import vn.paytech.provider.gateway.utils.Utils;
 
 @Component
 @Scope("prototype")
@@ -69,10 +73,12 @@ public class PvcbpayrollProvider extends CoreProvider {
 	protected ObjectMapper mapper;
 	
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
-		RequestQueryAccount request = new RequestQueryAccount();
 		
+		String transId = "PAY".concat( DateUtils.toDateYYYYMMDD(new Date()) ).concat(Utils.uniqueNumeric(10));
+		
+		RequestQueryAccount request = new RequestQueryAccount();
 		request.setData(new Data());
-		request.getData().setTransId("682176");
+		request.getData().setTransId(transId);
 		request.getData().setDateTime(DateUtils.toDateString("yyyy-MM-dd'T'HH:mm:ss"));
 		
 		request.getData().setCreditorAccount(new CreditorAccount());
@@ -89,7 +95,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 		request.getRisk().setBinId(serviceCode);
 		
 		
-		String url = baseUrl+"/transfer/inquiry";
+		String url = baseUrl + "/transfer/inquiry";
 		log.info(">> Execute Request QueryPayRoll PVCB: [CustomerId: "+order.getCustomerId()+", URL: +"+url+" | "+request.toJSON()+"]");
 		
 		ResponseEntity<String> responseEntity = responseEntity(request, url ,HttpMethod.POST);
@@ -101,7 +107,6 @@ public class PvcbpayrollProvider extends CoreProvider {
         }
         
         String jsonResponse = "";
-        
         
         // data test
         if (deploy == 1){
@@ -122,7 +127,6 @@ public class PvcbpayrollProvider extends CoreProvider {
 		if (statusCode != 200) {
 			// error
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
-			
 		}
 		
         ResponseQueryAccount res = mapper.readValue(jsonResponse, ResponseQueryAccount.class);
@@ -138,8 +142,41 @@ public class PvcbpayrollProvider extends CoreProvider {
 			invoice.setFee(0L);
 			
 		}else {
-			
+			String code = res.getCode();
 			// Xử lý lỗi
+			switch (code) {
+			case "401": // Card number/Account not found
+			case "402": // Card/Account status not valid 
+			case "403": // Card/Account type not valid
+			case "404": // Credit Card/Account number invalid or missing
+			case "409": // Credit Card/Account number invalid or missing
+				throw new RestException(PvcbCode.PVCB_ACCOUNT_NOT_FOUND.code, "(" + code + ")" + "Không tìm thấy mã KH");
+
+			case "413": // Card number/account has expired
+			case "414": // Card number is in lost status
+			case "406": // Card/Account not activated
+			case "407": // Card/Account has been blocked
+				throw new RestException(PvcbCode.PVCB_ACCOUNT_LOCKED.code, "(" + code + ")" + "Trạng thái tài khoản không hợp lệ");
+				
+			case "502": // Not eligible to use the service
+				throw new RestException(PvcbCode.PVCB_NOT_USED.code, "(" + code + ")" + "Không đủ điều kiện sử dụng dịch vụ");	
+				
+			case "410": // Beneficiary bank is not valid or has not joined the service
+			case "411": // Expired beneficiary card
+			case "412": // Transaction failed because destination card is in lost status
+				throw new RestException(PvcbCode.PVCB_INVALID_RECEIVER.code, "(" + code + ")" + res.getMessage());
+				
+			case "304": // The amount in the account is not enough to make the transaction
+			case "301": // Amount exceeded daily transaction limit
+			case "302": // Transaction amount exceeds the allowed limit
+				throw new RestException(PvcbCode.PVCB_LIMIT_DEPOSIT.code, "(" + code + ")" + res.getMessage());
+				
+			case "996": // Time out
+				throw new RestException(PvcbCode.PVCB_TIME_OUT.code, "(" + code + ")" + "Time out PVCB");	
+				
+			default:
+				throw new RestException(PvcbCode.PVCB_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+			}
 			
 		}
 		
@@ -233,9 +270,130 @@ public class PvcbpayrollProvider extends CoreProvider {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			
 		}else {
-			
+			String code  = res.getDataError().getCode();
+			String message = res.getDataError().getMessage();
 			// Xử lý lỗi
+			switch (code) {
+			case "401": // Card number/Account not found
+			case "402": // Card/Account status not valid 
+			case "403": // Card/Account type not valid
+			case "404": // Credit Card/Account number invalid or missing
+			case "409": // Credit Card/Account number invalid or missing
+			case "405": // Name on Card/Account not correct
+				
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_ACCOUNT_NOT_FOUND.code, "(" + code + ")" + "Không tìm thấy mã KH");
+
+			case "413": // Card number/account has expired
+			case "414": // Card number is in lost status
+			case "406": // Card/Account not activated
+			case "407": // Card/Account has been blocked
+				
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_ACCOUNT_LOCKED.code, "(" + code + ")" + "Trạng thái tài khoản không hợp lệ");
+				
+			case "502": // Not eligible to use the service
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_NOT_USED.code, "(" + code + ")" + "Không đủ điều kiện sử dụng dịch vụ");	
+				
+			case "410": // Beneficiary bank is not valid or has not joined the service
+			case "411": // Expired beneficiary card
+			case "412": // Transaction failed because destination card is in lost status
+				
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_INVALID_RECEIVER.code, "(" + code + ")" + message);
+				
+			case "305": // Invalid transaction amount
+			case "303": // Transaction amount below allowable
+				
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_AMOUNT_INVALID.code, "(" + code + ")" + message);	
+				
+			case "304": // The amount in the account is not enough to make the transaction
+			case "301": // Amount exceeded daily transaction limit
+			case "302": // Transaction amount exceeds the allowed limit
+				
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_LIMIT_DEPOSIT.code, "(" + code + ")" + message);
+				
+			case "996": // Time out
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_TIME_OUT.code, "(" + code + ")" + "Time out PVCB");	
 			
+			case "0001": // data.creditorAccount.sourceNumber must not be null
+			case "0002": // data.creditorAccount.SourceType must not be null
+			case "0003": // Risk.BINId must not be null	
+			case "0011": // Risk.BINId must not be null	
+			case "0004": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card	
+			case "0005": // Data.TransId must not be null
+			case "0006": // Data.DateTime must not be null
+			case "0007": // Data.CreditorAccount.SourceNumber must not be null	
+			case "0008": // Data.CreditorAccount.SourceType must not be null	
+			case "0017": // Risk must not be null
+			case "0021": // Data.TransId can not be a number
+			case "0022": // Data.CreditorAccount.SourceNumber can not be a number
+			case "101":  // No data found
+			case "0012": // Data.TransId already exists
+			case "0013": // Data.DateTime is not in the correct format
+			case "0014": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card
+			case "0016": // Risk.TransDesc needs to be less than 210 characters
+			case "0018": // Risk.TransDesc must not be null
+			case "0019": // Data.CreditorAccount.SourceName must not be null
+			case "0020": // Risk.TransDesc do not use special characters
+			case "0024": // Data.CreditorAccount.SourceName can not be a number
+			case "0025": // Risk.TransDesc can not be a numb
+			case "102":  // Transaction ID not found
+			case "503":  // Transaction is dupplicate
+			case "600":  // Client ID invalid		
+			case "990":  // MAC invalid
+				
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_FAILED_RESULT.code, "(" + code + ")" + message);	
+			
+			case "400": //Internal Server error
+			case "991": //Unable connect to Napas system
+			case "992": //Unable parse message from napas				
+			case "993":	// Unable connect to T24 system				
+			case "994":	// Unable connect to ERS system				
+			case "995":	// Genarate MAC failure				
+			case "997":	// Unable connect to FE system				
+			case "999":	// System has an error. Please contact bank for more details				
+			case "001":	// Wait for confirmation				
+			case "004":	// Transaction pending payment				
+			case "028":	// JSON request invalid				
+			case "068":	// Unable get message from Napas system				
+			case "027":	// Transactions rejected by internal systems				
+			case "029":	// Transactions rejected by external systems				
+			case "103":	// Original payment never received  => Xảy ra khi nào	
+				
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_PENDING_RESULT.code, "(" + code + ")" + message);
+				
+			default:
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_PENDING_RESULT.code, "(" + code + ")" + message);
+				
+			}
 		}
 		
 	}

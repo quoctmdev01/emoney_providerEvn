@@ -139,7 +139,6 @@ public class Order {
 		response.setRefId(this.refId);
 		response.setStatus(this.status);
 		response.setFee(this.feeFromProvider);
-		response.setAccountName(this.payerName);
 		response.setChannel(this.channel);
 		response.setProviderCode(this.providerCode);
 		response.setServiceProvider(this.serviceProvider);
@@ -149,6 +148,10 @@ public class Order {
 		response.setBillId(this.billId);
 		response.setAmount(this.amount);
 		response.setFee(this.feeFromProvider);
+		
+		response.setAccountNumber(this.getCustomerId());
+		response.setAccountName(this.getPayerName());
+		response.setAccountType(this.getCustomerType());
 		
 		return response;
 	}
