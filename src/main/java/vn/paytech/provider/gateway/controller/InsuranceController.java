@@ -30,7 +30,7 @@ public class InsuranceController extends BaseController {
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestBody @Validated(CalculatePremium.class) InsuranceOrderRequest request) throws Exception {
 	// @formatter:on
-		log.info("Request insurance calculate premium : " + mapper.writeValueAsString(request));
+		log.info("[{}] Request insurance calculate premium : {}", traceId, mapper.writeValueAsString(request));
 		return response(insuranceFacade.calculatePremium(request, traceId, channel));
 	}
 
@@ -41,7 +41,7 @@ public class InsuranceController extends BaseController {
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestBody @Validated(CreatePolicy.class) InsuranceOrderRequest request) throws Exception {
 		// @formatter:on
-		log.info("Request create policy : " + mapper.writeValueAsString(request));
+		log.info("[{}] Request create policy : {}", traceId, mapper.writeValueAsString(request));
 		return response(insuranceFacade.createPolicy(request, channel));
 	}
 
@@ -52,7 +52,7 @@ public class InsuranceController extends BaseController {
 			@RequestHeader(name = "channel", required = true) String channel,
 			@PathVariable(name = "requestId") String requestId) throws Exception {
 	// @formatter:on
-		log.info("Request inquiry policy : {}", requestId);
+		log.info("[{}] Request inquiry policy : {}", traceId, requestId);
 		return response(insuranceFacade.inquiry(requestId, channel));
 	}
 
