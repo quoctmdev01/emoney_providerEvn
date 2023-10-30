@@ -1,15 +1,19 @@
 package vn.paytech.provider.gateway.service.connect.impl;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 
 import javax.annotation.PostConstruct;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +23,9 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.support.PropertiesLoaderUtils;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -79,6 +85,9 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 
 	@Value("${igloo.username}")
 	private String username;
+
+	@Value("${igloo.secretKey}")
+	private String secretKey;
 
 	@Value("${igloo.motor.paPersonPremium:20000}")
 	private long paPersonMotorPremium;
@@ -170,7 +179,15 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			}
 		}
 
-		String url = baseUrl + String.format("/v1/%s/partner/car/calculate_premium", username);
+		String path = String.format("/v1/%s/partner/car/calculate_premium", username);
+		String url = baseUrl + path;
+
+		HttpHeaders headers = new HttpHeaders();
+		String unixTime = String.valueOf(System.currentTimeMillis() / 1000L);
+		headers.add("Unix-Time", unixTime);
+		headers.setContentType(MediaType.APPLICATION_JSON);
+		headers.add("Authorization",
+				generateSHA1HMAC(secretKey, getRawData(HttpMethod.POST, MediaType.APPLICATION_JSON, unixTime, path)));
 
 		try {
 			logger.info("IGLOO - Caculate Premium url: {}", url);
@@ -181,7 +198,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		}
 
 		try {
-			HttpEntity<Extension> requestEntity = new HttpEntity<>(requestDto);
+			HttpEntity<Extension> requestEntity = new HttpEntity<>(requestDto, headers);
 			response = restTemplate.exchange(url, HttpMethod.POST, requestEntity,
 					new ParameterizedTypeReference<IglooResponse<Premium>>() {
 					}).getBody();
@@ -293,7 +310,6 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		customerInfo.setEmail(request.getEmail());
 		Address address = new Address();
 		address.setAddressLine(request.getAddress());
-		address.setPostcode("122400");
 		customerInfo.setAddress(address);
 
 		Insured insured = new Insured();
@@ -346,7 +362,15 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		requestDto.setInsured(insured);
 		requestDto.setExtension(extension);
 
-		String url = baseUrl + String.format("/v1/%s/partner/policies", username);
+		String path = String.format("/v1/%s/partner/policies", username);
+		String url = baseUrl + path;
+
+		HttpHeaders headers = new HttpHeaders();
+		String unixTime = String.valueOf(System.currentTimeMillis() / 1000L);
+		headers.add("Unix-Time", unixTime);
+		headers.setContentType(MediaType.APPLICATION_JSON);
+		headers.add("Authorization",
+				generateSHA1HMAC(secretKey, getRawData(HttpMethod.POST, MediaType.APPLICATION_JSON, unixTime, path)));
 
 		try {
 			logger.info("IGLOO - Create Policy url: {}", url);
@@ -357,7 +381,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		}
 
 		try {
-			HttpEntity<CreatePolicyRequest> requestEntity = new HttpEntity<>(requestDto);
+			HttpEntity<CreatePolicyRequest> requestEntity = new HttpEntity<>(requestDto, headers);
 			response = restTemplate.exchange(url, HttpMethod.POST, requestEntity,
 					new ParameterizedTypeReference<IglooResponse<CreatePolicyResponse>>() {
 					}).getBody();
@@ -428,12 +452,20 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		IglooResponse<GetPolicyResponse> response = null;
 		String responseStr = null;
 
-		String url = baseUrl + String.format("/v1/%s/partner/policy?partner_order_id=%s", username, invoice.getId());
+		String path = String.format("/v1/%s/partner/policy", username);
+		String url = baseUrl + path + String.format("?partner_order_id=%s", invoice.getId());
+
+		HttpHeaders headers = new HttpHeaders();
+		String unixTime = String.valueOf(System.currentTimeMillis() / 1000L);
+		headers.add("Unix-Time", unixTime);
+		headers.setContentType(MediaType.APPLICATION_JSON);
+		headers.add("Authorization",
+				generateSHA1HMAC(secretKey, getRawData(HttpMethod.GET, MediaType.APPLICATION_JSON, unixTime, path)));
 
 		logger.info("IGLOO - Get Policy url: {}", url);
 
 		try {
-			response = restTemplate.exchange(url, HttpMethod.GET, null,
+			response = restTemplate.exchange(url, HttpMethod.GET, new HttpEntity<>(headers),
 					new ParameterizedTypeReference<IglooResponse<GetPolicyResponse>>() {
 					}).getBody();
 		} catch (HttpClientErrorException e) {
@@ -559,6 +591,24 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		return Optional.ofNullable(motorVehicleTypeProps.get(key)).orElseThrow(
 				() -> new RestException(CommonCode.REQUEST_INVALID.code, "Vehicle type không được hỗ trợ : " + key))
 				.toString();
+	}
+
+	private String getRawData(HttpMethod method, MediaType contentType, String unixTime, String path) {
+		return String.format("%s\n%s\n%s\n%s", method.name(), contentType.toString(), unixTime, path);
+	}
+
+	private String generateSHA1HMAC(String key, String data) {
+		try {
+			Mac hmacSHA1 = Mac.getInstance("HmacSHA1");
+			SecretKeySpec secretKey = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA1");
+			hmacSHA1.init(secretKey);
+			hmacSHA1.update(data.getBytes(StandardCharsets.UTF_8));
+
+			byte[] hmacBytes = hmacSHA1.doFinal();
+			return Base64.getEncoder().encodeToString(hmacBytes);
+		} catch (Exception e) {
+			return null;
+		}
 	}
 
 }
