@@ -146,19 +146,6 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	public Long calculateCarTPLPremium(InsuranceOrderRequest request) {
 		IglooResponse<Premium> response = null;
 		String responseStr = null;
-
-		switch (request.getVehicleType()) {
-		case "OTO_TAI":
-		case "XDB_TT":
-			if (request.getTonnage() <= 0) {
-				throw new FailedResultRestException(CommonCode.REQUEST_INVALID.code,
-						"Trọng tải không hợp lệ với loại xe : " + request.getVehicleType());
-			}
-			break;
-		default:
-			request.setTonnage(0);
-		}
-
 		Extension requestDto = new Extension();
 		AddOns addOns = new AddOns();
 		requestDto.setAdd_ons(addOns);
