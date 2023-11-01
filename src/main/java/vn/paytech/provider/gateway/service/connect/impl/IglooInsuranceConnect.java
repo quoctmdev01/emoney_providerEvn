@@ -293,7 +293,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		customerInfo.setCustomer_id(request.getCustomerId());
 		customerInfo.setFull_name(request.getCustomerName());
 		customerInfo.setPhone_area_code("+84");
-		customerInfo.setPhone_number(request.getPhoneNumber());
+		customerInfo.setPhone_number(request.getPhoneNumber().startsWith("0") ? request.getPhoneNumber().substring(1) : request.getPhoneNumber());
 		customerInfo.setEmail(request.getEmail());
 		Address address = new Address();
 		address.setAddressLine(request.getAddress());
