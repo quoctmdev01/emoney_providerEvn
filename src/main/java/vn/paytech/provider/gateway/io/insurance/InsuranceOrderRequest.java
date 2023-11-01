@@ -71,6 +71,10 @@ public class InsuranceOrderRequest {
 	@NotBlank(groups = CreatePolicy.class, message = "email không hợp lệ")
 	private String email;
 
+	private String gender;
+	
+	private String dateOfBirth;
+	
 	private String chassisNumber;
 
 	private String engineNumber;
