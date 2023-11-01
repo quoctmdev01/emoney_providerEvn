@@ -18,13 +18,13 @@ import lombok.Setter;
 public class RequestConfirmDeposit {
 
 	@JsonProperty("Data")
-	private Data data;
+	private Data Data;
 
 	@JsonProperty("Risk")
-	private Risk risk;
+	private Risk Risk;
 
-	@JsonProperty("InstructedAmount")
-	private InstructedAmount instructedAmount;
+//	@JsonProperty("InstructedAmount")
+//	private InstructedAmount InstructedAmount;
 
 	public String toJSON() {
 		String json = "";

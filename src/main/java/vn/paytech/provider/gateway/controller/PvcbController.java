@@ -5,7 +5,6 @@ package vn.paytech.provider.gateway.controller;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -43,7 +42,7 @@ import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
 import vn.paytech.provider.gateway.service.ProviderService;
 import vn.paytech.provider.gateway.transaction.PaymentAction;
-import vn.paytech.provider.gateway.utils.DateUtils;
+import vn.paytech.provider.gateway.transaction.PayrollAction;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.InvoiceVO;
 import vn.paytech.provider.gateway.vo.OrderVO;
@@ -99,7 +98,7 @@ public class PvcbController extends BaseController {
 		}
 		
 		// Sử dụng để gửi khi nạp tiền với PVCB
-		String referenceId = "PAY".concat( DateUtils.toDateYYYYMMDD(new Date()) ).concat(Utils.uniqueNumeric(10)); 
+		String referenceId ="PY".concat(Utils.uniqueNumeric(10));
 		
 		order.setCustomerId(request.getCustomerId());
 		order.setPayerId(request.getCustomerId());
@@ -148,6 +147,8 @@ public class PvcbController extends BaseController {
 			log.warn("STEP 1: Request payBill: " + request + " - order approved before!");
 			throw new RestException(OrderCode.ORDER_STATUS_APPROVED);
 		}
+		order.setRefId(request.getTransId());
+		order.setReferer(request.getTransId());
 		order.setStatus(OrderStatus.PENDING.name());
 		orderService.save(order);
 
@@ -176,6 +177,7 @@ public class PvcbController extends BaseController {
 			
 			String billId = "";
 			taction.setBillId(billId);
+			taction.setTransDesc(request.getTransDesc());
 			
 		try {
 			log.info("STEP 3a." + 0 + ": Request payBill: " + request + " - ApprovePayment.");
@@ -304,6 +306,23 @@ public class PvcbController extends BaseController {
 			orderService.save(order);
 		}
 		//EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoice);
+		return response(order.getVO());
+	}
+	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = URI.V1 + URI.PVCB + URI.PAYROLL + "/inquiry/balance", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity inquiryBalance(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel) throws Exception {
+		log.info("Request balance: ");
+
+		PayrollAction action = new PayrollAction();
+		action.guarantee();
+		
+		Order order = new Order();;
+		
+		
 		return response(order.getVO());
 	}
 

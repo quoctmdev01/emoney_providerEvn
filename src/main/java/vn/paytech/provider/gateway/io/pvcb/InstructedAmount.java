@@ -18,6 +18,6 @@ import lombok.Setter;
 public class InstructedAmount {
 
 	@JsonProperty("Amount")
-	private long amount;
+	private long Amount;
 
 }

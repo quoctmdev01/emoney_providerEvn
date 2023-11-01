@@ -25,5 +25,8 @@ public class ResponseBase {
 
 	@JsonProperty("message")
 	private String message;
+	
+	@JsonProperty("detail")
+	private String detail;
 
 }

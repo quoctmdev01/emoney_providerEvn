@@ -10,13 +10,13 @@ import lombok.Setter;
 public class ResponseConfirmDeposit extends ResponseBase {
 	
 	@JsonProperty("Data")
-	private Data data;
+	private Data Data;
 	
 	@JsonProperty("Meta")
-	private Meta meta;
+	private Meta Meta;
 	
 	@JsonProperty("data")
-	private DataError dataError;
+	private DataError DataError;
 	
 	
 }

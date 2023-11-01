@@ -18,10 +18,10 @@ import lombok.Setter;
 public class RequestQueryAccount {
 	
 	@JsonProperty("Data")
-	private Data data;
+	private Data Data;
 	
 	@JsonProperty("Risk")
-	private Risk risk;
+	private Risk Risk;
 
 	public String toJSON() {
 		String json = "";

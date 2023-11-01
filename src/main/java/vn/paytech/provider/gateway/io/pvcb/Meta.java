@@ -18,15 +18,15 @@ import lombok.Setter;
 public class Meta {
 	
 	@JsonProperty("RefNum")
-	private String refNum;
+	private String RefNum;
 
 	@JsonProperty("AuId")
-	private String auId;
+	private String AuId;
 	
 	@JsonProperty("FtId")
-	private String ftId;
+	private String FtId;
 	
 	@JsonProperty("SystemTrace")
-	private String systemTrace;
+	private String SystemTrace;
 	
 }

@@ -18,12 +18,12 @@ import lombok.Setter;
 public class CreditorAccount {
 	
 	@JsonProperty("SourceNumber")
-    private String sourceNumber;
+    private String SourceNumber;
 
 	@JsonProperty("SourceType")
-    private String sourceType;
+    private String SourceType;
     
 	@JsonProperty("SourceName")
-    private String sourceName;
+    private String SourceName;
 
 }

@@ -114,9 +114,7 @@ public class PayrollAction extends CoreInvoice {
 	@Override
 	public void cancel() throws Exception {
 		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
-		serviceProvider.setInvoice(invoice);
-		serviceProvider.setServiceCode(serviceCode.getServiceId());
-		serviceProvider.cancel();
+		serviceProvider.guarantee();
 	}
 
 	@Override
@@ -147,6 +145,13 @@ public class PayrollAction extends CoreInvoice {
 		//serviceProvider.setServiceCode("FINANCE");
 		serviceProvider.inquiry();
 		invoice = serviceProvider.getInvoice();
+	}
+	
+	public void guarantee() throws Exception {
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		serviceProvider.setInvoice(invoice);
+		serviceProvider.setServiceCode(serviceCode.getServiceId());
+		serviceProvider.guarantee();
 	}
 
 }

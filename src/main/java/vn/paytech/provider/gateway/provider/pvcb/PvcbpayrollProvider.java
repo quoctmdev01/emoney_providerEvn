@@ -3,8 +3,6 @@ package vn.paytech.provider.gateway.provider.pvcb;
 import java.io.IOException;
 import java.rmi.RemoteException;
 import java.security.NoSuchAlgorithmException;
-import java.util.Date;
-
 import javax.xml.parsers.ParserConfigurationException;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -74,7 +72,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 	
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
 		
-		String transId = "PAY".concat( DateUtils.toDateYYYYMMDD(new Date()) ).concat(Utils.uniqueNumeric(10));
+		String transId = "PY".concat(Utils.uniqueNumeric(10));
 		
 		RequestQueryAccount request = new RequestQueryAccount();
 		request.setData(new Data());
@@ -92,7 +90,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 		request.getData().getCreditorAccount().setSourceNumber(order.getCustomerId());
 		
 		request.setRisk(new Risk());
-		request.getRisk().setBinId(serviceCode);
+		request.getRisk().setBINId(serviceCode);
 		
 		
 		String url = baseUrl + "/transfer/inquiry";
@@ -110,9 +108,8 @@ public class PvcbpayrollProvider extends CoreProvider {
         
         // data test
         if (deploy == 1){
-        	responseEntity = new ResponseEntity<>("hello", HttpStatus.OK);
         	String emulatorError = TestPvcb.emulatorPvcbQuery(order.getCustomerId());
-    		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
+    		jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
     		
         }else {
         	jsonResponse = responseEntity.getBody();
@@ -123,15 +120,10 @@ public class PvcbpayrollProvider extends CoreProvider {
         
         log.info(">> Execute RESPONSE QueryPayRoll PVCB: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
-        int statusCode = responseEntity.getStatusCode().value();
-		if (statusCode != 200) {
-			// error
-			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
-		}
-		
         ResponseQueryAccount res = mapper.readValue(jsonResponse, ResponseQueryAccount.class);
         
-		if (res.getCode() == null ){
+        int statusCode = responseEntity.getStatusCode().value();
+		if (statusCode == 200){
 			
 			// Thành công
 			if(!res.getData().getCreditorAccount().getSourceNumber().equals(order.getCustomerId()))
@@ -204,12 +196,12 @@ public class PvcbpayrollProvider extends CoreProvider {
 		request.getData().getCreditorAccount().setSourceName(order.getPayerName());
 		
 		// InstructedAmount
-		request.setInstructedAmount(new InstructedAmount());
-		request.getInstructedAmount().setAmount(invoice.getAmount());
+		request.getData().setInstructedAmount(new InstructedAmount());
+		request.getData().getInstructedAmount().setAmount(invoice.getAmount());
 		
 		// Risk
 		request.setRisk(new Risk());
-		request.getRisk().setBinId(serviceCode);
+		request.getRisk().setBINId(serviceCode);
 		request.getRisk().setTransDesc(invoice.getTransDesc());
 		
 		
@@ -229,9 +221,8 @@ public class PvcbpayrollProvider extends CoreProvider {
         
         // data test
         if (deploy == 1){
-        	responseEntity = new ResponseEntity<>("hello", HttpStatus.OK);
         	String emulatorError = TestPvcb.emulatorPvcbDeposit(order.getCustomerId(), order.getAmount(), type, order.getReferer());
-    		jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
+    		jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
     		
         }else {
         	jsonResponse = responseEntity.getBody();
@@ -242,17 +233,11 @@ public class PvcbpayrollProvider extends CoreProvider {
         
         log.info(">> Execute RESPONSE DepositPayRoll PVCB: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
-        int statusCode = responseEntity.getStatusCode().value();
-		if (statusCode != 200) {
-			// error
-			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
-			
-		}
-		
         ResponseConfirmDeposit res = mapper.readValue(jsonResponse, ResponseConfirmDeposit.class);
         
+        int statusCode = responseEntity.getStatusCode().value();
         int affectedRow = 0;
-		if (res.getCode() == null ){
+		if (statusCode == 200){
 			
 			// Thành công
 			if(!res.getData().getCreditorAccount().getSourceNumber().equals(order.getCustomerId()) || !res.getData().getTransId().equals(order.getReferer()))
@@ -270,8 +255,9 @@ public class PvcbpayrollProvider extends CoreProvider {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			
 		}else {
-			String code  = res.getDataError().getCode();
-			String message = res.getDataError().getMessage();
+			String code  = res.getCode();
+			String message = res.getMessage() != null ? res.getMessage() : res.getDetail();
+			
 			// Xử lý lỗi
 			switch (code) {
 			case "401": // Card number/Account not found
@@ -328,59 +314,72 @@ public class PvcbpayrollProvider extends CoreProvider {
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(PvcbCode.PVCB_LIMIT_DEPOSIT.code, "(" + code + ")" + message);
 				
-			case "996": // Time out
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(PvcbCode.PVCB_TIME_OUT.code, "(" + code + ")" + "Time out PVCB");	
-			
 			case "0001": // data.creditorAccount.sourceNumber must not be null
 			case "0002": // data.creditorAccount.SourceType must not be null
 			case "0003": // Risk.BINId must not be null	
-			case "0011": // Risk.BINId must not be null	
 			case "0004": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card	
 			case "0005": // Data.TransId must not be null
 			case "0006": // Data.DateTime must not be null
 			case "0007": // Data.CreditorAccount.SourceNumber must not be null	
-			case "0008": // Data.CreditorAccount.SourceType must not be null	
-			case "0017": // Risk must not be null
-			case "0021": // Data.TransId can not be a number
-			case "0022": // Data.CreditorAccount.SourceNumber can not be a number
-			case "101":  // No data found
+			case "0008": // Data.CreditorAccount.SourceType must not be null
+			case "0009": // Data.InstructedAmount.Amount must not be null
+			case "0010": // Data.InstructedAmount.Amount is not number
+			case "0011": // Risk.BINId must not be null	
 			case "0012": // Data.TransId already exists
 			case "0013": // Data.DateTime is not in the correct format
 			case "0014": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card
+			case "0015": // Data.InstructedAmount.Amount limit per time
 			case "0016": // Risk.TransDesc needs to be less than 210 characters
+			case "0017": // Risk must not be null
 			case "0018": // Risk.TransDesc must not be null
 			case "0019": // Data.CreditorAccount.SourceName must not be null
 			case "0020": // Risk.TransDesc do not use special characters
+			case "0021": // Data.TransId can not be a number
+			case "0022": // Data.CreditorAccount.SourceNumber can not be a number
+			case "0023": // Data.CreditorAccount.SourceNumber can not be a number
 			case "0024": // Data.CreditorAccount.SourceName can not be a number
 			case "0025": // Risk.TransDesc can not be a numb
+			case "0026": // Data.CreditorAccount.SourceName can not be a number	
+			case "101":  // No data found
 			case "102":  // Transaction ID not found
 			case "503":  // Transaction is dupplicate
 			case "600":  // Client ID invalid		
 			case "990":  // MAC invalid
+			case "027":	 // Transactions rejected by internal systems				
+			case "029":	 // Transactions rejected by external systems
+			case "01":   // Wait for confirmation
+			case "04":   // Transaction pending payment
+			case "06":   // The transaction has been refunded
+			case "08":   // Backend response success
+			case "028":	 // JSON request invalid		
+			case "103":	 // Original payment never received  => Xảy ra khi nào
+			case "415":  // Transaction amount exceeds the allowed limit for the day
+			case "416":  // Number of transactions exceeding the allowed limit in a day
+			case "501":  // This transaction does not support refund
+			case "993":	 // Unable connect to T24 system		
+			case "994":	 // Unable connect to ERS system				
+			case "995":	 // Genarate MAC failure				
+			case "997":	 // Unable connect to FE system				
+			case "999":	 // System has an error. Please contact bank for more details		
+			case "500":  // Lỗi hệ thống vui lòng thử lại sau
+			case "400":  // Lỗi hệ thống	
 				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(PvcbCode.PVCB_FAILED_RESULT.code, "(" + code + ")" + message);	
 			
-			case "400": //Internal Server error
-			case "991": //Unable connect to Napas system
-			case "992": //Unable parse message from napas				
-			case "993":	// Unable connect to T24 system				
-			case "994":	// Unable connect to ERS system				
-			case "995":	// Genarate MAC failure				
-			case "997":	// Unable connect to FE system				
-			case "999":	// System has an error. Please contact bank for more details				
-			case "001":	// Wait for confirmation				
-			case "004":	// Transaction pending payment				
-			case "028":	// JSON request invalid				
-			case "068":	// Unable get message from Napas system				
-			case "027":	// Transactions rejected by internal systems				
-			case "029":	// Transactions rejected by external systems				
-			case "103":	// Original payment never received  => Xảy ra khi nào	
+			case "996": // Time out
+			case "417":	// Timeout from beneficiary bank
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_TIME_OUT.code, "(" + code + ")" + "Time out PVCB");	
+				
+			case "418": // No transaction processing status messages from Napas
+			case "991": // Unable to connect to Napas system
+			case "992": // Unable to parse message from Napas
+			case "68":  // Unable to get message from Napas system
 				
 				affectedRow = changeStatus(TransactionStatus.PENDING);
 				if (affectedRow < 1)
@@ -442,10 +441,12 @@ public class PvcbpayrollProvider extends CoreProvider {
 			responseEntity = rest.exchange(url, httpMethod, entity, String.class);
 
 		} catch (HttpClientErrorException e) {
-			responseEntity = null;
+			//responseEntity = null;
+			responseEntity = new ResponseEntity<>(e.getResponseBodyAsString(), e.getResponseHeaders(), e.getStatusCode());
 			log.error("HTTP client error: {}", e.getMessage());
 		} catch (HttpServerErrorException e) {
-			responseEntity = null;
+			//responseEntity = null;
+			 responseEntity = new ResponseEntity<>(e.getResponseBodyAsString(), e.getResponseHeaders(), e.getStatusCode());
 			log.error("HTTP server error: {}", e.getMessage());
 		} catch (ResourceAccessException e) {
 

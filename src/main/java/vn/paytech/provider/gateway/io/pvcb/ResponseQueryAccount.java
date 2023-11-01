@@ -10,10 +10,10 @@ import lombok.Setter;
 public class ResponseQueryAccount extends ResponseBase {
 	
 	@JsonProperty("Data")
-	private Data data;
+	private Data Data;
 	
 	@JsonProperty("Meta")
-	private Meta meta;
+	private Meta Meta;
 	
 	
 	

@@ -17,9 +17,9 @@ import lombok.Setter;
 public class Risk {
 	
 	@JsonProperty("TransDesc")
-    private String transDesc;
+    private String TransDesc;
 	
 	@JsonProperty("BINId")
-    private String binId;
+    private String BINId;
 
 }

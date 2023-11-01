@@ -16,19 +16,19 @@ import lombok.Setter;
 public class Data {
 
 	@JsonProperty("TransId")
-	private String transId;
+	private String TransId;
 	
 	@JsonProperty("DateTime")
-	private String dateTime;
+	private String DateTime;
 	
 	@JsonProperty("CreditorAccount")
-	private CreditorAccount creditorAccount;
+	private CreditorAccount CreditorAccount;
 	
 	@JsonProperty("Risk")
-	private String risk;
+	private String Risk;
 	
 	@JsonProperty("InstructedAmount")
-	private InstructedAmount instructedAmount;
+	private InstructedAmount InstructedAmount;
 	
 	
 }
