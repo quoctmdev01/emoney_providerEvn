@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.ClientHttpRequestFactory;
@@ -64,6 +63,9 @@ public class PvcbpayrollProvider extends CoreProvider {
 	@Value("${pvcb.deploy}")
 	private int deploy;
 	
+	@Value("${pvcb.prefix}")
+	private String prefix;
+	
 	@Autowired
 	PvcbTokenManager tokenManager;
 	
@@ -72,7 +74,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 	
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
 		
-		String transId = "PY".concat(Utils.uniqueNumeric(10));
+		String transId = prefix + Utils.uniqueNumeric(10);
 		
 		RequestQueryAccount request = new RequestQueryAccount();
 		request.setData(new Data());
@@ -99,7 +101,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 		ResponseEntity<String> responseEntity = responseEntity(request, url ,HttpMethod.POST);
 		
 		// Kiểm tra mã phản hồi HTTP
-        if (responseEntity== null && deploy!=1) {
+        if (responseEntity== null) {
         	//  error
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
         }
@@ -124,13 +126,18 @@ public class PvcbpayrollProvider extends CoreProvider {
         
         int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode == 200){
+			CreditorAccount creditorAccount = res.getData().getCreditorAccount();
 			
 			// Thành công
-			if(!res.getData().getCreditorAccount().getSourceNumber().equals(order.getCustomerId()))
+			if(!creditorAccount.getSourceNumber().equals(order.getCustomerId()))
 				// error
 				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp | Không khớp customerId");
 
-			invoice.setPayerName(res.getData().getCreditorAccount().getSourceName());
+			if (!Utils.isNotEmpty(creditorAccount.getSourceName()))
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp | SourceName Null");
+			
+			
+			invoice.setPayerName(creditorAccount.getSourceName());
 			invoice.setFee(0L);
 			
 		}else {
@@ -211,7 +218,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 		ResponseEntity<String> responseEntity = responseEntity(request, url ,HttpMethod.POST);
 		
 		// Kiểm tra mã phản hồi HTTP
-        if (responseEntity== null && deploy!=1) {
+        if (responseEntity== null) {
         	//  error
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
         }
@@ -266,7 +273,6 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "404": // Credit Card/Account number invalid or missing
 			case "409": // Credit Card/Account number invalid or missing
 			case "405": // Name on Card/Account not correct
-				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -276,7 +282,6 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "414": // Card number is in lost status
 			case "406": // Card/Account not activated
 			case "407": // Card/Account has been blocked
-				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -291,7 +296,6 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "410": // Beneficiary bank is not valid or has not joined the service
 			case "411": // Expired beneficiary card
 			case "412": // Transaction failed because destination card is in lost status
-				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -299,7 +303,6 @@ public class PvcbpayrollProvider extends CoreProvider {
 				
 			case "305": // Invalid transaction amount
 			case "303": // Transaction amount below allowable
-				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -308,7 +311,6 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "304": // The amount in the account is not enough to make the transaction
 			case "301": // Amount exceeded daily transaction limit
 			case "302": // Transaction amount exceeds the allowed limit
-				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -363,7 +365,6 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "999":	 // System has an error. Please contact bank for more details		
 			case "500":  // Lỗi hệ thống vui lòng thử lại sau
 			case "400":  // Lỗi hệ thống	
-				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -380,7 +381,6 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "991": // Unable to connect to Napas system
 			case "992": // Unable to parse message from Napas
 			case "68":  // Unable to get message from Napas system
-				
 				affectedRow = changeStatus(TransactionStatus.PENDING);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -417,8 +417,45 @@ public class PvcbpayrollProvider extends CoreProvider {
 
 	@Override
 	public void guarantee() throws JsonProcessingException, RemoteException {
-		// TODO Auto-generated method stub
-		
+
+		String url = baseUrl + "/info/account";
+		log.info(">> Execute Request BalancePayRoll PVCB URL: +" + url + "]");
+
+		try {
+			ResponseEntity<String> responseEntity = responseEntity(null, url, HttpMethod.GET);
+
+			// Kiểm tra mã phản hồi HTTP
+			if (responseEntity == null) {
+				// error
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+			}
+
+			String jsonResponse = responseEntity.getBody();
+
+			log.info(">> Execute RESPONSE BalancePayRoll PVCB: "+ jsonResponse + "]");
+
+			ResponseQueryAccount res = mapper.readValue(jsonResponse, ResponseQueryAccount.class);
+
+			int statusCode = responseEntity.getStatusCode().value();
+			if (statusCode == 200) {
+				
+				CreditorAccount creditorAccount = res.getData().getCreditorAccount();
+				order.setPayerName(creditorAccount.getSourceName());
+				order.setCustomerId(creditorAccount.getSourceNumber());
+				order.setCustomerType(creditorAccount.getSourceType());
+				order.setAmount(creditorAccount.getAmount());
+
+			} else {
+				String code = res.getCode();
+				// Xử lý lỗi
+				throw new RestException(PvcbCode.PVCB_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
+				
+			}
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			log.error("HTTP server error: {}", e.getMessage());
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
+		}
 	}
 	
 	private <T> ResponseEntity<String> responseEntity(T requestObj, String url, HttpMethod httpMethod) throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception{

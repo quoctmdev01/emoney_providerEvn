@@ -101,11 +101,9 @@ public class PvcbProvider extends CoreProvider {
 		// TODO Auto-generated method stub
 		CoreProvider serviceProviderFinance = (CoreProvider) context.getBean(Utils.getBeanProvider("Pvcbpayroll"));
 		serviceProviderFinance.setOrder(order);
-		serviceProviderFinance.setInvoice(invoice);
-		serviceProviderFinance.setProvider(provider);
-		serviceProviderFinance.setServiceCode(serviceCode);
 		serviceProviderFinance.guarantee();
-		invoice = serviceProviderFinance.getInvoice();
+		order = serviceProviderFinance.getOrder();
+		
 	}
 
 }

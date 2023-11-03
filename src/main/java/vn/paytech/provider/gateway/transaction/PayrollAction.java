@@ -2,6 +2,7 @@ package vn.paytech.provider.gateway.transaction;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -149,9 +150,9 @@ public class PayrollAction extends CoreInvoice {
 	
 	public void guarantee() throws Exception {
 		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
-		serviceProvider.setInvoice(invoice);
-		serviceProvider.setServiceCode(serviceCode.getServiceId());
+		serviceProvider.setOrder(order.getVO());
 		serviceProvider.guarantee();
+		BeanUtils.copyProperties(serviceProvider.getOrder(), order);
 	}
 
 }

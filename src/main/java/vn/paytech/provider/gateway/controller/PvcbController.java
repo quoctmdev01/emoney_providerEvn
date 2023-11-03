@@ -25,6 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.URI;
+import vn.paytech.provider.gateway.common.JCode;
 import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.OrderType;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
@@ -41,6 +42,7 @@ import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
 import vn.paytech.provider.gateway.service.ProviderService;
+import vn.paytech.provider.gateway.transaction.CoreInvoice;
 import vn.paytech.provider.gateway.transaction.PaymentAction;
 import vn.paytech.provider.gateway.transaction.PayrollAction;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -316,12 +318,17 @@ public class PvcbController extends BaseController {
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel) throws Exception {
 		log.info("Request balance: ");
-
-		PayrollAction action = new PayrollAction();
+		
+		Provider provider = providerService.findByName("PVCB");
+		if(provider == null) {
+			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+		}
+		Order order = new Order();
+		
+		PayrollAction action = (PayrollAction) context.getBean(Utils.getBeanAction(JConstants.PAYROLL));
+		action.setProvider(provider);
+		action.setOrder(order);
 		action.guarantee();
-		
-		Order order = new Order();;
-		
 		
 		return response(order.getVO());
 	}

@@ -101,6 +101,9 @@ public class Utils {
         try {
             secureRandom = SecureRandom.getInstance("SHA1PRNG");
             int secureNumber = secureRandom.nextInt(9 * limit) + limit;
+            if (secureNumber < 0) {
+                secureNumber *= -1; // Chuyển số âm thành số dương
+            }
             return String.valueOf(secureNumber);
         } catch (NoSuchAlgorithmException e) {
             e.printStackTrace();

@@ -25,5 +25,8 @@ public class CreditorAccount {
     
 	@JsonProperty("SourceName")
     private String SourceName;
+	
+	@JsonProperty("Amount")
+    private Long Amount;
 
 }
