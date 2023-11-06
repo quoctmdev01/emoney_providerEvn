@@ -86,8 +86,9 @@ public class PvcbpayrollProvider extends CoreProvider {
 		String type = "";
 		if (order.getCustomerType().equals("CARD"))
 			type = "PAN";
-		else
+		else if (order.getCustomerType().equals("NO"))
 			type = "ACC";
+		
 		request.getData().getCreditorAccount().setSourceType(type);
 		request.getData().getCreditorAccount().setSourceNumber(order.getCustomerId());
 		
@@ -196,8 +197,9 @@ public class PvcbpayrollProvider extends CoreProvider {
 		String type = "";
 		if (order.getCustomerType().equals("CARD"))
 			type = "PAN";
-		else
+		else if (order.getCustomerType().equals("NO"))
 			type = "ACC";
+		
 		request.getData().getCreditorAccount().setSourceType(type);
 		request.getData().getCreditorAccount().setSourceNumber(order.getCustomerId());
 		request.getData().getCreditorAccount().setSourceName(order.getPayerName());
@@ -363,8 +365,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "995":	 // Genarate MAC failure				
 			case "997":	 // Unable connect to FE system				
 			case "999":	 // System has an error. Please contact bank for more details		
-			case "500":  // Lỗi hệ thống vui lòng thử lại sau
-			case "400":  // Lỗi hệ thống	
+				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -381,6 +382,8 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "991": // Unable to connect to Napas system
 			case "992": // Unable to parse message from Napas
 			case "68":  // Unable to get message from Napas system
+			case "500":  // Lỗi hệ thống vui lòng thử lại sau
+			case "400":  // Lỗi hệ thống
 				affectedRow = changeStatus(TransactionStatus.PENDING);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
