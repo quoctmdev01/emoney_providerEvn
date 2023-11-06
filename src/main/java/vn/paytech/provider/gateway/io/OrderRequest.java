@@ -14,7 +14,7 @@ import lombok.Setter;
 @Setter
 public class OrderRequest {
 	
-	@NotBlank(message = "customerId cannot be Blank")
+	//@NotBlank(message = "customerId cannot be Blank")
 	String customerId;
 
 	//@NotBlank(message = "customerType cannot be Blank")
