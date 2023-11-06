@@ -120,11 +120,11 @@ public class PvcbpayrollProvider extends CoreProvider {
         invoice.setRequestAuthorize(request.toJSON());
         invoice.setResponseAuthorize(jsonResponse);
         
-        log.info(">> Execute RESPONSE QueryPayRoll PVCB: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
+        int statusCode = responseEntity.getStatusCode().value();
+        log.info(">> Execute RESPONSE QueryPayRoll PVCB: [CustomerId: "+order.getCustomerId()+" | httpStatus: "+statusCode+" | "+jsonResponse+"]");
         
         ResponseQueryAccount res = mapper.readValue(jsonResponse, ResponseQueryAccount.class);
         
-        int statusCode = responseEntity.getStatusCode().value();
 		if (statusCode == 200){
 			CreditorAccount creditorAccount = res.getData().getCreditorAccount();
 			
@@ -238,11 +238,11 @@ public class PvcbpayrollProvider extends CoreProvider {
         invoice.setRequestApprove(request.toJSON());
         invoice.setResponseApprove(jsonResponse);
         
-        log.info(">> Execute RESPONSE DepositPayRoll PVCB: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
+        int statusCode = responseEntity.getStatusCode().value();
+        log.info(">> Execute RESPONSE DepositPayRoll PVCB: [CustomerId: "+order.getCustomerId()+" | httpStatus: "+statusCode+" | "+jsonResponse+"]");
         
         ResponseConfirmDeposit res = mapper.readValue(jsonResponse, ResponseConfirmDeposit.class);
         
-        int statusCode = responseEntity.getStatusCode().value();
         int affectedRow = 0;
 		if (statusCode == 200){
 			
