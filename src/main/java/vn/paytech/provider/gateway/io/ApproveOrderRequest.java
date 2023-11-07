@@ -28,9 +28,11 @@ public class ApproveOrderRequest {
 	//@NotBlank(message = "transDesc cannot be Blank")
 	private String transDesc;
 	
-	//@NotBlank(message = "transId cannot be Blank")
-	//@Pattern(regexp = "^[a-zA-Z0-9]{6,12}$", message = "transId must be alphanumeric and contain 6 to 12 characters")
-	private String transId;
+	
+	// Bỏ phần này
+//	//@NotBlank(message = "transId cannot be Blank")
+//	//@Pattern(regexp = "^[a-zA-Z0-9]{6,12}$", message = "transId must be alphanumeric and contain 6 to 12 characters")
+//	private String transId;
 
 	public String toString() {
 		return "id: " + id + ", repay" + (repay ? "true" : "false");

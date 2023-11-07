@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Optional;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -62,6 +64,9 @@ public class PvcbController extends BaseController {
 	InvoiceService invoiceService;
 	ProviderServiceClient providerServiceClient;
 	ProviderService providerService;
+	
+	@Value("${pvcb.prefix}")
+	private String prefix;
 	
 	public PvcbController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient, ProviderService providerService) {
 		this.orderService = orderService;
@@ -149,8 +154,10 @@ public class PvcbController extends BaseController {
 			log.warn("STEP 1: Request depopsitPvcb: " + request + " - order approved before!");
 			throw new RestException(OrderCode.ORDER_STATUS_APPROVED);
 		}
-		order.setRefId(request.getTransId());
-		order.setReferer(request.getTransId());
+		
+		String transId = prefix + Utils.uniqueNumeric(10);
+		order.setRefId(transId);
+		order.setReferer(transId);
 		order.setStatus(OrderStatus.PENDING.name());
 		orderService.save(order);
 
