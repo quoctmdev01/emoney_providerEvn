@@ -126,7 +126,9 @@ public class PvcbpayrollProvider extends CoreProvider {
         
         ResponseQueryAccount res = mapper.readValue(jsonResponse, ResponseQueryAccount.class);
         
-		if (statusCode == 200){
+        //Rollback lại sau khi test xong
+		//if (statusCode == 200){
+        if (res.getCode() ==null){
 			CreditorAccount creditorAccount = res.getData().getCreditorAccount();
 			
 			// Thành công
@@ -246,7 +248,10 @@ public class PvcbpayrollProvider extends CoreProvider {
         ResponseConfirmDeposit res = mapper.readValue(jsonResponse, ResponseConfirmDeposit.class);
         
         int affectedRow = 0;
-		if (statusCode == 200){
+        
+		// Rollback lại sau khi test xong
+		// if (statusCode == 200){
+		if (res.getCode() == null) {
 			
 			// Thành công
 			if(!res.getData().getCreditorAccount().getSourceNumber().equals(order.getCustomerId()) || !res.getData().getTransId().equals(order.getReferer()))
@@ -273,8 +278,8 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "402": // Card/Account status not valid 
 			case "403": // Card/Account type not valid
 			case "404": // Credit Card/Account number invalid or missing
-			case "409": // Credit Card/Account number invalid or missing
 			case "405": // Name on Card/Account not correct
+			case "409": // Credit Card/Account number invalid or missing
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
