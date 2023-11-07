@@ -101,7 +101,7 @@ public class EvnbacProvider extends CoreProvider {
 
 		client = new OkHttpClient().newBuilder().addInterceptor(logging).build();
 
-		mediaType = MediaType.parse("application/xml");
+		mediaType = MediaType.parse("text/xml");
 	}
 
 	/**
@@ -636,7 +636,7 @@ public class EvnbacProvider extends CoreProvider {
 	private String requestEvnNPC(String payload) throws IOException {
 		RequestBody body = RequestBody.create(payload, mediaType);
 		Request request = new Request.Builder().url(url).method("POST", body)
-				.addHeader("Content-Type", "application/xml").build();
+				.addHeader("Content-Type", "text/xml").build();
 
 		Response response = client.newCall(request).execute();
 
