@@ -53,6 +53,10 @@ public class ImediaProvider extends CoreProvider {
 	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException,
 			RemoteException, JsonProcessingException, InterruptedException, Exception {
 		log.info("approve");
+		if(Utils.isNotProduct(env)) {
+			changeStatus(TransactionStatus.APPROVED);
+			return;
+		}
 		
 //		ImediaChannel imediaChannel = (ImediaChannel)context.getBean(ImediaChannel.class);
 		imediaChannel.setOrder(order);
