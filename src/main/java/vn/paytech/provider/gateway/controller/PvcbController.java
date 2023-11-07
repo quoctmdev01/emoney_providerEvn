@@ -78,7 +78,7 @@ public class PvcbController extends BaseController {
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestHeader(name = "isOrder", required = false, defaultValue = "true") boolean saveOrder,
 			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
-		log.info("Request queryAccount: " + request.toJSON());
+		log.info("Request queryAccount - traceId: "+traceId+" | " + request.toJSON());
 		super.validateRequest(request);
 		requestBody = mapper.writeValueAsString(request);
 
@@ -121,30 +121,32 @@ public class PvcbController extends BaseController {
 			order = orderService.save(order);
 		OrderVO orderVO = order.getVOPvcb();
 
+		log.info("Response queryAccount - traceId: "+traceId+" | " + orderVO.toJSON());
+		
 		return response(orderVO);
 	}
 	
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.PVCB + URI.PAYROLL + "/confirmPayroll", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity payEpayFinance(
+	public ResponseEntity depopsitPvcb(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
 			@RequestBody ApproveOrderRequest request) throws Exception {
 		
-		log.info("STEP 1: Request payBill: " + request.toJSON());
+		log.info("STEP 1: Request depopsitPvcb: - traceId: "+traceId+" | " + request.toJSON());
 		super.validateRequest(request);
 		requestBody = mapper.writeValueAsString(request);
 		
 		Optional<Order> _order = orderService.findOne(request.getId());
 		if(!_order.isPresent()) {
-			log.warn("STEP 1: Request payBill: " + request + " - order not found!");
+			log.warn("STEP 1: Request depopsitPvcb: " + request + " - order not found!");
 			throw new NotFoundOrderException(OrderCode.ORDER_NOT_FOUND.code);
 		}
 		
 		Order order = _order.get();
 		if(order.isApproved()) {
-			log.warn("STEP 1: Request payBill: " + request + " - order approved before!");
+			log.warn("STEP 1: Request depopsitPvcb: " + request + " - order approved before!");
 			throw new RestException(OrderCode.ORDER_STATUS_APPROVED);
 		}
 		order.setRefId(request.getTransId());
@@ -160,7 +162,7 @@ public class PvcbController extends BaseController {
 		}
 		
 		// lấy bill đã truy vấn trước đó để gạch nợ thay vì query lại
-		log.info("STEP 2: Request payBill: " + request + " - lstBillIds ");
+		log.info("STEP 2: Request depopsitPvcb: " + request + " - lstBillIds ");
 		
 		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
 		taction.setOrder(order);
@@ -173,17 +175,17 @@ public class PvcbController extends BaseController {
 			order.setAmount(request.getAmount());
 		}
 		
-			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
+			log.info("STEP 3: Request depopsitPvcb: " + request + " - START PayBill.");
 			
 			String billId = "";
 			taction.setBillId(billId);
 			taction.setTransDesc(request.getTransDesc());
 			
 		try {
-			log.info("STEP 3a." + 0 + ": Request payBill: " + request + " - ApprovePayment.");
+			log.info("STEP 3a." + 0 + ": Request depopsitPvcb: " + request + " - ApprovePayment.");
 			taction.authorize();
 
-			log.info("STEP 3b." + 0 + ": Request payBill: " + request + " - ApprovePayment.");
+			log.info("STEP 3b." + 0 + ": Request depopsitPvcb: " + request + " - ApprovePayment.");
 			taction.approve();
 		} catch (ProviderPendingResultException e) {
 			order.setStatus(OrderStatus.PENDING.name());
@@ -200,13 +202,15 @@ public class PvcbController extends BaseController {
 			throw e;
 		}
 		
-		log.info("STEP 4: Request payBill: " + request + " - ApproveOrder.");
+		log.info("STEP 4: Request depopsitPvcb: " + request + " - ApproveOrder.");
 		order.setStatus(OrderStatus.APPROVED.name());
 		order.setTotalAmount(order.getFeeFromProvider() + order.getAmount());
 		orderService.save(order);
 		
 		OrderVO orderVO = order.getVOPvcbDeposit();
 		orderVO.setBillId(taction.getInvoice().getBillId());
+		
+		log.info("Response depopsitPvcb - traceId: "+traceId+" | " + orderVO.toJSON());
 		
 		return response(orderVO);
 	}

@@ -39,14 +39,7 @@ public class OrderRequest {
 	String moreInfo;
 	
 	public String toJSON() {
-		String json = "";
-		try {
-			Gson gson = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create();
-			json = gson.toJson(this);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return json;
+		return new Gson().toJson(this);
 	}
 	
 	public String toString() {

@@ -3,11 +3,10 @@ package vn.paytech.provider.gateway.vo;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
-
-import javax.persistence.Transient;
-
 import org.springframework.beans.BeanUtils;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.google.gson.Gson;
+
 import lombok.Getter;
 import lombok.Setter;
 import vn.paytech.provider.gateway.io.OrderRequest;
@@ -17,6 +16,11 @@ import vn.paytech.provider.gateway.utils.Utils;
 @Setter
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class OrderVO implements Serializable {
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+	
 	private String key="A8ts3rWyYMBZW4WJ";
 	private String id;
 	private Long amount =0L;
@@ -75,5 +79,9 @@ public class OrderVO implements Serializable {
 	public OrderVO(OrderRequest request) {
 		this.id = Utils.generateTID();
 		BeanUtils.copyProperties(request, this);
+	}
+	
+	public String toJSON() {
+		return new Gson().toJson(this);
 	}
 }
