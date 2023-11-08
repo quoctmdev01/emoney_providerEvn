@@ -283,7 +283,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(PvcbCode.PVCB_ACCOUNT_NOT_FOUND.code, "(" + code + ")" + "Không tìm thấy mã KH");
+				throw new RestException(PvcbCode.PVCB_ACCOUNT_NOT_FOUND.code, "(" + code + ")" + message);
 
 			case "413": // Card number/account has expired
 			case "414": // Card number is in lost status

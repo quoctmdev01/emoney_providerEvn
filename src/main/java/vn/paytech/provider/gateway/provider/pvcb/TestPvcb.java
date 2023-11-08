@@ -72,12 +72,30 @@ public class TestPvcb {
 		case "9704000000000114":
 		case "9704000000000115":
 		case "9704000000000116":
+			
+			
 		case "9704000000000117":
 		case "9704000000000118":
 		case "9704000000000119":
 		case "9704000000000120":
 		case "9704000000000121":
 		case "9704000000000122":
+		case "9704000000000123":
+		case "9704000000000124":
+		case "9704000000000125":
+		case "9704000000000126":
+		case "9704000000000127":
+		case "9704000000000128":
+		case "9704000000000129":
+		case "9704000000000130":
+		case "9704000000000131":
+		case "9704000000000132":
+		case "9704000000000133":
+		case "9704000000000134":
+		case "9704000000000135":
+		case "9704000000000136":
+		case "9704000000000137":
+			
 			
 			
 			response = "{\r\n" + 
@@ -398,14 +416,14 @@ public class TestPvcb {
 		case "9704000000000044":
 		    response = "{\r\n" +
 		            "  \"type\": \"ESB_ERROR\",\r\n" +
-		            "  \"code\": \"001\",\r\n" +
+		            "  \"code\": \"01\",\r\n" +
 		            "  \"message\": \"Wait for confirmation\"\r\n" +
 		            "}";
 		    break;
 		case "9704000000000045":
 		    response = "{\r\n" +
 		            "  \"type\": \"ESB_ERROR\",\r\n" +
-		            "  \"code\": \"004\",\r\n"+
+		            "  \"code\": \"04\",\r\n"+
 		            "message\": \"Transaction pending payment\"\r\n" +
 		            "}";
 		    break;
@@ -419,7 +437,7 @@ public class TestPvcb {
 		case "9704000000000047":
 		    response = "{\r\n" +
 		            "  \"type\": \"ESB_ERROR\",\r\n" +
-		            "  \"code\": \"068\",\r\n" +
+		            "  \"code\": \"68\",\r\n" +
 		            "  \"message\": \"Unable get message from Napas system\"\r\n" +
 		            "}";
 		    break;
@@ -472,6 +490,94 @@ public class TestPvcb {
 		            "  \"message\": \"Transaction amount exceeds the allowed limit\"\r\n" +
 		            "}";
 		    break;
+		    
+		    
+		case "9704000000000138":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"06\",\r\n" +
+		            "  \"message\": \"The transaction has been refunded\"\r\n" +
+		            "}";
+		    break;
+		case "9704000000000139":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"08\",\r\n" +
+		            "  \"message\": \"Backend response success\"\r\n" +
+		            "}";
+		    break;
+		case "9704000000000140":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"303\",\r\n" +
+		            "  \"message\": \"Transaction amount below allowable\"\r\n" +
+		            "}";
+		    break;
+		case "9704000000000141":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"303\",\r\n" +
+		            "  \"message\": \"Invalid transaction amount\"\r\n" +
+		            "}";
+		    break;
+		case "9704000000000142":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"415\",\r\n" +
+		            "  \"message\": \"Transaction amount exceeds the allowed limit for the day\"\r\n" +
+		            "}";
+		    break;
+		case "9704000000000143":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"416\",\r\n" +
+		            "  \"message\": \"Number of transactions exceeding the allowed limit in a day\"\r\n" +
+		            "}";
+		    break;
+		case "9704000000000144":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"417\",\r\n" +
+		            "  \"message\": \"Timeout from beneficiary bank\"\r\n" +
+		            "}";
+		    break;
+		case "9704000000000145":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"418\",\r\n" +
+		            "  \"message\": \"No transaction processing status messages from Napas\"\r\n" +
+		            "}";
+		    break;
+		case "9704000000000146":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"501\",\r\n" +
+		            "  \"message\": \"This transaction does not support refund\"\r\n" +
+		            "}";
+		    break;
+		case "9704000000000147":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"0022\",\r\n" +
+		            "  \"message\": \"Data.TransId wrong format\"\r\n" +
+		            "}";
+		    break;
+		case "9704000000000148":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"0023\",\r\n" +
+		            "  \"message\": \"Data.CreditorAccount.SourceNumber can not be a number\"\r\n" +
+		            "}";
+		    break;
+		case "9704000000000149":
+		    response = "{\r\n" +
+		            "  \"type\": \"ESB_ERROR\",\r\n" +
+		            "  \"code\": \"0024\",\r\n" +
+		            "  \"message\": \"Data.CreditorAccount.SourceNumber wrong format\"\r\n" +
+		            "}";
+		    break;
+		    
+		    
 			
 		default:
 			break;
@@ -1006,6 +1112,119 @@ public class TestPvcb {
 			            "    \"type\": \"validate\",\r\n" +
 			            "    \"code\": \"502\",\r\n" +
 			            "    \"message\": \"Not eligible to use the service\"\r\n" +
+			            "}";
+			    break;
+			    
+			case "9704000000000117":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"06\",\r\n" +
+			            "    \"message\": \"The transaction has been refunded\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000118":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"08\",\r\n" +
+			            "    \"message\": \"Backend response success\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000119":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"415\",\r\n" +
+			            "    \"message\": \"Transaction amount exceeds the allowed limit for the day\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000120":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"416\",\r\n" +
+			            "    \"message\": \"Number of transactions exceeding the allowed limit in a day\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000121":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"417\",\r\n" +
+			            "    \"message\": \"Timeout from beneficiary bank\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000122":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"418\",\r\n" +
+			            "    \"message\": \"No transaction processing status messages from Napas\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000123":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"501\",\r\n" +
+			            "    \"message\": \"This transaction does not support refund\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000124":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"999\",\r\n" +
+			            "    \"message\": \"System has an error. Please contact bank for more details\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000125":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"0009\",\r\n" +
+			            "    \"message\": \"Data.InstructedAmount.Amount must not be null\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000126":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"0010\",\r\n" +
+			            "    \"message\": \"Data.InstructedAmount.Amount must not be null\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000127":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"0023\",\r\n" +
+			            "    \"message\": \"Data.CreditorAccount.SourceNumber can not be a number\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000128":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"0015\",\r\n" +
+			            "    \"message\": \"Data.InstructedAmount.Amount limit per time\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000129":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"0026\",\r\n" +
+			            "    \"message\": \"Data.CreditorAccount.SourceName can not be a number\"\r\n" +
+			            "}";
+			    break;
+			case "9704000000000130":
+			    response =
+			            "{\r\n" +
+			            "    \"type\": \"validate\",\r\n" +
+			            "    \"code\": \"500\",\r\n" +
+			            "    \"message\": \"Lỗi hệ thống vui lòng thử lại sau\"\r\n" +
 			            "}";
 			    break;
 
