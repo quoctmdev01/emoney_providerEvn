@@ -1,6 +1,10 @@
 package vn.paytech.provider.gateway.provider.pvcb;
 
 public class TestPvcb {
+	
+	private static int test1 = 1;
+	private static int test2 = 1;
+	private static int test3 = 1;
 
 	public static String emulatorPvcbQuery(String customerId) {
 		
@@ -90,6 +94,7 @@ public class TestPvcb {
 		case "9704000000000130":
 		case "9704000000000131":
 		case "9704000000000132":
+			
 		case "9704000000000133":
 		case "9704000000000134":
 		case "9704000000000135":
@@ -1227,6 +1232,92 @@ public class TestPvcb {
 			            "    \"message\": \"Lỗi hệ thống vui lòng thử lại sau\"\r\n" +
 			            "}";
 			    break;
+			    
+			case "9704000000000134":
+				 response =
+		            "{\r\n" +
+		            "    \"type\": \"validate\",\r\n" +
+		            "    \"code\": \"1999\",\r\n" +
+		            "    \"message\": \"Lỗi mới nè\"\r\n" +
+		            "}";
+				break;
+				
+				
+			// Retry thành công/pendding
+			case "9704000000000135":
+				if (test1 > 1){
+					response = "{\r\n" + 
+							"  \"Data\": {\r\n" + 
+							"    \"InstructedAmount\": {\r\n" + 
+							"      \"Amount\": "+amount+",\r\n" + 
+							"      \"Currency\": \"VND\"\r\n" + 
+							"    },\r\n" + 
+							"    \"TransId\": \""+refId+"\",\r\n" + 
+							"    \"DateTime\": \"2023-05-11T01:56:32\",\r\n" + 
+							"    \"DebitorAccount\": {},\r\n" + 
+							"    \"CreditorAccount\": {\r\n" + 
+							"      \"SourceNumber\": \""+customerId+"\",\r\n" + 
+							"      \"SourceType\": \""+type+"\",\r\n" + 
+							"      \"SourceName\": null\r\n" + 
+							"    }\r\n" + 
+							"  },\r\n" + 
+							"  \"Meta\": {\r\n" + 
+							"    \"RefNum\": \"49656677292497\",\r\n" + 
+							"    \"FtId\": \"FT212698R8HB\",\r\n" + 
+							"    \"SystemTrace\": \"314847\"\r\n" + 
+							"  }\r\n" + 
+							"}";
+					
+				}else {
+					response =
+				            "{\r\n" +
+						            "    \"type\": \"validate\",\r\n" +
+						            "    \"code\": \"993\",\r\n" +
+						            "    \"message\": \"Unable connect to T24 system\"\r\n" +
+						            "}";
+				}
+			 test1++;
+			break;
+			
+			case "9704000000000136":
+				if (test2 > 1){
+					response =
+				            "{\r\n" +
+				            "    \"type\": \"validate\",\r\n" +
+				            "    \"code\": \"68\",\r\n" +
+				            "    \"message\": \"Unable get message from Napas system\"\r\n" +  // pending
+				            "}";
+					
+				}else {
+					response =
+				            "{\r\n" +
+						            "    \"type\": \"validate\",\r\n" +
+						            "    \"code\": \"993\",\r\n" +
+						            "    \"message\": \"Unable connect to T24 system\"\r\n" +
+						            "}";
+				}
+			 test2++;
+			break;
+			
+			case "9704000000000137":
+				if (test3 > 1){
+					response =
+				            "{\r\n" +
+						            "    \"type\": \"validate\",\r\n" +
+						            "    \"code\": \"999\",\r\n" +
+						            "    \"message\": \"System has an error. Please contact bank for more details\"\r\n" +  // Thất bại
+						            "}";  
+					
+				}else {
+					response =
+				            "{\r\n" +
+						            "    \"type\": \"validate\",\r\n" +
+						            "    \"code\": \"993\",\r\n" +
+						            "    \"message\": \"Unable connect to T24 system\"\r\n" +
+						            "}";
+				}
+			 test3++;
+			break;
 
 
 			

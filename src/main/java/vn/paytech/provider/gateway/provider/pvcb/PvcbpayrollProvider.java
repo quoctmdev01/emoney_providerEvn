@@ -558,9 +558,10 @@ public class PvcbpayrollProvider extends CoreProvider {
 	}
 	
 	private ClientHttpRequestFactory getClientHttpRequestFactory() {
-	    int timeoutConnect = timeout * 1000; // Thời gian timeout (đơn vị: mili giây)
+	    //int timeoutConnect = timeout * 1000; // Thời gian timeout (đơn vị: mili giây)
+		
 		//Test timeout
-		//int timeoutConnect = timeout;
+		int timeoutConnect = timeout;
 		
 	    RequestConfig config = RequestConfig.custom()
 	            .setConnectTimeout(timeoutConnect)
