@@ -152,7 +152,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "403": // Card/Account type not valid
 			case "404": // Credit Card/Account number invalid or missing
 			case "409": // Credit Card/Account number invalid or missing
-				throw new RestException(PvcbCode.PVCB_ACCOUNT_NOT_FOUND.code, "(" + code + ")" + "Không tìm thấy mã KH");
+				throw new RestException(PvcbCode.PVCB_ACCOUNT_NOT_FOUND.code, "(" + code + ")" + res.getMessage());
 
 			case "413": // Card number/account has expired
 			case "414": // Card number is in lost status
@@ -174,7 +174,48 @@ public class PvcbpayrollProvider extends CoreProvider {
 				throw new RestException(PvcbCode.PVCB_LIMIT_DEPOSIT.code, "(" + code + ")" + res.getMessage());
 				
 			case "996": // Time out
+			case "417": // Time out
 				throw new RestException(PvcbCode.PVCB_TIME_OUT.code, "(" + code + ")" + "Time out PVCB");	
+				
+			case "0001": // data.creditorAccount.sourceNumber must not be null
+			case "0002": // data.creditorAccount.SourceType must not be null
+			case "0003": // Risk.BINId must not be null
+			case "0011": // Risk.BINId must not be null
+			case "0004": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card
+			case "0005": // Data.TransId must not be null
+			case "0006": // Data.DateTime must not be null
+			case "0007": // Data.CreditorAccount.SourceNumber must not be null
+			case "0008": // Data.CreditorAccount.SourceType must not be null
+			case "0017": // Risk must not be null
+			case "0021": // Data.TransId can not be a number
+			case "0022": // Data.CreditorAccount.SourceNumber can not be a number   
+			case "101":  // No data found
+			case "0012": // Data.TransId already exists
+			case "0013": // Data.DateTime is not in the correct format
+			case "0014": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card
+			case "102":  // Transaction ID not found
+			case "503":  // Transaction is dupplicate
+			case "600":  // Client ID invalid
+			case "990":  // MAC invalid
+			case "400":  // Internal Server error
+			case "993":  // Unable connect to T24 system
+			case "994":  // Unable connect to ERS system
+			case "995":  // Genarate MAC failure
+			case "997":  // Unable connect to FE system
+			case "999":  // System has an error. Please contact bank for more details
+			case "001":  // Wait for confirmation
+			case "004":  // Transaction pending payment
+			case "028":  // JSON request invalid
+			case "027":  // Transactions rejected by internal systems
+			case "029":  // Transactions rejected by external systems
+			case "103":  // Original payment never received  => Xảy ra khi nào
+			case "01":   // Wait for confirmation
+			case "04":   // Transaction pending payment
+			case "06":   // The transaction has been refunded
+			case "08":   // Backend response success
+				throw new RestException(PvcbCode.PVCB_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
+			
+				
 				
 			default:
 				throw new RestException(PvcbCode.PVCB_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
