@@ -327,7 +327,7 @@ public class EvncpcProvider extends CoreProvider {
 		
 		String dainhd = "1";
 		
-		String kieuthu = "COUNTER";
+		String kieuthu = "VIDIENTU"; // COUNTER | VIDIENTU
 		
 		String macn = order.getChannel();
 		
