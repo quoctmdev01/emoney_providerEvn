@@ -5,7 +5,6 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -14,14 +13,14 @@ import lombok.Setter;
 @Setter
 public class OrderRequest {
 	
-	//@NotBlank(message = "customerId cannot be Blank")
+	@NotBlank(message = "customerId cannot be Blank")
 	String customerId;
 
-	//@NotBlank(message = "customerType cannot be Blank")
-    //@Pattern(regexp = "^(CARD|NO)$", message = "customerType must be 'CARD' or 'NO'")
+	@NotBlank(message = "customerType cannot be Blank")
+    @Pattern(regexp = "^(CARD|NO)$", message = "customerType must be 'CARD' or 'NO'")
 	String customerType;
 
-	//@NotBlank(message = "bankCode cannot be Blank")
+	@NotBlank(message = "bankCode cannot be Blank")
 	String bankCode;
 	
 	String providerCode;
