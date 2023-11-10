@@ -429,7 +429,7 @@ public class TestPvcb {
 		    response = "{\r\n" +
 		            "  \"type\": \"ESB_ERROR\",\r\n" +
 		            "  \"code\": \"04\",\r\n"+
-		            "message\": \"Transaction pending payment\"\r\n" +
+		            " \"message\": \"Transaction pending payment\"\r\n" +
 		            "}";
 		    break;
 		case "9704000000000046":
@@ -521,7 +521,7 @@ public class TestPvcb {
 		case "9704000000000141":
 		    response = "{\r\n" +
 		            "  \"type\": \"ESB_ERROR\",\r\n" +
-		            "  \"code\": \"303\",\r\n" +
+		            "  \"code\": \"305\",\r\n" +
 		            "  \"message\": \"Invalid transaction amount\"\r\n" +
 		            "}";
 		    break;
@@ -579,6 +579,15 @@ public class TestPvcb {
 		            "  \"type\": \"ESB_ERROR\",\r\n" +
 		            "  \"code\": \"0024\",\r\n" +
 		            "  \"message\": \"Data.CreditorAccount.SourceNumber wrong format\"\r\n" +
+		            "}";
+		    break;
+		    
+		case "9704000000000150":
+		    response = 
+		            "{\r\n" +
+		            "    \"type\": \"validate\",\r\n" +
+		            "    \"code\": \"405\",\r\n" +
+		            "    \"message\": \"Name on Card/Account not correct\"\r\n" +
 		            "}";
 		    break;
 		    
