@@ -197,6 +197,10 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "0022": // Data.CreditorAccount.SourceNumber can not be a number   
 				throw new RestException(PvcbCode.PVCB_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
 				
+			case "500":  // Lỗi hệ thống vui lòng thử lại sau
+			case "400":  // Lỗi hệ thống	
+				throw new RestException(PvcbCode.PVCB_BUSY.code, "(" + code + ")" + "Time out PVCB");
+				
 			default:
 				throw new RestException(PvcbCode.PVCB_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
 			}
@@ -387,11 +391,6 @@ public class PvcbpayrollProvider extends CoreProvider {
 			
 			case "500":  // Lỗi hệ thống vui lòng thử lại sau
 			case "400":  // Lỗi hệ thống	
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(PvcbCode.PVCB_BUSY.code, "(" + code + ")" + "Time out PVCB");
-				
 			case "996": // Time out
 			case "417":	// Timeout from beneficiary bank	
 			case "418": // No transaction processing status messages from Napas

@@ -599,6 +599,15 @@ public class TestPvcb {
 	            "    \"message\": \"Lỗi mới nè\"\r\n" +
 	            "}";
 			break;
+			
+		case "9704000000000152":
+		    response =
+		            "{\r\n" +
+		            "    \"type\": \"validate\",\r\n" +
+		            "    \"code\": \"500\",\r\n" +
+		            "    \"message\": \"Lỗi hệ thống vui lòng thử lại sau\"\r\n" +
+		            "}";
+		    break;
 		    
 		    
 			
