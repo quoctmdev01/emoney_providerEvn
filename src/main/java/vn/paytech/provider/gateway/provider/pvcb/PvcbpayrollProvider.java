@@ -149,73 +149,52 @@ public class PvcbpayrollProvider extends CoreProvider {
 			switch (code) {
 			case "401": // Card number/Account not found
 			case "402": // Card/Account status not valid 
-			case "403": // Card/Account type not valid
-			case "404": // Credit Card/Account number invalid or missing
 			case "409": // Credit Card/Account number invalid or missing
+			case "0001": // data.creditorAccount.sourceNumber must not be null
+			case "0007": // Data.CreditorAccount.SourceNumber must not be null
+			case "0023": // Data.CreditorAccount.SourceNumber can not be a number
+			case "0024": // Data.CreditorAccount.SourceNumber wrong format
 				throw new RestException(PvcbCode.PVCB_ACCOUNT_NOT_FOUND.code, "(" + code + ")" + res.getMessage());
 
 			case "413": // Card number/account has expired
 			case "414": // Card number is in lost status
 			case "406": // Card/Account not activated
 			case "407": // Card/Account has been blocked
+			case "403": // Card/Account type not valid
+			case "412": // Transaction failed because destination card is in lost status
+			case "411": // Expired beneficiary card
 				throw new RestException(PvcbCode.PVCB_ACCOUNT_LOCKED.code, "(" + code + ")" + "Trạng thái tài khoản không hợp lệ");
 				
 			case "502": // Not eligible to use the service
 				throw new RestException(PvcbCode.PVCB_NOT_USED.code, "(" + code + ")" + "Không đủ điều kiện sử dụng dịch vụ");	
 				
+			case "404":  // Card/Account type not valid
+			case "0002": // data.creditorAccount.SourceType must not be null
+			case "0008": // Data.CreditorAccount.SourceType must not be null 
+			case "0004": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card 
+			case "0014": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card
+				throw new RestException(PvcbCode.PVCB_INVALID_CARD_TYPE.code, "(" + code + ")"+ res.getMessage());	
+				
 			case "410": // Beneficiary bank is not valid or has not joined the service
-			case "411": // Expired beneficiary card
-			case "412": // Transaction failed because destination card is in lost status
 				throw new RestException(PvcbCode.PVCB_INVALID_RECEIVER.code, "(" + code + ")" + res.getMessage());
 				
-			case "304": // The amount in the account is not enough to make the transaction
-			case "301": // Amount exceeded daily transaction limit
-			case "302": // Transaction amount exceeds the allowed limit
+			case "416": // Number of transactions exceeding the allowed limit in a day
 				throw new RestException(PvcbCode.PVCB_LIMIT_DEPOSIT.code, "(" + code + ")" + res.getMessage());
 				
 			case "996": // Time out
 			case "417": // Time out
 				throw new RestException(PvcbCode.PVCB_TIME_OUT.code, "(" + code + ")" + "Time out PVCB");	
 				
-			case "0001": // data.creditorAccount.sourceNumber must not be null
-			case "0002": // data.creditorAccount.SourceType must not be null
-			case "0003": // Risk.BINId must not be null
-			case "0011": // Risk.BINId must not be null
-			case "0004": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card
-			case "0005": // Data.TransId must not be null
-			case "0006": // Data.DateTime must not be null
-			case "0007": // Data.CreditorAccount.SourceNumber must not be null
-			case "0008": // Data.CreditorAccount.SourceType must not be null
-			case "0017": // Risk must not be null
-			case "0021": // Data.TransId can not be a number
-			case "0022": // Data.CreditorAccount.SourceNumber can not be a number   
-			case "101":  // No data found
-			case "0012": // Data.TransId already exists
-			case "0013": // Data.DateTime is not in the correct format
-			case "0014": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card
-			case "102":  // Transaction ID not found
-			case "503":  // Transaction is dupplicate
-			case "600":  // Client ID invalid
-			case "990":  // MAC invalid
-			case "400":  // Internal Server error
 			case "993":  // Unable connect to T24 system
 			case "994":  // Unable connect to ERS system
-			case "995":  // Genarate MAC failure
 			case "997":  // Unable connect to FE system
 			case "999":  // System has an error. Please contact bank for more details
-			case "001":  // Wait for confirmation
-			case "004":  // Transaction pending payment
-			case "028":  // JSON request invalid
 			case "027":  // Transactions rejected by internal systems
 			case "029":  // Transactions rejected by external systems
-			case "103":  // Original payment never received  => Xảy ra khi nào
-			case "01":   // Wait for confirmation
-			case "04":   // Transaction pending payment
-			case "06":   // The transaction has been refunded
-			case "08":   // Backend response success
+			case "0006": // Data.DateTime must not be null
+			case "0013": // Data.DateTime is not in the correct format
+			case "0022": // Data.CreditorAccount.SourceNumber can not be a number   
 				throw new RestException(PvcbCode.PVCB_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
-			
-				
 				
 			default:
 				throw new RestException(PvcbCode.PVCB_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
@@ -317,10 +296,11 @@ public class PvcbpayrollProvider extends CoreProvider {
 			switch (code) {
 			case "401": // Card number/Account not found
 			case "402": // Card/Account status not valid 
-			case "403": // Card/Account type not valid
-			case "404": // Credit Card/Account number invalid or missing
-			case "405": // Name on Card/Account not correct
 			case "409": // Credit Card/Account number invalid or missing
+			case "0001": // data.creditorAccount.sourceNumber must not be null
+			case "0007": // Data.CreditorAccount.SourceNumber must not be null	
+			case "0023": // Data.CreditorAccount.SourceNumber can not be a number
+			case "0024": // Data.CreditorAccount.SourceName can not be a number
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -330,20 +310,21 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "414": // Card number is in lost status
 			case "406": // Card/Account not activated
 			case "407": // Card/Account has been blocked
+			case "411": // Expired beneficiary card
+			case "412": // Transaction failed because destination card is in lost status
+				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(PvcbCode.PVCB_ACCOUNT_LOCKED.code, "(" + code + ")" + "Trạng thái tài khoản không hợp lệ");
 				
-			case "502": // Not eligible to use the service
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(PvcbCode.PVCB_NOT_USED.code, "(" + code + ")" + "Không đủ điều kiện sử dụng dịch vụ");	
+//			case "502": // Not eligible to use the service
+//				affectedRow = changeStatus(TransactionStatus.FAILED);
+//				if (affectedRow < 1)
+//					throw new RestException(CommonCode.SYSTEM_ERROR);
+//				throw new RestException(PvcbCode.PVCB_NOT_USED.code, "(" + code + ")" + "Không đủ điều kiện sử dụng dịch vụ");	
 				
 			case "410": // Beneficiary bank is not valid or has not joined the service
-			case "411": // Expired beneficiary card
-			case "412": // Transaction failed because destination card is in lost status
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -351,72 +332,61 @@ public class PvcbpayrollProvider extends CoreProvider {
 				
 			case "305": // Invalid transaction amount
 			case "303": // Transaction amount below allowable
+			case "0009": // Data.InstructedAmount.Amount must not be null
+			case "0010": // Data.InstructedAmount.Amount is not number
+			case "0015": // Data.InstructedAmount.Amount limit per time
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(PvcbCode.PVCB_AMOUNT_INVALID.code, "(" + code + ")" + message);	
 				
+			case "404":  // Card/Account type not valid
+			case "0002": // data.creditorAccount.SourceType must not be null
+			case "0008": // Data.CreditorAccount.SourceType must not be null 
+			case "0004": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card 
+			case "0014": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card
+				throw new RestException(PvcbCode.PVCB_INVALID_CARD_TYPE.code, "(" + code + ")"+ res.getMessage());	
+				
+			case "0016": // Risk.TransDesc needs to be less than 210 characters
+			case "0018": // Risk.TransDesc must not be null
+			case "0020": // Risk.TransDesc do not use special characters
+			case "0025": // Risk.TransDesc can not be a numb
+				throw new RestException(PvcbCode.PVCB_INVALID_TRANDS_DESC.code, "(" + code + ")"+ res.getMessage());	
+				
 			case "304": // The amount in the account is not enough to make the transaction
 			case "301": // Amount exceeded daily transaction limit
 			case "302": // Transaction amount exceeds the allowed limit
+			case "415":  // Transaction amount exceeds the allowed limit for the day
+			case "416":  // Number of transactions exceeding the allowed limit in a day
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(PvcbCode.PVCB_LIMIT_DEPOSIT.code, "(" + code + ")" + message);
 				
-			case "0001": // data.creditorAccount.sourceNumber must not be null
-			case "0002": // data.creditorAccount.SourceType must not be null
-			case "0003": // Risk.BINId must not be null	
-			case "0004": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card	
-			case "0005": // Data.TransId must not be null
-			case "0006": // Data.DateTime must not be null
-			case "0007": // Data.CreditorAccount.SourceNumber must not be null	
-			case "0008": // Data.CreditorAccount.SourceType must not be null
-			case "0009": // Data.InstructedAmount.Amount must not be null
-			case "0010": // Data.InstructedAmount.Amount is not number
-			case "0011": // Risk.BINId must not be null	
-			case "0012": // Data.TransId already exists
-			case "0013": // Data.DateTime is not in the correct format
-			case "0014": // Data.CreditorAccount.SourceType beneficiary account type, ACC: account PAN: card
-			case "0015": // Data.InstructedAmount.Amount limit per time
-			case "0016": // Risk.TransDesc needs to be less than 210 characters
-			case "0017": // Risk must not be null
-			case "0018": // Risk.TransDesc must not be null
-			case "0019": // Data.CreditorAccount.SourceName must not be null
-			case "0020": // Risk.TransDesc do not use special characters
-			case "0021": // Data.TransId can not be a number
-			case "0022": // Data.CreditorAccount.SourceNumber can not be a number
-			case "0023": // Data.CreditorAccount.SourceNumber can not be a number
-			case "0024": // Data.CreditorAccount.SourceName can not be a number
-			case "0025": // Risk.TransDesc can not be a numb
-			case "0026": // Data.CreditorAccount.SourceName can not be a number	
-			case "101":  // No data found
-			case "102":  // Transaction ID not found
-			case "503":  // Transaction is dupplicate
-			case "600":  // Client ID invalid		
-			case "990":  // MAC invalid
-			case "027":	 // Transactions rejected by internal systems				
-			case "029":	 // Transactions rejected by external systems
-			case "01":   // Wait for confirmation
-			case "04":   // Transaction pending payment
-			case "06":   // The transaction has been refunded
-			case "08":   // Backend response success
-			case "028":	 // JSON request invalid		
-			case "103":	 // Original payment never received  => Xảy ra khi nào
-			case "415":  // Transaction amount exceeds the allowed limit for the day
-			case "416":  // Number of transactions exceeding the allowed limit in a day
 			case "501":  // This transaction does not support refund
 			case "993":	 // Unable connect to T24 system		
 			case "994":	 // Unable connect to ERS system				
 			case "995":	 // Genarate MAC failure				
 			case "997":	 // Unable connect to FE system				
-			case "999":	 // System has an error. Please contact bank for more details		
+			case "999":	 // System has an error. Please contact bank for more details	
+			case "027":	 // Transactions rejected by internal systems				
+			case "029":	 // Transactions rejected by external systems
+			case "0006": // Data.DateTime must not be null
+			case "0013": // Data.DateTime is not in the correct format
+			case "0022": // Data.TransId wrong format
 				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(PvcbCode.PVCB_FAILED_RESULT.code, "(" + code + ")" + message);	
 			
+			case "500":  // Lỗi hệ thống vui lòng thử lại sau
+			case "400":  // Lỗi hệ thống	
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_BUSY.code, "(" + code + ")" + "Time out PVCB");
+				
 			case "996": // Time out
 			case "417":	// Timeout from beneficiary bank
 				affectedRow = changeStatus(TransactionStatus.PENDING);
@@ -428,8 +398,6 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "991": // Unable to connect to Napas system
 			case "992": // Unable to parse message from Napas
 			case "68":  // Unable to get message from Napas system
-			case "500":  // Lỗi hệ thống vui lòng thử lại sau
-			case "400":  // Lỗi hệ thống
 				affectedRow = changeStatus(TransactionStatus.PENDING);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);

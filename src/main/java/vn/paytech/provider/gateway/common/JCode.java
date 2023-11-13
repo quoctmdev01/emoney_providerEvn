@@ -135,6 +135,9 @@ public class JCode {
 		PVCB_TIME_OUT("610"),
 		PVCB_LIMIT_DEPOSIT("409"),
 		PVCB_AMOUNT_INVALID("605"),
+		PVCB_BUSY("608"),
+		PVCB_INVALID_CARD_TYPE("609"),
+		PVCB_INVALID_TRANDS_DESC("710"),
 		;
 		
 		public final String code;
