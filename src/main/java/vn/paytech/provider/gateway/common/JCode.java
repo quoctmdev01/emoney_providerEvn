@@ -138,6 +138,7 @@ public class JCode {
 		PVCB_BUSY("608"),
 		PVCB_INVALID_CARD_TYPE("609"),
 		PVCB_INVALID_TRANDS_DESC("710"),
+		PVCB_INVALID_ACCOUNT_NAME("720"),
 		;
 		
 		public final String code;

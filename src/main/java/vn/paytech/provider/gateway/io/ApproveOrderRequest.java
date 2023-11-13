@@ -1,8 +1,6 @@
 package vn.paytech.provider.gateway.io;
 
-import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Pattern;
 
 import com.google.gson.Gson;
 
@@ -20,11 +18,11 @@ public class ApproveOrderRequest {
 
 	private boolean repay;
 
-	@Min(value = 1, message = "amount must be greater than 0")
+	//@Min(value = 1, message = "amount must be greater than 0")
 	private long amount = 0;
 
-	@Pattern(regexp = "^[a-zA-Z0-9 ]{1,500}$", message = "transDesc must be alphanumeric, not exceed 500 characters, and contain no special characters")
-	@NotBlank(message = "transDesc cannot be Blank")
+	//@Pattern(regexp = "^[a-zA-Z0-9 ]{1,500}$", message = "transDesc must be alphanumeric, not exceed 500 characters, and contain no special characters")
+	//@NotBlank(message = "transDesc cannot be Blank")
 	private String transDesc;
 	
 	

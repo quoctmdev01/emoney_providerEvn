@@ -181,9 +181,10 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "416": // Number of transactions exceeding the allowed limit in a day
 				throw new RestException(PvcbCode.PVCB_LIMIT_DEPOSIT.code, "(" + code + ")" + res.getMessage());
 				
-			case "996": // Time out
-			case "417": // Time out
-				throw new RestException(PvcbCode.PVCB_TIME_OUT.code, "(" + code + ")" + "Time out PVCB");	
+			case "405":  // Name on Card/Account not correct
+			case "0019": // Data.CreditorAccount.SourceName must not be null
+			case "0026": // Data.CreditorAccount.SourceName can not be a number
+				throw new RestException(PvcbCode.PVCB_INVALID_ACCOUNT_NAME.code, "(" + code + ")" + res.getMessage());
 				
 			case "993":  // Unable connect to T24 system
 			case "994":  // Unable connect to ERS system
@@ -318,13 +319,9 @@ public class PvcbpayrollProvider extends CoreProvider {
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(PvcbCode.PVCB_ACCOUNT_LOCKED.code, "(" + code + ")" + "Trạng thái tài khoản không hợp lệ");
 				
-//			case "502": // Not eligible to use the service
-//				affectedRow = changeStatus(TransactionStatus.FAILED);
-//				if (affectedRow < 1)
-//					throw new RestException(CommonCode.SYSTEM_ERROR);
-//				throw new RestException(PvcbCode.PVCB_NOT_USED.code, "(" + code + ")" + "Không đủ điều kiện sử dụng dịch vụ");	
-				
-			case "410": // Beneficiary bank is not valid or has not joined the service
+			case "410":  // Beneficiary bank is not valid or has not joined the service
+			case "0003": // Risk.BINId must not be null
+			case "0011": // Risk.BINId must not be null
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -374,11 +371,19 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "0006": // Data.DateTime must not be null
 			case "0013": // Data.DateTime is not in the correct format
 			case "0022": // Data.TransId wrong format
-				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				throw new RestException(PvcbCode.PVCB_FAILED_RESULT.code, "(" + code + ")" + message);	
+				
+			case "405":  // Name on Card/Account not correct
+			case "0019": // Data.CreditorAccount.SourceName must not be null
+			case "0026": // Data.CreditorAccount.SourceName can not be a number
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				throw new RestException(PvcbCode.PVCB_INVALID_ACCOUNT_NAME.code, "(" + code + ")" + message);	
+				
 			
 			case "500":  // Lỗi hệ thống vui lòng thử lại sau
 			case "400":  // Lỗi hệ thống	
@@ -388,12 +393,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 				throw new RestException(PvcbCode.PVCB_BUSY.code, "(" + code + ")" + "Time out PVCB");
 				
 			case "996": // Time out
-			case "417":	// Timeout from beneficiary bank
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if (affectedRow < 1)
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				throw new RestException(PvcbCode.PVCB_TIME_OUT.code, "(" + code + ")" + "Time out PVCB");	
-				
+			case "417":	// Timeout from beneficiary bank	
 			case "418": // No transaction processing status messages from Napas
 			case "991": // Unable to connect to Napas system
 			case "992": // Unable to parse message from Napas
