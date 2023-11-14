@@ -165,8 +165,8 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "411": // Expired beneficiary card
 				throw new RestException(PvcbCode.PVCB_ACCOUNT_LOCKED.code, "(" + code + ")" + "Trạng thái tài khoản không hợp lệ");
 				
-			case "502": // Not eligible to use the service
-				throw new RestException(PvcbCode.PVCB_NOT_USED.code, "(" + code + ")" + "Không đủ điều kiện sử dụng dịch vụ");	
+//			case "502": // Not eligible to use the service
+//				throw new RestException(PvcbCode.PVCB_NOT_USED.code, "(" + code + ")" + "Không đủ điều kiện sử dụng dịch vụ");	
 				
 			case "404":  // Card/Account type not valid
 			case "0002": // data.creditorAccount.SourceType must not be null
@@ -195,6 +195,23 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "0006": // Data.DateTime must not be null
 			case "0013": // Data.DateTime is not in the correct format
 			case "0022": // Data.CreditorAccount.SourceNumber can not be a number   
+				
+			case "0005": // Data.TransId must not be null
+			case "0012": // Data.TransId already exists
+			case "0017": // Risk must not be null
+			case "0021": // Data.TransId can not be a number
+			case "101":  // No data found
+			case "102":  // Transaction ID not found
+			case "503":  // Transaction is dupplicate
+			case "600":  // Client ID invalid		
+			case "990":  // MAC invalid
+			case "01":   // Wait for confirmation
+			case "04":   // Transaction pending payment
+			case "06":   // The transaction has been refunded
+			case "08":   // Backend response success
+			case "028":	 // JSON request invalid		
+			case "103":	 // Original payment never received  => Xảy ra khi nào
+			case "502":	 // Not eligible to use the service	
 				throw new RestException(PvcbCode.PVCB_FAILED_RESULT.code, "(" + code + ")" + res.getMessage());
 				
 			case "500":  // Lỗi hệ thống vui lòng thử lại sau
@@ -375,6 +392,24 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "0006": // Data.DateTime must not be null
 			case "0013": // Data.DateTime is not in the correct format
 			case "0022": // Data.TransId wrong format
+				
+			case "0005": // Data.TransId must not be null
+			case "0012": // Data.TransId already exists
+			case "0017": // Risk must not be null
+			case "0021": // Data.TransId can not be a number
+			case "101":  // No data found
+			case "102":  // Transaction ID not found
+			case "503":  // Transaction is dupplicate
+			case "600":  // Client ID invalid		
+			case "990":  // MAC invalid
+			case "01":   // Wait for confirmation
+			case "04":   // Transaction pending payment
+			case "06":   // The transaction has been refunded
+			case "08":   // Backend response success
+			case "028":	 // JSON request invalid		
+			case "103":	 // Original payment never received  => Xảy ra khi nào
+			case "502":	 // Not eligible to use the service
+				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
