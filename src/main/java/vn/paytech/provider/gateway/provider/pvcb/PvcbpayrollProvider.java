@@ -334,6 +334,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 			case "407": // Card/Account has been blocked
 			case "411": // Expired beneficiary card
 			case "412": // Transaction failed because destination card is in lost status
+			case "403": // Card/Account type not valid
 				
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if (affectedRow < 1)
