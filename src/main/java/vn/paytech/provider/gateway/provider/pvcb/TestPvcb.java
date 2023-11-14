@@ -100,6 +100,7 @@ public class TestPvcb {
 		case "9704000000000135":
 		case "9704000000000136":
 		case "9704000000000137":
+		case "9704000000000153":
 			
 			
 			
@@ -1345,6 +1346,14 @@ public class TestPvcb {
 				}
 			 test3++;
 			break;
+			
+			case "9704000000000153":
+			    response = "{\r\n" +
+			            "  \"type\": \"ESB_ERROR\",\r\n" +
+			            "  \"code\": \"996\",\r\n" +
+			            "  \"message\": \"Time out\"\r\n" +
+			            "}";
+			    break;
 
 
 			
