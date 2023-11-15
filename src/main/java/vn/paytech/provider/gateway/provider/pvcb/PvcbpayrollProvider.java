@@ -176,6 +176,8 @@ public class PvcbpayrollProvider extends CoreProvider {
 				throw new RestException(PvcbCode.PVCB_INVALID_CARD_TYPE.code, "(" + code + ")"+ res.getMessage());	
 				
 			case "410": // Beneficiary bank is not valid or has not joined the service
+			case "0003": // Risk.BINId must not be null
+			case "0011": // Risk.BINId must not be null
 				throw new RestException(PvcbCode.PVCB_INVALID_RECEIVER.code, "(" + code + ")" + res.getMessage());
 				
 			case "416": // Number of transactions exceeding the allowed limit in a day
@@ -188,6 +190,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 				
 			case "993":  // Unable connect to T24 system
 			case "994":  // Unable connect to ERS system
+			case "995":	 // Genarate MAC failure		
 			case "997":  // Unable connect to FE system
 			case "999":  // System has an error. Please contact bank for more details
 			case "027":  // Transactions rejected by internal systems
@@ -216,7 +219,7 @@ public class PvcbpayrollProvider extends CoreProvider {
 				
 			case "500":  // Lỗi hệ thống vui lòng thử lại sau
 			case "400":  // Lỗi hệ thống	
-				throw new RestException(PvcbCode.PVCB_BUSY.code, "(" + code + ")" + "Time out PVCB");
+				throw new RestException(PvcbCode.PVCB_PENDING_RESULT.code, "(" + code + ")" + "Time out PVCB");
 				
 			default:
 				throw new RestException(PvcbCode.PVCB_PENDING_RESULT.code, "(" + code + ")" + res.getMessage());
