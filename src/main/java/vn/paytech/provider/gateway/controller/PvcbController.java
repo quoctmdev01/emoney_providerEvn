@@ -111,7 +111,7 @@ public class PvcbController extends BaseController {
 		
 		order.setChannel(channel);
 		order.setAmount(0L);
-		order.setRefId(referenceId);
+		order.setRefId(traceId);
 		order.setServiceProvider(JConstants.PVCB);
 		order.setData(invoiceVO.getContent());
 		order.setType(OrderType.PAYROLL.name());
@@ -120,7 +120,7 @@ public class PvcbController extends BaseController {
 		order.setServiceProviderRequest(request.getServiceCode());
 		order.setServiceCode(request.getServiceCode());
 		order.setFeeFromProvider(invoiceVO.getFee());
-		order.setReferer(referenceId);
+		//order.setReferer(referenceId);
 		
 		if(saveOrder)
 			order = orderService.save(order);
