@@ -92,6 +92,9 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	@Value("${igloo.motor.paPersonPremium:20000}")
 	private long paPersonMotorPremium;
 
+	@Value("${igloo.process.period:10000}")
+	private long processPeriod;
+
 	private Provider provider;
 
 	private Properties vehicleTypeProps;
@@ -108,7 +111,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 
 	@PostConstruct
 	private void init() throws IOException {
-		this.provider = providerService.findByName(InsuranceIssuer.IGLOO.name());
+		this.provider = providerService.findByName(InsuranceIssuer.IGLOO.name().toLowerCase());
 		this.formatter = new SimpleDateFormat("dd/MM/yyyy");
 		this.defaultFormatter = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 		this.periodProps = PropertiesLoaderUtils
@@ -293,7 +296,8 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		customerInfo.setCustomer_id(request.getCustomerId());
 		customerInfo.setFull_name(request.getCustomerName());
 		customerInfo.setPhone_area_code("+84");
-		customerInfo.setPhone_number(request.getPhoneNumber().startsWith("0") ? request.getPhoneNumber().substring(1) : request.getPhoneNumber());
+		customerInfo.setPhone_number(request.getPhoneNumber().startsWith("0") ? request.getPhoneNumber().substring(1)
+				: request.getPhoneNumber());
 		customerInfo.setEmail(request.getEmail());
 		customerInfo.setGender(request.getGender());
 		customerInfo.setDate_of_birth(request.getDateOfBirth());
@@ -452,6 +456,8 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 				generateSHA1HMAC(secretKey, getRawData(HttpMethod.GET, MediaType.APPLICATION_JSON, unixTime, path)));
 
 		logger.info("IGLOO - Get Policy url: {}", url);
+		
+		waitingProviderProcess(invoice);
 
 		try {
 			response = restTemplate.exchange(url, HttpMethod.GET, new HttpEntity<>(headers),
@@ -519,7 +525,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 
 		List<VO> vos = new ArrayList<VO>();
 
-		vos.add(new VO("Ngày kết thúc", defaultFormatter.format(new Date(response.getData().getEnd_at())), "END_AT"));
+		vos.add(new VO("Ngày kết thúc", null, "END_AT"));
 		vos.add(new VO("Ngày hết hạn", defaultFormatter.format(new Date(response.getData().getExpire_at())),
 				"EXPIRE_AT"));
 		vos.add(new VO("Ngày kích hoạt", defaultFormatter.format(new Date(response.getData().getIssued_at())),
@@ -531,6 +537,18 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		vos.add(new VO("Số bảo hiểm", response.getData().getCoi_no(), "POLICY_NO"));
 
 		return vos;
+	}
+
+	private void waitingProviderProcess(Invoice invoice) {
+		Date now = new Date();
+		long time = now.getTime() - invoice.getUpdateDate().getTime();
+		if (time < processPeriod) {
+			try {
+				Thread.sleep(processPeriod - time);
+			} catch (InterruptedException e) {
+				logger.error(e.getMessage(), e);
+			}
+		}
 	}
 
 	private long getPaPersonPremium(int paPersonNumber, long paPersonAmount, String period) {
