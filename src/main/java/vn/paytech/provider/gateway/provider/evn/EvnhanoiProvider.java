@@ -367,7 +367,10 @@ public class EvnhanoiProvider extends CoreProvider {
 			throw new RestException(CommonCode.SYSTEM_ERROR);
 		}
 		
-		DoPaymentResponse response = evnhanoi.doPayment(order.getCustomerId(), transCode, String.valueOf(invoice.getAmount()), order.getChannel(), invoice.getBillId());
+		String channel = order.getChannel();
+		channel = "EPOINT";
+		
+		DoPaymentResponse response = evnhanoi.doPayment(order.getCustomerId(), transCode, String.valueOf(invoice.getAmount()), channel, invoice.getBillId());
 		
 		log.info("DoPaymentResponse: " + mapper.writeValueAsString(response));
 		// timeout or any exception
