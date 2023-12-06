@@ -518,7 +518,7 @@ public class EvnbacProvider extends CoreProvider {
 					.replace("MA_DL", EvnbacUtils.EncryptBank(maDL, keyValue))
 					.replace("MAC", mac);
 
-			log.debug("queryCustomerAddress payload: " + payload);
+			log.info("queryCustomerAddress payload: " + payload);
 
 			String resp = requestEvnNPC(payload);
 //			invoice.setResponseData(response);

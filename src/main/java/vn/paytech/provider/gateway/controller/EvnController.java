@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -536,6 +537,24 @@ public class EvnController extends BaseController {
         });
 		
 		Invoice lastInvoice = lstInvoiceByOrder.get(0);
+		
+		// Lấy thời gian hiện tại
+        Date currentTime = new Date();
+
+        // Lấy thời gian createDate của lastInvoice
+        Date createDate = lastInvoice.getCreateDate();
+
+        // Tính khoảng thời gian giữa createDate và thời gian hiện tại
+        long diffInMilliseconds = currentTime.getTime() - createDate.getTime();
+        long diffInMinutes = diffInMilliseconds / (60 * 1000);
+        
+        // Kiểm tra xem thời gian hiện tại có lớn hơn 3 phút so với createDate hay không
+        if (diffInMinutes < 3) {
+        	order.setStatus("PENDING");
+			orderService.save(order);
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+			return response(response);
+        }
 		
 		if(lstInvoiceByOrder.size() == 0) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
