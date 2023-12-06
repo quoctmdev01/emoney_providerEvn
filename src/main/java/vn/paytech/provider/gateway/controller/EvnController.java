@@ -547,11 +547,13 @@ public class EvnController extends BaseController {
         // Tính khoảng thời gian giữa createDate và thời gian hiện tại
         long diffInMilliseconds = currentTime.getTime() - createDate.getTime();
         long diffInMinutes = diffInMilliseconds / (60 * 1000);
+        log.info("Checking... Detect diff minutes: {}", diffInMinutes);
         
         // Kiểm tra xem thời gian hiện tại có lớn hơn 3 phút so với createDate hay không
         if (diffInMinutes < 3) {
+        	log.info("Stop inquiry, return PENDING cause diff minutes < 3");
         	order.setStatus("PENDING");
-			orderService.save(order);
+//			orderService.save(order);
 			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
 			return response(response);
         }
