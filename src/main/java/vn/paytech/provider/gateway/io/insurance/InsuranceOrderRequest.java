@@ -75,8 +75,10 @@ public class InsuranceOrderRequest {
 	
 	private String dateOfBirth;
 	
+	@NotBlank(groups = CreateCarPolicy.class, message = "chassisNumber không hợp lệ")
 	private String chassisNumber;
 
+	@NotBlank(groups = CreateCarPolicy.class, message = "engineNumber không hợp lệ")
 	private String engineNumber;
 
 	private String plateNumber;

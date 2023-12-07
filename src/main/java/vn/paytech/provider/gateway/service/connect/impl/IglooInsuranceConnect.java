@@ -429,7 +429,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode() + ", message : "
 							+ response.getMessage());
 		default:
-			throw new FailedResultRestException(ProviderCode.PROVIDER_PENDING_RESULT.code,
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code,
 					"Nhà cung cấp trả về kết quả chưa xác định : " + response.getCode() + ", message : "
 							+ response.getMessage());
 		}
@@ -508,7 +508,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		switch (Optional.ofNullable(response.getCode()).orElse("")) {
 		case "200":
 			break;
-		case "400000":
+		case "404001":
 			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
 					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode() + ", message : "
 							+ response.getMessage());
