@@ -374,7 +374,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			logger.error(e.getMessage(), e);
 		}
 
-		preCreatePolicy(requestDto);
+		preCreatePolicy(requestDto, invoice);
 
 		try {
 			HttpEntity<CreatePolicyRequest> requestEntity = new HttpEntity<>(requestDto, headers);
@@ -403,7 +403,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			logger.error(e.getMessage(), e);
 		}
 
-		postCreatePolicy(response);
+		postCreatePolicy(requestDto, invoice, response);
 
 		if (StringUtils.hasText(responseStr)) {
 			try {
@@ -489,7 +489,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			logger.error(e.getMessage(), e);
 		}
 
-		postInquiryPolicy(response);
+		postInquiryPolicy(response, invoice);
 
 		if (StringUtils.hasText(responseStr)) {
 			try {
@@ -642,15 +642,15 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	}
 
 	// For testing
-	protected void preCreatePolicy(CreatePolicyRequest requestDto) {
+	protected void preCreatePolicy(CreatePolicyRequest requestDto, Invoice invoice) {
 
 	}
 
-	protected void postCreatePolicy(IglooResponse<CreatePolicyResponse> response) {
+	protected void postCreatePolicy(CreatePolicyRequest requestDto, Invoice invoice, IglooResponse<CreatePolicyResponse> response) {
 
 	}
 
-	protected void postInquiryPolicy(IglooResponse<GetPolicyResponse> response) {
+	protected void postInquiryPolicy(IglooResponse<GetPolicyResponse> response, Invoice invoice) {
 
 	}
 
