@@ -91,8 +91,6 @@ public class InsuranceOrderRequest {
 
 	@NotBlank(groups = CreateCarPolicy.class, message = "model không hợp lệ")
 	private String model;
-
-	private String invoiceId;
 	
 	// ----
 	private long insurancePremium;

@@ -47,6 +47,7 @@ import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.exception.result.FailedResultRestException;
 import vn.paytech.provider.gateway.io.insurance.InsuranceOrderRequest;
+import vn.paytech.provider.gateway.io.insurance.InsuranceOrderResponse;
 import vn.paytech.provider.gateway.io.insurance.igloo.AddOns;
 import vn.paytech.provider.gateway.io.insurance.igloo.Address;
 import vn.paytech.provider.gateway.io.insurance.igloo.CreatePolicyRequest;
@@ -281,7 +282,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	 * Create Policy
 	 */
 	@Override
-	public String createPolicy(InsuranceOrderRequest request) {
+	public InsuranceOrderResponse createPolicy(InsuranceOrderRequest request, Invoice invoice) {
 		IglooResponse<CreatePolicyResponse> response = null;
 		String responseStr = null;
 
@@ -344,7 +345,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			options.setPa_person_num(String.valueOf(request.getPaPersonNumber()));
 		}
 
-		requestDto.setPartner_order_id(request.getInvoiceId());
+		requestDto.setPartner_order_id(invoice.getId());
 		requestDto.setCoverage_period(getPeriod(request.getPeriod()));
 		try {
 			requestDto.setPolicy_start_date(formatter.format(defaultFormatter.parse(request.getPolicyStartDate())));
@@ -373,6 +374,8 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			logger.error(e.getMessage(), e);
 		}
 
+		preCreatePolicy(requestDto);
+
 		try {
 			HttpEntity<CreatePolicyRequest> requestEntity = new HttpEntity<>(requestDto, headers);
 			response = restTemplate.exchange(url, HttpMethod.POST, requestEntity,
@@ -399,6 +402,8 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			// Handle error
 			logger.error(e.getMessage(), e);
 		}
+
+		postCreatePolicy(response);
 
 		if (StringUtils.hasText(responseStr)) {
 			try {
@@ -434,7 +439,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 							+ response.getMessage());
 		}
 
-		return response.getData().getPolicy_id();
+		return new InsuranceOrderResponse(response.getData().getPolicy_id(), getPolicyData(invoice));
 	}
 
 	/**
@@ -456,7 +461,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 				generateSHA1HMAC(secretKey, getRawData(HttpMethod.GET, MediaType.APPLICATION_JSON, unixTime, path)));
 
 		logger.info("IGLOO - Get Policy url: {}", url);
-		
+
 		waitingProviderProcess(invoice);
 
 		try {
@@ -483,6 +488,8 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			// Handle error
 			logger.error(e.getMessage(), e);
 		}
+
+		postInquiryPolicy(response);
 
 		if (StringUtils.hasText(responseStr)) {
 			try {
@@ -516,6 +523,22 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code,
 					"Nhà cung cấp trả về kết quả chưa xác định : " + response.getCode() + ", message : "
 							+ response.getMessage());
+		}
+
+		switch (response.getData().getStatus()) {
+		case "Policy Issued":
+		case "Policy Expire":
+		case "Policy Ended":
+			break;
+		case "PolicyCreate":
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code,
+					"Nhà cung cấp đang phát hành bảo hiểm, hãy thử lại sau.");
+		case "UnderWriting Rejected":
+			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
+					"Nhà cung cấp phát hành bảo hiểm thất bại : " + response.getData().getStatus());
+		default:
+			throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code,
+					"Nhà cung cấp trả về trạng thái bảo hiểm chưa xác định : " + response.getData().getStatus());
 		}
 
 		if (new Double(response.getData().getPremium()).longValue() != invoice.getAmount()) {
@@ -616,6 +639,19 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		} catch (Exception e) {
 			return null;
 		}
+	}
+
+	// For testing
+	protected void preCreatePolicy(CreatePolicyRequest requestDto) {
+
+	}
+
+	protected void postCreatePolicy(IglooResponse<CreatePolicyResponse> response) {
+
+	}
+
+	protected void postInquiryPolicy(IglooResponse<GetPolicyResponse> response) {
+
 	}
 
 }

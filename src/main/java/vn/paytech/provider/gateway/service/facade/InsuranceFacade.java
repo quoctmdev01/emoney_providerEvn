@@ -38,6 +38,7 @@ import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.exception.result.FailedResultRestException;
 import vn.paytech.provider.gateway.io.insurance.InsuranceOrderRequest;
+import vn.paytech.provider.gateway.io.insurance.InsuranceOrderResponse;
 import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CalculatePremium;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
@@ -171,6 +172,18 @@ public class InsuranceFacade {
 		}
 
 		InsuranceOrderRequest orderRequest = mapper.readValue(order.getData(), InsuranceOrderRequest.class);
+
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(new Date());
+		cal.set(Calendar.HOUR_OF_DAY, 0);
+		cal.set(Calendar.MINUTE, 0);
+		cal.set(Calendar.SECOND, 0);
+		cal.set(Calendar.MILLISECOND, 0);
+
+		if (formatter.parse(orderRequest.getPolicyStartDate()).before(cal.getTime())) {
+			throw new RestException(CommonCode.REQUEST_INVALID.code, "Đơn hàng đã hết hạn.");
+		}
+
 		request.setCustomerId(order.getCustomerId());
 		request.setServiceProvider(order.getServiceProvider());
 		request.setServiceCode(order.getServiceCode());
@@ -183,7 +196,6 @@ public class InsuranceFacade {
 		request.setVehicleType(orderRequest.getVehicleType());
 		request.setInsurancePremium(orderRequest.getInsurancePremium());
 		request.setPaPersonPremium(orderRequest.getPaPersonPremium());
-		request.setInvoiceId(null);
 
 		InsuranceConnect insuranceConnect = applicationContext
 				.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
@@ -217,12 +229,10 @@ public class InsuranceFacade {
 		);
 		// @formatter:on
 
-		request.setInvoiceId(invoice.getId());
-
-		String policyId = null;
+		InsuranceOrderResponse response = null;
 
 		try {
-			policyId = insuranceConnect.createPolicy(request);
+			response = insuranceConnect.createPolicy(request, invoice);
 		} catch (FailedResultRestException e) {
 			// @formatter:off
 			transactionalExecutorService.transactionalExecute(
@@ -233,11 +243,7 @@ public class InsuranceFacade {
 			throw e;
 		}
 
-		if (!StringUtils.hasText(policyId)) {
-			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR);
-		}
-
-		invoice.setRefId(policyId);
+		invoice.setRefId(response.getRefId());
 		invoice.setStatus(InvoiceStatus.APPROVED.name());
 
 		// @formatter:off
@@ -247,15 +253,14 @@ public class InsuranceFacade {
 		);
 		// @formatter:on
 
-		OrderVO response = getVO(order, orderRequest);
-		logger.info("Đang lấy policy data Invoice[{}]", invoice.getId());
+		OrderVO orderVO = getVO(order, orderRequest);
 		try {
-			response.getBillData().get(0).addAll(insuranceConnect.getPolicyData(invoice));
+			orderVO.getBillData().get(0).addAll(response.getData());
 		} catch (Exception e) {
 			logger.error(e.getMessage(), e);
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
 		}
-		return response;
+		return orderVO;
 	}
 
 	public OrderVO inquiry(String requestId, String channel) throws Exception {

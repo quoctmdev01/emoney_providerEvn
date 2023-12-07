@@ -5,6 +5,7 @@ import java.util.List;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.io.insurance.InsuranceOrderRequest;
+import vn.paytech.provider.gateway.io.insurance.InsuranceOrderResponse;
 import vn.paytech.provider.gateway.vo.VO;
 
 public interface InsuranceConnect {
@@ -13,7 +14,7 @@ public interface InsuranceConnect {
 
 	Long calculatePremium(InsuranceOrderRequest request);
 
-	String createPolicy(InsuranceOrderRequest request);
+	InsuranceOrderResponse createPolicy(InsuranceOrderRequest request, Invoice invoice);
 
 	List<VO> getPolicyData(Invoice invoice);
 
