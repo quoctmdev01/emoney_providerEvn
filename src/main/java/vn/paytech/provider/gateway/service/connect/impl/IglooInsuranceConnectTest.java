@@ -22,6 +22,8 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 	@Override
 	protected void preCreatePolicy(CreatePolicyRequest requestDto, Invoice invoice) {
 		switch (requestDto.getCustomer_info().getCustomer_id()) {
+		case "123010":
+			requestDto.setCoverage_period(null);
 		case "123001":
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
 		case "123004":
