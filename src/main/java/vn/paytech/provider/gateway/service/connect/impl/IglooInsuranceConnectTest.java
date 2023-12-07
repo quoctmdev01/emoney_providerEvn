@@ -24,6 +24,7 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 		switch (requestDto.getCustomer_info().getCustomer_id()) {
 		case "123010":
 			requestDto.setCoverage_period(null);
+			break;
 		case "123001":
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
 		case "123004":
