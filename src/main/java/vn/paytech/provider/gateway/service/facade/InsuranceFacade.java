@@ -27,7 +27,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.OrderType;
-import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.InsuranceIssuer;
 import vn.paytech.provider.gateway.common.JConstants.InsuranceProduct;
@@ -85,8 +84,7 @@ public class InsuranceFacade {
 		this.formatter = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 	}
 
-	public OrderVO calculatePremium(InsuranceOrderRequest request, String requestId, String channel) throws Exception {
-		request.setRequestId(requestId);
+	public OrderVO calculatePremium(InsuranceOrderRequest request, String channel) throws Exception {
 		Set<ConstraintViolation<InsuranceOrderRequest>> violations = validator.validate(request,
 				CalculatePremium.class);
 		if (!violations.isEmpty()) {
@@ -254,12 +252,8 @@ public class InsuranceFacade {
 		// @formatter:on
 
 		OrderVO orderVO = getVO(order, orderRequest);
-		try {
-			orderVO.getBillData().get(0).addAll(response.getData());
-		} catch (Exception e) {
-			logger.error(e.getMessage(), e);
-			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
-		}
+		orderVO.getBillData().get(0).addAll(response.getData());
+		orderVO.setRefId(invoice.getId());
 		return orderVO;
 	}
 
@@ -303,7 +297,7 @@ public class InsuranceFacade {
 				// @formatter:on
 			} catch (Exception e) {
 				logger.error(e.getMessage());
-				order.setStatus(OrderStatus.PENDING.name());
+				throw e;
 			}
 			break;
 		case APPROVED:
@@ -321,12 +315,13 @@ public class InsuranceFacade {
 
 		OrderVO response = getVO(order, mapper.readValue(order.getData(), InsuranceOrderRequest.class));
 		response.getBillData().get(0).addAll(policyData);
+		response.setRefId(invoices.get(0).getId());
 		return response;
 	}
 
 	public OrderVO getVO(Order order, InsuranceOrderRequest request) {
 		OrderVO response = new OrderVO();
-		BeanUtils.copyProperties(order, response);
+		BeanUtils.copyProperties(order, response, "refId");
 
 		List<List<VO>> list = new ArrayList<List<VO>>();
 		List<VO> data = new ArrayList<VO>();

@@ -57,6 +57,7 @@ public class InsuranceOrderRequest {
 	// ----------------------------------------
 	
 	@NotBlank(groups = CreatePolicy.class, message = "requestId không hợp lệ")
+	@NotBlank(groups = CalculatePremium.class, message = "requestId không hợp lệ.")
 	private String requestId;
 	
 	@NotBlank(groups = CreatePolicy.class, message = "customerName không hợp lệ")
