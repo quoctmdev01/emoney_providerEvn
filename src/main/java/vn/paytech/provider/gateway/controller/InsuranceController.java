@@ -3,6 +3,7 @@ package vn.paytech.provider.gateway.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,7 +32,7 @@ public class InsuranceController extends BaseController {
 			@RequestBody @Validated(CalculatePremium.class) InsuranceOrderRequest request) throws Exception {
 	// @formatter:on
 		log.info("[{}] Request insurance calculate premium : {}", traceId, mapper.writeValueAsString(request));
-		return response(insuranceFacade.calculatePremium(request, traceId, channel));
+		return response(insuranceFacade.calculatePremium(request, channel));
 	}
 
 	// @formatter:off
@@ -46,7 +47,7 @@ public class InsuranceController extends BaseController {
 	}
 
 	// @formatter:off
-	@PostMapping(value = "/inquiry/{requestId}")
+	@GetMapping(value = "/inquiry/{requestId}")
 	public ResponseEntity<?> inquiry(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
