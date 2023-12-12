@@ -300,7 +300,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		customerInfo.setPhone_number(request.getPhoneNumber().startsWith("0") ? request.getPhoneNumber().substring(1)
 				: request.getPhoneNumber());
 		customerInfo.setEmail(request.getEmail());
-		customerInfo.setGender(request.getGender());
+		customerInfo.setGender(getGenderByCode(request.getGender()));
 		customerInfo.setDate_of_birth(request.getDateOfBirth());
 		Address address = new Address();
 		address.setAddressLine(request.getAddress());
@@ -623,6 +623,17 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 				.toString();
 	}
 
+	private String getGenderByCode(String code) {
+		switch (Optional.ofNullable(code).orElse("3")) {
+		case "1":
+			return "Nam";
+		case "2":
+			return "Nữ";
+		default:
+			return "Ẩn";
+		}
+	}
+
 	private String getRawData(HttpMethod method, MediaType contentType, String unixTime, String path) {
 		return String.format("%s\n%s\n%s\n%s", method.name(), contentType.toString(), unixTime, path);
 	}
@@ -646,7 +657,8 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 
 	}
 
-	protected void postCreatePolicy(CreatePolicyRequest requestDto, Invoice invoice, IglooResponse<CreatePolicyResponse> response) {
+	protected void postCreatePolicy(CreatePolicyRequest requestDto, Invoice invoice,
+			IglooResponse<CreatePolicyResponse> response) {
 
 	}
 
