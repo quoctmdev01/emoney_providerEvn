@@ -21,7 +21,7 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 
 	@Override
 	protected void preCreatePolicy(CreatePolicyRequest requestDto, Invoice invoice) {
-		switch (requestDto.getCustomer_info().getCustomer_id()) {
+		switch (requestDto.getCustomer_info().getPhone_number()) {
 		case "123010":
 			requestDto.setCoverage_period(null);
 			break;
@@ -49,7 +49,7 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 	@Override
 	protected void postCreatePolicy(CreatePolicyRequest requestDto, Invoice invoice,
 			IglooResponse<CreatePolicyResponse> response) {
-		switch (requestDto.getCustomer_info().getCustomer_id()) {
+		switch (requestDto.getCustomer_info().getPhone_number()) {
 		case "123002":
 		case "123003":
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
@@ -60,7 +60,7 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 
 	@Override
 	protected void postInquiryPolicy(IglooResponse<GetPolicyResponse> response, Invoice invoice) {
-		switch (invoice.getCustomerId()) {
+		switch (response.getData().getPolicy_holder().getPhone_number()) {
 		case "123006":
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
 		case "123007":
