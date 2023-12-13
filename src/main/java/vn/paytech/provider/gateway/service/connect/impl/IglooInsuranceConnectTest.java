@@ -1,5 +1,7 @@
 package vn.paytech.provider.gateway.service.connect.impl;
 
+import java.util.Optional;
+
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
@@ -22,20 +24,20 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 	@Override
 	protected void preCreatePolicy(CreatePolicyRequest requestDto, Invoice invoice) {
 		switch (requestDto.getCustomer_info().getPhone_number()) {
-		case "123010":
+		case "355948001":
 			requestDto.setCoverage_period(null);
 			break;
-		case "123001":
+		case "355948003":
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
-		case "123004":
+		case "355948004":
 			check123004 = !check123004;
 			if (check123004) {
 				throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT);
 			}
 			break;
-		case "123005":
+		case "355948005":
 			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT);
-		case "123006":
+		case "355948006":
 			check123006 = !check123006;
 			if (check123006) {
 				throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT);
@@ -50,8 +52,7 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 	protected void postCreatePolicy(CreatePolicyRequest requestDto, Invoice invoice,
 			IglooResponse<CreatePolicyResponse> response) {
 		switch (requestDto.getCustomer_info().getPhone_number()) {
-		case "123002":
-		case "123003":
+		case "355948002":
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
 		default:
 			break;
@@ -60,10 +61,12 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 
 	@Override
 	protected void postInquiryPolicy(IglooResponse<GetPolicyResponse> response, Invoice invoice) {
-		switch (response.getData().getPolicy_holder().getPhone_number()) {
-		case "123006":
+		switch (response != null && response.getData() != null
+				? Optional.ofNullable(response.getData().getPolicy_holder().getPhone_number()).orElse("")
+				: "") {
+		case "355948006":
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
-		case "123007":
+		case "355948007":
 			response.getData().setPremium("9990999.00");
 			break;
 		default:
