@@ -65,7 +65,7 @@ public class PvcbTokenManager {
 	}
 
     public String fetchTokenV2() {
-    	String url = tokenUrl+"/auth/realms/pvcombank/protocol/openid-connect/token";
+    	String url = tokenUrl;
 		RestTemplate rest = new RestTemplate();
 		
         HttpHeaders headers = new HttpHeaders();
@@ -103,10 +103,10 @@ public class PvcbTokenManager {
             
             // Trích xuất token từ phản hồi JSON
             String token = res.getAccessToken();
-            int tokenExpired = res.getExpiresIn();
+            int tokenExpire = res.getExpiresIn();
             
             // Set token vào redis
-            redisTemplate.opsForValue().set("ACCESS_TOKEN_PVCB", token, tokenExpired, TimeUnit.SECONDS);
+            redisTemplate.opsForValue().set("ACCESS_TOKEN_PVCB", token, tokenExpire, TimeUnit.SECONDS);
 
             // Trả về token
             return token;
