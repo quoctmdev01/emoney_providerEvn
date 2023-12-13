@@ -302,6 +302,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		customerInfo.setEmail(request.getEmail());
 		customerInfo.setGender(getGenderByCode(request.getGender()));
 		customerInfo.setDate_of_birth(request.getDateOfBirth());
+		customerInfo.setOccupation("");
 		Address address = new Address();
 		address.setAddressLine(request.getAddress());
 		customerInfo.setAddress(address);
@@ -342,8 +343,8 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 
 		if (request.getPaPersonNumber() > 0) {
 			addOns.setEnabled(true);
-			options.setPa_person_num(String.valueOf(request.getPaPersonNumber()));
 		}
+		options.setPa_person_num(String.valueOf(request.getPaPersonNumber()));
 
 		requestDto.setPartner_order_id(invoice.getId());
 		requestDto.setCoverage_period(getPeriod(request.getPeriod()));
