@@ -54,6 +54,9 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 		switch (requestDto.getCustomer_info().getPhone_number()) {
 		case "355948002":
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
+		case "355948009":
+			response.setCode("12345");
+			break;
 		default:
 			break;
 		}
@@ -68,6 +71,9 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
 		case "355948007":
 			response.getData().setPremium("9990999.00");
+			break;
+		case "355948009":
+			response.setCode("12345");
 			break;
 		default:
 			break;
