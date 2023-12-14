@@ -265,15 +265,14 @@ public class InsuranceFacade {
 						channel)
 				.orElseThrow(() -> new RestException(OrderCode.ORDER_NOT_FOUND));
 
-		List<VO> policyData = new ArrayList<VO>();
-		List<Invoice> invoices = null;
 		InsuranceConnect insuranceConnect = null;
-
+		List<VO> policyData = new ArrayList<VO>();
+		List<Invoice> invoices = invoiceService.findByOrderId(order.getId());
+		
 		switch (OrderStatus.valueOf(order.getStatus())) {
 		case PENDING:
 			insuranceConnect = applicationContext
 					.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
-			invoices = invoiceService.findByOrderId(order.getId());
 			if (invoices.size() != 1) {
 				throw new RestException(OrderCode.BILL_NOT_FOUND.code, "Không tìm thấy hóa đơn sang nhà cung cấp.");
 			}
@@ -303,7 +302,6 @@ public class InsuranceFacade {
 		case APPROVED:
 			insuranceConnect = applicationContext
 					.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
-			invoices = invoiceService.findByOrderId(order.getId());
 			if (invoices.size() != 1) {
 				throw new RestException(OrderCode.BILL_NOT_FOUND.code, "Không tìm thấy hóa đơn sang nhà cung cấp.");
 			}
