@@ -551,7 +551,7 @@ public class EvnController extends BaseController {
         
         // Kiểm tra xem thời gian hiện tại có lớn hơn 3 phút so với createDate hay không
         if (diffInMinutes < 3) {
-        	log.info("Stop inquiry, return PENDING cause diff minutes < 3");
+        	log.info("Diff minutes < 3 -> Stop inquiry, return PENDING");
         	order.setStatus("PENDING");
 //			orderService.save(order);
 			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
