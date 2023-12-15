@@ -36,7 +36,7 @@ import java.lang.reflect.Type;
  *
  */
 @Entity
-@Table(schema = "merchant_schema", name = "routing")
+@Table(schema = "provider_gw_schema", name = "routing")
 @NamedQuery(name = "Routing.findAll", query = "SELECT c FROM Routing c")
 @Getter
 @Setter
