@@ -48,6 +48,7 @@ import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.exception.result.FailedResultRestException;
 import vn.paytech.provider.gateway.io.insurance.InsuranceOrderRequest;
 import vn.paytech.provider.gateway.io.insurance.InsuranceOrderResponse;
+import vn.paytech.provider.gateway.io.insurance.InsuranceQueryRequest;
 import vn.paytech.provider.gateway.io.insurance.igloo.AddOns;
 import vn.paytech.provider.gateway.io.insurance.igloo.Address;
 import vn.paytech.provider.gateway.io.insurance.igloo.CreatePolicyRequest;
@@ -134,7 +135,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	 * Calculate Premium
 	 */
 	@Override
-	public Long calculatePremium(InsuranceOrderRequest request) {
+	public Long calculatePremium(InsuranceQueryRequest request) {
 		switch (request.getInsuranceProduct()) {
 		case INSURANCE_CAR:
 			return calculateCarTPLPremium(request);
@@ -147,7 +148,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		}
 	}
 
-	public Long calculateCarTPLPremium(InsuranceOrderRequest request) {
+	public Long calculateCarTPLPremium(InsuranceQueryRequest request) {
 		IglooResponse<Premium> response = null;
 		String responseStr = null;
 		Extension requestDto = new Extension();
@@ -264,7 +265,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		}
 	}
 
-	public Long calculateMotorTPLPremium(InsuranceOrderRequest request) {
+	public Long calculateMotorTPLPremium(InsuranceQueryRequest request) {
 		InsurancePremium insurancePremium = insurancePremiumService
 				.findInsurancePremium(request.getInsuranceIssuer(), request.getVehicleType(), request.getPeriod(), null,
 						null, false, false, "ACTIVE")
@@ -282,7 +283,8 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	 * Create Policy
 	 */
 	@Override
-	public InsuranceOrderResponse createPolicy(InsuranceOrderRequest request, Invoice invoice) {
+	public InsuranceOrderResponse createPolicy(InsuranceQueryRequest queryData, InsuranceOrderRequest requestData,
+			Invoice invoice) {
 		IglooResponse<CreatePolicyResponse> response = null;
 		String responseStr = null;
 
@@ -291,37 +293,38 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		Options options = new Options();
 		addOns.setOptions(options);
 		extension.setAdd_ons(addOns);
-		extension.setPeriod(getPeriod(request.getPeriod()));
+		extension.setPeriod(getPeriod(queryData.getPeriod()));
 
 		CustomerInfo customerInfo = new CustomerInfo();
-		customerInfo.setCustomer_id(request.getCustomerId());
-		customerInfo.setFull_name(request.getCustomerName());
+		customerInfo.setCustomer_id(queryData.getCustomerId());
+		customerInfo.setFull_name(requestData.getCustomerName());
 		customerInfo.setPhone_area_code("+84");
-		customerInfo.setPhone_number(request.getPhoneNumber().startsWith("0") ? request.getPhoneNumber().substring(1)
-				: request.getPhoneNumber());
-		customerInfo.setEmail(request.getEmail());
-		customerInfo.setGender(getGenderByCode(request.getGender()));
-		customerInfo.setDate_of_birth(request.getDateOfBirth());
+		customerInfo.setPhone_number(
+				requestData.getPhoneNumber().startsWith("0") ? requestData.getPhoneNumber().substring(1)
+						: requestData.getPhoneNumber());
+		customerInfo.setEmail(requestData.getEmail());
+		customerInfo.setGender(getGenderByCode(requestData.getGender()));
+		customerInfo.setDate_of_birth(requestData.getDateOfBirth());
 		customerInfo.setOccupation("");
 		Address address = new Address();
-		address.setAddressLine(request.getAddress());
+		address.setAddressLine(requestData.getAddress());
 		customerInfo.setAddress(address);
 
 		Insured insured = new Insured();
-		insured.setChassis_number(request.getChassisNumber());
-		insured.setEngine_number(request.getEngineNumber());
-		insured.setPlate_number(request.getPlateNumber());
+		insured.setChassis_number(requestData.getChassisNumber());
+		insured.setEngine_number(requestData.getEngineNumber());
+		insured.setPlate_number(requestData.getPlateNumber());
 
 		CreatePolicyRequest requestDto = new CreatePolicyRequest();
 
-		switch (request.getInsuranceProduct()) {
+		switch (queryData.getInsuranceProduct()) {
 		case INSURANCE_CAR:
-			insured.setBrand(request.getBrand());
-			insured.setModel(request.getModel());
-			insured.setOrigin(getOrigin(request.getOrigin()));
-			extension.setSeats_number(request.getSeatsNumber());
-			extension.setTonnage(request.getTonnage());
-			extension.setVehicle_type(getVehicleType(request.getVehicleType()));
+			insured.setBrand(requestData.getBrand());
+			insured.setModel(requestData.getModel());
+			insured.setOrigin(getOrigin(requestData.getOrigin()));
+			extension.setSeats_number(queryData.getSeatsNumber());
+			extension.setTonnage(queryData.getTonnage());
+			extension.setVehicle_type(getVehicleType(queryData.getVehicleType()));
 			requestDto.setProduct_type("Car-TPL");
 			requestDto.setProduct_key("BSH-TPL-Car");
 			requestDto.setPlan_key("BSH-TPL-Car-Yearly");
@@ -330,26 +333,26 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			requestDto.setProduct_type("Motor-TPL");
 			requestDto.setProduct_key("BSH-TPL-Motor");
 			requestDto.setPlan_key("BSH-TPL-Motor-Yearly");
-			extension.setVehicle_type(getMotorVehicleType(request.getVehicleType()));
+			extension.setVehicle_type(getMotorVehicleType(queryData.getVehicleType()));
 
-			request.setBrand(null);
-			request.setModel(null);
-			request.setOrigin(null);
+			requestData.setBrand(null);
+			requestData.setModel(null);
+			requestData.setOrigin(null);
 			break;
 		default:
 			throw new FailedResultRestException(CommonCode.REQUEST_INVALID.code,
-					"Sản phẩm không được ncc hỗ trợ : " + request.getInsuranceProduct());
+					"Sản phẩm không được ncc hỗ trợ : " + queryData.getInsuranceProduct());
 		}
 
-		if (request.getPaPersonNumber() > 0) {
+		if (queryData.getPaPersonNumber() > 0) {
 			addOns.setEnabled(true);
 		}
-		options.setPa_person_num(String.valueOf(request.getPaPersonNumber()));
+		options.setPa_person_num(String.valueOf(queryData.getPaPersonNumber()));
 
 		requestDto.setPartner_order_id(invoice.getId());
-		requestDto.setCoverage_period(getPeriod(request.getPeriod()));
+		requestDto.setCoverage_period(getPeriod(queryData.getPeriod()));
 		try {
-			requestDto.setPolicy_start_date(formatter.format(defaultFormatter.parse(request.getPolicyStartDate())));
+			requestDto.setPolicy_start_date(formatter.format(defaultFormatter.parse(queryData.getPolicyStartDate())));
 		} catch (Exception e) {
 			throw new FailedResultRestException(CommonCode.REQUEST_INVALID.code, "policyStartDate không hợp lệ");
 		}

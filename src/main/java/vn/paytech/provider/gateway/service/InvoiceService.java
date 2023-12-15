@@ -2,6 +2,7 @@ package vn.paytech.provider.gateway.service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import javax.transaction.Transactional;
 
@@ -54,6 +55,10 @@ public class InvoiceService {
 
 	public List<Invoice> findByOrderId(String orderId) {
 		return invoiceRepository.findByOrderId(orderId);
+	}
+	
+	public Optional<Invoice> findInvoice(String orderId, String refId, String channel){
+		return invoiceRepository.findInvoice(orderId, refId, channel);
 	}
 	
 	@Transactional
