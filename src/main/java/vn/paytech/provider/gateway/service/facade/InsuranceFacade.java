@@ -38,6 +38,7 @@ import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.exception.result.FailedResultRestException;
 import vn.paytech.provider.gateway.io.insurance.InsuranceOrderRequest;
 import vn.paytech.provider.gateway.io.insurance.InsuranceOrderResponse;
+import vn.paytech.provider.gateway.io.insurance.InsuranceQueryRequest;
 import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CalculatePremium;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
@@ -84,11 +85,11 @@ public class InsuranceFacade {
 		this.formatter = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 	}
 
-	public OrderVO calculatePremium(InsuranceOrderRequest request, String channel) throws Exception {
-		Set<ConstraintViolation<InsuranceOrderRequest>> violations = validator.validate(request,
+	public OrderVO calculatePremium(InsuranceQueryRequest queryData, String channel) throws Exception {
+		Set<ConstraintViolation<InsuranceQueryRequest>> violations = validator.validate(queryData,
 				CalculatePremium.class);
 		if (!violations.isEmpty()) {
-			String msg = violations.stream().map(ConstraintViolation<InsuranceOrderRequest>::getMessage)
+			String msg = violations.stream().map(ConstraintViolation<InsuranceQueryRequest>::getMessage)
 					.collect(Collectors.joining(", "));
 			throw new RestException(CommonCode.REQUEST_INVALID.code, msg);
 		}
@@ -103,7 +104,7 @@ public class InsuranceFacade {
 		Date policyStartDate = null;
 
 		try {
-			policyStartDate = formatter.parse(request.getPolicyStartDate());
+			policyStartDate = formatter.parse(queryData.getPolicyStartDate());
 		} catch (Exception e) {
 			throw new RestException(CommonCode.REQUEST_INVALID.code, "policyStartDate không hợp lệ");
 		}
@@ -112,16 +113,17 @@ public class InsuranceFacade {
 			throw new RestException(CommonCode.REQUEST_INVALID.code, "policyStartDate không hợp lệ");
 		}
 
-		InsuranceConnect insuranceConnect = applicationContext.getBean(request.getInsuranceIssuer().getConnectClazz());
+		InsuranceConnect insuranceConnect = applicationContext
+				.getBean(queryData.getInsuranceIssuer().getConnectClazz());
 		Order order = new Order();
 		order.setChannel(channel);
-		order.setRefId(request.getRequestId());
-		order.setServiceProvider(request.getServiceProvider());
-		order.setServiceCode(request.getServiceCode());
-		order.setCustomerId(request.getCustomerId());
+		order.setRefId(queryData.getRequestId());
+		order.setServiceProvider(queryData.getServiceProvider());
+		order.setServiceCode(queryData.getServiceCode());
+		order.setCustomerId(queryData.getCustomerId());
 		order.setType(OrderType.PAYMENT.name());
 		order.setProviderCode(JConstants.INSURANCE);
-		long amount = insuranceConnect.calculatePremium(request);
+		long amount = insuranceConnect.calculatePremium(queryData);
 		order.setAmount(amount);
 		order.setStatus(OrderStatus.CREATED.name());
 
@@ -129,24 +131,21 @@ public class InsuranceFacade {
 		order.setCreateDate(date);
 		order.setUpdateDate(date);
 
-		InsuranceOrderRequest orderRequest = new InsuranceOrderRequest();
-		BeanUtils.copyProperties(request, orderRequest, "customerName", "address", "phoneNumber", "email",
-				"chassisNumber", "engineNumber", "plateNumber", "origin", "brand", "model", "invoiceId");
-
-		order.setData(mapper.writeValueAsString(orderRequest));
+		order.setData(mapper.writeValueAsString(queryData));
 
 		// @formatter:off
 		transactionalExecutorService.transactionalExecute(
 				orderCommander.doPersistOrder(order)
 		);
 		// @formatter:on
-		return getVO(order, orderRequest);
+		return getVO(order, queryData);
 	}
 
-	public OrderVO createPolicy(InsuranceOrderRequest request, String channel) throws Exception {
+	public OrderVO createPolicy(String requestId, String channel, String orderId, InsuranceOrderRequest requestData)
+			throws Exception {
 		Order order = orderService
-				.findByRefIdAndChannel(
-						Optional.ofNullable(request.getRequestId()).orElseThrow(
+				.findByIdAndChannel(
+						Optional.ofNullable(orderId).orElseThrow(
 								() -> new RestException(CommonCode.REQUEST_INVALID.code, "requestId không hợp lệ.")),
 						channel)
 				.orElseThrow(() -> new RestException(OrderCode.ORDER_NOT_FOUND));
@@ -155,8 +154,9 @@ public class InsuranceFacade {
 			throw new RestException(OrderCode.ORDER_STATUS_INVALID.code, "Đơn hàng đang xử lý, không thể tạo thêm.");
 		}
 
-		Set<ConstraintViolation<InsuranceOrderRequest>> violations = validator.validate(request,
+		Set<ConstraintViolation<InsuranceOrderRequest>> violations = validator.validate(requestData,
 				InsuranceProduct.valueOf(order.getServiceCode()).getValidationGroupClazz());
+
 		if (!violations.isEmpty()) {
 			String msg = violations.stream().map(ConstraintViolation<InsuranceOrderRequest>::getMessage)
 					.collect(Collectors.joining(", "));
@@ -164,12 +164,13 @@ public class InsuranceFacade {
 		}
 
 		if (InsuranceProduct.valueOf(order.getServiceCode()) == InsuranceProduct.INSURANCE_CAR
-				&& !StringUtils.hasText(request.getPlateNumber()) && (!StringUtils.hasText(request.getChassisNumber())
-						|| !StringUtils.hasText(request.getChassisNumber()))) {
+				&& !StringUtils.hasText(requestData.getPlateNumber())
+				&& (!StringUtils.hasText(requestData.getChassisNumber())
+						|| !StringUtils.hasText(requestData.getChassisNumber()))) {
 			throw new RestException(CommonCode.REQUEST_INVALID.code, "Vui lòng nhập đầy đủ thông tin xe.");
 		}
 
-		InsuranceOrderRequest orderRequest = mapper.readValue(order.getData(), InsuranceOrderRequest.class);
+		InsuranceQueryRequest queryData = mapper.readValue(order.getData(), InsuranceQueryRequest.class);
 
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(new Date());
@@ -178,34 +179,21 @@ public class InsuranceFacade {
 		cal.set(Calendar.SECOND, 0);
 		cal.set(Calendar.MILLISECOND, 0);
 
-		if (formatter.parse(orderRequest.getPolicyStartDate()).before(cal.getTime())) {
+		if (formatter.parse(queryData.getPolicyStartDate()).before(cal.getTime())) {
 			throw new RestException(CommonCode.REQUEST_INVALID.code, "Đơn hàng đã hết hạn.");
 		}
-
-		request.setCustomerId(order.getCustomerId());
-		request.setServiceProvider(order.getServiceProvider());
-		request.setServiceCode(order.getServiceCode());
-		request.setPeriod(orderRequest.getPeriod());
-		request.setPolicyStartDate(orderRequest.getPolicyStartDate());
-		request.setSeatsNumber(orderRequest.getSeatsNumber());
-		request.setTonnage(orderRequest.getTonnage());
-		request.setPaPersonNumber(orderRequest.getPaPersonNumber());
-		request.setPaPersonAmount(orderRequest.getPaPersonAmount());
-		request.setVehicleType(orderRequest.getVehicleType());
-		request.setInsurancePremium(orderRequest.getInsurancePremium());
-		request.setPaPersonPremium(orderRequest.getPaPersonPremium());
 
 		InsuranceConnect insuranceConnect = applicationContext
 				.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
 
-		order.setPayerName(request.getCustomerName());
-		order.setPayerAddress(request.getAddress());
-		order.setPayerPhone(request.getPhoneNumber());
-		order.setPayerEmail(request.getEmail());
-		order.setData(mapper.writeValueAsString(request));
+		order.setPayerName(requestData.getCustomerName());
+		order.setPayerAddress(requestData.getAddress());
+		order.setPayerPhone(requestData.getPhoneNumber());
+		order.setPayerEmail(requestData.getEmail());
 
 		Date date = new Date();
 		Invoice invoice = new Invoice();
+		invoice.setRefId(order.getRefId());
 		invoice.setProvider(insuranceConnect.getProvider());
 		invoice.setAmount(order.getAmount());
 		invoice.setCustomerId(order.getCustomerId());
@@ -218,30 +206,31 @@ public class InsuranceFacade {
 		invoice.setCreateDate(date);
 		invoice.setUpdateDate(date);
 		invoice.setStatus(InvoiceStatus.PENDING.name());
+		invoice.setData(mapper.writeValueAsString(requestData));
 
 		// @formatter:off
 		transactionalExecutorService.transactionalExecute(
-				orderCommander.doPersistOrder(order),
 				invoiceCommander.doPersistInvoice(invoice),
-				orderCommander.doUpdateOrderStatus(order, OrderStatus.PENDING)
+				orderCommander.doUpdateOrderStatus(order, OrderStatus.PENDING),
+				orderCommander.doPersistOrder(order)
 		);
 		// @formatter:on
 
 		InsuranceOrderResponse response = null;
 
 		try {
-			response = insuranceConnect.createPolicy(request, invoice);
+			response = insuranceConnect.createPolicy(queryData, requestData, invoice);
 		} catch (FailedResultRestException e) {
 			// @formatter:off
 			transactionalExecutorService.transactionalExecute(
-					orderCommander.doUpdateOrderStatus(order, OrderStatus.FAILED),
+					orderCommander.doUpdateOrderStatus(order, OrderStatus.CREATED),
 					invoiceCommander.doUpdateInvoiceStatus(invoice, InvoiceStatus.FAILED)
 			);
 			// @formatter:on
 			throw e;
 		}
 
-		invoice.setRefId(response.getRefId());
+		invoice.setBillId(response.getRefId());
 		invoice.setStatus(InvoiceStatus.APPROVED.name());
 
 		// @formatter:off
@@ -251,38 +240,36 @@ public class InsuranceFacade {
 		);
 		// @formatter:on
 
-		OrderVO orderVO = getVO(order, orderRequest);
+		OrderVO orderVO = getVO(order, queryData);
 		orderVO.getBillData().get(0).addAll(response.getData());
 		orderVO.setRefId(invoice.getId());
 		return orderVO;
 	}
 
-	public OrderVO inquiry(String requestId, String channel) throws Exception {
+	public OrderVO inquiry(String orderId, String requestId, String channel) throws Exception {
 		Order order = orderService
-				.findByRefIdAndChannel(
-						Optional.ofNullable(requestId).orElseThrow(
-								() -> new RestException(CommonCode.REQUEST_INVALID.code, "requestId không hợp lệ.")),
+				.findByIdAndChannel(
+						Optional.ofNullable(orderId).orElseThrow(
+								() -> new RestException(CommonCode.REQUEST_INVALID.code, "orderId không hợp lệ.")),
 						channel)
 				.orElseThrow(() -> new RestException(OrderCode.ORDER_NOT_FOUND));
 
 		InsuranceConnect insuranceConnect = null;
 		List<VO> policyData = new ArrayList<VO>();
-		List<Invoice> invoices = invoiceService.findByOrderId(order.getId());
-		
-		switch (OrderStatus.valueOf(order.getStatus())) {
+
+		Invoice invoice = invoiceService.findInvoice(order.getId(), requestId, channel).orElseThrow(
+				() -> new RestException(OrderCode.BILL_NOT_FOUND.code, "Không tìm thấy hóa đơn sang nhà cung cấp."));
+
+		switch (InvoiceStatus.valueOf(invoice.getStatus())) {
 		case PENDING:
 			insuranceConnect = applicationContext
 					.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
-			if (invoices.size() != 1) {
-				throw new RestException(OrderCode.BILL_NOT_FOUND.code, "Không tìm thấy hóa đơn sang nhà cung cấp.");
-			}
-
 			try {
-				policyData = insuranceConnect.getPolicyData(invoices.get(0));
+				policyData = insuranceConnect.getPolicyData(invoice);
 				// @formatter:off
 				transactionalExecutorService.transactionalExecute(
 						orderCommander.doUpdateOrderStatus(order, OrderStatus.APPROVED),
-						invoiceCommander.doUpdateInvoiceStatus(invoices.get(0), InvoiceStatus.APPROVED)
+						invoiceCommander.doUpdateInvoiceStatus(invoice, InvoiceStatus.APPROVED)
 				);
 				// @formatter:on
 			} catch (FailedResultRestException e) {
@@ -291,7 +278,7 @@ public class InsuranceFacade {
 				// @formatter:off
 				transactionalExecutorService.transactionalExecute(
 						orderCommander.doUpdateOrderStatus(order, OrderStatus.FAILED),
-						invoiceCommander.doUpdateInvoiceStatus(invoices.get(0), InvoiceStatus.FAILED)
+						invoiceCommander.doUpdateInvoiceStatus(invoice, InvoiceStatus.FAILED)
 				);
 				// @formatter:on
 			} catch (Exception e) {
@@ -302,22 +289,19 @@ public class InsuranceFacade {
 		case APPROVED:
 			insuranceConnect = applicationContext
 					.getBean(InsuranceIssuer.valueOf(order.getServiceProvider()).getConnectClazz());
-			if (invoices.size() != 1) {
-				throw new RestException(OrderCode.BILL_NOT_FOUND.code, "Không tìm thấy hóa đơn sang nhà cung cấp.");
-			}
-			policyData = insuranceConnect.getPolicyData(invoices.get(0));
+			policyData = insuranceConnect.getPolicyData(invoice);
 			break;
 		default:
 			break;
 		}
 
-		OrderVO response = getVO(order, mapper.readValue(order.getData(), InsuranceOrderRequest.class));
+		OrderVO response = getVO(order, mapper.readValue(order.getData(), InsuranceQueryRequest.class));
 		response.getBillData().get(0).addAll(policyData);
-		response.setRefId(invoices.get(0).getId());
+		response.setRefId(invoice.getId());
 		return response;
 	}
 
-	public OrderVO getVO(Order order, InsuranceOrderRequest request) {
+	public OrderVO getVO(Order order, InsuranceQueryRequest queryData) {
 		OrderVO response = new OrderVO();
 		BeanUtils.copyProperties(order, response, "refId");
 
@@ -325,30 +309,10 @@ public class InsuranceFacade {
 		List<VO> data = new ArrayList<VO>();
 		list.add(data);
 
-//		addVOData(data, "Mã khách hàng", request.getCustomerId(), "CUSTOMER_ID");
-//		addVOData(data, "Nhà cung cấp", request.getServiceProvider(), "SERVICE_PROVIDER");
-//		addVOData(data, "Sản phẩm", request.getServiceCode(), "SERVICE_CODE");
-//		addVOData(data, "Thời hạn", request.getPeriod(), "PERIOD");
-//		if (request.getInsuranceProduct() == InsuranceProduct.INSURANCE_CAR) {
-//			addVOData(data, "Số ghế xe", String.valueOf(request.getSeatsNumber()), "SEATS_NUMBER");
-//			addVOData(data, "Trọng tải", String.valueOf(request.getTonnage()), "TONNAGE");
-//			addVOData(data, "Xuất xứ xe", request.getOrigin(), "ORIGIN");
-//			addVOData(data, "Hãng xe", request.getBrand(), "BRAND");
-//			addVOData(data, "Mẫu xe", request.getModel(), "MODEL");
-//		}
-//		addVOData(data, "Loại xe", request.getVehicleType(), "VEHICLE_TYPE");
-//		addVOData(data, "Tên khách hàng", request.getCustomerName(), "CUSTOMER_NAME");
-//		addVOData(data, "Địa chỉ", request.getVehicleType(), "ADDRESS");
-//		addVOData(data, "Số điện thoại", request.getPhoneNumber(), "PHONE_NUMBER");
-//		addVOData(data, "Email", request.getEmail(), "EMAIL");
-//		addVOData(data, "Số khung", request.getChassisNumber(), "CHASSIS_NUMBER");
-//		addVOData(data, "Số máy", request.getEngineNumber(), "ENGINE_NUMBER");
-//		addVOData(data, "Biển số xe", request.getPlateNumber(), "PLATE_NUMBER");
-
 		addVOData(data, "Tổng phí bảo hiểm và lái phụ", order.getAmount(), "TOTAL_AMOUNT");
-		addVOData(data, "Phí bảo hiểm", request.getInsurancePremium(), "AMOUNT");
-		addVOData(data, "Phí lái phụ", request.getPaPersonPremium(), "AMOUNT_EXTRA");
-		addVOData(data, "Ngày hết hạn thanh toán", request.getPolicyStartDate(), "EXPRICE_DATE");
+		addVOData(data, "Phí bảo hiểm", queryData.getInsurancePremium(), "AMOUNT");
+		addVOData(data, "Phí lái phụ", queryData.getPaPersonPremium(), "AMOUNT_EXTRA");
+		addVOData(data, "Ngày hết hạn thanh toán", queryData.getPolicyStartDate(), "EXPRICE_DATE");
 		addVOData(data, "Phí thu hộ", 0, "FEE");
 		addVOData(data, "Loại hóa đơn", "--", "MaLoaiHD");
 

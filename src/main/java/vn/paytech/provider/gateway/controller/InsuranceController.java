@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import vn.paytech.provider.gateway.common.URI;
 import vn.paytech.provider.gateway.io.insurance.InsuranceOrderRequest;
+import vn.paytech.provider.gateway.io.insurance.InsuranceQueryRequest;
 import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CalculatePremium;
 import vn.paytech.provider.gateway.io.insurance.igloo.ValidateGroup.CreatePolicy;
 import vn.paytech.provider.gateway.service.facade.InsuranceFacade;
@@ -29,32 +30,34 @@ public class InsuranceController extends BaseController {
 	public ResponseEntity<?> calculatePremium(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@RequestBody @Validated(CalculatePremium.class) InsuranceOrderRequest request) throws Exception {
+			@RequestBody @Validated(CalculatePremium.class) InsuranceQueryRequest request) throws Exception {
 	// @formatter:on
 		log.info("[{}] Request insurance calculate premium : {}", traceId, mapper.writeValueAsString(request));
 		return response(insuranceFacade.calculatePremium(request, channel));
 	}
 
 	// @formatter:off
-	@PostMapping(value = "/policies")
+	@PostMapping(value = "/{id}/policies")
 	public ResponseEntity<?> createPolicy(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
+			@PathVariable(name = "id") String orderId,
 			@RequestBody @Validated(CreatePolicy.class) InsuranceOrderRequest request) throws Exception {
 		// @formatter:on
-		log.info("[{}] Request create policy : {}", traceId, mapper.writeValueAsString(request));
-		return response(insuranceFacade.createPolicy(request, channel));
+		log.info("[{}] Request create policy : Order[{}] - Data : {}", traceId, orderId, mapper.writeValueAsString(request));
+		return response(insuranceFacade.createPolicy(traceId, channel, orderId, request));
 	}
 
 	// @formatter:off
-	@GetMapping(value = "/inquiry/{requestId}")
+	@GetMapping(value = "/{orderId}/policies/{requestId}")
 	public ResponseEntity<?> inquiry(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
+			@PathVariable(name = "orderId") String orderId,
 			@PathVariable(name = "requestId") String requestId) throws Exception {
 	// @formatter:on
-		log.info("[{}] Request inquiry policy : {}", traceId, requestId);
-		return response(insuranceFacade.inquiry(requestId, channel));
+		log.info("[{}] Request inquiry policy : Order[{}] - RequestId[{}]", traceId, orderId, requestId);
+		return response(insuranceFacade.inquiry(orderId, requestId, channel));
 	}
 
 }
