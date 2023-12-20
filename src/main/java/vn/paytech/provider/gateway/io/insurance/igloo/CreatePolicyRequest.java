@@ -11,6 +11,7 @@ public class CreatePolicyRequest {
 	private String partner_order_id;
 	private String coverage_period;
 	private String policy_start_date;
+	private String partner_order_time;
 	private CustomerInfo customer_info;
 	private Insured insured;
 	private Extension extension;
