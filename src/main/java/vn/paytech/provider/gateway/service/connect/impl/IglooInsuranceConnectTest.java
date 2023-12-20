@@ -19,6 +19,7 @@ import vn.paytech.provider.gateway.io.insurance.igloo.IglooResponse;
 public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 
 	boolean check123004;
+	boolean check123005;
 	boolean check123006;
 
 	@Override
@@ -32,15 +33,20 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 		case "355948004":
 			check123004 = !check123004;
 			if (check123004) {
-				throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT);
+				throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_CAN_RETRY);
 			}
 			break;
 		case "355948005":
-			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT);
+			check123005 = !check123005;
+			if (check123005) {
+				throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_CAN_RETRY);
+			} else {
+				throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT);
+			}
 		case "355948006":
 			check123006 = !check123006;
 			if (check123006) {
-				throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT);
+				throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_CAN_RETRY);
 			}
 			break;
 		default:
