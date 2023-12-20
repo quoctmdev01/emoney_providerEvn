@@ -117,7 +117,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	private void init() throws IOException {
 		this.provider = providerService.findByName(InsuranceIssuer.IGLOO.name().toLowerCase());
 		this.formatter = new SimpleDateFormat("dd/MM/yyyy");
-		this.dateTimeFormatter = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss");
+		this.dateTimeFormatter = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 		this.defaultFormatter = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 		this.periodProps = PropertiesLoaderUtils
 				.loadProperties(new ClassPathResource("Insurance/Igloo/period-config.properties"));
