@@ -94,7 +94,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	@Value("${igloo.motor.paPersonPremium:20000}")
 	private long paPersonMotorPremium;
 
-	@Value("${igloo.process.period:10000}")
+	@Value("${igloo.process.period:6000}")
 	private long processPeriod;
 
 	private Provider provider;
@@ -108,13 +108,16 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	private Properties periodProps;
 
 	private DateFormat formatter;
+	
+	private DateFormat dateTimeFormatter;
 
 	private DateFormat defaultFormatter;
-
+	
 	@PostConstruct
 	private void init() throws IOException {
 		this.provider = providerService.findByName(InsuranceIssuer.IGLOO.name().toLowerCase());
 		this.formatter = new SimpleDateFormat("dd/MM/yyyy");
+		this.dateTimeFormatter = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss");
 		this.defaultFormatter = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 		this.periodProps = PropertiesLoaderUtils
 				.loadProperties(new ClassPathResource("Insurance/Igloo/period-config.properties"));
@@ -356,9 +359,11 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		} catch (Exception e) {
 			throw new FailedResultRestException(CommonCode.REQUEST_INVALID.code, "policyStartDate không hợp lệ");
 		}
+		requestDto.setPartner_order_time(dateTimeFormatter.format(invoice.getCreateDate()));
 		requestDto.setCustomer_info(customerInfo);
 		requestDto.setInsured(insured);
 		requestDto.setExtension(extension);
+		
 
 		String path = String.format("/v1/%s/partner/policies", username);
 		String url = baseUrl + path;

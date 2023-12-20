@@ -193,7 +193,7 @@ public class InsuranceFacade {
 
 		Date date = new Date();
 		Invoice invoice = new Invoice();
-		invoice.setRefId(order.getRefId());
+		invoice.setRefId(requestId);
 		invoice.setProvider(insuranceConnect.getProvider());
 		invoice.setAmount(order.getAmount());
 		invoice.setCustomerId(order.getCustomerId());
@@ -243,6 +243,7 @@ public class InsuranceFacade {
 		OrderVO orderVO = getVO(order, queryData);
 		orderVO.getBillData().get(0).addAll(response.getData());
 		orderVO.setRefId(invoice.getId());
+		orderVO.setStatus(invoice.getStatus());
 		return orderVO;
 	}
 
@@ -273,11 +274,11 @@ public class InsuranceFacade {
 				);
 				// @formatter:on
 			} catch (FailedResultRestException e) {
-				logger.info("Nhà cung cấp trả về kết quả thất bại, order -> FAILED");
+				logger.info("Nhà cung cấp trả về kết quả thất bại, invoice -> FAILED");
 				logger.error(e.getMessage());
 				// @formatter:off
 				transactionalExecutorService.transactionalExecute(
-						orderCommander.doUpdateOrderStatus(order, OrderStatus.FAILED),
+						orderCommander.doUpdateOrderStatus(order, OrderStatus.CREATED),
 						invoiceCommander.doUpdateInvoiceStatus(invoice, InvoiceStatus.FAILED)
 				);
 				// @formatter:on
@@ -298,6 +299,7 @@ public class InsuranceFacade {
 		OrderVO response = getVO(order, mapper.readValue(order.getData(), InsuranceQueryRequest.class));
 		response.getBillData().get(0).addAll(policyData);
 		response.setRefId(invoice.getId());
+		response.setStatus(invoice.getStatus());
 		return response;
 	}
 
