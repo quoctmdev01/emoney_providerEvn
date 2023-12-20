@@ -525,7 +525,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		case "200":
 			break;
 		case "404001":
-			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
+			throw new FailedResultRestException(ProviderCode.PROVIDER_FAILED_CAN_RETRY.code,
 					"Nhà cung cấp trả về kết quả thất bại : " + response.getCode() + ", message : "
 							+ response.getMessage());
 		default:
