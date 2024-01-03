@@ -108,11 +108,11 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 	private Properties periodProps;
 
 	private DateFormat formatter;
-	
+
 	private DateFormat dateTimeFormatter;
 
 	private DateFormat defaultFormatter;
-	
+
 	@PostConstruct
 	private void init() throws IOException {
 		this.provider = providerService.findByName(InsuranceIssuer.IGLOO.name().toLowerCase());
@@ -192,6 +192,7 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 			logger.error(e.getMessage(), e);
 		}
 
+		preCalculatePremium(requestDto);
 		try {
 			HttpEntity<Extension> requestEntity = new HttpEntity<>(requestDto, headers);
 			response = restTemplate.exchange(url, HttpMethod.POST, requestEntity,
@@ -238,6 +239,8 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		if (response == null) {
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
 		}
+		
+		postCalculatePremium(response);
 
 		switch (Optional.ofNullable(response.getCode()).orElse("")) {
 		case "200":
@@ -363,7 +366,6 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		requestDto.setCustomer_info(customerInfo);
 		requestDto.setInsured(insured);
 		requestDto.setExtension(extension);
-		
 
 		String path = String.format("/v1/%s/partner/policies", username);
 		String url = baseUrl + path;
@@ -659,6 +661,14 @@ public class IglooInsuranceConnect implements InsuranceConnect {
 		} catch (Exception e) {
 			return null;
 		}
+	}
+
+	protected void preCalculatePremium(Extension requestDto) {
+
+	}
+
+	protected void postCalculatePremium(IglooResponse<Premium> response) {
+
 	}
 
 	// For testing

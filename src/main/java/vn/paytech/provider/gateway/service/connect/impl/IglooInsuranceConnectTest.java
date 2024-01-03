@@ -11,6 +11,7 @@ import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.exception.result.FailedResultRestException;
 import vn.paytech.provider.gateway.io.insurance.igloo.CreatePolicyRequest;
 import vn.paytech.provider.gateway.io.insurance.igloo.CreatePolicyResponse;
+import vn.paytech.provider.gateway.io.insurance.igloo.Extension;
 import vn.paytech.provider.gateway.io.insurance.igloo.GetPolicyResponse;
 import vn.paytech.provider.gateway.io.insurance.igloo.IglooResponse;
 
@@ -81,6 +82,16 @@ public class IglooInsuranceConnectTest extends IglooInsuranceConnect {
 		case "355948009":
 			response.setCode("12345");
 			break;
+		default:
+			break;
+		}
+	}
+
+	@Override
+	protected void preCalculatePremium(Extension requestDto) {
+		switch (requestDto.getSeats_number()) {
+		case 33:
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT);
 		default:
 			break;
 		}
