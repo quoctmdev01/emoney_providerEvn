@@ -144,7 +144,7 @@ public class Order {
 		response.setServiceProvider(this.serviceProvider);
 		response.setServiceCode(this.serviceCode);
 		response.setType(this.type);
-		response.setRefId(this.referer);
+		//response.setRefId(this.referer);
 		response.setBillId(this.billId);
 		response.setAmount(this.amount);
 		response.setFee(this.feeFromProvider);
