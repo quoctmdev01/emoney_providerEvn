@@ -127,8 +127,8 @@ public class PvcbpayrollProvider extends CoreProvider {
         ResponseQueryAccount res = mapper.readValue(jsonResponse, ResponseQueryAccount.class);
         
         //Rollback lại sau khi test xong
-		//if (statusCode == 200){
-        if (res.getCode() ==null){
+		if (statusCode == 200){
+        //if (res.getCode() ==null){
 			CreditorAccount creditorAccount = res.getData().getCreditorAccount();
 			
 			// Thành công
@@ -295,8 +295,8 @@ public class PvcbpayrollProvider extends CoreProvider {
         int affectedRow = 0;
         
 		// Rollback lại sau khi test xong
-		// if (statusCode == 200){
-		if (res.getCode() == null) {
+		if(statusCode == 200){
+		//if (res.getCode() == null) {
 			
 			// Thành công
 			if(!res.getData().getCreditorAccount().getSourceNumber().equals(order.getCustomerId()) || !res.getData().getTransId().equals(order.getReferer()))
