@@ -39,6 +39,7 @@ import vn.paytech.provider.gateway.config.ResponseWrapper;
 import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.evncpc.BankCancelRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankCheckConfirm;
+import vn.paytech.provider.gateway.io.evncpc.BankCheckConfirmNew;
 import vn.paytech.provider.gateway.io.evncpc.BankConfirmDichVuRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequest;
@@ -190,6 +191,33 @@ public class EvncpcChannel extends CoreChannel {
 		bankCheckConfirm.setPass_conn(pass_conn);
 		
 		bankCheckConfirm.setMa_hd(ma_hd);
+		bankCheckConfirm.setSo_tien(so_tien);
+		
+		bankCheckConfirm.setMa_khang(ma_khang);
+		bankCheckConfirm.setMa_gd(ma_gd);
+		
+		String url = baseUrl + "/" + context;
+		
+		ResponseWrapper<String> response = processRequest(url, bankCheckConfirm, true);
+		
+		return response;
+	}
+	
+	/**
+	 * Kiểm tra trạng thái thanh toán new
+	 * @param ma_khang
+	 * @param ma_gd
+	 * @param context
+	 * @return
+	 * @throws JsonProcessingException
+	 * @throws JAXBException
+	 */
+	public ResponseWrapper<String> bankCheckConfirmNew(String ma_khang, String ma_gd, String ma_hd, String so_tien, String context) throws JsonProcessingException, JAXBException {
+		BankCheckConfirmNew bankCheckConfirm = new BankCheckConfirmNew();
+		bankCheckConfirm.setBankid(bankid);
+		bankCheckConfirm.setPass_conn(pass_conn);
+		
+		bankCheckConfirm.setId_hd(ma_hd);
 		bankCheckConfirm.setSo_tien(so_tien);
 		
 		bankCheckConfirm.setMa_khang(ma_khang);

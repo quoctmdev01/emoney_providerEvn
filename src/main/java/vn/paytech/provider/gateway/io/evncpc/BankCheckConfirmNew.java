@@ -1,0 +1,32 @@
+package vn.paytech.provider.gateway.io.evncpc;
+
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class BankCheckConfirmNew extends BaseRequest {
+	String ma_khang;
+	String ma_gd;
+	
+	String id_hd;
+	String so_tien; // không sử dụng để request mà chỉ để phục vụ test thời điểm hiện tại
+	
+	public MultiValueMap <String, String> convertToMultiValueMap() {
+        MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
+        
+        map.add("ma_khang", this.ma_khang);
+        map.add("ma_gd", this.ma_gd);
+        map.add("id_hd", this.id_hd);
+        
+        map.add("bankid", String.valueOf(this.bankid));
+        map.add("pass_conn", this.pass_conn);
+        
+        return map;
+    }
+}

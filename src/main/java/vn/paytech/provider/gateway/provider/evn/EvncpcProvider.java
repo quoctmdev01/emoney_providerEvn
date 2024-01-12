@@ -165,6 +165,10 @@ public class EvncpcProvider extends CoreProvider {
 			String MAHD 	= hoaDon.getMAHD();
 			String Nam 		= MAHD.substring(0, 2);
 	        String Thang 	= MAHD.substring(2, 4);
+	        if(Thang.equals("12")) {
+	        	namCalendar = String.valueOf(Integer.parseInt(namCalendar) - 1);
+	        }
+	        
 	        String Ky 		= MAHD.substring(4);
 			
 	        List<VO> lstVO = new ArrayList<VO>();
@@ -455,8 +459,8 @@ public class EvncpcProvider extends CoreProvider {
 		}
 		int affectedRow = 0;
 		
-		String context = "bankcheckconfirm";
-		ResponseWrapper<String> response = evncpcChannel.bankCheckConfirm(invoice.getCustomerId(), invoice.getId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), context);
+		String context = "bankcheckconfirm_new";
+		ResponseWrapper<String> response = evncpcChannel.bankCheckConfirmNew(invoice.getCustomerId(), invoice.getId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), context);
 		
 		DataSet dataSet = null;
 		if(response.getStatusCode() == 200) {
