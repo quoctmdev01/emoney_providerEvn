@@ -217,7 +217,7 @@ public class EvncpcChannel extends CoreChannel {
 		bankCheckConfirm.setBankid(bankid);
 		bankCheckConfirm.setPass_conn(pass_conn);
 		
-		bankCheckConfirm.setId_hd(ma_hd);
+		bankCheckConfirm.setId_hdon(ma_hd);
 		bankCheckConfirm.setSo_tien(so_tien);
 		
 		bankCheckConfirm.setMa_khang(ma_khang);
@@ -303,6 +303,10 @@ public class EvncpcChannel extends CoreChannel {
         
         if(url.endsWith("bankcheckconfirm")) {
     		requestClass = BankCheckConfirm.class;
+        }
+        
+        if(url.endsWith("bankcheckconfirm_new")) {
+    		requestClass = BankCheckConfirmNew.class;
         }
         
         if(url.endsWith("bankrequest_tiendatcoc")) {
@@ -1780,6 +1784,520 @@ public class EvncpcChannel extends CoreChannel {
 					break;
 				}
         	}
+        	
+        	if(url.endsWith("bankcheckconfirm_new")) {
+        		BankCheckConfirmNew requestObj = (BankCheckConfirmNew) obj;
+        		requestClass = BankCheckConfirmNew.class;
+        		
+        		switch (requestObj.getMa_khang()) {
+        		case "PC10II0000202":
+        		case "PC10II0000005":
+        			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+							"      <xs:complexType>\r\n" + 
+							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+							"          <xs:element name=\"Table\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"        </xs:choice>\r\n" + 
+							"      </xs:complexType>\r\n" + 
+							"    </xs:element>\r\n" + 
+							"  </xs:schema>\r\n" + 
+							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+							"    <NewDataSet xmlns=\"\">\r\n" + 
+							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
+							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
+							"        <MA_HD>"+requestObj.getId_hdon()+"</MA_HD>\r\n" + 
+							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
+							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
+							"        <DAINHD>0</DAINHD>\r\n" + 
+							"      </Table>\r\n" + 
+							"    </NewDataSet>\r\n" + 
+							"  </diffgr:diffgram>\r\n" + 
+							"</DataSet>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        		case "PC10II0000006":
+        			if(requestObj.getId_hdon().equals("000004")) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+    							"    <NewDataSet xmlns=\"\">\r\n" + 
+    							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
+    							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
+    							"        <MA_HD>"+requestObj.getId_hdon()+"</MA_HD>\r\n" + 
+    							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
+    							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
+    							"        <DAINHD>0</DAINHD>\r\n" + 
+    							"      </Table>\r\n" + 
+    							"    </NewDataSet>\r\n" + 
+    							"  </diffgr:diffgram>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
+        		case "PC10II0000009":
+        			if(requestObj.getId_hdon().equals("000004")) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+    							"    <NewDataSet xmlns=\"\">\r\n" + 
+    							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
+    							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
+    							"        <MA_HD>"+requestObj.getId_hdon()+"</MA_HD>\r\n" + 
+    							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
+    							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
+    							"        <DAINHD>0</DAINHD>\r\n" + 
+    							"      </Table>\r\n" + 
+    							"    </NewDataSet>\r\n" + 
+    							"  </diffgr:diffgram>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
+        		case "PC10II0000010":
+        			if(requestObj.getId_hdon().equals("000003")) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+    							"    <NewDataSet xmlns=\"\">\r\n" + 
+    							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
+    							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
+    							"        <MA_HD>"+requestObj.getId_hdon()+"</MA_HD>\r\n" + 
+    							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
+    							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
+    							"        <DAINHD>0</DAINHD>\r\n" + 
+    							"      </Table>\r\n" + 
+    							"    </NewDataSet>\r\n" + 
+    							"  </diffgr:diffgram>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
+        		case "PC10II0000203":
+        			if(requestObj.getId_hdon().equals("100002")) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+    							"    <NewDataSet xmlns=\"\">\r\n" + 
+    							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
+    							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
+    							"        <MA_HD>"+requestObj.getId_hdon()+"</MA_HD>\r\n" + 
+    							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
+    							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
+    							"        <DAINHD>0</DAINHD>\r\n" + 
+    							"      </Table>\r\n" + 
+    							"    </NewDataSet>\r\n" + 
+    							"  </diffgr:diffgram>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
+        		case "PC10II0000204":
+        		case "PC10II0000205":
+        			if(requestObj.getId_hdon().equals("000004")) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+    							"    <NewDataSet xmlns=\"\">\r\n" + 
+    							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
+    							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
+    							"        <MA_HD>"+requestObj.getId_hdon()+"</MA_HD>\r\n" + 
+    							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
+    							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
+    							"        <DAINHD>0</DAINHD>\r\n" + 
+    							"      </Table>\r\n" + 
+    							"    </NewDataSet>\r\n" + 
+    							"  </diffgr:diffgram>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
+        		case "PC10II0000206":
+        			if(requestObj.getId_hdon().equals("000003")) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+    							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+    							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+    							"      <xs:complexType>\r\n" + 
+    							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+    							"          <xs:element name=\"Table\">\r\n" + 
+    							"            <xs:complexType>\r\n" + 
+    							"              <xs:sequence>\r\n" + 
+    							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+    							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+    							"              </xs:sequence>\r\n" + 
+    							"            </xs:complexType>\r\n" + 
+    							"          </xs:element>\r\n" + 
+    							"        </xs:choice>\r\n" + 
+    							"      </xs:complexType>\r\n" + 
+    							"    </xs:element>\r\n" + 
+    							"  </xs:schema>\r\n" + 
+    							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+    							"    <NewDataSet xmlns=\"\">\r\n" + 
+    							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
+    							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
+    							"        <MA_HD>"+requestObj.getId_hdon()+"</MA_HD>\r\n" + 
+    							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
+    							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
+    							"        <DAINHD>0</DAINHD>\r\n" + 
+    							"      </Table>\r\n" + 
+    							"    </NewDataSet>\r\n" + 
+    							"  </diffgr:diffgram>\r\n" + 
+    							"</DataSet>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
+        		case "PC10II0000207":
+    				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+							"      <xs:complexType>\r\n" + 
+							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+							"          <xs:element name=\"Table\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"        </xs:choice>\r\n" + 
+							"      </xs:complexType>\r\n" + 
+							"    </xs:element>\r\n" + 
+							"  </xs:schema>\r\n" + 
+							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+							"    <NewDataSet xmlns=\"\">\r\n" + 
+							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
+							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
+							"        <MA_HD>"+requestObj.getId_hdon()+"</MA_HD>\r\n" + 
+							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
+							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
+							"        <DAINHD>0</DAINHD>\r\n" + 
+							"      </Table>\r\n" + 
+							"    </NewDataSet>\r\n" + 
+							"  </diffgr:diffgram>\r\n" + 
+							"</DataSet>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			
+        		case "PC10II0000200":
+        		case "PC10II0000300":
+				case "PC10II0000000":
+				case "PC10II0000001":
+				case "PC10II0000002":
+				case "PC10II0000003":
+				case "PC10II0000004":
+					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+							"      <xs:complexType>\r\n" + 
+							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+							"          <xs:element name=\"Table\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"        </xs:choice>\r\n" + 
+							"      </xs:complexType>\r\n" + 
+							"    </xs:element>\r\n" + 
+							"  </xs:schema>\r\n" + 
+							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
+							"    <NewDataSet xmlns=\"\">\r\n" + 
+							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
+							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
+							"        <MA_HD>"+requestObj.getId_hdon()+"</MA_HD>\r\n" + 
+							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
+							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
+							"        <DAINHD>0</DAINHD>\r\n" + 
+							"      </Table>\r\n" + 
+							"    </NewDataSet>\r\n" + 
+							"  </diffgr:diffgram>\r\n" + 
+							"</DataSet>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+				case "PC10II0000301":
+					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
+							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
+							"    <xs:element name=\"NewDataSet\" msdata:IsDataSet=\"true\" msdata:UseCurrentLocale=\"true\">\r\n" + 
+							"      <xs:complexType>\r\n" + 
+							"        <xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\">\r\n" + 
+							"          <xs:element name=\"Table\">\r\n" + 
+							"            <xs:complexType>\r\n" + 
+							"              <xs:sequence>\r\n" + 
+							"                <xs:element name=\"MA_KHANG\" type=\"xs:string\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"MA_HD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"SOTIEN\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"NGAYNGANHANG\" type=\"xs:dateTime\" minOccurs=\"0\" />\r\n" + 
+							"                <xs:element name=\"DAINHD\" type=\"xs:decimal\" minOccurs=\"0\" />\r\n" + 
+							"              </xs:sequence>\r\n" + 
+							"            </xs:complexType>\r\n" + 
+							"          </xs:element>\r\n" + 
+							"        </xs:choice>\r\n" + 
+							"      </xs:complexType>\r\n" + 
+							"    </xs:element>\r\n" + 
+							"  </xs:schema>\r\n" + 
+							"</DataSet>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+				default:
+					break;
+				}
+        	}
         }
         
 		ResponseWrapper<String> response = requestExtend1(HttpMethod.POST, headers, requestClass, requestEntity, String.class, url, enableLog);
@@ -1932,7 +2450,7 @@ public class EvncpcChannel extends CoreChannel {
                 dataSet.setAnyTypeStatus(anyTypeStatus);
             }
             
-            if(context.endsWith("bankcheckconfirm")) {
+            if(context.endsWith("bankcheckconfirm") || context.endsWith("bankcheckconfirm_new")) {
             	List<Khachhang> listKhachHang = new ArrayList();
             	List<HoaDon> listHoaDon = new ArrayList();
             	NodeList tableList = document.getElementsByTagName("Table");

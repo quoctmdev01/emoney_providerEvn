@@ -14,7 +14,7 @@ public class BankCheckConfirmNew extends BaseRequest {
 	String ma_khang;
 	String ma_gd;
 	
-	String id_hd;
+	String id_hdon;
 	String so_tien; // không sử dụng để request mà chỉ để phục vụ test thời điểm hiện tại
 	
 	public MultiValueMap <String, String> convertToMultiValueMap() {
@@ -22,7 +22,7 @@ public class BankCheckConfirmNew extends BaseRequest {
         
         map.add("ma_khang", this.ma_khang);
         map.add("ma_gd", this.ma_gd);
-        map.add("id_hd", this.id_hd);
+        map.add("id_hdon", this.id_hdon);
         
         map.add("bankid", String.valueOf(this.bankid));
         map.add("pass_conn", this.pass_conn);
