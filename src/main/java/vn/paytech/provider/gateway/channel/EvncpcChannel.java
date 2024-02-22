@@ -243,7 +243,11 @@ public class EvncpcChannel extends CoreChannel {
 			case "PC10II0000210":
 				url = "https://devservice.vitapay.vn:9955/test-evncpc" + "/" + context;
 				break;
-
+			case "PC10II0000211":
+			case "PC10II0000800":
+			case "PC10II0000801":
+				url = "https://devservice.vitapay.vn:9955/test-evncpc" + "/" + context;
+				break;
 			default:
 				break;
 			}
@@ -560,6 +564,7 @@ public class EvncpcChannel extends CoreChannel {
 				
 				
 				case "PC10II0000210":
+				case "PC10II0000211":
 				case "PC10II0000208":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -665,6 +670,8 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000009":
 				case "PC10II0000010":
 				case "PC10II0000702":
+				case "PC10II0000800":
+				case "PC10II0000801":
 				case "PC10II0000002": // nợ 2 hóa đơn tháng 07/23 và 08/23
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -1286,6 +1293,15 @@ public class EvncpcChannel extends CoreChannel {
     							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
+        		case "PC10II0000800":
+        			if(requestObj.getHoadon_id().equals("000004")) {
+        				fakeXml = "";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
         		case "PC10II0000203": // 2 hóa đơn timeout hóa đơn thứ 2 -> inquiry thất bại
         			if(requestObj.getHoadon_id().equals("100002")) {
         				url = urlMockup120s;
@@ -1339,7 +1355,27 @@ public class EvncpcChannel extends CoreChannel {
     							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         			}
+        		case "PC10II0000211":
+        			if(requestObj.getHoadon_id().equals("100002")) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">007</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
         		case "PC10II0000205": // 2 hóa đơn, hóa đơn thứ 2 hết nợ
+        			if(requestObj.getHoadon_id().equals("000004")) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">007</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			} else {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">000</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
+        		case "PC10II0000801":
         			if(requestObj.getHoadon_id().equals("000004")) {
         				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
     							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">007</anyType>";
@@ -2014,6 +2050,7 @@ public class EvncpcChannel extends CoreChannel {
         		case "PC10II0000601":
         		case "PC10II0000602":
         		case "PC10II0000703":
+        		case "PC10II0000800":
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
 							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
@@ -2035,17 +2072,6 @@ public class EvncpcChannel extends CoreChannel {
 							"      </xs:complexType>\r\n" + 
 							"    </xs:element>\r\n" + 
 							"  </xs:schema>\r\n" + 
-							"  <diffgr:diffgram xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\" xmlns:diffgr=\"urn:schemas-microsoft-com:xml-diffgram-v1\">\r\n" + 
-							"    <NewDataSet xmlns=\"\">\r\n" + 
-							"      <Table diffgr:id=\"Table1\" msdata:rowOrder=\"0\">\r\n" + 
-							"        <MA_KHANG>"+requestObj.getMa_khang()+"</MA_KHANG>\r\n" + 
-							"        <MA_HD>"+requestObj.getId_hdon()+"</MA_HD>\r\n" + 
-							"        <SOTIEN>"+requestObj.getSo_tien()+"</SOTIEN>\r\n" + 
-							"        <NGAYNGANHANG>2023-08-07T00:00:00+07:00</NGAYNGANHANG>\r\n" + 
-							"        <DAINHD>0</DAINHD>\r\n" + 
-							"      </Table>\r\n" + 
-							"    </NewDataSet>\r\n" + 
-							"  </diffgr:diffgram>\r\n" + 
 							"</DataSet>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         		case "PC10II0000006":
