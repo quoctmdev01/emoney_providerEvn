@@ -375,6 +375,16 @@ public class EvnController extends BaseController {
 		order.setStatus(OrderStatus.APPROVED.name());
 		orderService.save(order);
 		
+		if(Utils.isNotProduct(env)) {
+			switch (order.getCustomerId().toUpperCase()) {
+			case "PC10II0000700":
+				order.setStatus(OrderStatus.PENDING.name());
+				break;
+
+			default:
+				break;
+			}
+		}
 		
 		return response(order.getVO());
 	}
