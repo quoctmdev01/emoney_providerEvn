@@ -395,6 +395,9 @@ public class EvncpcProvider extends CoreProvider {
 			}
 			throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code,
 					"Vượt quá số tiền đặt cọc");
+		case "zzz":
+			affectedRow = changeStatus(TransactionStatus.FAILED);
+			throw new RestException(CommonCode.SYSTEM_ERROR);
 		default:
 			affectedRow = changeStatus(TransactionStatus.PENDING);
 			if(affectedRow < 1) {
