@@ -70,6 +70,7 @@ import vn.paytech.provider.gateway.service.OrderService;
 import vn.paytech.provider.gateway.service.ProviderService;
 import vn.paytech.provider.gateway.transaction.CoreInvoice;
 import vn.paytech.provider.gateway.transaction.PaymentAction;
+import vn.paytech.provider.gateway.utils.EvncpcUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.InvoiceVO;
 import vn.paytech.provider.gateway.vo.OrderVO;
@@ -524,6 +525,22 @@ public class EvnController extends BaseController {
 		Order order = _order.get();
 				
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
+		
+		// approve rồi thì trả về luôn
+		if(order.getStatus().equals(OrderStatus.APPROVED.name())) {
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+			
+			return response(response); 
+		}
+		
+		// với những trường hợp nhiều hơn 1 invoice trong 1 order và có billId trùng nhau thì cho pending để vận hành check thủ công
+		if(lstInvoiceByOrder.size() > 1 && EvncpcUtils.hasDuplicateBillId(lstInvoiceByOrder)) {
+			order.setStatus("PENDING");
+			
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+			
+			return response(response);
+		}
 		
 		Collections.sort(lstInvoiceByOrder, new Comparator<Invoice>() {
             @Override

@@ -94,30 +94,26 @@ public class EvncpcProvider extends CoreProvider {
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
 		String idHoaDon = invoice.getBillId();
-//		if (Utils.isEmpty(transactionCode) && Utils.isNotEmpty(idHoaDon)) {
-//			transactionCode = "IN" + Utils.uniqueNumeric(10) + idHoaDon;
-//			invoice.setRefId(transactionCode);
-//			log.info("transactionCode: " + transactionCode);
-//		}
 
-//		EvncpcChannel evncpcChannel = (EvncpcChannel) coreChannelFactory.createCoreChannel("EVNCPC");
-		String context = "bankrequest";
+//		String context = "bankrequest";
+//		
+//		ResponseWrapper<String> response = evncpcChannel.bankrequest(order.getCustomerId(), order.getChannel(), context);
+//		
+//		DataSet dataSet = null;
+//		if(response.getStatusCode() == 200) {
+//			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
+//		} else {
+//			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
+//		}
+//		
+//		/**
+//		 * Validate
+//		 */
+//		if(dataSet == null) {
+//			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Không lấy được dữ liệu từ EVN CPC");
+//		}
 		
-		ResponseWrapper<String> response = evncpcChannel.bankrequest(order.getCustomerId(), order.getChannel(), context);
-		
-		DataSet dataSet = null;
-		if(response.getStatusCode() == 200) {
-			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
-		} else {
-			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
-		}
-		
-		/**
-		 * Validate
-		 */
-		if(dataSet == null) {
-			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Không lấy được dữ liệu từ EVN CPC");
-		}
+		DataSet dataSet = getBankRequestDataSet();
 		
 		List<Khachhang> khachHangs = dataSet.getKhachhangs();
 		
@@ -487,11 +483,23 @@ public class EvncpcProvider extends CoreProvider {
 		List<HoaDon> hoaDonList = dataSet.getHoaDons();
 		
 		if(khachHangList == null || hoaDonList == null || khachHangList.size() < 1 || hoaDonList.size() < 1) {
-			affectedRow = changeStatus(TransactionStatus.FAILED);
-			if(affectedRow < 1) {
-				throw new RestException(CommonCode.SYSTEM_ERROR);
+			DataSet dataSetBankRequest = getBankRequestDataSet();
+			List<HoaDon> hoaDonListBankRequest = dataSetBankRequest.getHoaDons();
+			if(hoaDonListBankRequest != null || hoaDonListBankRequest.size() > 0) {
+				// kiểm tra lại khách hàng vẫn còn nợ + inquiry ra danh sách hóa đơn được gạch từ PAYTECH rỗng -> FAILED thật sự
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				return;
+			} else {
+				// khách hàng đã hết nợ mà inquiry lại ra danh sách hóa đơn được gạch từ PAYTECH rỗng -> cho PENDING -> vận hành kiểm tra tay
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if(affectedRow < 1) {
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				return;
 			}
-			return;
 		}
 		
 		for(Khachhang khachhang: khachHangList) {
@@ -546,5 +554,27 @@ public class EvncpcProvider extends CoreProvider {
 			listGuaranteeData.add(guaranteeData);
 		}
 		
+	}
+	
+	private DataSet getBankRequestDataSet() throws JAXBException, JsonProcessingException {
+		String context = "bankrequest";
+		
+		ResponseWrapper<String> response = evncpcChannel.bankrequest(order.getCustomerId(), order.getChannel(), context);
+		
+		DataSet dataSet = null;
+		if(response.getStatusCode() == 200) {
+			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
+		} else {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
+		}
+		
+		/**
+		 * Validate
+		 */
+		if(dataSet == null) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Không lấy được dữ liệu từ EVN CPC");
+		}
+		
+		return dataSet;
 	}
 }

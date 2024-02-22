@@ -1,6 +1,9 @@
 package vn.paytech.provider.gateway.utils;
 
 import com.google.common.base.Strings;
+
+import vn.paytech.provider.gateway.entity.Invoice;
+
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang.StringUtils;
 
@@ -11,6 +14,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class EvnbacUtils {
 	private static String salt = "hywebpg5";
