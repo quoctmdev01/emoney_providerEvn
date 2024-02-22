@@ -380,7 +380,9 @@ public class EvnController extends BaseController {
 			case "PC10II0000700":
 				order.setStatus(OrderStatus.PENDING.name());
 				break;
-
+			case "PC10II0000701":
+				order.setStatus(OrderStatus.PENDING.name());
+				break;
 			default:
 				break;
 			}
