@@ -639,6 +639,7 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000207":
 				case "PC10II0000009":
 				case "PC10II0000010":
+				case "PC10II0000702":
 				case "PC10II0000002": // nợ 2 hóa đơn tháng 07/23 và 08/23
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -1182,6 +1183,7 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000600":
 				case "PC10II0000700":
 				case "PC10II0000701":
+				case "PC10II0000702":
 				case "PC10II0000601":
 				case "PC10II0000602":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
