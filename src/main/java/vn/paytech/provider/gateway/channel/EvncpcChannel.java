@@ -2049,7 +2049,6 @@ public class EvncpcChannel extends CoreChannel {
         		case "PC10II0000600":
         		case "PC10II0000601":
         		case "PC10II0000602":
-        		case "PC10II0000703":
         		case "PC10II0000800":
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
@@ -2484,6 +2483,7 @@ public class EvncpcChannel extends CoreChannel {
 				case "PC10II0000002":
 				case "PC10II0000003":
 				case "PC10II0000004":
+				case "PC10II0000703":
 					fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<DataSet xmlns=\"http://tempuri.org/\">\r\n" + 
 							"  <xs:schema id=\"NewDataSet\" xmlns=\"\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:msdata=\"urn:schemas-microsoft-com:xml-msdata\">\r\n" + 
