@@ -379,13 +379,13 @@ public class EvnController extends BaseController {
 			switch (order.getCustomerId().toUpperCase()) {
 			case "PC10II0000700":
 				order.setStatus(OrderStatus.PENDING.name());
-				break;
+				return response("099", "Test Pending", order.getVO());
 			case "PC10II0000701":
 				order.setStatus(OrderStatus.PENDING.name());
-				break;
+				return response("099", "Test Pending", order.getVO());
 			case "PC10II0000702":
 				order.setStatus(OrderStatus.PENDING.name());
-				break;
+				return response("099", "Test Pending", order.getVO());
 			default:
 				break;
 			}
