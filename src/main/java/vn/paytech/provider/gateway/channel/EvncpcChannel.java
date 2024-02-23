@@ -59,6 +59,7 @@ import vn.paytech.provider.gateway.utils.Utils;
 @RefreshScope
 public class EvncpcChannel extends CoreChannel {
 	private static int inquiryCase1 = 2;
+	private static int inquiryCase2 = 2;
 	
 	@Value("${evncpc.url}")
 	String baseUrl;
@@ -1168,8 +1169,16 @@ public class EvncpcChannel extends CoreChannel {
         		
         		switch (requestObj.getMa_khang()) {
         		case "PC10II0000703":
-        		case "PC10II0000704":
         		case "PC10II0000705":
+        			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">zzz</anyType>";
+					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        		case "PC10II0000704":
+        			if(inquiryCase2 % 2 == 0) {
+        				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">005</anyType>";
+    					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        			}
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
 							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">zzz</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
