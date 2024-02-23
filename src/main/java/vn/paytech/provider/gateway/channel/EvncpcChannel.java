@@ -1176,11 +1176,12 @@ public class EvncpcChannel extends CoreChannel {
         		case "PC10II0000704":
         			if(inquiryCase2 % 2 == 0) {
         				fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
-    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">005</anyType>";
+    							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">zzz</anyType>";
     					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
+        				
         			}
         			fakeXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n" + 
-							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">zzz</anyType>";
+							"<anyType xmlns:q1=\"http://www.w3.org/2001/XMLSchema\" d1p1:type=\"q1:string\" xmlns:d1p1=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://tempuri.org/\">005</anyType>";
 					return new ResponseWrapper<>(responseHeaders, responseStatusCode, fakeXml);
         		case "PQ05000493650": // case sai định dạng ngày giờ
         			requestObj.setNgaygio("123123");
