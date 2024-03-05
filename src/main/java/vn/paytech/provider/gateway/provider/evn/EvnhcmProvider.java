@@ -1,6 +1,8 @@
 package vn.paytech.provider.gateway.provider.evn;
 
 import java.rmi.RemoteException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -254,8 +256,18 @@ public class EvnhcmProvider extends CoreProvider {
 				}
 				
 				if(type.equals("KYTT")) {
-					String nam = (String) evnData.get(i).getOrDefault("Nam", "");
+					String tuNgay = (String) evnData.get(i).getOrDefault("TuNgay", "");
+					DateTimeFormatter formatter = DateTimeFormatter.ofPattern(JConstants.yyyyMMddTHHmmssXXX);
+					LocalDateTime dateTime = LocalDateTime.parse(tuNgay, formatter);
+					String nam = String.valueOf(dateTime.getYear());
+					
+//					String nam = (String) evnData.get(i).getOrDefault("Nam", "");
+					
 					String thang = (String) evnData.get(i).getOrDefault("Thang", "");
+					
+					if(thang.length() < 2) {
+						thang = "0" + thang;
+					}
 					
 					data = thang + "/" + nam;
 				}

@@ -55,6 +55,7 @@ public class JConstants {
 	public static final String TIME_ZONE = "yyyy-MM-dd'T'HH:mm:ss";// 2017-07-27T06:43:04.541-07:00
 	public static final String HHmmssSSSddMMyyyy = "HHmmssSSSddMMyyyy";
 	public static final String MMddHHmmss = "MMddHHmmss";
+	public static final String yyyyMMddTHHmmssXXX = "yyyy-MM-dd'T'HH:mm:ssXXX";
 	
 	public enum TopupAccountType {
 		PREPAID, POSTPAID
