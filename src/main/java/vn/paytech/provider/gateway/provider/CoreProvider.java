@@ -32,6 +32,7 @@ import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.InvoiceCancel;
 import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.entity.Provider;
+import vn.paytech.provider.gateway.entity.ServiceCode;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
@@ -77,6 +78,8 @@ public abstract class CoreProvider {
 	protected OrderVO order;
 	
 	protected String serviceCode;
+	
+	protected ServiceCode serviceCodeObj;
 	
 	protected Provider provider;
 	

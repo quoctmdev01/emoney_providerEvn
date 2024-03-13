@@ -23,4 +23,6 @@ public class URI {
 	
 	public static final String PVCB 				= "/pvcb";
 	public static final String PAYROLL 				= "/payroll";
+	
+	public static final String CITYWORK 				= "/citywork";
 }

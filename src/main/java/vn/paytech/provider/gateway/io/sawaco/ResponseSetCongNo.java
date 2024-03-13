@@ -1,6 +1,5 @@
 package vn.paytech.provider.gateway.io.sawaco;
 
-import java.util.List;
 
 import lombok.Data;
 

@@ -599,4 +599,363 @@ public class WaterController extends BaseController {
 		return response(order.getVO());
 	}
 	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V1 + URI.CITYWORK + URI.WATER + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity searchBillCityWorkWater(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@RequestHeader(name = "saveOrder", required = false, defaultValue = "true") boolean saveOrder,
+			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
+		log.info("Request searchBillCityWorkWater: " + request);
+		super.validateRequest(request);
+		requestBody = mapper.writeValueAsString(request);
+
+		request.setProviderCode(JConstants.CITYWORK);
+		
+		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
+		
+		Order order = new Order(invoiceVO.getInvoice());
+		
+		ServiceVO serviceVO = invoiceVO.getService();
+		if (serviceVO != null) {
+			order.setServiceCode(serviceVO.getCode());
+		}
+		Long amount = invoiceVO.getAmount();
+		if (amount == null || amount == 0) {
+			throw new RestException(MerchantCode.INVOICE_PAID);
+		}
+		order.setChannel(channel);
+		order.setAmount(amount);
+		order.setRefId(traceId);
+		order.setPayerId(request.getPayerId());
+		order.setServiceProvider(request.getServiceProvider());
+		order.setData(invoiceVO.getContent());
+		order.setCustomerId(request.getCustomerId());
+		order.setType(OrderType.PAYMENT.name());
+		order.setMoreInfo(request.getMoreInfo());
+		order.setProviderCode(JConstants.CITYWORK);
+		order.setServiceProviderRequest(request.getServiceCode());
+		order.setServiceCode(request.getServiceCode());
+
+		if(saveOrder)
+			order = orderService.save(order);
+		OrderVO orderVO = order.getVO();
+		
+		return response(orderVO);
+	}
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V1 + URI.CITYWORK + URI.WATER + "/pay", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity payCityWorkWater(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@RequestBody ApproveOrderRequest request) throws Exception {
+		
+		log.info("STEP 1: Request payBill: " + request);
+		super.validateRequest(request);
+		requestBody = mapper.writeValueAsString(request);
+		Optional<Order> _order = orderService.findOne(request.getId());
+		if(!_order.isPresent()) {
+			log.warn("STEP 1: Request payBill: " + request + " - order not found!");
+			throw new NotFoundOrderException(OrderCode.ORDER_NOT_FOUND.code);
+		}
+		Order order = _order.get();
+		if(order.isApproved()) {
+			log.warn("STEP 1: Request payBill: " + request + " - order approved before!");
+			throw new RestException(OrderCode.ORDER_STATUS_APPROVED);
+		}
+		order.setStatus(OrderStatus.PENDING.name());
+		orderService.save(order);
+
+		Provider provider = providerService.findByName(order.getServiceProvider().toLowerCase());
+		if(provider == null) {
+			order.setStatus(OrderStatus.FAILED.name());
+			orderService.save(order);
+			throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
+		}
+		
+		// lấy bill đã truy vấn trước đó để gạch nợ thay vì query lại
+		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
+		log.info("STEP 2: Request payBill: " + request + " - lstBillIds (" + lstBillIds.size() + "): " + lstBillIds);
+		
+		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
+		taction.setOrder(order);
+		
+		if (!provider.isPartialPayment()) {
+			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
+			taction.setBillId(order.getId());
+			taction.setAmount(order.getAmount());
+
+			try {
+				log.info("STEP 3b." + 0 + ": Request payBill: " + request + " - ApprovePayment.");
+				taction.approve();
+			} catch (ProviderPendingResultException e) {
+				order.setStatus(OrderStatus.PENDING.name());
+				orderService.save(order);
+				throw e;
+			} catch (RestException e) {
+				order.setStatus(OrderStatus.FAILED.name());
+				orderService.save(order);
+				throw e;
+			} catch (Exception e) {
+				log.info(e.getMessage(), e);
+				order.setStatus(OrderStatus.PENDING.name());
+				orderService.save(order);
+				throw e;
+			}
+		} else {
+			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");
+			boolean flagSuccessPartial = false;
+			for (int i = 0; i < lstBillIds.size(); i++) {
+				Map<String, Object> bill = lstBillIds.get(i);
+				String billId = bill.get(FormatType.BILLID.name()).toString();
+				if(Utils.isNotEmpty(request.getBillId()) && !billId.equals(request.getBillId())) {
+					continue;
+				}
+				taction.setBillId(billId);
+				
+				long billAmount = Long.parseLong(bill.get(FormatType.CURRENCY.name()).toString());
+				taction.setAmount(billAmount);
+				
+				String month =  bill.get(FormatType.MONTH.name()).toString();
+				String year =  bill.get(FormatType.YEAR.name()).toString();
+				taction.setMonth(month);
+				taction.setYear(year);
+				
+				try {
+					log.info("STEP 3a." + i +": Request payBill: " + request + " - AuthorizePayment.");
+					taction.authorize();
+					
+				} catch (ProviderPendingResultException e) {
+					order.setStatus(OrderStatus.PENDING.name());
+					orderService.save(order);
+					throw e;
+				} catch (RestException e) {
+					order.setStatus(OrderStatus.FAILED.name());
+					orderService.save(order);
+					if(e.getMessage().equals(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code)) {
+						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+					}
+					if(e.getMessage().equals(MerchantCode.MERCHANT_ERROR.code)) {
+						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+					}
+					throw e;
+				} catch (Exception e) {
+					log.info(e.getMessage(), e);
+					order.setStatus(OrderStatus.FAILED.name());
+					orderService.save(order);
+					throw e;
+
+				} 
+				
+				try {
+					log.info("STEP 3." + i +": Request payBill: " + request + " - ApprovePayment.");
+					taction.approve();
+					
+					flagSuccessPartial = true;
+				} catch (ProviderPendingResultException e) {
+					order.setStatus(OrderStatus.PENDING.name());
+					orderService.save(order);
+					throw e;
+				} catch (RestException e) {
+					order.setStatus(OrderStatus.FAILED.name());
+					if(!taction.getInvoice().getStatus().equals(order.getStatus())) {
+						order.setStatus(taction.getInvoice().getStatus());
+					}
+					if(flagSuccessPartial) {
+						order.setStatus(OrderStatus.PENDING.name());
+					}
+					orderService.save(order);
+					if(flagSuccessPartial) {
+						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
+					}
+					throw e;
+				} catch (Exception e) {
+					log.info(e.getMessage(), e);
+					order.setStatus(OrderStatus.PENDING.name());
+					
+					orderService.save(order);
+					if(flagSuccessPartial) {
+						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
+					}
+					throw e;
+				} 
+			}
+		}
+		
+		log.info("STEP 4: Request payBill: " + request + " - ApproveOrder.");
+		order.setStatus(OrderStatus.APPROVED.name());
+		orderService.save(order);
+		
+		
+		return response(order.getVO());
+	}
+	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = URI.V1 + URI.CITYWORK + URI.WATER + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity inquiryCityWork(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@NotBlank(message="traceIdRequest cannot be Blank")
+			@PathVariable String traceIdRequest) throws Exception {
+		log.info("Request inquiry: " + traceIdRequest);
+		if(Utils.isEmpty(traceIdRequest)) {
+			throw new RestException(TraceCode.TRACE_NOT_FOUND);
+		}
+		
+		Optional<Trace> _trace = traceService.findByRequestTraceId(traceIdRequest);
+		if(!_trace.isPresent()) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		Trace trace = _trace.get();
+		String orderId = mapper.readValue(trace.getRequestBody(), Map.class).getOrDefault("id", "").toString();
+		if(Utils.isEmpty(orderId)) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		
+		Optional<Order> _order = orderService.findByIdAndChannel(orderId, channel);
+		
+		if(!_order.isPresent()) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		Order order = _order.get();
+		
+		List<Invoice> lstInvoice = invoiceService.findByOrderId(order.getId());
+		
+		if(lstInvoice.size() == 0) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+		
+		//
+		List<String> listInvoiceBillIdTemp = new ArrayList<>();
+		int numberInvoiceCreated = 0;
+		for(Invoice invoiceItem: lstInvoice) {
+			if(!listInvoiceBillIdTemp.contains(invoiceItem.getBillId())) {
+				listInvoiceBillIdTemp.add(invoiceItem.getBillId());
+				numberInvoiceCreated++;
+			}
+		}
+		log.info("numberInvoiceCreated: " + numberInvoiceCreated);
+		
+		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
+		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
+		log.info("lstBillIds.size = " + lstBillIds.size());
+		
+		if(lstBillIds.size() != numberInvoiceCreated && lstBillIds.size() > 1 && lstInvoice.size() > 1) {
+			if(!order.getStatus().equals("PENDING")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+			}
+			
+			//EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoice);
+			return response(order.getVO());
+		}
+		//
+		
+		Collections.sort(lstInvoice, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
+		
+		Invoice lastInvoice = lstInvoice.get(0);
+		
+		// providerServiceClient.setInvoice(lastInvoice);
+		// providerServiceClient.setOrder(order);
+		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
+		
+		lastInvoice = providerServiceClient.getInvoice();
+		// để không trả về cho client, response này bảo mật
+		lastInvoice.setResponseData(null);
+		
+		lstInvoice.get(0).setStatus(lastInvoice.getStatus());
+		
+		if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED")) {
+			if(!order.getStatus().equals("PENDING")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+			}
+			
+			///EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoice);
+			
+			return response(order.getVO());
+		}
+		
+		if(!lastInvoice.getStatus().equals(order.getStatus())) {
+			order.setStatus(lastInvoice.getStatus());
+			orderService.save(order);
+		}
+		
+		return response(lastInvoice);
+	}
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V1 + URI.CITYWORK + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity revertCityWork(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@RequestBody EvnRevertRequest request) throws Exception {
+		log.info("Request revert: " + request);
+		super.validateRequest(request);
+
+		requestBody = mapper.writeValueAsString(request);
+		Optional<Order> _order = orderService.findOne(request.getId());
+		if(!_order.isPresent()) {
+			log.warn("Request revert: " + request + " - order not found!");
+			throw new NotFoundOrderException(OrderCode.ORDER_NOT_FOUND.code);
+		}
+		Order order = _order.get();
+		
+		List<Invoice> lstInvoice  = invoiceService.findByOrderId(order.getId());
+		
+		if(lstInvoice.size() == 0) {
+			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+		}
+		
+		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(JConstants.CITYWORK));
+		boolean flagSuccessPartial = false;
+		try {
+			for(Invoice invoice: lstInvoice) {
+				TransactionStatus invoiceStatus = TransactionStatus.valueOf(invoice.getStatus());
+				switch (invoiceStatus) {
+				case APPROVED:
+				case REFUND_PENDING:
+					InvoiceRequest invoiceRequest = new InvoiceRequest(new OrderRequest(order.getCustomerId(), order.getProviderCode()));
+					
+					//
+					invoiceRequest.getOrder().setServiceCode(order.getServiceCode());
+					invoiceRequest.getOrder().setServiceProvider(order.getServiceProvider());
+					
+					//
+					Map<String, String> queryParams = Utils.getQueryParams(invoice.getRequestApprove());
+			        String month = queryParams.get("thang");
+			        String year = queryParams.get("nam");
+			        invoice.setMonth(month);
+			        invoice.setYear(year);
+					
+					action.setOrder(order);
+					action.setBean(invoiceRequest);
+					action.setInvoice(invoice);
+					action.doCancel();
+					flagSuccessPartial = true;
+					break;
+				default:
+					continue;
+//					throw new RestException(InvoiceCode.INVOICE_STATUS_NOT_APPROVED.code, "Hóa đơn đã " + invoiceStatus.name() + " trước đó");
+				}
+			}
+		} catch (RestException e) {
+			if(flagSuccessPartial) {
+				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi hủy 1 phần hóa đơn");
+			}
+			throw e;
+		}
+		catch (Exception e) {
+			// TODO: handle exception
+		}
+		
+		
+		return response(order.getVO());
+	}
+	
 }

@@ -33,4 +33,6 @@ public class ServiceCode implements Serializable {
 	private String type;
 	private String channel;
 	private String status;
+	private String userConnect;
+	private String passConnect;
 }

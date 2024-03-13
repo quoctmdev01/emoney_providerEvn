@@ -12,6 +12,7 @@ public class JConstants {
 	public static final String SAWACO = "SAWACO";
 	public static final String EPAY = "EPAY";
 	public static final String FINANCE = "FINANCE";
+	public static final String CITYWORK = "CITYWORK";
 	
 	public static final String PAYROLL = "PAYROLL";
 	public static final String PVCB    = "PVCB";
