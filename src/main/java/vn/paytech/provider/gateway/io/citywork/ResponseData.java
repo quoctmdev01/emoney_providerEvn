@@ -9,5 +9,6 @@ public class ResponseData {
 	private String taiKhoan;
 	private String ngayThanhToan;
 	private String ngayThanhToanStr;
+	private String maGiaoDich;
 
 }

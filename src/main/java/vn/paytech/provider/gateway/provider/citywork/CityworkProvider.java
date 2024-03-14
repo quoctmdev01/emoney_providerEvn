@@ -197,7 +197,9 @@ public class CityworkProvider extends CoreProvider {
 	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, JsonProcessingException, InterruptedException, Exception {
 
 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/thanhtoan")
-														   .queryParam("idHoaDon", invoice.getBillId());
+														   .queryParam("idHoaDon", invoice.getBillId())
+														   .queryParam("maGiaoDich", invoice.getId())
+														   .queryParam("soTien", invoice.getAmount());
 
 		log.info(">> Execute Request PaymentWater CITYWORK: [CustomerId: " + order.getCustomerId() + " | " + URLDecoder.decode(builder.toUriString(), StandardCharsets.UTF_8.toString()) + "]");
 		
@@ -217,6 +219,11 @@ public class CityworkProvider extends CoreProvider {
 
 		String jsonResponse = responseEntity.getBody();
 		log.info(">> Execute RESPONSE PaymentWater CITYWORK: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse+ "]");
+		
+		// data test
+        String emulatorError 	= TestCitywork.emulatorPay(order.getCustomerId(), invoice.getBillId(), invoice.getId(), serviceCodeObj.getUserConnect());
+        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+        //
 
 		invoice.setRequestApprove(builder.toUriString());
 		invoice.setResponseApprove(jsonResponse);
@@ -230,12 +237,6 @@ public class CityworkProvider extends CoreProvider {
 			
 			// Kiểm tra mã code
 			String code = res.getCode();
-			
-			// data test
-	        String emulatorError 	= TestCitywork.emulatorPay(order.getCustomerId(), invoice.getBillId());
-	        code = emulatorError !="" ? emulatorError 	: code;
-	        //
-			
 			switch (code) {
 			case "1": // Thành công
 				invoice.setRefId(invoice.getId());

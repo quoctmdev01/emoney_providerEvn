@@ -794,24 +794,14 @@ public class WaterController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@GetMapping(value = URI.V1 + URI.CITYWORK + URI.WATER + "/inquiry/{traceIdRequest}", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(value = URI.V1 + URI.CITYWORK + URI.WATER + "/inquiry/{orderId}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity inquiryCityWork(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@NotBlank(message="traceIdRequest cannot be Blank")
-			@PathVariable String traceIdRequest) throws Exception {
-		log.info("Request inquiry: " + traceIdRequest);
-		if(Utils.isEmpty(traceIdRequest)) {
-			throw new RestException(TraceCode.TRACE_NOT_FOUND);
-		}
-		
-		Optional<Trace> _trace = traceService.findByRequestTraceId(traceIdRequest);
-		if(!_trace.isPresent()) {
-			throw new RestException(OrderCode.ORDER_NOT_FOUND);
-		}
-		Trace trace = _trace.get();
-		String orderId = mapper.readValue(trace.getRequestBody(), Map.class).getOrDefault("id", "").toString();
+			@NotBlank(message="orderId cannot be Blank")
+			@PathVariable String orderId) throws Exception {
+		log.info("Request inquiry: " + orderId);
 		if(Utils.isEmpty(orderId)) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}

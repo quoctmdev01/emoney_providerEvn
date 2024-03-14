@@ -200,15 +200,35 @@ public class TestCitywork {
 	//32022 + customerId
 	//42022 + customerId
 	//52022 + customerId
-	public static String emulatorPay(String customerId, String billId) {
+	public static String emulatorPay(String customerId, String billId, String maGiaoDich, String taiKhoan) {
 		String code ="";
 		switch (customerId) {
 		case "1999000012":
 			if (billId.equals("123456")){
-				code = "1";
+				code = "{\r\n"
+						+ "  \"code\": \"1\",\r\n"
+						+ "  \"message\": \"Thành công\",\r\n"
+						+ "  \"data\": {\r\n"
+						+ "    \"idHoaDon\": \""+billId+"\",\r\n"
+						+ "    \"ngayThanhToan\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "    \"ngayThanhToanStr\": \"2019-03-29\",\r\n"
+						+ "    \"maGiaoDich\": \""+maGiaoDich+"\",\r\n"
+						+ "    \"taiKhoan\": \""+taiKhoan+"\"\r\n"
+						+ "  }\r\n"
+						+ "}";
 			}
 			if (billId.equals("78910")){
-				code = "1";
+				code = "{\r\n"
+						+ "  \"code\": \"1\",\r\n"
+						+ "  \"message\": \"Thành công\",\r\n"
+						+ "  \"data\": {\r\n"
+						+ "    \"idHoaDon\": \""+billId+"\",\r\n"
+						+ "    \"ngayThanhToan\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "    \"ngayThanhToanStr\": \"2019-03-29\",\r\n"
+						+ "    \"maGiaoDich\": \""+maGiaoDich+"\",\r\n"
+						+ "    \"taiKhoan\": \""+taiKhoan+"\"\r\n"
+						+ "  }\r\n"
+						+ "}";
 			}
 			break;
 		case "1999000013":

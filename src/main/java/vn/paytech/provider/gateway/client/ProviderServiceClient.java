@@ -58,8 +58,16 @@ public class ProviderServiceClient {
 	
 	public void inquiry(String customerId, String providerCode, Order order, Invoice invoice) throws Exception {
 		CoreInvoice action = (CoreInvoice) context.getBean(Utils.getBeanAction(providerCode));
+		
+		InvoiceRequest invoiceRequest = new InvoiceRequest(new OrderRequest(order.getCustomerId(), order.getProviderCode()));
+		//
+		invoiceRequest.getOrder().setServiceCode(order.getServiceCode());
+		invoiceRequest.getOrder().setServiceProvider(order.getServiceProvider());
+		
 		action.setInvoice(invoice);
 		action.setOrder(order);
+		action.setBean(invoiceRequest);
+		action.doLoadProvider();
 		action.inquiry();
 		this.invoice = action.getInvoice();
 	}
