@@ -184,7 +184,11 @@ public class CityworkProvider extends CoreProvider {
 			} else if (code.equals("4")) {
 				// không tìm thấy KH - Khách hàng hết nợ
 				throw new RestException(MerchantCode.INVOICE_PAID);
-			} else {
+			} 
+			else if(code.equals("5")) {
+				// không tìm thấy KH
+				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "(" + code + ")" + "Không tìm thấy mã KH");
+			}else {
 				// Error
 				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "(" + code + ")" + message);
 

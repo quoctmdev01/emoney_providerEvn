@@ -1,6 +1,16 @@
 package vn.paytech.provider.gateway.provider.citywork;
 
 public class TestCitywork {
+	private static int test1 = 1;
+	private static int test2 = 1;
+	private static int test3 = 1;
+	private static int test4 = 1;
+	private static int test5 = 1;
+	private static int test6 = 1;
+	private static int test7 = 1;
+	private static int test8 = 1;
+	private static int test9 = 1;
+	private static int test10 = 1;
 
 	public static String emulatorQuery(String customerId) {
 		String response ="";
@@ -170,11 +180,313 @@ public class TestCitywork {
 			break;
 			
 		case "1999000022":
+			if (test1 == 1) 
+			response="{\r\n"
+					+ "  \"code\": \"1\",\r\n"
+					+ "  \"message\": \"Thành công\",\r\n"
+					+ "  \"data\": [\r\n"
+					+ "    {\r\n"
+					+ "      \"idHoaDon\": 123456,\r\n"
+					+ "      \"maKhachHang\": \"KH00001\",\r\n"
+					+ "      \"soHopDong\": \"HD0001\",\r\n"
+					+ "      \"tenKhachHang\": \"Nguyễn Văn A\",\r\n"
+					+ "      \"diaChi\": \"Hà Nội\",\r\n"
+					+ "      \"maSoThue\": \"1234565\",\r\n"
+					+ "      \"thang\": 7,\r\n"
+					+ "      \"nam\": 2017,\r\n"
+					+ "      \"ngayDauKy\": \"/Date(1547485200000+0700)/\",\r\n"
+					+ "      \"ngayCuoiKy\": \"/Date(1547485200000+0700)/\",\r\n"
+					+ "      \"ngayDauKyStr\": \"2019-02-15\",\r\n"
+					+ "      \"ngayCuoiKyStr\": \"2019-03-15\",\r\n"
+					+ "      \"chiSoDau\": 0,\r\n"
+					+ "      \"chiSoCuoi\": 20,\r\n"
+					+ "      \"chiSoDauCu\": 0,\r\n"
+					+ "      \"chiSoCuoiCu\": 0,\r\n"
+					+ "      \"truyThu\": 0,\r\n"
+					+ "      \"soNuocKhuyenMai\": 0,\r\n"
+					+ "      \"tieuThu\": 20,\r\n"
+					+ "      \"maDoiTuongGia\": \"MaDTGia\",\r\n"
+					+ "      \"thanhTien\": 400000,\r\n"
+					+ "      \"mucVAT\": 10,\r\n"
+					+ "      \"phiVAT\": 40000,\r\n"
+					+ "      \"mucBVMT\": 10,\r\n"
+					+ "      \"phiBVMT\": 60000,\r\n"
+					+ "      \"phiDuyTriDauNoi\": \"\",\r\n"
+					+ "      \"soTienGiamTru\": 100000,\r\n"
+					+ "      \"tongTien\": 400000,\r\n"
+					+ "      \"tongTienBangChu\": \"Bốn trăm nghìn đồng.\",\r\n"
+					+ "      \"soHoaDon\": \"0000123\",\r\n"
+					+ "      \"seriHoaDon\": \"VP/17E\",\r\n"
+					+ "      \"ngayLap\": \"/Date(1547485200000+0700)/\",\r\n"
+					+ "      \"ngayLapStr\": \"2019-03-29\",\r\n"
+					+ "      \"maToChuc\": \"CN0000\",\r\n"
+					+ "      \"maDonVi\": \"02\"\r\n"
+					+ "    }\r\n"
+					+ "  ]\r\n"
+					+ "}";
+			else 
+				response="{\r\n"
+						+ "  \"code\": \"4\",\r\n"
+						+ "  \"message\": \"Không tìm thấy hóa đơn nợ\"\r\n"
+						+ "}";
+			break;
+			
+			
 		case "1999000023":
+			if (test2 == 1) 
+				response="{\r\n"
+						+ "  \"code\": \"1\",\r\n"
+						+ "  \"message\": \"Thành công\",\r\n"
+						+ "  \"data\": [\r\n"
+						+ "    {\r\n"
+						+ "      \"idHoaDon\": 123456,\r\n"
+						+ "      \"maKhachHang\": \"KH00001\",\r\n"
+						+ "      \"soHopDong\": \"HD0001\",\r\n"
+						+ "      \"tenKhachHang\": \"Nguyễn Văn A\",\r\n"
+						+ "      \"diaChi\": \"Hà Nội\",\r\n"
+						+ "      \"maSoThue\": \"1234565\",\r\n"
+						+ "      \"thang\": 7,\r\n"
+						+ "      \"nam\": 2017,\r\n"
+						+ "      \"ngayDauKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayCuoiKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayDauKyStr\": \"2019-02-15\",\r\n"
+						+ "      \"ngayCuoiKyStr\": \"2019-03-15\",\r\n"
+						+ "      \"chiSoDau\": 0,\r\n"
+						+ "      \"chiSoCuoi\": 20,\r\n"
+						+ "      \"chiSoDauCu\": 0,\r\n"
+						+ "      \"chiSoCuoiCu\": 0,\r\n"
+						+ "      \"truyThu\": 0,\r\n"
+						+ "      \"soNuocKhuyenMai\": 0,\r\n"
+						+ "      \"tieuThu\": 20,\r\n"
+						+ "      \"maDoiTuongGia\": \"MaDTGia\",\r\n"
+						+ "      \"thanhTien\": 400000,\r\n"
+						+ "      \"mucVAT\": 10,\r\n"
+						+ "      \"phiVAT\": 40000,\r\n"
+						+ "      \"mucBVMT\": 10,\r\n"
+						+ "      \"phiBVMT\": 60000,\r\n"
+						+ "      \"phiDuyTriDauNoi\": \"\",\r\n"
+						+ "      \"soTienGiamTru\": 100000,\r\n"
+						+ "      \"tongTien\": 400000,\r\n"
+						+ "      \"tongTienBangChu\": \"Bốn trăm nghìn đồng.\",\r\n"
+						+ "      \"soHoaDon\": \"0000123\",\r\n"
+						+ "      \"seriHoaDon\": \"VP/17E\",\r\n"
+						+ "      \"ngayLap\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayLapStr\": \"2019-03-29\",\r\n"
+						+ "      \"maToChuc\": \"CN0000\",\r\n"
+						+ "      \"maDonVi\": \"02\"\r\n"
+						+ "    }\r\n"
+						+ "  ]\r\n"
+						+ "}";
+				else 
+					response="{\r\n"
+							+ "  \"code\": \"4\",\r\n"
+							+ "  \"message\": \"Không tìm thấy hóa đơn nợ\"\r\n"
+							+ "}";
+				break;
 		case "1999000024":
+			if (test3 == 1) 
+				response="{\r\n"
+						+ "  \"code\": \"1\",\r\n"
+						+ "  \"message\": \"Thành công\",\r\n"
+						+ "  \"data\": [\r\n"
+						+ "    {\r\n"
+						+ "      \"idHoaDon\": 123456,\r\n"
+						+ "      \"maKhachHang\": \"KH00001\",\r\n"
+						+ "      \"soHopDong\": \"HD0001\",\r\n"
+						+ "      \"tenKhachHang\": \"Nguyễn Văn A\",\r\n"
+						+ "      \"diaChi\": \"Hà Nội\",\r\n"
+						+ "      \"maSoThue\": \"1234565\",\r\n"
+						+ "      \"thang\": 7,\r\n"
+						+ "      \"nam\": 2017,\r\n"
+						+ "      \"ngayDauKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayCuoiKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayDauKyStr\": \"2019-02-15\",\r\n"
+						+ "      \"ngayCuoiKyStr\": \"2019-03-15\",\r\n"
+						+ "      \"chiSoDau\": 0,\r\n"
+						+ "      \"chiSoCuoi\": 20,\r\n"
+						+ "      \"chiSoDauCu\": 0,\r\n"
+						+ "      \"chiSoCuoiCu\": 0,\r\n"
+						+ "      \"truyThu\": 0,\r\n"
+						+ "      \"soNuocKhuyenMai\": 0,\r\n"
+						+ "      \"tieuThu\": 20,\r\n"
+						+ "      \"maDoiTuongGia\": \"MaDTGia\",\r\n"
+						+ "      \"thanhTien\": 400000,\r\n"
+						+ "      \"mucVAT\": 10,\r\n"
+						+ "      \"phiVAT\": 40000,\r\n"
+						+ "      \"mucBVMT\": 10,\r\n"
+						+ "      \"phiBVMT\": 60000,\r\n"
+						+ "      \"phiDuyTriDauNoi\": \"\",\r\n"
+						+ "      \"soTienGiamTru\": 100000,\r\n"
+						+ "      \"tongTien\": 400000,\r\n"
+						+ "      \"tongTienBangChu\": \"Bốn trăm nghìn đồng.\",\r\n"
+						+ "      \"soHoaDon\": \"0000123\",\r\n"
+						+ "      \"seriHoaDon\": \"VP/17E\",\r\n"
+						+ "      \"ngayLap\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayLapStr\": \"2019-03-29\",\r\n"
+						+ "      \"maToChuc\": \"CN0000\",\r\n"
+						+ "      \"maDonVi\": \"02\"\r\n"
+						+ "    }\r\n"
+						+ "  ]\r\n"
+						+ "}";
+				else 
+					response="{\r\n"
+							+ "  \"code\": \"4\",\r\n"
+							+ "  \"message\": \"Không tìm thấy hóa đơn nợ\"\r\n"
+							+ "}";
+				break;
 		case "1999000025":
+			if (test4 == 1) 
+				response="{\r\n"
+						+ "  \"code\": \"1\",\r\n"
+						+ "  \"message\": \"Thành công\",\r\n"
+						+ "  \"data\": [\r\n"
+						+ "    {\r\n"
+						+ "      \"idHoaDon\": 123456,\r\n"
+						+ "      \"maKhachHang\": \"KH00001\",\r\n"
+						+ "      \"soHopDong\": \"HD0001\",\r\n"
+						+ "      \"tenKhachHang\": \"Nguyễn Văn A\",\r\n"
+						+ "      \"diaChi\": \"Hà Nội\",\r\n"
+						+ "      \"maSoThue\": \"1234565\",\r\n"
+						+ "      \"thang\": 7,\r\n"
+						+ "      \"nam\": 2017,\r\n"
+						+ "      \"ngayDauKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayCuoiKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayDauKyStr\": \"2019-02-15\",\r\n"
+						+ "      \"ngayCuoiKyStr\": \"2019-03-15\",\r\n"
+						+ "      \"chiSoDau\": 0,\r\n"
+						+ "      \"chiSoCuoi\": 20,\r\n"
+						+ "      \"chiSoDauCu\": 0,\r\n"
+						+ "      \"chiSoCuoiCu\": 0,\r\n"
+						+ "      \"truyThu\": 0,\r\n"
+						+ "      \"soNuocKhuyenMai\": 0,\r\n"
+						+ "      \"tieuThu\": 20,\r\n"
+						+ "      \"maDoiTuongGia\": \"MaDTGia\",\r\n"
+						+ "      \"thanhTien\": 400000,\r\n"
+						+ "      \"mucVAT\": 10,\r\n"
+						+ "      \"phiVAT\": 40000,\r\n"
+						+ "      \"mucBVMT\": 10,\r\n"
+						+ "      \"phiBVMT\": 60000,\r\n"
+						+ "      \"phiDuyTriDauNoi\": \"\",\r\n"
+						+ "      \"soTienGiamTru\": 100000,\r\n"
+						+ "      \"tongTien\": 400000,\r\n"
+						+ "      \"tongTienBangChu\": \"Bốn trăm nghìn đồng.\",\r\n"
+						+ "      \"soHoaDon\": \"0000123\",\r\n"
+						+ "      \"seriHoaDon\": \"VP/17E\",\r\n"
+						+ "      \"ngayLap\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayLapStr\": \"2019-03-29\",\r\n"
+						+ "      \"maToChuc\": \"CN0000\",\r\n"
+						+ "      \"maDonVi\": \"02\"\r\n"
+						+ "    }\r\n"
+						+ "  ]\r\n"
+						+ "}";
+				else 
+					response="{\r\n"
+							+ "  \"code\": \"4\",\r\n"
+							+ "  \"message\": \"Không tìm thấy hóa đơn nợ\"\r\n"
+							+ "}";
+				break;
 		case "1999000026":
+			if (test5 == 1) 
+				response="{\r\n"
+						+ "  \"code\": \"1\",\r\n"
+						+ "  \"message\": \"Thành công\",\r\n"
+						+ "  \"data\": [\r\n"
+						+ "    {\r\n"
+						+ "      \"idHoaDon\": 123456,\r\n"
+						+ "      \"maKhachHang\": \"KH00001\",\r\n"
+						+ "      \"soHopDong\": \"HD0001\",\r\n"
+						+ "      \"tenKhachHang\": \"Nguyễn Văn A\",\r\n"
+						+ "      \"diaChi\": \"Hà Nội\",\r\n"
+						+ "      \"maSoThue\": \"1234565\",\r\n"
+						+ "      \"thang\": 7,\r\n"
+						+ "      \"nam\": 2017,\r\n"
+						+ "      \"ngayDauKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayCuoiKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayDauKyStr\": \"2019-02-15\",\r\n"
+						+ "      \"ngayCuoiKyStr\": \"2019-03-15\",\r\n"
+						+ "      \"chiSoDau\": 0,\r\n"
+						+ "      \"chiSoCuoi\": 20,\r\n"
+						+ "      \"chiSoDauCu\": 0,\r\n"
+						+ "      \"chiSoCuoiCu\": 0,\r\n"
+						+ "      \"truyThu\": 0,\r\n"
+						+ "      \"soNuocKhuyenMai\": 0,\r\n"
+						+ "      \"tieuThu\": 20,\r\n"
+						+ "      \"maDoiTuongGia\": \"MaDTGia\",\r\n"
+						+ "      \"thanhTien\": 400000,\r\n"
+						+ "      \"mucVAT\": 10,\r\n"
+						+ "      \"phiVAT\": 40000,\r\n"
+						+ "      \"mucBVMT\": 10,\r\n"
+						+ "      \"phiBVMT\": 60000,\r\n"
+						+ "      \"phiDuyTriDauNoi\": \"\",\r\n"
+						+ "      \"soTienGiamTru\": 100000,\r\n"
+						+ "      \"tongTien\": 400000,\r\n"
+						+ "      \"tongTienBangChu\": \"Bốn trăm nghìn đồng.\",\r\n"
+						+ "      \"soHoaDon\": \"0000123\",\r\n"
+						+ "      \"seriHoaDon\": \"VP/17E\",\r\n"
+						+ "      \"ngayLap\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayLapStr\": \"2019-03-29\",\r\n"
+						+ "      \"maToChuc\": \"CN0000\",\r\n"
+						+ "      \"maDonVi\": \"02\"\r\n"
+						+ "    }\r\n"
+						+ "  ]\r\n"
+						+ "}";
+				else 
+					response="{\r\n"
+							+ "  \"code\": \"4\",\r\n"
+							+ "  \"message\": \"Không tìm thấy hóa đơn nợ\"\r\n"
+							+ "}";
+				break;
 		case "1999000027":
+			if (test6 == 1) 
+				response="{\r\n"
+						+ "  \"code\": \"1\",\r\n"
+						+ "  \"message\": \"Thành công\",\r\n"
+						+ "  \"data\": [\r\n"
+						+ "    {\r\n"
+						+ "      \"idHoaDon\": 123456,\r\n"
+						+ "      \"maKhachHang\": \"KH00001\",\r\n"
+						+ "      \"soHopDong\": \"HD0001\",\r\n"
+						+ "      \"tenKhachHang\": \"Nguyễn Văn A\",\r\n"
+						+ "      \"diaChi\": \"Hà Nội\",\r\n"
+						+ "      \"maSoThue\": \"1234565\",\r\n"
+						+ "      \"thang\": 7,\r\n"
+						+ "      \"nam\": 2017,\r\n"
+						+ "      \"ngayDauKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayCuoiKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayDauKyStr\": \"2019-02-15\",\r\n"
+						+ "      \"ngayCuoiKyStr\": \"2019-03-15\",\r\n"
+						+ "      \"chiSoDau\": 0,\r\n"
+						+ "      \"chiSoCuoi\": 20,\r\n"
+						+ "      \"chiSoDauCu\": 0,\r\n"
+						+ "      \"chiSoCuoiCu\": 0,\r\n"
+						+ "      \"truyThu\": 0,\r\n"
+						+ "      \"soNuocKhuyenMai\": 0,\r\n"
+						+ "      \"tieuThu\": 20,\r\n"
+						+ "      \"maDoiTuongGia\": \"MaDTGia\",\r\n"
+						+ "      \"thanhTien\": 400000,\r\n"
+						+ "      \"mucVAT\": 10,\r\n"
+						+ "      \"phiVAT\": 40000,\r\n"
+						+ "      \"mucBVMT\": 10,\r\n"
+						+ "      \"phiBVMT\": 60000,\r\n"
+						+ "      \"phiDuyTriDauNoi\": \"\",\r\n"
+						+ "      \"soTienGiamTru\": 100000,\r\n"
+						+ "      \"tongTien\": 400000,\r\n"
+						+ "      \"tongTienBangChu\": \"Bốn trăm nghìn đồng.\",\r\n"
+						+ "      \"soHoaDon\": \"0000123\",\r\n"
+						+ "      \"seriHoaDon\": \"VP/17E\",\r\n"
+						+ "      \"ngayLap\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayLapStr\": \"2019-03-29\",\r\n"
+						+ "      \"maToChuc\": \"CN0000\",\r\n"
+						+ "      \"maDonVi\": \"02\"\r\n"
+						+ "    }\r\n"
+						+ "  ]\r\n"
+						+ "}";
+				else 
+					response="{\r\n"
+							+ "  \"code\": \"4\",\r\n"
+							+ "  \"message\": \"Không tìm thấy hóa đơn nợ\"\r\n"
+							+ "}";
+				break;
 		case "1999000030":
 		case "1999000035":
 		case "1999000036":
@@ -231,213 +543,94 @@ public class TestCitywork {
 						+ "}";
 			}
 			break;
-		case "1999000013":
-			if (billId.equals("123456")){
-				code = "1";
-			}
-			if (billId.equals("78910")){
-				code = "1";
-			}
-			break;
-
-		case "1999000014":
-			if (billId.equals("123456")){
-				code = "1";
-			}
-			if (billId.equals("78910")){
-				code = "1";
-			}
-
-			break;
-
-		case "1999000015":
-			if (billId.equals("123456")){
-				code = "1";
-			}
-			if (billId.equals("78910")){
-				code = "1";
-			}
-			break;
-
-		case "1999000016":
-			if (billId.equals("123456")){
-				code = "1";
-			}
-			if (billId.equals("78910")){
-				code = "1";
-			}
-			break;
-
-		case "1999000017":
-			if (billId.equals("123456")){
-				code = "1";
-			}
-			if (billId.equals("78910")){
-				code = "1";
-			}
-
-			break;
-
-		case "1999000018":
-			if (billId.equals("123456")){
-				code = "1";
-			}
-			if (billId.equals("78910")){
-				code = "1";
-			}
-			break;
-
-		case "1999000019":
-			if (billId.equals("123456")){
-				code = "1";
-			}
-			if (billId.equals("78910")){
-				code = "1";
-			}
-			break;
-
-		case "199900009":
-			if (billId.equals("123456")){
-				code = "1";
-			}
-			if (billId.equals("78910")){
-				code = "1";
-			}
-			break;
-
-		case "1999000010":
-			if (billId.equals("123456")){
-				code = "1";
-			}
-			if (billId.equals("78910")){
-				code = "1";
-			}
-			break;
-		case "1999000011":
-			if (billId.equals("123456")){
-				code = "1";
-			}
-			if (billId.equals("78910")){
-				code = "1";
-			}
-			break;
 			
-		case "1999000050":
-			if (billId.equals("123456")){
-				code = "1";
-			}
-			if (billId.equals("78910")){
-				code = "1";
-			}
-			break;
-			
-		case "199900001":
-			code = "1";
-
-			break;
-		case "1999000020":
-			code = "204";    // khong ton tai
-			break;
-		case "1999000021":
-
-			break;
 		case "1999000022":
-			code = "200";
-			break;
-		case "1999000023":
-			if (billId.equals("32022"+customerId)){
-				code = "200";
-			}
-			if (billId.equals("42022"+customerId)){
-				code = "201";
-			}
-			break;
-		case "1999000024":
-			if (billId.equals("32022"+customerId)){
-				code = "200";
-			}
-			if (billId.equals("42022"+customerId)){
-				code = "417";
-			}
-			break;
-		case "1999000025":
-			if (billId.equals("32022"+customerId)){
-				code = "200";
-			}
-			if (billId.equals("42022"+customerId)){
-				code = "417";
-			}
-			break;
-		case "1999000026":
-			if (billId.equals("32022"+customerId)){
-				code = "200";
-			}
-			if (billId.equals("42022"+customerId)){
-				code = "417";
-			}
-			break;
-		case "1999000027":
-
-			break;
-		case "1999000028":
-			code = "200";
-
-			break;
-		case "1999000029":
-			code = "200";
-
-			break;
-		case "1999000030":
-			code = "200";
-
-			break;
-		case "1999000033":
-			try {
-				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
-			} catch (InterruptedException e) {
-				// Xử lý ngoại lệ nếu cần
-			}
-			break;
-		case "1999000035":
-			if (billId.equals("32022"+customerId)){
-				code = "200";
-			}
-			if (billId.equals("42022"+customerId)){
-				code = "200";
-			}
-			break;
-		case "1999000036":
-			if (billId.equals("32022"+customerId)){
-				code = "200";
-			}
-			if (billId.equals("42022"+customerId)){
-				code = "201";
-			}
-			break;
-		case "1999000037":
-			if (billId.equals("32022"+customerId)){
-				code = "201";
-			}
-			if (billId.equals("42022"+customerId)){
-				code = "";
-			}
+				code = "{\r\n"
+						+ "  \"code\": \"1\",\r\n"
+						+ "  \"message\": \"Thành công\",\r\n"
+						+ "  \"data\": {\r\n"
+						+ "    \"idHoaDon\": \""+billId+"\",\r\n"
+						+ "    \"ngayThanhToan\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "    \"ngayThanhToanStr\": \"2019-03-29\",\r\n"
+						+ "    \"maGiaoDich\": \""+maGiaoDich+"\",\r\n"
+						+ "    \"taiKhoan\": \""+taiKhoan+"\"\r\n"
+						+ "  }\r\n"
+						+ "}";
+				test1++;
 			break;
 			
-		case "1999000038":
-		case "1999000039":
-		case "1999000040":
-		case "1999000041":
-		case "1999000042":
-		case "1999000043":
-		case "1999000044":
-		case "1999000045":
-		case "1999000046":
-		case "1999000047":
-		case "1999000049":
-		case "1999000048":
-			code = "200";
-
-			break;
+		case "1999000023":
+			code = "{\r\n"
+					+ "  \"code\": \"1\",\r\n"
+					+ "  \"message\": \"Thành công\",\r\n"
+					+ "  \"data\": {\r\n"
+					+ "    \"idHoaDon\": \""+billId+"\",\r\n"
+					+ "    \"ngayThanhToan\": \"/Date(1547485200000+0700)/\",\r\n"
+					+ "    \"ngayThanhToanStr\": \"2019-03-29\",\r\n"
+					+ "    \"maGiaoDich\": \""+maGiaoDich+"\",\r\n"
+					+ "    \"taiKhoan\": \""+taiKhoan+"\"\r\n"
+					+ "  }\r\n"
+					+ "}";
+			test2++;
+		break;
+		
+		case "1999000024":
+			code = "{\r\n"
+					+ "  \"code\": \"1\",\r\n"
+					+ "  \"message\": \"Thành công\",\r\n"
+					+ "  \"data\": {\r\n"
+					+ "    \"idHoaDon\": \""+billId+"\",\r\n"
+					+ "    \"ngayThanhToan\": \"/Date(1547485200000+0700)/\",\r\n"
+					+ "    \"ngayThanhToanStr\": \"2019-03-29\",\r\n"
+					+ "    \"maGiaoDich\": \""+maGiaoDich+"\",\r\n"
+					+ "    \"taiKhoan\": \""+taiKhoan+"\"\r\n"
+					+ "  }\r\n"
+					+ "}";
+			test3++;
+		break;
+		case "1999000025":
+			code = "{\r\n"
+					+ "  \"code\": \"1\",\r\n"
+					+ "  \"message\": \"Thành công\",\r\n"
+					+ "  \"data\": {\r\n"
+					+ "    \"idHoaDon\": \""+billId+"\",\r\n"
+					+ "    \"ngayThanhToan\": \"/Date(1547485200000+0700)/\",\r\n"
+					+ "    \"ngayThanhToanStr\": \"2019-03-29\",\r\n"
+					+ "    \"maGiaoDich\": \""+maGiaoDich+"\",\r\n"
+					+ "    \"taiKhoan\": \""+taiKhoan+"\"\r\n"
+					+ "  }\r\n"
+					+ "}";
+			test4++;
+		break;
+		case "1999000026":
+			code = "{\r\n"
+					+ "  \"code\": \"1\",\r\n"
+					+ "  \"message\": \"Thành công\",\r\n"
+					+ "  \"data\": {\r\n"
+					+ "    \"idHoaDon\": \""+billId+"\",\r\n"
+					+ "    \"ngayThanhToan\": \"/Date(1547485200000+0700)/\",\r\n"
+					+ "    \"ngayThanhToanStr\": \"2019-03-29\",\r\n"
+					+ "    \"maGiaoDich\": \""+maGiaoDich+"\",\r\n"
+					+ "    \"taiKhoan\": \""+taiKhoan+"\"\r\n"
+					+ "  }\r\n"
+					+ "}";
+			test5++;
+		break;
+		case "1999000027":
+			code = "{\r\n"
+					+ "  \"code\": \"1\",\r\n"
+					+ "  \"message\": \"Thành công\",\r\n"
+					+ "  \"data\": {\r\n"
+					+ "    \"idHoaDon\": \""+billId+"\",\r\n"
+					+ "    \"ngayThanhToan\": \"/Date(1547485200000+0700)/\",\r\n"
+					+ "    \"ngayThanhToanStr\": \"2019-03-29\",\r\n"
+					+ "    \"maGiaoDich\": \""+maGiaoDich+"\",\r\n"
+					+ "    \"taiKhoan\": \""+taiKhoan+"\"\r\n"
+					+ "  }\r\n"
+					+ "}";
+			test6++;
+		break;
+			
 		default:
 			break;
 		}
