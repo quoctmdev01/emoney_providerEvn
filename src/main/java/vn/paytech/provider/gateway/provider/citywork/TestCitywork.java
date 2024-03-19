@@ -487,13 +487,52 @@ public class TestCitywork {
 							+ "  \"message\": \"Không tìm thấy hóa đơn nợ\"\r\n"
 							+ "}";
 				break;
+		
 		case "1999000030":
-		case "1999000035":
-		case "1999000036":
-		case "1999000037":
-		case "1999000050":
-			response="";
+			response="{\r\n"
+					+ "  \"code\": \"99\",\r\n"
+					+ "  \"message\": \"Mã lỗi khác nè\"\r\n"
+					+ "}";
 			break;
+		case "1999000031":
+			response="{\r\n"
+					+ "  \"code\": \"2\",\r\n"
+					+ "  \"message\": \"Tài khoản đăng nhập không đúng\"\r\n"
+					+ "}";
+			break;
+		case "1999000035":
+			response="{\r\n"
+					+ "  \"code\": \"2\",\r\n"
+					+ "  \"message\": \"Tài khoản đăng nhập không đúng\"\r\n"
+					+ "}";
+			break;
+		case "1999000036":
+			response="{\r\n"
+					+ "  \"code\": \"3\",\r\n"
+					+ "  \"message\": \"Địa chỉ IP không đúng\"\r\n"
+					+ "}";
+			break;
+			
+		case "1999000050":
+			response="{\r\n"
+					+ "  \"code\": \"4\",\r\n"
+					+ "  \"message\": \"Không tìm thấy mã hóa đơn\"\r\n"
+					+ "}";
+			break;
+		case "1999000051":
+			response="{\r\n"
+					+ "  \"code\": \"5\",\r\n"
+					+ "  \"message\": \"Không tìm thấy mã khách hàng\"\r\n"
+					+ "}";
+			break;
+		case "1999000052":
+			response="{\r\n"
+					+ "  \"code\": \"2\",\r\n"
+					+ "  \"message\": \"Tài khoản đăng nhập không đúng\"\r\n"
+					+ "}";
+			break;
+			
+			
 		case "199900032":
 			try {
 				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)

@@ -170,6 +170,7 @@ public class CityworkProvider extends CoreProvider {
 						invoice.add(detail);
 						
 						invoiceDetail.add(invoice);
+						break;
 					}
 					
 				if (invoiceDetail.size() == 0) {
@@ -361,7 +362,7 @@ public class CityworkProvider extends CoreProvider {
 	public void inquiry() throws NoSuchAlgorithmException, IOException, Exception {
 		// TODO Auto-generated method stub
 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(baseUrl + "/laythongtinthanhtoan")
-				   											.queryParam("idHoaDon", invoice.getId());
+				   											.queryParam("idHoaDon", invoice.getBillId());
 
 		log.info(">> Execute Request InquiryWater CITYWORK: [CustomerId: " + order.getCustomerId() + " | " +builder.toUriString() + "]");
 
@@ -410,6 +411,7 @@ public class CityworkProvider extends CoreProvider {
 				affectedRow = changeStatus(TransactionStatus.APPROVED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
+				break;
 				
 			case "5": // Hóa đơn chưa thanh toán
 			case "4": // Không tìm thấy hóa đơn

@@ -928,6 +928,9 @@ public class WaterController extends BaseController {
 					action.setInvoice(invoice);
 					action.doCancel();
 					flagSuccessPartial = true;
+					
+					// Refund thành công
+					order.setStatus(TransactionStatus.REFUNDED.name());
 					break;
 				default:
 					continue;
