@@ -59,6 +59,9 @@ public class CityworkProvider extends CoreProvider {
 	@Value("${citywork.timeout}")
 	private int timeout;
 	
+	@Value("${citywork.deploy}")
+	private int deploy;
+	
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
 		
@@ -79,8 +82,10 @@ public class CityworkProvider extends CoreProvider {
         log.info(">> Execute RESPONSE QueryWater CITYWORK: [CustomerId: "+order.getCustomerId()+" | "+jsonResponse+"]");
         
         // data test
-        String emulatorError 	= TestCitywork.emulatorQuery(order.getCustomerId());
-        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+		if (deploy == 1) {
+			String emulatorError = TestCitywork.emulatorQuery(order.getCustomerId());
+			jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
+		}
         //
         
         invoice.setRequestAuthorize(builder.toUriString());
@@ -220,8 +225,10 @@ public class CityworkProvider extends CoreProvider {
 		log.info(">> Execute RESPONSE PaymentWater CITYWORK: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse+ "]");
 		
 		// data test
-        String emulatorError 	= TestCitywork.emulatorPay(order.getCustomerId(), invoice.getBillId(), invoice.getId(), serviceCodeObj.getUserConnect());
-        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+		if (deploy == 1) {
+			String emulatorError 	= TestCitywork.emulatorPay(order.getCustomerId(), invoice.getBillId(), invoice.getId(), serviceCodeObj.getUserConnect());
+			jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+		}
         //
 
 		invoice.setRequestApprove(builder.toUriString());
@@ -316,10 +323,12 @@ public class CityworkProvider extends CoreProvider {
 			// Kiểm tra mã code
 			String code = res.getCode();
 			
-//			// data test
-//	        String emulatorError 	= TestSawaco.emulatorCancel(invoice.getCustomerId(), invoice.getBillId());
-//	        code = emulatorError !="" ? emulatorError 	: code;
-//	        //
+			// data test
+			if (deploy == 1) {
+				String emulatorError 	= TestCitywork.emulatorCancel(invoice.getCustomerId(), invoice.getBillId());
+				code = emulatorError !="" ? emulatorError 	: code;
+			}
+	        //
 
 			switch (code) {
 			case "1": // Thành công
@@ -378,8 +387,10 @@ public class CityworkProvider extends CoreProvider {
 		log.info(">> Execute RESPONSE PaymentWater CITYWORK: [CustomerId: " + order.getCustomerId() + " | " + jsonResponse + "]");
 
 		// data test
-        String emulatorError 	= TestCitywork.emulatorInquiry(order.getCustomerId());
-        jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+		if (deploy == 1) {
+			String emulatorError 	= TestCitywork.emulatorInquiry(order.getCustomerId(), invoice.getBillId(), invoice.getId(), serviceCodeObj.getUserConnect());
+			jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
+		}
         //
 		
 		int statusCode = responseEntity.getStatusCode().value();
@@ -401,7 +412,7 @@ public class CityworkProvider extends CoreProvider {
 					// Không tồn tại trương Data
 					throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp");
 				}
-
+				
 				affectedRow = changeStatus(TransactionStatus.APPROVED);
 				if (affectedRow < 1)
 					throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -409,7 +420,10 @@ public class CityworkProvider extends CoreProvider {
 				
 			case "5": // Hóa đơn chưa thanh toán
 			case "4": // Không tìm thấy hóa đơn
-				
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+				if (affectedRow < 1)
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				break;
 				
 			case "2": // Tài khoản đăng nhập không đúng
 			case "3": // Địa chỉ IP không đúng
