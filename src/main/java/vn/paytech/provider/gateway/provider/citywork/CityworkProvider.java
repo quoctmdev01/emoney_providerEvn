@@ -59,12 +59,6 @@ public class CityworkProvider extends CoreProvider {
 	@Value("${citywork.timeout}")
 	private int timeout;
 	
-	@Value("${citywork.username}")
-	private String userName;
-	
-	@Value("${citywork.password}")
-	private String password;
-	
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
 		
@@ -469,8 +463,8 @@ public class CityworkProvider extends CoreProvider {
 			// Xử lý khi gặp lỗi timeout
 			//HttpStatus statusCode = HttpStatus.REQUEST_TIMEOUT;
 			// Xử lý khi gặp trạng thái timeout
-			if (e.getMessage().contains("ConnectTimeoutException")) {
-				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+			if (e.getMessage().contains("ConnectTimeoutException") || e.getMessage().contains("Read timed out")) {
+				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timeout NCC");
 			} else {
 				responseEntity = null;
 			}
@@ -488,9 +482,9 @@ public class CityworkProvider extends CoreProvider {
 	}
 	
 	private ClientHttpRequestFactory getClientHttpRequestFactory() {
-	    int timeoutConnect = timeout * 1000; // Thời gian timeout (đơn vị: mili giây)
+	    //int timeoutConnect = timeout * 1000; // Thời gian timeout (đơn vị: mili giây)
 		//Test timeout
-		//int timeoutConnect = timeout;
+		int timeoutConnect = timeout;
 		
 	    RequestConfig config = RequestConfig.custom()
 	            .setConnectTimeout(timeoutConnect)

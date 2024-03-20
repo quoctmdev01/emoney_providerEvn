@@ -1,5 +1,9 @@
 package vn.paytech.provider.gateway.provider.citywork;
 
+import vn.paytech.provider.gateway.common.JCode.CommonCode;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.exception.RestException;
+
 public class TestCitywork {
 	private static int test1 = 1;
 	private static int test2 = 1;
@@ -669,6 +673,33 @@ public class TestCitywork {
 					+ "}";
 			test6++;
 		break;
+		
+		case "199900002":
+			code="{\r\n"
+					+ "  \"code\": \"3\",\r\n"
+					+ "  \"message\": \"Địa chỉ IP không đúng\"\r\n"
+					+ "}";
+			break;
+			
+		case "199900003":
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+			
+		case "199900004":
+			code="{\r\n"
+					+ "  \"code\": \"1999\",\r\n"
+					+ "  \"message\": \"Mã lỗi khác nè\"\r\n"
+					+ "}";
+			break;
+			
+		case "199900005":
+		case "199900006":
+		case "199900007":
+		case "199900008":
+		case "199900009":
+		case "1999000010":
+		case "1999000011":
+		case "1999000028":
+			break;
 			
 		default:
 			break;
