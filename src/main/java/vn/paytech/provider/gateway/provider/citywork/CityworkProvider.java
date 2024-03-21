@@ -350,6 +350,7 @@ public class CityworkProvider extends CoreProvider {
 			case "5": // Giao dịch không thành công do hóa đơn bị hủy trước đó
 			case "6": // Không được hủy gạch nợ hóa đơn này vì không phải là user đã thanh toán
 			case "7": // Hóa đơn này đã được kê khai ngân hàng nên không hủy được
+			case "8": // Hóa đơn đã quá 24h thanh toán. Bạn không thể hủy bằng dịch vụ này
 				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
 
 				
