@@ -311,6 +311,14 @@ public class CityworkProvider extends CoreProvider {
 		}
 
 		String jsonResponse = responseEntity.getBody();
+		
+		// data test
+		if (deploy == 1) {
+			String emulatorError = TestCitywork.emulatorCancel(invoice.getCustomerId(), invoice.getBillId());
+			jsonResponse = emulatorError != "" ? emulatorError : jsonResponse;
+		}
+		//
+		
 		log.info(">> Execute RESPONSE RevertWater CITYWORK: [CustomerId: " + invoice.getCustomerId() + " | " + jsonResponse+ "]");
 
 		int statusCode = responseEntity.getStatusCode().value();
@@ -323,13 +331,6 @@ public class CityworkProvider extends CoreProvider {
 			// Kiểm tra mã code
 			String code = res.getCode();
 			
-			// data test
-			if (deploy == 1) {
-				String emulatorError 	= TestCitywork.emulatorCancel(invoice.getCustomerId(), invoice.getBillId());
-				jsonResponse = emulatorError !="" ? emulatorError 	: jsonResponse;
-			}
-	        //
-
 			switch (code) {
 			case "1": // Thành công
 				
