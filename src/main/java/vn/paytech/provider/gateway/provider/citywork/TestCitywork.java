@@ -30,6 +30,12 @@ public class TestCitywork {
 		case "1999000010":
 		case "1999000011":
 		case "1999000028":
+		case "1999000054":
+		case "1999000055":
+		case "1999000056":
+		case "1999000057":
+		case "1999000058":
+		case "1999000059":
 		response="{\r\n"
 				+ "  \"code\": \"1\",\r\n"
 				+ "  \"message\": \"Thành công\",\r\n"
@@ -612,6 +618,12 @@ public class TestCitywork {
 	public static String emulatorPay(String customerId, String billId, String maGiaoDich, String taiKhoan) {
 		String code ="";
 		switch (customerId) {
+		case "1999000054":
+		case "1999000055":
+		case "1999000056":
+		case "1999000057":
+		case "1999000058":
+		case "1999000059":
 		case "1999000012":
 			if (billId.equals("123456")){
 				code = "{\r\n"
@@ -880,6 +892,34 @@ public class TestCitywork {
 	public static String emulatorCancel(String customerId, String billId) {
 		String code ="";
 		switch (customerId) {
+		
+		
+		case "1999000054":
+			code = "{\r\n"
+					+ "  \"code\": \"3\",\r\n"
+					+ "  \"message\": \"Địa chỉ IP không đúng\"\r\n"
+					+ "}";
+			break;
+		case "1999000055":
+			code = "{\r\n"
+					+ "  \"code\": \"6\",\r\n"
+					+ "  \"message\": \"Không được hủy gạch nợ hóa đơn này vì không phải là user đã thanh toán\"\r\n"
+					+ "}";
+			break;
+		case "1999000056":
+			code = "{\r\n"
+					+ "  \"code\": \"7\",\r\n"
+					+ "  \"message\": \"Hóa đơn này đã được kê khai ngân hàng nên không hủy được\"\r\n"
+					+ "}";
+			break;
+		case "1999000057":
+			code = "{\r\n"
+					+ "  \"code\": \"1999\",\r\n"
+					+ "  \"message\": \"Chào b Thơưng nhé\"\r\n"
+					+ "}";
+			break;
+		case "1999000058":
+		case "1999000059":
 		
 		default:
 			break;
