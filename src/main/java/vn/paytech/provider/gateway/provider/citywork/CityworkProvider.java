@@ -349,11 +349,11 @@ public class CityworkProvider extends CoreProvider {
 			case "5": // Giao dịch không thành công do hóa đơn bị hủy trước đó
 			case "6": // Không được hủy gạch nợ hóa đơn này vì không phải là user đã thanh toán
 			case "7": // Hóa đơn này đã được kê khai ngân hàng nên không hủy được
-				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
+				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Nhà cung cấp phản hồi thất bại: (" + code + ") " + res.getMessage());
 
 				
 			default:
-				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + code + ") " + res.getMessage());
+				throw new RestException(ProviderCode.PROVIDER_PENDING_RESULT.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + code + ") " + res.getMessage());
 
 			}
 
