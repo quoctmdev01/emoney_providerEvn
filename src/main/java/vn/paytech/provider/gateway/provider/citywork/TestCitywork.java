@@ -919,6 +919,16 @@ public class TestCitywork {
 					+ "}";
 			break;
 		case "1999000058":
+			try {
+				Thread.sleep(8 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
+			} catch (InterruptedException e) {
+				// Xử lý ngoại lệ nếu cần
+			}
+			code = "{\r\n"
+					+ "  \"code\": \"1999\",\r\n"
+					+ "  \"message\": \"Chào b Thơưng nhé\"\r\n"
+					+ "}";
+			break;
 		case "1999000059":
 		
 		default:
