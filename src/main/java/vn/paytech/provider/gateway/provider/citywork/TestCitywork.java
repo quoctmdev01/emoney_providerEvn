@@ -12,8 +12,13 @@ public class TestCitywork {
 	private static int test6 = 1;
 	private static int test7 = 1;
 	private static int test8 = 1;
-	//private static int test9 = 1;
-	//private static int test10 = 1;
+	private static int test9 = 1;
+	private static int test10 = 1;
+	private static int test11 = 1;
+	private static int test12 = 1;
+	private static int test13 = 1;
+	private static int test14 = 1;
+	private static int test15 = 1;
 
 	public static String emulatorQuery(String customerId) {
 		String response ="";
@@ -36,6 +41,11 @@ public class TestCitywork {
 		case "1999000057":
 		case "1999000058":
 		case "1999000059":
+		case "1999000062":
+		case "1999000063":
+		case "1999000064":
+		case "1999000065":
+		case "1999000066":
 		response="{\r\n"
 				+ "  \"code\": \"1\",\r\n"
 				+ "  \"message\": \"Thành công\",\r\n"
@@ -543,60 +553,88 @@ public class TestCitywork {
 			
 		// truy vấn pendding => thành công
 		case "1999000053":
-			if (test7<=2) 
-			response="{\r\n"
+			if (test7==1) 
+				response="{\r\n"
+						+ "  \"code\": \"2\",\r\n"
+						+ "  \"message\": \"Tài khoản đăng nhập không đúng\"\r\n"
+						+ "}";
+			
+			else 
+				response="{\r\n"
 						+ "  \"code\": \"4\",\r\n"
 						+ "  \"message\": \"Không tìm thấy mã hóa đơn\"\r\n"
 						+ "}";
-			else 
-			response="{\r\n"
-					+ "  \"code\": \"1\",\r\n"
-					+ "  \"message\": \"Thành công\",\r\n"
-					+ "  \"data\": [\r\n"
-					+ "    {\r\n"
-					+ "      \"idHoaDon\": 123456,\r\n"
-					+ "      \"maKhachHang\": \"KH00001\",\r\n"
-					+ "      \"soHopDong\": \"HD0001\",\r\n"
-					+ "      \"tenKhachHang\": \"Nguyễn Văn A\",\r\n"
-					+ "      \"diaChi\": \"Hà Nội\",\r\n"
-					+ "      \"maSoThue\": \"1234565\",\r\n"
-					+ "      \"thang\": 7,\r\n"
-					+ "      \"nam\": 2017,\r\n"
-					+ "      \"ngayDauKy\": \"/Date(1547485200000+0700)/\",\r\n"
-					+ "      \"ngayCuoiKy\": \"/Date(1547485200000+0700)/\",\r\n"
-					+ "      \"ngayDauKyStr\": \"2019-02-15\",\r\n"
-					+ "      \"ngayCuoiKyStr\": \"2019-03-15\",\r\n"
-					+ "      \"chiSoDau\": 0,\r\n"
-					+ "      \"chiSoCuoi\": 20,\r\n"
-					+ "      \"chiSoDauCu\": 0,\r\n"
-					+ "      \"chiSoCuoiCu\": 0,\r\n"
-					+ "      \"truyThu\": 0,\r\n"
-					+ "      \"soNuocKhuyenMai\": 0,\r\n"
-					+ "      \"tieuThu\": 20,\r\n"
-					+ "      \"maDoiTuongGia\": \"MaDTGia\",\r\n"
-					+ "      \"thanhTien\": 400000,\r\n"
-					+ "      \"mucVAT\": 10,\r\n"
-					+ "      \"phiVAT\": 40000,\r\n"
-					+ "      \"mucBVMT\": 10,\r\n"
-					+ "      \"phiBVMT\": 60000,\r\n"
-					+ "      \"phiDuyTriDauNoi\": \"\",\r\n"
-					+ "      \"soTienGiamTru\": 100000,\r\n"
-					+ "      \"tongTien\": 400000,\r\n"
-					+ "      \"tongTienBangChu\": \"Bốn trăm nghìn đồng.\",\r\n"
-					+ "      \"soHoaDon\": \"0000123\",\r\n"
-					+ "      \"seriHoaDon\": \"VP/17E\",\r\n"
-					+ "      \"ngayLap\": \"/Date(1547485200000+0700)/\",\r\n"
-					+ "      \"ngayLapStr\": \"2019-03-29\",\r\n"
-					+ "      \"maToChuc\": \"CN0000\",\r\n"
-					+ "      \"maDonVi\": \"02\"\r\n"
-					+ "    }\r\n"
-					+ "  ]\r\n"
-					+ "}";
 			test7++;
 			break;
 			
+		case "1999000061":
+			if (test10==1) 
+				response="{\r\n"
+						+ "  \"code\": \"2\",\r\n"
+						+ "  \"message\": \"Tài khoản đăng nhập không đúng\"\r\n"
+						+ "}";
 			
+			else 
+				response="{\r\n"
+						+ "  \"code\": \"5\",\r\n"
+						+ "  \"message\": \"Khách hàng không còn nợ cước\"\r\n"
+						+ "}";
+			test10++;
+			break;
 			
+		case "1999000060":
+			if(test9 == 1) {
+				response="{\r\n"
+						+ "  \"code\": \"2\",\r\n"
+						+ "  \"message\": \"Tài khoản đăng nhập không đúng\"\r\n"
+						+ "}";
+			}else {
+				response="{\r\n"
+						+ "  \"code\": \"1\",\r\n"
+						+ "  \"message\": \"Thành công\",\r\n"
+						+ "  \"data\": [\r\n"
+						+ "    {\r\n"
+						+ "      \"idHoaDon\": 123456,\r\n"
+						+ "      \"maKhachHang\": \"KH00001\",\r\n"
+						+ "      \"soHopDong\": \"HD0001\",\r\n"
+						+ "      \"tenKhachHang\": \"Nguyễn Văn A\",\r\n"
+						+ "      \"diaChi\": \"Hà Nội\",\r\n"
+						+ "      \"maSoThue\": \"1234565\",\r\n"
+						+ "      \"thang\": 7,\r\n"
+						+ "      \"nam\": 2017,\r\n"
+						+ "      \"ngayDauKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayCuoiKy\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayDauKyStr\": \"2019-02-15\",\r\n"
+						+ "      \"ngayCuoiKyStr\": \"2019-03-15\",\r\n"
+						+ "      \"chiSoDau\": 0,\r\n"
+						+ "      \"chiSoCuoi\": 20,\r\n"
+						+ "      \"chiSoDauCu\": 0,\r\n"
+						+ "      \"chiSoCuoiCu\": 0,\r\n"
+						+ "      \"truyThu\": 0,\r\n"
+						+ "      \"soNuocKhuyenMai\": 0,\r\n"
+						+ "      \"tieuThu\": 20,\r\n"
+						+ "      \"maDoiTuongGia\": \"MaDTGia\",\r\n"
+						+ "      \"thanhTien\": 400000,\r\n"
+						+ "      \"mucVAT\": 10,\r\n"
+						+ "      \"phiVAT\": 40000,\r\n"
+						+ "      \"mucBVMT\": 10,\r\n"
+						+ "      \"phiBVMT\": 60000,\r\n"
+						+ "      \"phiDuyTriDauNoi\": \"\",\r\n"
+						+ "      \"soTienGiamTru\": 100000,\r\n"
+						+ "      \"tongTien\": 400000,\r\n"
+						+ "      \"tongTienBangChu\": \"Bốn trăm nghìn đồng.\",\r\n"
+						+ "      \"soHoaDon\": \"0000123\",\r\n"
+						+ "      \"seriHoaDon\": \"VP/17E\",\r\n"
+						+ "      \"ngayLap\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "      \"ngayLapStr\": \"2019-03-29\",\r\n"
+						+ "      \"maToChuc\": \"CN0000\",\r\n"
+						+ "      \"maDonVi\": \"02\"\r\n"
+						+ "    }\r\n"
+						+ "  ]\r\n"
+						+ "}";
+			}
+			test9++;
+			break;
 		case "199900032":
 			try {
 				Thread.sleep(5 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
@@ -817,6 +855,53 @@ public class TestCitywork {
 					+ "}";
 			break;
 			
+		case "1999000062":
+			if (test11 == 1) {
+				code="{\r\n"
+						+ "  \"code\": \"3\",\r\n"
+						+ "  \"message\": \"Địa chỉ IP không đúng\"\r\n"
+						+ "}";
+				
+			}else {
+				code = "{\r\n"
+						+ "  \"code\": \"1\",\r\n"
+						+ "  \"message\": \"Thành công\",\r\n"
+						+ "  \"data\": {\r\n"
+						+ "    \"idHoaDon\": \""+billId+"\",\r\n"
+						+ "    \"ngayThanhToan\": \"/Date(1547485200000+0700)/\",\r\n"
+						+ "    \"ngayThanhToanStr\": \"2019-03-29\",\r\n"
+						+ "    \"maGiaoDich\": \""+maGiaoDich+"\",\r\n"
+						+ "    \"taiKhoan\": \""+taiKhoan+"\"\r\n"
+						+ "  }\r\n"
+						+ "}";
+			}
+			test11++;
+			break;
+		case "1999000063":
+			if (test12 == 1) {
+				code="{\r\n"
+						+ "  \"code\": \"3\",\r\n"
+						+ "  \"message\": \"Địa chỉ IP không đúng\"\r\n"
+						+ "}";
+				
+			}else {
+				code="{\r\n"
+						+ "  \"code\": \"1999\",\r\n"
+						+ "  \"message\": \"Mã lỗi khác nè\"\r\n"
+						+ "}";
+			}
+			test12++;
+			break;
+		case "1999000064":
+			code="{\r\n"
+					+ "  \"code\": \"3\",\r\n"
+					+ "  \"message\": \"Địa chỉ IP không đúng\"\r\n"
+					+ "}";
+			//test13++;
+			break;
+		case "1999000065":
+		case "1999000066":
+			
 			
 		default:
 			break;
@@ -863,8 +948,8 @@ public class TestCitywork {
 		// pendding => thất bại => retry thành công
 		case "199900008":
 			response = "{\r\n"
-					+ "  \"code\": \"4\",\r\n"
-					+ "  \"message\": \"Không tìm thấy hóa đơn\"\r\n"
+					+ "  \"code\": \"5\",\r\n"
+					+ "  \"message\": \"Hóa đơn này chưa được thanh toán bạn không thể hủy!\"\r\n"
 					+ "}";
 			break;
 			
