@@ -879,7 +879,7 @@ public class WaterController extends BaseController {
 	}
 	
 	@CrossOrigin(origins = "*")
-	@PostMapping(value = URI.V1 + URI.CITYWORK + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(value = URI.V1 + URI.CITYWORK + URI.WATER + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity revertCityWork(
 			@RequestHeader(name = "traceId", required = true) String traceId,

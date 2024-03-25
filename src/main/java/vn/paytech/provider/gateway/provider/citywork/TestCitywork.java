@@ -577,7 +577,7 @@ public class TestCitywork {
 			else 
 				response="{\r\n"
 						+ "  \"code\": \"5\",\r\n"
-						+ "  \"message\": \"Khách hàng không còn nợ cước\"\r\n"
+						+ "  \"message\": \"Không tìm thấy mã KH\"\r\n"
 						+ "}";
 			test10++;
 			break;
