@@ -663,6 +663,7 @@ public class TestCitywork {
 		case "1999000058":
 		case "1999000059":
 		case "1999000012":
+		case "1999000065":
 			if (billId.equals("123456")){
 				code = "{\r\n"
 						+ "  \"code\": \"1\",\r\n"
@@ -899,7 +900,6 @@ public class TestCitywork {
 					+ "}";
 			//test13++;
 			break;
-		case "1999000065":
 		case "1999000066":
 			
 			
@@ -1003,6 +1003,13 @@ public class TestCitywork {
 					+ "  \"message\": \"Chào b Thơưng nhé\"\r\n"
 					+ "}";
 			break;
+		case "1999000065":
+			code = "{\r\n"
+					+ "  \"code\": \"8\",\r\n"
+					+ "  \"message\": \"Hóa đơn đã quá 24h thanh toán. Bạn không thể hủy bằng dịch vụ này. STUPID!\"\r\n"
+					+ "}";
+			break;
+			
 		case "1999000058":
 			try {
 				Thread.sleep(8 * 60 * 1000); // Tạm dừng thực thi trong 180 giây (180000 ms)
