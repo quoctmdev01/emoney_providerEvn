@@ -66,7 +66,7 @@ public class CityworkAction extends CoreInvoice {
 
 	@Override
 	public void check() throws Exception {
-		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider("citywork"));
 		serviceProvider.setOrder(bean.getOrder());
 		serviceProvider.setProvider(provider);
 		serviceProvider.setInvoice(invoice);
@@ -82,7 +82,7 @@ public class CityworkAction extends CoreInvoice {
 	public void authorize() throws ProviderPendingResultException, ProviderFailedResultException, Exception {
 		log.info("authorize " + invoice);
 		TransactionStatus status = TransactionStatus.valueOf(invoice.getStatus());
-		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider("citywork"));
 		serviceProvider.setOrder(bean.getOrder());
 		serviceProvider.setInvoice(invoice);
 		serviceProvider.setProvider(provider);
@@ -109,7 +109,7 @@ public class CityworkAction extends CoreInvoice {
 	@Override
 	public void approve() throws ProviderPendingResultException, ProviderFailedResultException, RestException, Exception {
 		log.info("customerId " + bean.getOrder().getCustomerId() + " init approve invoice: " + invoice);
-		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider("citywork"));
 		bean.getOrder().setCustomerId(bean.getOrder().getCustomerId().toUpperCase());
 		serviceProvider.setOrder(bean.getOrder());
 		serviceProvider.setInvoice(invoice);
@@ -127,7 +127,7 @@ public class CityworkAction extends CoreInvoice {
 	
 	@Override
 	public void inquiry() throws Exception {
-		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(order.getServiceProvider()));
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider("citywork"));
 		serviceProvider.setOrder(order.getVO());
 		serviceProvider.setInvoice(invoice);
 		serviceProvider.setServiceCode("WATER");
@@ -139,7 +139,7 @@ public class CityworkAction extends CoreInvoice {
 
 	@Override
 	public void cancel() throws Exception {
-		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(provider.getName()));
+		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider("citywork"));
 		serviceProvider.setInvoice(invoice);
 		serviceProvider.setServiceCodeObj(serviceCode);
 		serviceProvider.cancel();
