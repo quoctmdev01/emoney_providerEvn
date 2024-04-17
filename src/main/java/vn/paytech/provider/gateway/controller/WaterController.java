@@ -642,6 +642,8 @@ public class WaterController extends BaseController {
 			order = orderService.save(order);
 		OrderVO orderVO = order.getVO();
 		
+		log.info("Response searchBillCityWorkWater - CustomerId: "+request.getCustomerId()+" | " + mapper.writeValueAsString(orderVO));
+		
 		return response(orderVO);
 	}
 	
@@ -789,7 +791,7 @@ public class WaterController extends BaseController {
 		order.setStatus(OrderStatus.APPROVED.name());
 		orderService.save(order);
 		
-		
+		log.info("Response payBill - OrderId: "+request.getId()+" | " + mapper.writeValueAsString(order.getVO()));
 		return response(order.getVO());
 	}
 	
@@ -875,6 +877,7 @@ public class WaterController extends BaseController {
 			orderService.save(order);
 		}
 		
+		log.info("Response inquiry - OrderId: "+orderId+" | " + mapper.writeValueAsString(lastInvoice));
 		return response(lastInvoice);
 	}
 	
@@ -947,7 +950,7 @@ public class WaterController extends BaseController {
 			// TODO: handle exception
 		}
 		
-		
+		log.info("Response revert - OrderId: "+request.getId()+" | " + mapper.writeValueAsString(order.getVO()));
 		return response(order.getVO());
 	}
 	
