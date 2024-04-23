@@ -47,6 +47,9 @@ public class TestCitywork {
 		case "1999000065":
 		case "1999000066":
 		case "T08.001":
+		case "KA21.232":
+		case "DT44.127":
+		case "DP02.705":
 		response="{\r\n"
 				+ "  \"code\": \"1\",\r\n"
 				+ "  \"message\": \"Thành công\",\r\n"
@@ -666,6 +669,10 @@ public class TestCitywork {
 		case "1999000012":
 		case "1999000065":
 		case "T08.001":
+		case "T08.001":
+		case "KA21.232":
+		case "DT44.127":
+		case "DP02.705":
 			if (billId.equals("123456")){
 				code = "{\r\n"
 						+ "  \"code\": \"1\",\r\n"
