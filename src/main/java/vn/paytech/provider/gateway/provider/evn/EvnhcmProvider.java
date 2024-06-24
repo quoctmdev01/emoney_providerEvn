@@ -520,8 +520,12 @@ public class EvnhcmProvider extends CoreProvider {
 
 	@Override
 	public void inquiry() throws RemoteException, JsonProcessingException {
-		// TODO Auto-generated method stub
-
+		if(!invoice.getCustomerId().equals(order.getCustomerId())) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR);
+		}
+		BankCheckConfirmResponseBankCheckConfirmResult result = soaphcm.bankCheckConfirm(bankid, order.getCustomerId(), invoice.getId(), token);
+		
+//		result.get_any()
 	}
 
 	@Override

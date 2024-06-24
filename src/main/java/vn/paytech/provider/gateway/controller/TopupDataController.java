@@ -205,15 +205,16 @@ public class TopupDataController extends BaseController {
 		if(!_order.isPresent()) {
 			log.info("Cannot find order. traceIdRequest: " + traceIdRequest + ", channel: " + channel);
 			Rest rest = new Rest(JCode.SUCCESS, i18n.msg(OrderCode.ORDER_NOT_FOUND.code));
-			return response(JCode.SUCCESS, rest);
-//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//			return response(JCode.SUCCESS, rest);
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Order order = _order.get();
 		
 		if(order.isApproved()) {
 			log.info("order approved before. traceIdRequest: " + traceIdRequest + ", channel: " + channel);
 			Rest rest = new Rest(JCode.SUCCESS, order.getVO());
-			return response(JCode.SUCCESS, rest);
+//			return response(JCode.SUCCESS, rest);
+			return response(order.getVO());
 		}
 		
 		List<Invoice> _invoice = invoiceService.findByOrderId(order.getId());
@@ -221,8 +222,8 @@ public class TopupDataController extends BaseController {
 		if(_invoice.size() == 0) {
 			log.info("invoice list is empty .traceIdRequest: " + traceIdRequest + ", channel: " + channel + " => orderId: " + order.getId());
 			Rest rest = new Rest(JCode.SUCCESS, i18n.msg(OrderCode.ORDER_NOT_FOUND.code));
-			return response(JCode.SUCCESS, rest);
-//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//			return response(JCode.SUCCESS, rest);
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		
 		Collections.sort(_invoice, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
