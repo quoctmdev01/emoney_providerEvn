@@ -144,7 +144,7 @@ public class ImediaChannel extends CoreChannel {
 				imediaProviderCode = "DataVNP";
 				break;
 			case Mobifone:
-				imediaProviderCode = "DataVMS";
+				imediaProviderCode = "DataVMS3";
 				break;
 			default:
 				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
