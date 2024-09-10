@@ -13,6 +13,7 @@ import lombok.Setter;
 public class BankRequest extends BaseRequest {
 	String ma_khang;
 	String madiemthu;
+	String ploai_khang;
 	
 	public MultiValueMap <String, String> convertToMultiValueMap() {
         MultiValueMap<String, String> map = new LinkedMultiValueMap<>();

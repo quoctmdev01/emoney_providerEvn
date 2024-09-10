@@ -36,6 +36,7 @@ import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.GuaranteeData;
+import vn.paytech.provider.gateway.io.evncpc.BankResponse;
 import vn.paytech.provider.gateway.io.evncpc.DataSet;
 import vn.paytech.provider.gateway.io.evncpc.Guarantee;
 import vn.paytech.provider.gateway.io.evncpc.HoaDon;
@@ -94,101 +95,122 @@ public class EvncpcProvider extends CoreProvider {
 	@Override
 	public void authorize() throws RemoteException, InterruptedException, JsonProcessingException, Exception {
 		String idHoaDon = invoice.getBillId();
-
-//		String context = "bankrequest";
-//		
-//		ResponseWrapper<String> response = evncpcChannel.bankrequest(order.getCustomerId(), order.getChannel(), context);
-//		
-//		DataSet dataSet = null;
-//		if(response.getStatusCode() == 200) {
-//			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
-//		} else {
-//			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
-//		}
-//		
-//		/**
-//		 * Validate
-//		 */
-//		if(dataSet == null) {
-//			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Không lấy được dữ liệu từ EVN CPC");
-//		}
 		
-		DataSet dataSet = getBankRequestDataSet();
+		BankResponse dataSet = getBankRequestDataSet();
 		
-		List<Khachhang> khachHangs = dataSet.getKhachhangs();
-		
-		if(khachHangs == null || khachHangs.size() < 1) {
-			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tồn tại/Không lấy được thông tin khách hàng");
-		}
-		
-		if(khachHangs.size() > 1) {
-			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Thông tin khách hàng trả về không đồng nhất, cần kiểm tra lại với EVN CPC");
-		}
-		
-		for(Khachhang khachHang: khachHangs) {
-			if(!khachHang.getMAKH().equals(order.getCustomerId())) {
-				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Mã khách hàng không khớp, vui lòng kiểm tra lại");
-			}
-		}
-		
-		long totalAmount = 0L;
-		
-		String payerName = khachHangs.get(0).getTENKH();
-		String payerAddress = khachHangs.get(0).getDIACHIKH();
-		order.setPayerName(payerName);
-		order.setPayerAddress(payerAddress);
-		invoice.setPayerName(payerName);
-		invoice.setPayerAddress(payerAddress);
-		
-		
-		List<HoaDon> hoaDons = dataSet.getHoaDons();
-		if(hoaDons == null || hoaDons.size() < 1) {
-			throw new RestException(MerchantCode.INVOICE_PAID, order);
-		}
-		
-		/**
-		 * Cập nhật dữ liệu hóa đơn 
-		 */
-		HoaDon hoaDonXaNhat 	= hoaDons.get(0);
-		String MAHD_XaNhat 		= hoaDonXaNhat.getMAHD();
-		String Nam_XaNhat 		= MAHD_XaNhat.substring(0, 2);
-        String Thang_XaNhat 	= MAHD_XaNhat.substring(2, 4);
-        String Ky_XaNhat 		= MAHD_XaNhat.substring(4);
-		
-		for(HoaDon hoaDon: hoaDons) {
-			Calendar calendar = Calendar.getInstance();
-			String namCalendar = String.valueOf(calendar.get(Calendar.YEAR));
-			String MAHD 	= hoaDon.getMAHD();
-			String Nam 		= MAHD.substring(0, 2);
-	        String Thang 	= MAHD.substring(2, 4);
-	        if(Thang.equals("12")) {
-	        	namCalendar = String.valueOf(Integer.parseInt(namCalendar) - 1);
-	        }
-	        
-	        String Ky 		= MAHD.substring(4);
+		switch (dataSet.getStatuscode()) {
+		case 0: // thành công
 			
-	        List<VO> lstVO = new ArrayList<VO>();
-			if(order.isKyXaNhat()) {
-				if (Thang.equals(Thang_XaNhat) && Nam.equals(Nam_XaNhat)) {
+			if (dataSet.getData() == null) {
+				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi nhà cung cấp | Data is null");
+			}
+			
+			Khachhang khachHang = dataSet.getData().getKhachhangs();
+			
+			if(khachHang == null) {
+				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tồn tại/Không lấy được thông tin khách hàng");
+			}
+
+			if (!khachHang.getMAKH().equals(order.getCustomerId())) {
+				throw new RestException(CommonCode.SYSTEM_ERROR.code,
+						"Mã khách hàng không khớp, vui lòng kiểm tra lại");
+			}
+
+			
+			long totalAmount = 0L;
+			
+			String payerName = khachHang.getTENKH();
+			String payerAddress = khachHang.getDIACHIKH();
+			order.setPayerName(payerName);
+			order.setPayerAddress(payerAddress);
+			invoice.setPayerName(payerName);
+			invoice.setPayerAddress(payerAddress);
+			
+			List<HoaDon> hoaDons = dataSet.getData().getHoaDons();
+			if(hoaDons == null || hoaDons.size() < 1) {
+				throw new RestException(MerchantCode.INVOICE_PAID, order);
+			}
+			
+			/**
+			 * Cập nhật dữ liệu hóa đơn 
+			 */
+			HoaDon hoaDonXaNhat 	= hoaDons.get(0);
+			String MAHD_XaNhat 		= hoaDonXaNhat.getMAHD();
+			String Nam_XaNhat 		= MAHD_XaNhat.substring(0, 2);
+	        String Thang_XaNhat 	= MAHD_XaNhat.substring(2, 4);
+			
+			for(HoaDon hoaDon: hoaDons) {
+				Calendar calendar = Calendar.getInstance();
+				String namCalendar = String.valueOf(calendar.get(Calendar.YEAR));
+				String MAHD 	= hoaDon.getMAHD();
+				String Nam 		= MAHD.substring(0, 2);
+		        String Thang 	= MAHD.substring(2, 4);
+		        if(Thang.equals("12")) {
+		        	namCalendar = String.valueOf(Integer.parseInt(namCalendar) - 1);
+		        }
+		        
+		        List<VO> lstVO = new ArrayList<VO>();
+				if(order.isKyXaNhat()) {
+					if (Thang.equals(Thang_XaNhat) && Nam.equals(Nam_XaNhat)) {
+						if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(hoaDon.getHOADONID()))) {
+							totalAmount += Long.parseLong(hoaDon.getSOTIEN());
+							for (InvoiceDetailConfigVO item: invoiceDetailConfig) {
+								String type = item.getType();
+								String key = item.getKey();
+								String data = null;
+								
+								switch (type) {
+								case "KYTT":
+									data = Thang + "/" + namCalendar;
+									break;
+								case "PHONE":
+									data = khachHang.getDIENTHOAI();
+									break;
+								case "MADL":
+									data = khachHang.getMADL();
+									break;
+								case "PHIEN":
+									data = khachHang.getPHIEN();
+									break;
+								default:
+									try {
+										Field fieldBill = hoaDon.getClass().getDeclaredField(item.getMapKey());
+										fieldBill.setAccessible(true);
+									    data = (String) fieldBill.get(hoaDon);
+									} catch (Exception e) {
+//										log.warn(e.getMessage(), e);
+										continue;
+									}
+									break;
+								}
+								
+								VO detail = new VO(key, data, type);
+								if(Utils.isNotEmpty(data))
+									lstVO.add(detail);
+							}
+						
+							invoiceDetail.add(lstVO);
+						}
+					}
+				} else {
 					if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(hoaDon.getHOADONID()))) {
 						totalAmount += Long.parseLong(hoaDon.getSOTIEN());
 						for (InvoiceDetailConfigVO item: invoiceDetailConfig) {
 							String type = item.getType();
 							String key = item.getKey();
 							String data = null;
-							
 							switch (type) {
 							case "KYTT":
 								data = Thang + "/" + namCalendar;
 								break;
 							case "PHONE":
-								data = khachHangs.get(0).getDIENTHOAI();
+								data = khachHang.getDIENTHOAI();
 								break;
 							case "MADL":
-								data = khachHangs.get(0).getMADL();
+								data = khachHang.getMADL();
 								break;
 							case "PHIEN":
-								data = khachHangs.get(0).getPHIEN();
+								data = khachHang.getPHIEN();
 								break;
 							default:
 								try {
@@ -202,6 +224,7 @@ public class EvncpcProvider extends CoreProvider {
 								break;
 							}
 							
+							
 							VO detail = new VO(key, data, type);
 							if(Utils.isNotEmpty(data))
 								lstVO.add(detail);
@@ -210,50 +233,26 @@ public class EvncpcProvider extends CoreProvider {
 						invoiceDetail.add(lstVO);
 					}
 				}
-			} else {
-				if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(hoaDon.getHOADONID()))) {
-					totalAmount += Long.parseLong(hoaDon.getSOTIEN());
-					for (InvoiceDetailConfigVO item: invoiceDetailConfig) {
-						String type = item.getType();
-						String key = item.getKey();
-						String data = null;
-						switch (type) {
-						case "KYTT":
-							data = Thang + "/" + namCalendar;
-							break;
-						case "PHONE":
-							data = khachHangs.get(0).getDIENTHOAI();
-							break;
-						case "MADL":
-							data = khachHangs.get(0).getMADL();
-							break;
-						case "PHIEN":
-							data = khachHangs.get(0).getPHIEN();
-							break;
-						default:
-							try {
-								Field fieldBill = hoaDon.getClass().getDeclaredField(item.getMapKey());
-								fieldBill.setAccessible(true);
-							    data = (String) fieldBill.get(hoaDon);
-							} catch (Exception e) {
-//								log.warn(e.getMessage(), e);
-								continue;
-							}
-							break;
-						}
-						
-						
-						VO detail = new VO(key, data, type);
-						if(Utils.isNotEmpty(data))
-							lstVO.add(detail);
-					}
-				
-					invoiceDetail.add(lstVO);
-				}
 			}
+			
+			invoice.setAmount(totalAmount);
+			
+			break;
+
+		// BankId không phù hơp
+		// Chưa kích hoạt cổng
+		// Đơn vị chưa thực hiện chức năng này
+		case 1: 
+			break;
+			
+		case 3: // không tìm thấy mã KH
+			
+			break;
+			
+		default:
+			
+			break;
 		}
-		
-		invoice.setAmount(totalAmount);
 		
 	}
 
@@ -486,8 +485,8 @@ public class EvncpcProvider extends CoreProvider {
 		List<HoaDon> hoaDonList = dataSet.getHoaDons();
 		
 		if(khachHangList == null || hoaDonList == null || khachHangList.size() < 1 || hoaDonList.size() < 1) {
-			DataSet dataSetBankRequest = getBankRequestDataSet();
-			List<HoaDon> hoaDonListBankRequest = dataSetBankRequest.getHoaDons();
+			BankResponse dataSetBankRequest = getBankRequestDataSet();
+			List<HoaDon> hoaDonListBankRequest = dataSetBankRequest.getData().getHoaDons();
 			if(hoaDonListBankRequest != null || hoaDonListBankRequest.size() > 0) {
 				// kiểm tra lại khách hàng vẫn còn nợ + inquiry ra danh sách hóa đơn được gạch từ PAYTECH rỗng -> FAILED thật sự
 				affectedRow = changeStatus(TransactionStatus.FAILED);
@@ -559,14 +558,14 @@ public class EvncpcProvider extends CoreProvider {
 		
 	}
 	
-	private DataSet getBankRequestDataSet() throws JAXBException, JsonProcessingException {
+	private BankResponse getBankRequestDataSet() throws JAXBException, JsonProcessingException {
 		String context = "bankrequest";
 		
 		ResponseWrapper<String> response = evncpcChannel.bankrequest(order.getCustomerId(), order.getChannel(), context);
 		
-		DataSet dataSet = null;
+		BankResponse dataSet = null;
 		if(response.getStatusCode() == 200) {
-			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
+			dataSet = mapper.readValue(response.getBody(), BankResponse.class);
 		} else {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
 		}

@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -146,6 +149,86 @@ public abstract class CoreChannel {
 				
 		try {
             responseEntity = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseType);
+
+            // Get response
+            responseBody = responseEntity.getBody();
+            responseHeaders = responseEntity.getHeaders();
+            responseStatusCode = responseEntity.getStatusCodeValue();
+                        
+            return new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
+        } catch (HttpClientErrorException e) {
+        	responseHeaders = e.getResponseHeaders();
+        	responseStatusCode = e.getRawStatusCode();
+        	
+        	responseStr = e.getResponseBodyAsString();
+            // Handle HTTP client error
+            log.error("HTTP client error: {}", e.getMessage());
+        } catch (HttpServerErrorException e) {
+        	responseHeaders = e.getResponseHeaders();
+        	responseStatusCode = e.getRawStatusCode();
+        	
+        	responseStr = e.getResponseBodyAsString();
+            // Handle HTTP server error
+            log.error("HTTP server error: {}", e.getMessage());
+        } catch (ResourceAccessException e) {
+            // Handle resource access error
+        	responseHeaders = null;
+        	responseStatusCode = 500;
+        	
+        	responseStr = e.getRootCause().getMessage();
+            log.error("Resource access error: {}", e.getMessage());
+        } catch (HttpMessageNotReadableException e) {
+            // Handle message not readable error
+        	responseHeaders = null;
+        	responseStatusCode = 500;
+        	
+        	responseStr = null;
+            log.error("Message not readable error: {}", e.getMessage());
+        } catch (Exception e) {
+        	responseHeaders = null;
+        	responseStatusCode = 500;
+        	
+        	responseStr = null;
+            // Handle error
+            log.error(e.getMessage(), e);
+        }
+		
+//        log.info("{} response: {}", responseType.getSimpleName(), responseStr);
+        
+        if(responseStr != null) {
+        	try {
+        		responseBody = mapper.readValue(responseStr, responseType);
+			} catch (JsonProcessingException e) {
+				try {
+					responseBody = (T) responseStr;
+				} catch (Exception e2) {
+					responseBody = null;
+					log.error(e2.getMessage(), e2);
+				}
+				
+				log.error(e.getMessage(), e);
+			}
+        } else {
+        	responseBody = null;
+        	log.error("Provider Response null!");
+        }
+		
+        return new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
+	}
+	
+	protected <E, R, T> ResponseWrapper<T> requestExtendVer2(HttpMethod httpMethod, HttpHeaders headers, HttpEntity<?> requestEntity, Class<T> responseType, String url, boolean enableLog) throws JsonProcessingException {
+		
+		String responseStr = null;
+		T responseBody = null;
+		HttpHeaders responseHeaders = null;
+		int responseStatusCode;
+		
+		ResponseEntity<T> responseEntity = null;
+				
+		try {
+			RestTemplate rest = new RestTemplate(clientHttpRequestFactory());
+			
+            responseEntity = rest.exchange(url, httpMethod, requestEntity, responseType);
 
             // Get response
             responseBody = responseEntity.getBody();
