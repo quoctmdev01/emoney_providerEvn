@@ -45,7 +45,6 @@ import vn.paytech.provider.gateway.io.evncpc.BankCancelRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankCheckConfirm;
 import vn.paytech.provider.gateway.io.evncpc.BankCheckConfirmNew;
 import vn.paytech.provider.gateway.io.evncpc.BankConfirmDichVuRequest;
-import vn.paytech.provider.gateway.io.evncpc.BankConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequestHoaDon;
 import vn.paytech.provider.gateway.io.evncpc.BankRequestTienDatCoc;
@@ -55,6 +54,7 @@ import vn.paytech.provider.gateway.io.evncpc.DichVuKhac;
 import vn.paytech.provider.gateway.io.evncpc.Guarantee;
 import vn.paytech.provider.gateway.io.evncpc.HoaDon;
 import vn.paytech.provider.gateway.io.evncpc.Khachhang;
+import vn.paytech.provider.gateway.io.evncpc.request.BankConfirmRequest;
 import vn.paytech.provider.gateway.provider.evn.TestEvncpc;
 import vn.paytech.provider.gateway.utils.Utils;
 
@@ -141,23 +141,32 @@ public class EvncpcChannel extends CoreChannel {
 	 * @throws JAXBException
 	 */
 	public ResponseWrapper<String> bankConfirm(String dainhd, String hoadon_id, String kieuthu, String ma_khang, String macn, String magiaodich, String ngaygio, String sotien, String context) throws JsonProcessingException, JAXBException {
-		BankConfirmRequest bankConfirm = new BankConfirmRequest();
-		bankConfirm.setBankid(bankid);
-		bankConfirm.setPass_conn(pass_conn);
-		
-		bankConfirm.setDainhd(dainhd);
-		bankConfirm.setHoadon_id(hoadon_id);
-		bankConfirm.setKieuthu(kieuthu);
-		bankConfirm.setMa_khang(ma_khang);
-		bankConfirm.setMacn(macn);
-		bankConfirm.setMagiaodich(magiaodich);
-		bankConfirm.setNgaygio(ngaygio);
-		bankConfirm.setSotien(sotien);
+
+		BankConfirmRequest bankConfirmRequest = BankConfirmRequest.builder()
+				.pma_dviqly("")
+				.pma_khang(ma_khang)
+				.pid_hdon(hoadon_id)
+				.pso_tien(sotien)
+				.pngaygio(ngaygio)
+				.pmagiaodich(magiaodich)
+				.pmacn(macn)
+				.pkieuthu(kieuthu)
+				.pbankid(String.valueOf(bankid))
+				.build();
 		
 		String url = baseUrl + "/" + context;
 		
-		ResponseWrapper<String> response = processRequest(url, bankConfirm, true);
-				
+		ResponseWrapper<String> response = null;
+
+		if (deploy == 1 ) {
+			HttpHeaders responseHeaders = new HttpHeaders();
+    		int responseStatusCode = 200;
+    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_khang);
+    		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
+		}else {
+			response =  processRequest(url, bankConfirmRequest, true);
+		}
+		
 		return response;
 	}
 	
@@ -339,7 +348,7 @@ public class EvncpcChannel extends CoreChannel {
 	 * @throws JsonProcessingException
 	 * @throws JAXBException
 	 */
-	private ResponseWrapper<String> processRequest(String url, BaseRequest obj, boolean enableLog) throws JsonProcessingException, JAXBException {
+	private ResponseWrapper<String> processRequest(String url, Object obj, boolean enableLog) throws JsonProcessingException, JAXBException {
 		
 		String token = this.getToken();
 		

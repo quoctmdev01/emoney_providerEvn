@@ -41,6 +41,7 @@ import vn.paytech.provider.gateway.io.evncpc.DataSet;
 import vn.paytech.provider.gateway.io.evncpc.Guarantee;
 import vn.paytech.provider.gateway.io.evncpc.HoaDon;
 import vn.paytech.provider.gateway.io.evncpc.Khachhang;
+import vn.paytech.provider.gateway.io.evncpc.response.BankConfirmResponse;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -243,15 +244,14 @@ public class EvncpcProvider extends CoreProvider {
 		// Chưa kích hoạt cổng
 		// Đơn vị chưa thực hiện chức năng này
 		case 1: 
-			break;
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "BankId không phù hơp");
 			
 		case 3: // không tìm thấy mã KH
-			
-			break;
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tồn tại/Không lấy được thông tin khách hàng");
 			
 		default:
-			
-			break;
+			throw new RestException(CommonCode.SYSTEM_ERROR.code,
+					"Mã khách hàng không khớp, vui lòng kiểm tra lại");
 		}
 		
 	}
@@ -336,67 +336,55 @@ public class EvncpcProvider extends CoreProvider {
 		
 		String sotien = String.valueOf(invoice.getAmount());
 		
-//		transactionCode = invoice.getRefId();
-//		if (Utils.isEmpty(transactionCode)) {
-//			transactionCode = "IN" + Utils.uniqueNumeric(10) + hoadon_id;
-//		}
-//		
-//		invoice.setRefId(transactionCode);
-//		invoice.setRequestIdApprove(transactionCode);
-		
 		ResponseWrapper<String> response = evncpcChannel.bankConfirm(dainhd, hoadon_id, kieuthu, ma_khang, macn, magiaodich, ngaygio, sotien, context);
 		
-		DataSet dataSet = null;
+		BankConfirmResponse bankConfirmResponse = null;
 		if(response.getStatusCode() == 200) {
-			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
+			bankConfirmResponse =mapper.readValue(response.getBody(), BankConfirmResponse.class);
 		} else {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
 		}
 		
-		String status = dataSet.getAnyTypeStatus();
+		invoice.setResponseApprove(response.getBody());
+		
+		int status = bankConfirmResponse.getStatuscode();
 		switch (status) {
-		case "000":
+		case 0: // thành công
 			affectedRow = changeStatus(TransactionStatus.APPROVED);
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
 			break;
-		case "001": // bankid không phù hợp
-		case "004":	// Tien no <> tien ngan hang
-		case "006":	// Ngay Nop <> Ngay he thong (Chi cho huy cac hoa don tyrong ngay)
-		case "008":	// EVN CPC: Khong ket noi duoc database
-		case "009":	// Lỗi khác EVN CPC
+		case 1: // bankid không phù hợp - Chưa kích hoạt cổng - Đơn vị chưa được thực hiên tính  năng
+		case 4: // Tien no <> tien ngan hang - Không tồn tại hóa đơn - Hóa đơn hết nợ - Hóa đơn thu qua NH Khác
+		case 6:	// Ngay Nop <> Ngay he thong (Chi cho huy cac hoa don tyrong ngay)
+		case 7:	// EVN CPC: Khong ket noi duoc database
 			affectedRow = changeStatus(TransactionStatus.FAILED);
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
 			throw new ProviderFailedResultException("Nhà cung cấp phản hồi mã lỗi: " + status);
-		case "003":	// Khong tim thay thong tin khach hang
+		case 3:	// Khong tim thay thong tin khach hang
 			affectedRow = changeStatus(TransactionStatus.FAILED);
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
 			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
-		case "005":	// Hoa don nay da het no
-			affectedRow = changeStatus(TransactionStatus.FAILED);
-			if(affectedRow < 1) {
-				throw new RestException(CommonCode.SYSTEM_ERROR);
-			}
-			throw new RestException(MerchantCode.INVOICE_PAID);
-		case "007":	// Hoa don nay da gach no ----> Ngan hang ko the xoa
+
+		case 20:// Hoa don nay da gach no ----> Ngan hang ko the xoa
 			changeStatus(TransactionStatus.FAILED);
 			throw new RestException(MerchantCode.INVOICE_PAID);
 		
-		case "010":	// Vượt quá số tiền đặt cọc
+		case 5:	// Hết hạn mức
 			affectedRow = changeStatus(TransactionStatus.FAILED);
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
 			throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code,
 					"Vượt quá số tiền đặt cọc");
-		case "zzz":
-			affectedRow = changeStatus(TransactionStatus.FAILED);
-			throw new RestException(CommonCode.SYSTEM_ERROR);
+		
+		case 99: // lỗi khác
+		case -1: // lỗi khác do hệ thống
 		default:
 			affectedRow = changeStatus(TransactionStatus.PENDING);
 			if(affectedRow < 1) {
@@ -405,7 +393,7 @@ public class EvncpcProvider extends CoreProvider {
 			throw new ProviderPendingResultException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ")");
 		}
 		
-		log.info("dataSet: {}", mapper.writeValueAsString(dataSet));
+		log.info("BankResponse: {}", mapper.writeValueAsString(bankConfirmResponse));
 	}
 
 	@Override

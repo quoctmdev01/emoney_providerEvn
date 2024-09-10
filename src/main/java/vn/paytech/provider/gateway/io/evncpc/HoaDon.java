@@ -36,5 +36,6 @@ public class HoaDon {
 	@JsonProperty("SOHO")
     private String SOHO;
 	
-    private String LOAI_HDON;
+	@JsonProperty("LOAI_HDON")
+    private String LOAI_HDON ="TD";
 }
