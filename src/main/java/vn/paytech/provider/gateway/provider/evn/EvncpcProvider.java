@@ -249,7 +249,7 @@ public class EvncpcProvider extends CoreProvider {
 		// Đơn vị chưa thực hiện chức năng này
 		case 1: 
 		default:
-			throw new RestException(CommonCode.SYSTEM_ERROR.code, dataSet.getStatuscode() + dataSet.getMessage());
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, dataSet.getStatuscode() + " - " + dataSet.getMessage());
 		}
 		
 	}
