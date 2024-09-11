@@ -445,7 +445,7 @@ public class EvncpcProvider extends CoreProvider {
 		}
 		int affectedRow = 0;
 		
-		String context = "bankcheckconfirm_new";
+		String context = "bankcheckconfirm";
 		ResponseWrapper<String> response = evncpcChannel.bankCheckConfirmNew(invoice.getCustomerId(), invoice.getId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), context);
 		
 		DataSet dataSet = null;

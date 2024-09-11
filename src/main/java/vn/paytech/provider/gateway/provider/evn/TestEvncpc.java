@@ -81,6 +81,30 @@ public class TestEvncpc {
 			break;
 			
 		case "PC10II0000100":
+		case "PC10II0000113":
+		case "PC10II0000114":
+		case "PC10II0000115":
+		case "PC10II0000116":
+		case "PC10II0000117":
+		case "PC10II0000118":
+		case "PC10II0000119":
+		case "PC10II0000120":
+		case "PC10II0000121":
+		case "PC10II0000122":
+		case "PC10II0000123":
+		case "PC10II0000124":
+		case "PC10II0000125":
+		case "PC10II0000126":
+		case "PC10II0000127":
+		case "PC10II0000128":
+		case "PC10II0000129":
+		case "PC10II0000130":
+		case "PC10II0000131":
+		case "PC10II0000132":
+		case "PC10II0000133":
+		case "PC10II0000134":
+		case "PC10II0000135":
+		
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -133,6 +157,7 @@ public class TestEvncpc {
 					+ "  \"statuscode\": 3,\r\n"
 					+ "  \"message\": \"faile: Không tìm thấy thông tin khách hàng\"\r\n"
 					+ "}";
+			break;
 			
 		case "PC10II0000102":
 			response ="{\r\n"
@@ -175,6 +200,7 @@ public class TestEvncpc {
 					+ "  \"statuscode\": 1,\r\n"
 					+ "  \"message\": \"faile: bankId không phù hợp\"\r\n"
 					+ "}";
+			break;
 			
 		case "PC10II0000104":
 			response ="{\r\n"
@@ -182,6 +208,7 @@ public class TestEvncpc {
 					+ "  \"statuscode\": 1,\r\n"
 					+ "  \"message\": \"faile: Chưa kích hoạt cổng\"\r\n"
 					+ "}";
+			break;
 			
 		case "PC10II0000105":
 			response ="{\r\n"
@@ -189,6 +216,7 @@ public class TestEvncpc {
 					+ "  \"statuscode\": 1,\r\n"
 					+ "  \"message\": \"faile: Đơn vị chưa được thực hiện chức năng này\"\r\n"
 					+ "}";
+			break;
 			
 		case "PC10II0000106":
 			response ="{\r\n"
@@ -196,6 +224,7 @@ public class TestEvncpc {
 					+ "  \"statuscode\": -20,\r\n"
 					+ "  \"message\": \"faile: lỗi khác\"\r\n"
 					+ "}";
+			break;
 			
 		case "PC10II0000107":
 			response ="{\r\n"
@@ -203,6 +232,7 @@ public class TestEvncpc {
 					+ "  \"statuscode\": 7,\r\n"
 					+ "  \"message\": \"faile: Không kết nối được DB\"\r\n"
 					+ "}";
+			break;
 			
 		case "PC10II0000108":
 			response ="{\r\n"
@@ -210,6 +240,7 @@ public class TestEvncpc {
 					+ "  \"statuscode\": 99,\r\n"
 					+ "  \"message\": \"faile: Lỗi khác do nghiệp vụ\"\r\n"
 					+ "}";
+			break;
 			
 		case "PC10II0000109":
 			response ="{\r\n"
@@ -217,6 +248,7 @@ public class TestEvncpc {
 					+ "  \"statuscode\": 21,\r\n"
 					+ "  \"message\": \"faile: Lỗi sai tổ chức\"\r\n"
 					+ "}";
+			break;
 			
 		case "PC10II0000110":
 			response ="{\r\n"
@@ -224,6 +256,7 @@ public class TestEvncpc {
 					+ "  \"statuscode\": 20,\r\n"
 					+ "  \"message\": \"faile: Lỗi sai key\"\r\n"
 					+ "}";
+			break;
 			
 		case "PC10II0000111":
 			response ="{\r\n"
@@ -231,6 +264,7 @@ public class TestEvncpc {
 					+ "  \"statuscode\": -1,\r\n"
 					+ "  \"message\": \"faile: Lỗi khác do hệ thống\"\r\n"
 					+ "}";
+			break;
 			
 		default:
 			break;
@@ -251,6 +285,58 @@ public static String emulatorConfirm(String customerId) {
 					+ "  \"message\": \"success: bankrequest\"\r\n"
 					+ "}";
 			break;
+			
+		case "PC10II0000113":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 1,\r\n"
+					+ "  \"message\": \"success: sai bankid\"\r\n"
+					+ "}";
+			break;
+			
+		case "PC10II0000114":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 3,\r\n"
+					+ "  \"message\": \"success: không tìm thấy thông tin khách hàng\"\r\n"
+					+ "}";
+			break;
+			
+		case "PC10II0000115":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 4,\r\n"
+					+ "  \"message\": \"success: không tồn tại hóa đơn\"\r\n"
+					+ "}";
+			break;
+			
+		case "PC10II0000116":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 4,\r\n"
+					+ "  \"message\": \"success: Tiền nợ khách tiền ngân hàng\"\r\n"
+					+ "}";
+			break;
+			
+		case "PC10II0000117":
+		case "PC10II0000118":
+		case "PC10II0000119":
+		case "PC10II0000120":
+		case "PC10II0000121":
+		case "PC10II0000122":
+		case "PC10II0000123":
+		case "PC10II0000124":
+		case "PC10II0000125":
+		case "PC10II0000126":
+		case "PC10II0000127":
+		case "PC10II0000128":
+		case "PC10II0000129":
+		case "PC10II0000130":
+		case "PC10II0000131":
+		case "PC10II0000132":
+		case "PC10II0000133":
+		case "PC10II0000134":
+		case "PC10II0000135":
 
 		default:
 			break;
