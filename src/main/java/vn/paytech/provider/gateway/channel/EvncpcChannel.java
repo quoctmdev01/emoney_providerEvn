@@ -6,15 +6,12 @@ import java.io.InputStream;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
-
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
@@ -27,11 +24,9 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -43,12 +38,10 @@ import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.config.ResponseWrapper;
 import vn.paytech.provider.gateway.io.evncpc.BankCancelRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankCheckConfirm;
-import vn.paytech.provider.gateway.io.evncpc.BankCheckConfirmNew;
 import vn.paytech.provider.gateway.io.evncpc.BankConfirmDichVuRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequestHoaDon;
 import vn.paytech.provider.gateway.io.evncpc.BankRequestTienDatCoc;
-import vn.paytech.provider.gateway.io.evncpc.BaseRequest;
 import vn.paytech.provider.gateway.io.evncpc.DataSet;
 import vn.paytech.provider.gateway.io.evncpc.DichVuKhac;
 import vn.paytech.provider.gateway.io.evncpc.Guarantee;
@@ -112,6 +105,8 @@ public class EvncpcChannel extends CoreChannel {
 				.queryParam("pma_khang", bankRequest.getMa_khang())
 				.queryParam("ploai_khang", bankRequest.getPloai_khang());
 		
+		log.info(">> Execute Request BankCheck EVNCPC: [CustomerId: {}, URL: {} ]", customerId, builder.toUriString());
+		
 		ResponseWrapper<String> response = null;
 		
 		if (deploy == 1 ) {
@@ -122,6 +117,8 @@ public class EvncpcChannel extends CoreChannel {
 		}else {
 			response =  processRequest(builder.toUriString(), bankRequest, true);
 		}
+		
+		log.info(">> Execute Response BankCheck EVNCPC: [CustomerId: {}, Response: {} ]", customerId, response.getBody());
 		
 		return response;
 	}
@@ -157,6 +154,8 @@ public class EvncpcChannel extends CoreChannel {
 		
 		String url = baseUrl + "/" + context;
 		
+		log.info(">> Execute Request BankConfirm EVNCPC: [CustomerId: {}, URL: {} | {}]", ma_khang, url, mapper.writeValueAsString(bankConfirmRequest));
+		
 		ResponseWrapper<String> response = null;
 
 		if (deploy == 1 ) {
@@ -167,6 +166,8 @@ public class EvncpcChannel extends CoreChannel {
 		}else {
 			response =  processRequest(url, bankConfirmRequest, true);
 		}
+		
+		log.info(">> Execute RESPONSE  BankConfirm EVNCPC: [CustomerId: {}, httpStatus: {} | {}]", ma_khang, response.getStatusCode(), response.getBody());
 		
 		return response;
 	}
@@ -276,6 +277,8 @@ public class EvncpcChannel extends CoreChannel {
 		
 		String url = baseUrl + "/" + context;
 		
+		log.info(">> Execute Request BankConfirm EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_khang, url, bankCheckConfirmRequest);
+		
 		ResponseWrapper<String> response = null;
 		
 		if (deploy == 1 ) {
@@ -286,6 +289,8 @@ public class EvncpcChannel extends CoreChannel {
 		}else {
 			response =  processRequest(url, bankCheckConfirmRequest, true);
 		}
+		
+		log.info(">> Execute Response BankConfirm EVNCPC: [CustomerId: {}, Resquest: {} ]", ma_khang, mapper.writeValueAsString(response.getBody()));
 		
 		return response;
 	}

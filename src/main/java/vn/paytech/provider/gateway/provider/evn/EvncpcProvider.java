@@ -343,6 +343,8 @@ public class EvncpcProvider extends CoreProvider {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
 		}
 		
+		log.info("BankResponse: {}", mapper.writeValueAsString(bankConfirmResponse));
+		
 		invoice.setResponseApprove(response.getBody());
 		
 		int status = bankConfirmResponse.getStatuscode();
@@ -361,7 +363,7 @@ public class EvncpcProvider extends CoreProvider {
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
-			throw new ProviderFailedResultException("Nhà cung cấp phản hồi mã lỗi: " + status);
+			throw new ProviderFailedResultException("Nhà cung cấp phản hồi mã lỗi: " + status +" - "+ bankConfirmResponse.getMessage());
 		case 3:	// Khong tim thay thong tin khach hang
 			affectedRow = changeStatus(TransactionStatus.FAILED);
 			if(affectedRow < 1) {
@@ -388,10 +390,9 @@ public class EvncpcProvider extends CoreProvider {
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
-			throw new ProviderPendingResultException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ")");
+			throw new ProviderPendingResultException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi: " + status +" - "+ bankConfirmResponse.getMessage());
 		}
 		
-		log.info("BankResponse: {}", mapper.writeValueAsString(bankConfirmResponse));
 	}
 
 	@Override
@@ -469,7 +470,6 @@ public class EvncpcProvider extends CoreProvider {
 		int statusCode = bankCheckConfirmResponse.getStatuscode();
 		switch (statusCode) {
 		case 0: // thành công
-			
 			affectedRow = changeStatus(TransactionStatus.APPROVED);
 			if (affectedRow < 1) {
 				changeStatus(TransactionStatus.PENDING);
@@ -477,9 +477,8 @@ public class EvncpcProvider extends CoreProvider {
 			break;
 
 		default:
-			
 			affectedRow = changeStatus(TransactionStatus.PENDING);
-			if(affectedRow < 1) {
+			if (affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
 			break;

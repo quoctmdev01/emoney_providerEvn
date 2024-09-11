@@ -266,6 +266,7 @@ public class TestEvncpc {
 					+ "}";
 			break;
 			
+			
 		default:
 			break;
 		}
@@ -290,7 +291,7 @@ public static String emulatorConfirm(String customerId) {
 			response ="{\r\n"
 					+ "  \"status\": \"faile\",\r\n"
 					+ "  \"statuscode\": 1,\r\n"
-					+ "  \"message\": \"success: sai bankid\"\r\n"
+					+ "  \"message\": \"faile: sai bankid\"\r\n"
 					+ "}";
 			break;
 			
@@ -298,7 +299,7 @@ public static String emulatorConfirm(String customerId) {
 			response ="{\r\n"
 					+ "  \"status\": \"faile\",\r\n"
 					+ "  \"statuscode\": 3,\r\n"
-					+ "  \"message\": \"success: không tìm thấy thông tin khách hàng\"\r\n"
+					+ "  \"message\": \"faile: không tìm thấy thông tin khách hàng\"\r\n"
 					+ "}";
 			break;
 			
@@ -306,7 +307,7 @@ public static String emulatorConfirm(String customerId) {
 			response ="{\r\n"
 					+ "  \"status\": \"faile\",\r\n"
 					+ "  \"statuscode\": 4,\r\n"
-					+ "  \"message\": \"success: không tồn tại hóa đơn\"\r\n"
+					+ "  \"message\": \"faile: không tồn tại hóa đơn\"\r\n"
 					+ "}";
 			break;
 			
@@ -314,18 +315,74 @@ public static String emulatorConfirm(String customerId) {
 			response ="{\r\n"
 					+ "  \"status\": \"faile\",\r\n"
 					+ "  \"statuscode\": 4,\r\n"
-					+ "  \"message\": \"success: Tiền nợ khách tiền ngân hàng\"\r\n"
+					+ "  \"message\": \"faile: Tiền nợ khách tiền ngân hàng\"\r\n"
 					+ "}";
 			break;
 			
 		case "PC10II0000117":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 4,\r\n"
+					+ "  \"message\": \"faile: Khách hàng đã thanh toán\"\r\n"
+					+ "}";
+			break;
+			
 		case "PC10II0000118":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 6,\r\n"
+					+ "  \"message\": \"faile: ngày nộp khác ngày hệ thống\"\r\n"
+					+ "}";
+			break;
+			
 		case "PC10II0000119":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 7,\r\n"
+					+ "  \"message\": \": Không kết nối được database\"\r\n"
+					+ "}";
+			break;
+			
 		case "PC10II0000120":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 99,\r\n"
+					+ "  \"message\": \": lỗi không xác định\"\r\n"
+					+ "}";
+			break;
+			
 		case "PC10II0000121":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 5,\r\n"
+					+ "  \"message\": \": quá hạn mức bảo lãnh\"\r\n"
+					+ "}";
+			break;
+			
 		case "PC10II0000122":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 20,\r\n"
+					+ "  \"message\": \": hóa đơn đã được xóa nợ\"\r\n"
+					+ "}";
+			break;
+			
 		case "PC10II0000123":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 99,\r\n"
+					+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+					+ "}";
+			break;
+			
 		case "PC10II0000124":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": -1,\r\n"
+					+ "  \"message\": \": Lỗi khác do hệ thống\"\r\n"
+					+ "}";
+			break;
+			
 		case "PC10II0000125":
 		case "PC10II0000126":
 		case "PC10II0000127":
