@@ -54,6 +54,7 @@ import vn.paytech.provider.gateway.io.evncpc.DichVuKhac;
 import vn.paytech.provider.gateway.io.evncpc.Guarantee;
 import vn.paytech.provider.gateway.io.evncpc.HoaDon;
 import vn.paytech.provider.gateway.io.evncpc.Khachhang;
+import vn.paytech.provider.gateway.io.evncpc.request.BankCheckConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.request.BankConfirmRequest;
 import vn.paytech.provider.gateway.provider.evn.TestEvncpc;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -264,34 +265,27 @@ public class EvncpcChannel extends CoreChannel {
 	 * @throws JAXBException
 	 */
 	public ResponseWrapper<String> bankCheckConfirmNew(String ma_khang, String ma_gd, String ma_hd, String so_tien, String context) throws JsonProcessingException, JAXBException {
-		BankCheckConfirmNew bankCheckConfirm = new BankCheckConfirmNew();
-		bankCheckConfirm.setBankid(bankid);
-		bankCheckConfirm.setPass_conn(pass_conn);
 		
-		bankCheckConfirm.setId_hdon(ma_hd);
-		bankCheckConfirm.setSo_tien(so_tien);
-		
-		bankCheckConfirm.setMa_khang(ma_khang);
-		bankCheckConfirm.setMa_gd(ma_gd);
+		BankCheckConfirmRequest bankCheckConfirmRequest = BankCheckConfirmRequest.builder()
+				.pma_dviqly("")
+				.pma_khang(ma_khang)
+				.pid_hdon(ma_hd)
+				.pma_gd(ma_gd)
+				.pbankid(String.valueOf(bankid))
+				.build();
 		
 		String url = baseUrl + "/" + context;
 		
-		if(Utils.isNotProduct(env)) {
-			switch (ma_khang.toUpperCase()) {
-			case "PC10II0000210":
-				url = "https://devservice.vitapay.vn:9955/test-evncpc" + "/" + context;
-				break;
-			case "PC10II0000211":
-			case "PC10II0000800":
-			case "PC10II0000801":
-				url = "https://devservice.vitapay.vn:9955/test-evncpc" + "/" + context;
-				break;
-			default:
-				break;
-			}
-		}
+		ResponseWrapper<String> response = null;
 		
-		ResponseWrapper<String> response = processRequest(url, bankCheckConfirm, true);
+		if (deploy == 1 ) {
+			HttpHeaders responseHeaders = new HttpHeaders();
+    		int responseStatusCode = 200;
+    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_khang);
+    		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
+		}else {
+			response =  processRequest(url, bankCheckConfirmRequest, true);
+		}
 		
 		return response;
 	}

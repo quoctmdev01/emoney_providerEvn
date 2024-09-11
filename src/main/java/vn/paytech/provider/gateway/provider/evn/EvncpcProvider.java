@@ -41,6 +41,7 @@ import vn.paytech.provider.gateway.io.evncpc.DataSet;
 import vn.paytech.provider.gateway.io.evncpc.Guarantee;
 import vn.paytech.provider.gateway.io.evncpc.HoaDon;
 import vn.paytech.provider.gateway.io.evncpc.Khachhang;
+import vn.paytech.provider.gateway.io.evncpc.response.BankCheckConfirmResponse;
 import vn.paytech.provider.gateway.io.evncpc.response.BankConfirmResponse;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
@@ -239,19 +240,16 @@ public class EvncpcProvider extends CoreProvider {
 			invoice.setAmount(totalAmount);
 			
 			break;
-
-		// BankId không phù hơp
-		// Chưa kích hoạt cổng
-		// Đơn vị chưa thực hiện chức năng này
-		case 1: 
-			throw new RestException(CommonCode.SYSTEM_ERROR.code, "BankId không phù hơp");
 			
 		case 3: // không tìm thấy mã KH
 			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tồn tại/Không lấy được thông tin khách hàng");
 			
+		// BankId không phù hơp
+		// Chưa kích hoạt cổng
+		// Đơn vị chưa thực hiện chức năng này
+		case 1: 
 		default:
-			throw new RestException(CommonCode.SYSTEM_ERROR.code,
-					"Mã khách hàng không khớp, vui lòng kiểm tra lại");
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, dataSet.getStatuscode() + dataSet.getMessage());
 		}
 		
 	}
@@ -448,9 +446,9 @@ public class EvncpcProvider extends CoreProvider {
 		String context = "bankcheckconfirm";
 		ResponseWrapper<String> response = evncpcChannel.bankCheckConfirmNew(invoice.getCustomerId(), invoice.getId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), context);
 		
-		DataSet dataSet = null;
+		BankCheckConfirmResponse bankCheckConfirmResponse = null;
 		if(response.getStatusCode() == 200) {
-			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
+			bankCheckConfirmResponse = mapper.readValue(response.getBody(), BankCheckConfirmResponse.class);
 		} else {
 			// trạng thái request mà evncpc trả về không phải là 200 thì cũng cho pending trọn đời
 			affectedRow = changeStatus(TransactionStatus.PENDING);
@@ -460,8 +458,7 @@ public class EvncpcProvider extends CoreProvider {
 			return;
 		}
 		
-		if(dataSet == null) {
-			// dataSet mà null tức là parsing xml chưa được, giữ pending
+		if(bankCheckConfirmResponse == null) {
 			affectedRow = changeStatus(TransactionStatus.PENDING);
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -469,54 +466,23 @@ public class EvncpcProvider extends CoreProvider {
 			return;
 		}
 		
-		List<Khachhang> khachHangList = dataSet.getKhachhangs();
-		List<HoaDon> hoaDonList = dataSet.getHoaDons();
-		
-		if(khachHangList == null || hoaDonList == null || khachHangList.size() < 1 || hoaDonList.size() < 1) {
-			BankResponse dataSetBankRequest = getBankRequestDataSet();
-			List<HoaDon> hoaDonListBankRequest = dataSetBankRequest.getData().getHoaDons();
-			if(hoaDonListBankRequest != null || hoaDonListBankRequest.size() > 0) {
-				// kiểm tra lại khách hàng vẫn còn nợ + inquiry ra danh sách hóa đơn được gạch từ PAYTECH rỗng -> FAILED thật sự
-				affectedRow = changeStatus(TransactionStatus.FAILED);
-				if(affectedRow < 1) {
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				return;
-			} else {
-				// khách hàng đã hết nợ mà inquiry lại ra danh sách hóa đơn được gạch từ PAYTECH rỗng -> cho PENDING -> vận hành kiểm tra tay
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if(affectedRow < 1) {
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				return;
+		int statusCode = bankCheckConfirmResponse.getStatuscode();
+		switch (statusCode) {
+		case 0: // thành công
+			
+			affectedRow = changeStatus(TransactionStatus.APPROVED);
+			if (affectedRow < 1) {
+				changeStatus(TransactionStatus.PENDING);
 			}
-		}
-		
-		for(Khachhang khachhang: khachHangList) {
-			// mã khách hàng mà EVN CPC trả về không khớp với mã khách hàng khi thanh toán hóa đơn thì cho pending suốt đời :))
-			if(!khachhang.getMAKH().equals(invoice.getCustomerId())) {
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if(affectedRow < 1) {
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				return;
+			break;
+
+		default:
+			
+			affectedRow = changeStatus(TransactionStatus.PENDING);
+			if(affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
-		}
-		
-		for(HoaDon hoadon: hoaDonList) {
-			// nếu mã hóa đơn không khớp hoặc số tiền không khớp thì cũng cho pending tiếp luôn
-			if(!hoadon.getMAHD().equals(invoice.getBillId()) || !hoadon.getSOTIEN().equals(String.valueOf(invoice.getAmount()))) {
-				affectedRow = changeStatus(TransactionStatus.PENDING);
-				if(affectedRow < 1) {
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				return;
-			}
-		}
-		
-		int result = changeStatus(TransactionStatus.APPROVED);
-		if (result < 1) {
-			changeStatus(TransactionStatus.PENDING);
+			break;
 		}
 	}
 

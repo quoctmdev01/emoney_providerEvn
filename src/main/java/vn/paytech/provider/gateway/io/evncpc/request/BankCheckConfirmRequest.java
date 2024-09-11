@@ -10,7 +10,7 @@ import lombok.experimental.FieldDefaults;
 @Setter
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class BankCheckRequest {
+public class BankCheckConfirmRequest {
 
 	String pma_dviqly;
 	String pma_khang;
