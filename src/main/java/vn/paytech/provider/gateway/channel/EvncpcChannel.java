@@ -36,19 +36,19 @@ import org.xml.sax.SAXException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.config.ResponseWrapper;
-import vn.paytech.provider.gateway.io.evncpc.BankCancelRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankCheckConfirm;
 import vn.paytech.provider.gateway.io.evncpc.BankConfirmDichVuRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequestHoaDon;
-import vn.paytech.provider.gateway.io.evncpc.BankRequestTienDatCoc;
 import vn.paytech.provider.gateway.io.evncpc.DataSet;
 import vn.paytech.provider.gateway.io.evncpc.DichVuKhac;
 import vn.paytech.provider.gateway.io.evncpc.Guarantee;
 import vn.paytech.provider.gateway.io.evncpc.HoaDon;
 import vn.paytech.provider.gateway.io.evncpc.Khachhang;
+import vn.paytech.provider.gateway.io.evncpc.request.BankCancelRequest;
 import vn.paytech.provider.gateway.io.evncpc.request.BankCheckConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.request.BankConfirmRequest;
+import vn.paytech.provider.gateway.io.evncpc.request.BankRequestTienDatCoc;
 import vn.paytech.provider.gateway.provider.evn.TestEvncpc;
 import vn.paytech.provider.gateway.utils.Utils;
 
@@ -277,7 +277,7 @@ public class EvncpcChannel extends CoreChannel {
 		
 		String url = baseUrl + "/" + context;
 		
-		log.info(">> Execute Request BankConfirm EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_khang, url, bankCheckConfirmRequest);
+		log.info(">> Execute Request BankCheckConfirm EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_khang, url, bankCheckConfirmRequest);
 		
 		ResponseWrapper<String> response = null;
 		
@@ -290,7 +290,7 @@ public class EvncpcChannel extends CoreChannel {
 			response =  processRequest(url, bankCheckConfirmRequest, true);
 		}
 		
-		log.info(">> Execute Response BankConfirm EVNCPC: [CustomerId: {}, Resquest: {} ]", ma_khang, mapper.writeValueAsString(response.getBody()));
+		log.info(">> Execute Response BankCheckConfirm EVNCPC: [CustomerId: {}, Response: {} ]", ma_khang, response.getBody());
 		
 		return response;
 	}
@@ -308,29 +308,44 @@ public class EvncpcChannel extends CoreChannel {
 	 * @throws JAXBException
 	 */
 	public ResponseWrapper<String> bankCancel(String ma_khang, String hoadon_id, String sotien, String magiaodich, String mahuygiaodich, String context) throws JsonProcessingException, JAXBException {
-		BankCancelRequest bankCancel = new BankCancelRequest();
-		bankCancel.setBankid(bankid);
-		bankCancel.setPass_conn(pass_conn);
-		
-		bankCancel.setMa_khang(ma_khang);
-		bankCancel.setHoadon_id(hoadon_id);
-		bankCancel.setSotien(sotien);
-		bankCancel.setMagiaodich(magiaodich);
-		bankCancel.setMahuygiaodich(mahuygiaodich);
+
+		BankCancelRequest bankCancelRequest = BankCancelRequest.builder()
+				.pma_dviqly("")
+				.pma_khang(ma_khang)
+				.pid_hdon(hoadon_id)
+				.pso_tien(sotien)
+				.pmagiaodich(magiaodich)
+				.pmagiaodich_canhuy(magiaodich)
+				.bankid(String.valueOf(bankid))
+				.build();
 		
 		String url = baseUrl + "/" + context;
 		
-		ResponseWrapper<String> response = processRequest(url, bankCancel, true);
+		log.info(">> Execute Request BankCancel EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_khang, url, bankCancelRequest);
+		
+		ResponseWrapper<String> response = null;
+		
+		if (deploy == 1 ) {
+			HttpHeaders responseHeaders = new HttpHeaders();
+    		int responseStatusCode = 200;
+    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_khang);
+    		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
+		}else {
+			response =  processRequest(url, bankCancelRequest, true);
+		}
+		
+		log.info(">> Execute Response BankCancel EVNCPC: [CustomerId: {}, Response: {} ]", ma_khang, response.getBody());
+
 		
 		return response;
 	}
 	
 	public ResponseWrapper<String> bankRequestTienDatCoc(String ma_dviqly, String context) throws JsonProcessingException, JAXBException {
-		BankRequestTienDatCoc bankRequestTienDatCoc = new BankRequestTienDatCoc();
-		bankRequestTienDatCoc.setBankid(bankid);
-		
-		bankRequestTienDatCoc.setMa_dviqly(ma_dviqly);
-		
+		BankRequestTienDatCoc bankRequestTienDatCoc = BankRequestTienDatCoc.builder()
+				.pbankid(String.valueOf(bankid))
+				.pma_dviqly(ma_dviqly)
+				.build();
+
 		String url = baseUrl + "/" + context;
 		
 		ResponseWrapper<String> response = processRequest(url, bankRequestTienDatCoc, true);

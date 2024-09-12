@@ -41,8 +41,11 @@ import vn.paytech.provider.gateway.io.evncpc.DataSet;
 import vn.paytech.provider.gateway.io.evncpc.Guarantee;
 import vn.paytech.provider.gateway.io.evncpc.HoaDon;
 import vn.paytech.provider.gateway.io.evncpc.Khachhang;
+import vn.paytech.provider.gateway.io.evncpc.request.BankCancelRequest;
+import vn.paytech.provider.gateway.io.evncpc.response.BankCancelResponse;
 import vn.paytech.provider.gateway.io.evncpc.response.BankCheckConfirmResponse;
 import vn.paytech.provider.gateway.io.evncpc.response.BankConfirmResponse;
+import vn.paytech.provider.gateway.io.evncpc.response.BankResponseTienDatCoc;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -338,7 +341,7 @@ public class EvncpcProvider extends CoreProvider {
 		
 		BankConfirmResponse bankConfirmResponse = null;
 		if(response.getStatusCode() == 200) {
-			bankConfirmResponse =mapper.readValue(response.getBody(), BankConfirmResponse.class);
+			bankConfirmResponse = mapper.readValue(response.getBody(), BankConfirmResponse.class);
 		} else {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
 		}
@@ -357,8 +360,7 @@ public class EvncpcProvider extends CoreProvider {
 			break;
 		case 1: // bankid không phù hợp - Chưa kích hoạt cổng - Đơn vị chưa được thực hiên tính  năng
 		case 4: // Tien no <> tien ngan hang - Không tồn tại hóa đơn - Hóa đơn hết nợ - Hóa đơn thu qua NH Khác
-		case 6:	// Ngay Nop <> Ngay he thong (Chi cho huy cac hoa don tyrong ngay)
-		case 7:	// EVN CPC: Khong ket noi duoc database
+		case 6:	// Ngay Nop <> Ngay he thong (Chi cho huy cac hoa don trong ngay)
 			affectedRow = changeStatus(TransactionStatus.FAILED);
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
@@ -385,12 +387,13 @@ public class EvncpcProvider extends CoreProvider {
 		
 		case 99: // lỗi khác
 		case -1: // lỗi khác do hệ thống
+		case 7:	// EVN CPC: Khong ket noi duoc database
 		default:
 			affectedRow = changeStatus(TransactionStatus.PENDING);
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
-			throw new ProviderPendingResultException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi: " + status +" - "+ bankConfirmResponse.getMessage());
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi: " + status +" - "+ bankConfirmResponse.getMessage());
 		}
 		
 	}
@@ -406,34 +409,33 @@ public class EvncpcProvider extends CoreProvider {
 		int affectedRow = 0;
 		String context = "bankcancel";
 		ResponseWrapper<String> response = evncpcChannel.bankCancel(invoice.getCustomerId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), invoice.getId(), "CAN" + invoice.getId(), context);
-		DataSet dataSet = null;
+		
+		BankCancelResponse bankCancelResponse = null;
 		if(response.getStatusCode() == 200) {
-			dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
+			bankCancelResponse = mapper.readValue(response.getBody(), BankCancelResponse.class);
 		} else {
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "EVN CPC thông báo lỗi: " + response.getBody());
 		}
 		
-		if(dataSet == null) {
+		if(bankCancelResponse == null) {
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Không lấy được dữ liệu từ EVN CPC");
 		}
 		
-		String status = dataSet.getAnyTypeStatus();
+		int status = bankCancelResponse.getStatuscode();
 		
-		if("000".equals(status)) {
+		switch (status) {
+		case 0: // thành công
 			affectedRow = changeStatus(TransactionStatus.REFUNDED);
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
-		} else {
-			switch (status) {
-			case "006":
-				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
-			default:
-				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ") ");
-			}
+			break;
+		case 23: // -	Quá thời gian hủy giao dịch. Không được phép hủy
+			throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
+			
+		default:
+			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi: " + status +" - "+ bankCancelResponse.getMessage());
 		}
-		
-		
 			
 	}
 
@@ -470,12 +472,25 @@ public class EvncpcProvider extends CoreProvider {
 		int statusCode = bankCheckConfirmResponse.getStatuscode();
 		switch (statusCode) {
 		case 0: // thành công
+			// Check thêm nếu có danh sách trả về
+			
 			affectedRow = changeStatus(TransactionStatus.APPROVED);
 			if (affectedRow < 1) {
 				changeStatus(TransactionStatus.PENDING);
 			}
 			break;
-
+			
+		
+		case 20:// hóa đơn này đã xóa nợ
+		case 5: // hết hạn mức
+			affectedRow = changeStatus(TransactionStatus.FAILED);
+			if (affectedRow < 1) {
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			
+		case 3: // Không tìm thấy thông tin KH
+		case 4: // Không tồn tại hóa đơn - Tiền thanh toán khác tiền nợ - hóa đơn hết nợ - Hóa đơn đã thu qua NH khác
+		case 1: // bankid không phù hợp - Chưa kích hoạt cổng - Đơn vị chưa được thực hiên tính  năng
 		default:
 			affectedRow = changeStatus(TransactionStatus.PENDING);
 			if (affectedRow < 1) {
@@ -492,9 +507,9 @@ public class EvncpcProvider extends CoreProvider {
 			String ma_dviqly = guaranteeItem.getMgrCode();
 			ResponseWrapper<String> response = evncpcChannel.bankRequestTienDatCoc(ma_dviqly, context);
 			
-			DataSet dataSet = null;
+			BankResponseTienDatCoc dataSet = null;
 			if(response.getStatusCode() == 200) {
-				dataSet = evncpcChannel.parseXmlToObject2(response.getBody(), context);
+				dataSet = mapper.readValue(response.getBody(), BankResponseTienDatCoc.class);
 			} else {
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + response.getStatusCode());
 			}
@@ -503,9 +518,7 @@ public class EvncpcProvider extends CoreProvider {
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Lỗi không lấy được dữ liệu bảo lãnh");
 			}
 			
-			Guarantee guarantee = dataSet.getGuarantee();
-			
-			GuaranteeData guaranteeData = new GuaranteeData(String.valueOf(evncpcChannel.getBankId()), "CPC", String.valueOf(guarantee.getTONG_THU()), String.valueOf(guarantee.getTIEN_BLANH()), String.valueOf(guarantee.getRate()) + "%", guarantee.getStatus(), DateUtils.toNow());
+			GuaranteeData guaranteeData = new GuaranteeData(String.valueOf(evncpcChannel.getBankId()), "CPC", String.valueOf(dataSet.getTONG_THU()), String.valueOf(dataSet.getTIEN_BLANH()), String.valueOf(dataSet.getRate()) + "%", dataSet.getStatus(), DateUtils.toNow());
 			listGuaranteeData.add(guaranteeData);
 		}
 		

@@ -550,6 +550,7 @@ public class EvnController extends BaseController {
 		
 		// với những trường hợp nhiều hơn 1 invoice trong 1 order và có billId trùng nhau thì cho pending để vận hành check thủ công
 		if(lstInvoiceByOrder.size() > 1 && EvncpcUtils.hasDuplicateBillId(lstInvoiceByOrder)) {
+			log.info("List Invoice > 1 => Pending: " + id);
 			order.setStatus("PENDING");
 			
 			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);

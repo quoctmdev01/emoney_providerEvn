@@ -13,6 +13,14 @@ public class TestEvncpc {
 			response = emulatorConfirm(customerId);
 		}
 		
+		if(url.endsWith("bankcheckconfirm")) {
+			response = emulatorCheckConfirm(customerId);
+		}
+		
+		if(url.endsWith("bankcancel")) {
+			response = emulatorCancel(customerId);
+		}
+		
 		return response;
 	
 	}
@@ -104,6 +112,14 @@ public class TestEvncpc {
 		case "PC10II0000133":
 		case "PC10II0000134":
 		case "PC10II0000135":
+			
+		case "PC10II0000136":
+		case "PC10II0000137":
+		case "PC10II0000138":
+		case "PC10II0000139":
+		case "PC10II0000140":
+		case "PC10II0000141":
+		case "PC10II0000142":
 		
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
@@ -279,6 +295,20 @@ public static String emulatorConfirm(String customerId) {
 		
 		String response ="";
 		switch (customerId) {
+		
+		case "PC10II0000131":
+		case "PC10II0000132":
+		case "PC10II0000133":
+		case "PC10II0000134":
+		case "PC10II0000135":
+		case "PC10II0000136":
+		case "PC10II0000137":
+		case "PC10II0000138":
+		case "PC10II0000139":
+		case "PC10II0000140":
+		case "PC10II0000141":
+		case "PC10II0000142":
+		
 		case "PC10II0000100":
 			response ="{\r\n"
 					+ "  \"status\": \"success\",\r\n"
@@ -376,12 +406,6 @@ public static String emulatorConfirm(String customerId) {
 			break;
 			
 		case "PC10II0000124":
-			response ="{\r\n"
-					+ "  \"status\": \"faile\",\r\n"
-					+ "  \"statuscode\": -1,\r\n"
-					+ "  \"message\": \": Lỗi khác do hệ thống\"\r\n"
-					+ "}";
-			break;
 			
 		case "PC10II0000125":
 		case "PC10II0000126":
@@ -389,11 +413,13 @@ public static String emulatorConfirm(String customerId) {
 		case "PC10II0000128":
 		case "PC10II0000129":
 		case "PC10II0000130":
-		case "PC10II0000131":
-		case "PC10II0000132":
-		case "PC10II0000133":
-		case "PC10II0000134":
-		case "PC10II0000135":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": -1,\r\n"
+					+ "  \"message\": \": Lỗi khác do hệ thống\"\r\n"
+					+ "}";
+			break;
+			
 
 		default:
 			break;
@@ -401,6 +427,119 @@ public static String emulatorConfirm(String customerId) {
 		
 		return response;
 		
+	}
+
+
+	public static String emulatorCheckConfirm(String customerId) {
+		String response ="";
+		switch (customerId) {
+		case "PC10II0000100":
+			response ="{\r\n"
+					+ "  \"status\": \"success\",\r\n"
+					+ "  \"statuscode\": 0,\r\n"
+					+ "  \"message\": \"success: bankrequest\"\r\n"
+					+ "}";
+			break;
+			
+			// pend => thành công
+		case "PC10II0000125":
+			response ="{\r\n"
+					+ "  \"status\": \"success\",\r\n"
+					+ "  \"statuscode\": 0,\r\n"
+					+ "  \"message\": \"success: bankrequest\"\r\n"
+					+ "}";
+			break;
+			
+			//pen => thất bại
+		case "PC10II0000126":
+			response ="{\r\n"
+					+ "  \"status\": \"success\",\r\n"
+					+ "  \"statuscode\": 20,\r\n"
+					+ "  \"message\": \"faile: hết hạn mức\"\r\n"
+					+ "}";
+			break;
+			
+		case "PC10II0000127":
+			response ="{\r\n"
+					+ "  \"status\": \"success\",\r\n"
+					+ "  \"statuscode\": 20,\r\n"
+					+ "  \"message\": \"faile: thất bại hóa đơn đã được gạch nợ\"\r\n"
+					+ "}";
+			break;
+			
+		case "PC10II0000128":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 999,\r\n"
+					+ "  \"message\": \": Lỗi không xác định\"\r\n"
+					+ "}";
+			break;
+			
+		case "PC10II0000129":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": -1,\r\n"
+					+ "  \"message\": \": Lỗi hệ thống\"\r\n"
+					+ "}";
+			break;
+			
+		case "PC10II0000130":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 99,\r\n"
+					+ "  \"message\": \": Lỗi khác nghiệp vụ\"\r\n"
+					+ "}";
+			break;
+			
+			
+
+		default:
+			break;
+		}
+		return response;
+	}
+	
+	public static String emulatorCancel(String customerId) {
+		String response ="";
+		switch (customerId) {
+		case "PC10II0000100":
+			response ="{\r\n"
+					+ "  \"status\": \"success\",\r\n"
+					+ "  \"statuscode\": 0,\r\n"
+					+ "  \"message\": \"success: bankrequest\"\r\n"
+					+ "}";
+			break;
+			
+		case "PC10II0000131":
+			response ="{\r\n"
+					+ "  \"status\": \"success\",\r\n"
+					+ "  \"statuscode\": 21,\r\n"
+					+ "  \"message\": \" Không tồn tại giao dịch\"\r\n"
+					+ "}";
+			break;
+			
+		case "PC10II0000132":
+			response ="{\r\n"
+					+ "  \"status\": \"success\",\r\n"
+					+ "  \"statuscode\": 21,\r\n"
+					+ "  \"message\": \" Không tồn tại giao dịch\"\r\n"
+					+ "}";
+			break;
+		case "PC10II0000133":
+		case "PC10II0000134":
+		case "PC10II0000135":
+		case "PC10II0000136":
+		case "PC10II0000137":
+		case "PC10II0000138":
+		case "PC10II0000139":
+		case "PC10II0000140":
+		case "PC10II0000141":
+		case "PC10II0000142":
+
+		default:
+			break;
+		}
+		return response;
 	}
 
 }
