@@ -487,6 +487,7 @@ public class EvncpcProvider extends CoreProvider {
 			if (affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
+			break;
 			
 		case 3: // Không tìm thấy thông tin KH
 		case 4: // Không tồn tại hóa đơn - Tiền thanh toán khác tiền nợ - hóa đơn hết nợ - Hóa đơn đã thu qua NH khác

@@ -277,7 +277,7 @@ public class EvncpcChannel extends CoreChannel {
 		
 		String url = baseUrl + "/" + context;
 		
-		log.info(">> Execute Request BankCheckConfirm EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_khang, url, bankCheckConfirmRequest);
+		log.info(">> Execute Request BankCheckConfirm EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_khang, url, mapper.writeValueAsString(bankCheckConfirmRequest));
 		
 		ResponseWrapper<String> response = null;
 		
@@ -321,7 +321,7 @@ public class EvncpcChannel extends CoreChannel {
 		
 		String url = baseUrl + "/" + context;
 		
-		log.info(">> Execute Request BankCancel EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_khang, url, bankCancelRequest);
+		log.info(">> Execute Request BankCancel EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_khang, url, mapper.writeValueAsString(bankCancelRequest));
 		
 		ResponseWrapper<String> response = null;
 		
@@ -348,7 +348,20 @@ public class EvncpcChannel extends CoreChannel {
 
 		String url = baseUrl + "/" + context;
 		
-		ResponseWrapper<String> response = processRequest(url, bankRequestTienDatCoc, true);
+		log.info(">> Execute Request TienDatCoc EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_dviqly, url, mapper.writeValueAsString(bankRequestTienDatCoc));
+		
+		ResponseWrapper<String> response = null;
+		
+		if (deploy == 1 ) {
+			HttpHeaders responseHeaders = new HttpHeaders();
+    		int responseStatusCode = 200;
+    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_dviqly);
+    		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
+		}else {
+			response = processRequest(url, bankRequestTienDatCoc, true);
+		}
+		
+		log.info(">> Execute Response TienDatCoc EVNCPC: [CustomerId: {}, Response: {} ]", ma_dviqly, response.getBody());
 		
 		return response;
 	}

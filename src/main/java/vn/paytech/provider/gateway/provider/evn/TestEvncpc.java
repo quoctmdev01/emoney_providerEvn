@@ -21,6 +21,11 @@ public class TestEvncpc {
 			response = emulatorCancel(customerId);
 		}
 		
+		if(url.endsWith("bankrequest_tiendatcoc")) {
+			response = emulatorGetTienDatCoc(customerId);
+		}
+		
+		
 		return response;
 	
 	}
@@ -537,6 +542,28 @@ public static String emulatorConfirm(String customerId) {
 		case "PC10II0000142":
 
 		default:
+			break;
+		}
+		return response;
+	}
+	
+	public static String emulatorGetTienDatCoc(String customerId) {
+		String response ="";
+		switch (customerId) {
+		case "PC10":
+			response ="{\r\n"
+					+ "  \"TIEN_BLANH\": 50000000,\r\n"
+					+ "  \"TONG_THU\": 1000000,\r\n"
+					+ "  \"message\": \"success: bankrequest\"\r\n"
+					+ "}";
+			break;
+
+		default:
+			response ="{\r\n"
+					+ "  \"TIEN_BLANH\": 50000000,\r\n"
+					+ "  \"TONG_THU\": 1000000,\r\n"
+					+ "  \"message\": \"success: bankrequest\"\r\n"
+					+ "}";
 			break;
 		}
 		return response;
