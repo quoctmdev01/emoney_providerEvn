@@ -531,8 +531,23 @@ public static String emulatorConfirm(String customerId) {
 					+ "}";
 			break;
 		case "PC10II0000133":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 23,\r\n"
+					+ "  \"message\": \" Thời gian hủy vượt quá cho phép\"\r\n"
+					+ "}";
 		case "PC10II0000134":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 3,\r\n"
+					+ "  \"message\": \" không tìm thấy mã KH\"\r\n"
+					+ "}";
 		case "PC10II0000135":
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 4,\r\n"
+					+ "  \"message\": \" Sai số tiền\"\r\n"
+					+ "}";
 		case "PC10II0000136":
 		case "PC10II0000137":
 		case "PC10II0000138":

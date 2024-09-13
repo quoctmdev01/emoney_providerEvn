@@ -15,7 +15,7 @@ public class BankCancelRequest {
 	String pma_dviqly;
 	String pma_khang;
 	String pid_hdon;
-	String pso_tien;
+	Long pso_tien;
 	String pmagiaodich;
 	String pmagiaodich_canhuy;
 	String bankid;

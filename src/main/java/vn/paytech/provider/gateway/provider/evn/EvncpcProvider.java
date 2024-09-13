@@ -17,6 +17,7 @@ import javax.xml.rpc.ServiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.DOMException;
@@ -37,11 +38,10 @@ import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.evncpc.BankResponse;
-import vn.paytech.provider.gateway.io.evncpc.DataSet;
-import vn.paytech.provider.gateway.io.evncpc.Guarantee;
 import vn.paytech.provider.gateway.io.evncpc.HoaDon;
 import vn.paytech.provider.gateway.io.evncpc.Khachhang;
 import vn.paytech.provider.gateway.io.evncpc.request.BankCancelRequest;
+import vn.paytech.provider.gateway.io.evncpc.request.BankConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.response.BankCancelResponse;
 import vn.paytech.provider.gateway.io.evncpc.response.BankCheckConfirmResponse;
 import vn.paytech.provider.gateway.io.evncpc.response.BankConfirmResponse;
@@ -65,6 +65,9 @@ public class EvncpcProvider extends CoreProvider {
 	private List<InvoiceDetailConfigVO> invoiceDetailConfig = new ArrayList<InvoiceDetailConfigVO>();
 	
 	private List<GuaranteeData> listGuarantee = new ArrayList<GuaranteeData>();
+	
+	@Value("${evncpc.bankid}")
+	String bankid;
 	
 	@PostConstruct
 	private void init() throws ServiceException {
@@ -130,6 +133,7 @@ public class EvncpcProvider extends CoreProvider {
 			order.setPayerAddress(payerAddress);
 			invoice.setPayerName(payerName);
 			invoice.setPayerAddress(payerAddress);
+			invoice.setPayerId(khachHang.getMADL());
 			
 			List<HoaDon> hoaDons = dataSet.getData().getHoaDons();
 			if(hoaDons == null || hoaDons.size() < 1) {
@@ -324,20 +328,25 @@ public class EvncpcProvider extends CoreProvider {
 		}
 		
 		String ma_khang = order.getCustomerId();
-		
-		String dainhd = "1";
-		
 		String kieuthu = "VIDIENTU"; // COUNTER | VIDIENTU
-		
 		String macn = order.getChannel();
-		
 		String magiaodich = invoice.getId();
-		
 		String ngaygio = DateUtils.formatDate(new Date(), JConstants.MMddyyyy_hhmmss_a);
+		Long sotien = invoice.getAmount();
 		
-		String sotien = String.valueOf(invoice.getAmount());
+		BankConfirmRequest bankConfirmRequest = BankConfirmRequest.builder()
+				.pma_dviqly(invoice.getPayerId())
+				.pma_khang(ma_khang)
+				.pid_hdon(hoadon_id)
+				.pso_tien(sotien)
+				.pngaygio(ngaygio)
+				.pmagiaodich(magiaodich)
+				.pmacn(macn)
+				.pkieuthu(kieuthu)
+				.pbankid(bankid)
+				.build();
 		
-		ResponseWrapper<String> response = evncpcChannel.bankConfirm(dainhd, hoadon_id, kieuthu, ma_khang, macn, magiaodich, ngaygio, sotien, context);
+		ResponseWrapper<String> response = evncpcChannel.bankConfirm(bankConfirmRequest, context);
 		
 		BankConfirmResponse bankConfirmResponse = null;
 		if(response.getStatusCode() == 200) {
@@ -408,7 +417,18 @@ public class EvncpcProvider extends CoreProvider {
 	public void cancel() throws RemoteException, Exception {
 		int affectedRow = 0;
 		String context = "bankcancel";
-		ResponseWrapper<String> response = evncpcChannel.bankCancel(invoice.getCustomerId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), invoice.getId(), "CAN" + invoice.getId(), context);
+		
+		BankCancelRequest bankCancelRequest = BankCancelRequest.builder()
+				.pma_dviqly(invoice.getPayerId())
+				.pma_khang(invoice.getCustomerId())
+				.pid_hdon(invoice.getBillId())
+				.pso_tien(invoice.getAmount())
+				.pmagiaodich("CAN" + invoice.getId())
+				.pmagiaodich_canhuy(invoice.getId())
+				.bankid(String.valueOf(bankid))
+				.build();
+		
+		ResponseWrapper<String> response = evncpcChannel.bankCancel(bankCancelRequest, context);
 		
 		BankCancelResponse bankCancelResponse = null;
 		if(response.getStatusCode() == 200) {
@@ -447,7 +467,7 @@ public class EvncpcProvider extends CoreProvider {
 		int affectedRow = 0;
 		
 		String context = "bankcheckconfirm";
-		ResponseWrapper<String> response = evncpcChannel.bankCheckConfirmNew(invoice.getCustomerId(), invoice.getId(), invoice.getBillId(), String.valueOf(invoice.getAmount()), context);
+		ResponseWrapper<String> response = evncpcChannel.bankCheckConfirmNew(invoice.getCustomerId(), invoice.getId(), invoice.getBillId(), invoice.getPayerId(), context);
 		
 		BankCheckConfirmResponse bankCheckConfirmResponse = null;
 		if(response.getStatusCode() == 200) {

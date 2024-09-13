@@ -24,7 +24,7 @@ import org.xml.sax.SAXException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 
-import vn.paytech.provider.gateway.channel.EvncpcChannel;
+import vn.paytech.provider.gateway.channel.EvncpcChannel_bkver1;
 import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.EvnSpcProviderCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
@@ -50,7 +50,7 @@ import vn.paytech.provider.gateway.vo.VO;
 @Scope("prototype")
 public class EvncpcProvider_bkver1 extends CoreProvider {
 	@Autowired
-	EvncpcChannel evncpcChannel;
+	EvncpcChannel_bkver1 evncpcChannel;
 	
 	static Logger log = LoggerFactory.getLogger(EvncpcProvider_bkver1.class.getName());
 	

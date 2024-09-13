@@ -15,7 +15,7 @@ public class BankConfirmRequest {
 	String pma_dviqly;
 	String pma_khang;
 	String pid_hdon;
-	String pso_tien;
+	Long pso_tien;
 	String pngaygio;
 	String pmagiaodich;
 	String pmacn;

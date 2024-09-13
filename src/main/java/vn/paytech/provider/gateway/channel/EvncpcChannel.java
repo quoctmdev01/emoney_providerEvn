@@ -125,49 +125,29 @@ public class EvncpcChannel extends CoreChannel {
 	
 	/**
 	 * Thực hiện thanh toán
-	 * @param dainhd
-	 * @param hoadon_id
-	 * @param kieuthu
-	 * @param ma_khang
-	 * @param macn
-	 * @param magiaodich
-	 * @param ngaygio
-	 * @param sotien
-	 * @param context
+	 * @param bankConfirmRequest
 	 * @return
 	 * @throws JsonProcessingException
 	 * @throws JAXBException
 	 */
-	public ResponseWrapper<String> bankConfirm(String dainhd, String hoadon_id, String kieuthu, String ma_khang, String macn, String magiaodich, String ngaygio, String sotien, String context) throws JsonProcessingException, JAXBException {
-
-		BankConfirmRequest bankConfirmRequest = BankConfirmRequest.builder()
-				.pma_dviqly("")
-				.pma_khang(ma_khang)
-				.pid_hdon(hoadon_id)
-				.pso_tien(sotien)
-				.pngaygio(ngaygio)
-				.pmagiaodich(magiaodich)
-				.pmacn(macn)
-				.pkieuthu(kieuthu)
-				.pbankid(String.valueOf(bankid))
-				.build();
+	public ResponseWrapper<String> bankConfirm(BankConfirmRequest bankConfirmRequest, String context) throws JsonProcessingException, JAXBException {
 		
 		String url = baseUrl + "/" + context;
 		
-		log.info(">> Execute Request BankConfirm EVNCPC: [CustomerId: {}, URL: {} | {}]", ma_khang, url, mapper.writeValueAsString(bankConfirmRequest));
+		log.info(">> Execute Request BankConfirm EVNCPC: [CustomerId: {}, URL: {} | {}]", bankConfirmRequest.getPma_khang(), url, mapper.writeValueAsString(bankConfirmRequest));
 		
 		ResponseWrapper<String> response = null;
 
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = 200;
-    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_khang);
+    		String responseBody  = TestEvncpc.emulatorCpc(url, bankConfirmRequest.getPma_khang());
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response =  processRequest(url, bankConfirmRequest, true);
 		}
 		
-		log.info(">> Execute RESPONSE  BankConfirm EVNCPC: [CustomerId: {}, httpStatus: {} | {}]", ma_khang, response.getStatusCode(), response.getBody());
+		log.info(">> Execute RESPONSE  BankConfirm EVNCPC: [CustomerId: {}, httpStatus: {} | {}]", bankConfirmRequest.getPma_khang(), response.getStatusCode(), response.getBody());
 		
 		return response;
 	}
@@ -265,10 +245,10 @@ public class EvncpcChannel extends CoreChannel {
 	 * @throws JsonProcessingException
 	 * @throws JAXBException
 	 */
-	public ResponseWrapper<String> bankCheckConfirmNew(String ma_khang, String ma_gd, String ma_hd, String so_tien, String context) throws JsonProcessingException, JAXBException {
+	public ResponseWrapper<String> bankCheckConfirmNew(String ma_khang, String ma_gd, String ma_hd, String maDL, String context) throws JsonProcessingException, JAXBException {
 		
 		BankCheckConfirmRequest bankCheckConfirmRequest = BankCheckConfirmRequest.builder()
-				.pma_dviqly("")
+				.pma_dviqly(maDL)
 				.pma_khang(ma_khang)
 				.pid_hdon(ma_hd)
 				.pma_gd(ma_gd)
@@ -307,34 +287,25 @@ public class EvncpcChannel extends CoreChannel {
 	 * @throws JsonProcessingException
 	 * @throws JAXBException
 	 */
-	public ResponseWrapper<String> bankCancel(String ma_khang, String hoadon_id, String sotien, String magiaodich, String mahuygiaodich, String context) throws JsonProcessingException, JAXBException {
+	public ResponseWrapper<String> bankCancel(BankCancelRequest bankCancelRequest, String context) throws JsonProcessingException, JAXBException {
 
-		BankCancelRequest bankCancelRequest = BankCancelRequest.builder()
-				.pma_dviqly("")
-				.pma_khang(ma_khang)
-				.pid_hdon(hoadon_id)
-				.pso_tien(sotien)
-				.pmagiaodich(magiaodich)
-				.pmagiaodich_canhuy(magiaodich)
-				.bankid(String.valueOf(bankid))
-				.build();
 		
 		String url = baseUrl + "/" + context;
 		
-		log.info(">> Execute Request BankCancel EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_khang, url, mapper.writeValueAsString(bankCancelRequest));
+		log.info(">> Execute Request BankCancel EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", bankCancelRequest.getPma_khang(), url, mapper.writeValueAsString(bankCancelRequest));
 		
 		ResponseWrapper<String> response = null;
 		
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = 200;
-    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_khang);
+    		String responseBody  = TestEvncpc.emulatorCpc(url, bankCancelRequest.getPma_khang());
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response =  processRequest(url, bankCancelRequest, true);
 		}
 		
-		log.info(">> Execute Response BankCancel EVNCPC: [CustomerId: {}, Response: {} ]", ma_khang, response.getBody());
+		log.info(">> Execute Response BankCancel EVNCPC: [CustomerId: {}, Response: {} ]", bankCancelRequest.getPma_khang(), response.getBody());
 
 		
 		return response;
