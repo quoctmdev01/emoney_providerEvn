@@ -814,9 +814,9 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 		case "PC10II0000159":
 			if (idHoadon.equals("1288771924")) {
 				response ="{\r\n"
-						+ "  \"status\": \"faile\",\r\n"
-						+ "  \"statuscode\": 99,\r\n"
-						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \": thành công\"\r\n"
 						+ "}";
 			}else if(idHoadon.equals("1288771925")) {
 				response ="{\r\n"
