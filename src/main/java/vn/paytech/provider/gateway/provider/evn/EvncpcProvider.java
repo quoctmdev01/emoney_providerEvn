@@ -351,7 +351,11 @@ public class EvncpcProvider extends CoreProvider {
 		BankConfirmResponse bankConfirmResponse = null;
 		if(response.getStatusCode() == 200) {
 			bankConfirmResponse = mapper.readValue(response.getBody(), BankConfirmResponse.class);
-		} else {
+		} 
+		else if (response.getStatusCode() == Integer.valueOf(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code)) {
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+		}
+		else {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
 		}
 		
@@ -553,7 +557,11 @@ public class EvncpcProvider extends CoreProvider {
 		BankResponse dataSet = null;
 		if(response.getStatusCode() == 200) {
 			dataSet = mapper.readValue(response.getBody(), BankResponse.class);
-		} else {
+		}
+		else if (response.getStatusCode() == Integer.valueOf(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code)) {
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+		}
+		else {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "EVN CPC thông báo lỗi: " + response.getBody());
 		}
 		

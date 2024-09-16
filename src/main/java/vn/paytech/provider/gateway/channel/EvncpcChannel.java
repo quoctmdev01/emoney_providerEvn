@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
@@ -49,6 +50,8 @@ import vn.paytech.provider.gateway.io.evncpc.request.BankCancelRequest;
 import vn.paytech.provider.gateway.io.evncpc.request.BankCheckConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.request.BankConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.request.BankRequestTienDatCoc;
+import vn.paytech.provider.gateway.io.evncpc.request.GetTokenRequest;
+import vn.paytech.provider.gateway.io.evncpc.response.GetTokenResponse;
 import vn.paytech.provider.gateway.provider.evn.TestEvncpc;
 import vn.paytech.provider.gateway.utils.Utils;
 
@@ -112,7 +115,7 @@ public class EvncpcChannel extends CoreChannel {
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = 200;
-    		String responseBody  = TestEvncpc.emulatorCpc(url, customerId);
+    		String responseBody  = TestEvncpc.emulatorCpc(url, customerId, null);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response =  processRequest(builder.toUriString(), bankRequest, true);
@@ -140,8 +143,8 @@ public class EvncpcChannel extends CoreChannel {
 
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
-    		int responseStatusCode = 200;
-    		String responseBody  = TestEvncpc.emulatorCpc(url, bankConfirmRequest.getPma_khang());
+    		int responseStatusCode = TestEvncpc.emulatorStatusCpc(url, bankConfirmRequest.getPma_khang(), bankConfirmRequest.getPid_hdon());
+    		String responseBody  = TestEvncpc.emulatorCpc(url, bankConfirmRequest.getPma_khang(), bankConfirmRequest.getPid_hdon());
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response =  processRequest(url, bankConfirmRequest, true);
@@ -264,7 +267,7 @@ public class EvncpcChannel extends CoreChannel {
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = 200;
-    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_khang);
+    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_khang, ma_hd);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response =  processRequest(url, bankCheckConfirmRequest, true);
@@ -299,7 +302,7 @@ public class EvncpcChannel extends CoreChannel {
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = 200;
-    		String responseBody  = TestEvncpc.emulatorCpc(url, bankCancelRequest.getPma_khang());
+    		String responseBody  = TestEvncpc.emulatorCpc(url, bankCancelRequest.getPma_khang(), bankCancelRequest.getPid_hdon());
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response =  processRequest(url, bankCancelRequest, true);
@@ -326,7 +329,7 @@ public class EvncpcChannel extends CoreChannel {
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = 200;
-    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_dviqly);
+    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_dviqly, null);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response = processRequest(url, bankRequestTienDatCoc, true);
@@ -348,11 +351,11 @@ public class EvncpcChannel extends CoreChannel {
 	 */
 	private ResponseWrapper<String> processRequest(String url, Object obj, boolean enableLog) throws JsonProcessingException, JAXBException {
 		
-		String token = this.getToken();
+		//String token = this.getToken();
 		
 		HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-		headers.set("Authorization", "Bearer " + token);
+		//headers.set("Authorization", "Bearer " + token);
         
         // Tạo HttpEntity (nếu cần)
      	HttpEntity<?> entity = new HttpEntity<>(obj,headers);
@@ -568,7 +571,7 @@ public class EvncpcChannel extends CoreChannel {
 		int timeoutConnect = timeout * 1000; // Thời gian timeout (đơn vị: mili giây)
 		
 		//Test timeout
-		//int timeoutConnect = timeout;
+		//int timeoutConnect = 1;
 		
 	    RequestConfig config = RequestConfig.custom()
 	            .setConnectTimeout(timeoutConnect)
@@ -584,74 +587,76 @@ public class EvncpcChannel extends CoreChannel {
 	
 	/**
 	 * Lấy token cho API
+	 * @throws JsonProcessingException 
 	 */
-	public String getToken() {
+	public String getToken() throws JsonProcessingException{
 		//GetToken từ KEY = TOKEN_KEY_PVCB
 		String token = redisTemplate.opsForValue().get("ACCESS_TOKEN_EVNCPC");
 		
 		if (token == null) {
-			// Gọi API login để lấy token mới
-			//token = fetchToken();
-			//redisTemplate.opsForValue().set("ACCESS_TOKEN_PVCB", token, tokenExpired, TimeUnit.SECONDS);
+			//Gọi API login để lấy token mới
+			token = fetchToken();
 		}
 		return token;
 	}
 	
 	/**
 	 * Request Get Token bằng API
+	 * @throws JsonProcessingException 
 	 */
-//	public String fetchToken() {
-//	    	String url = baseUrl+ "/api/auth/token";
-//			RestTemplate rest = new RestTemplate();
-//			
-//	        HttpHeaders headers = new HttpHeaders();
-//	        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-//	        
-//	        // Tạo HttpEntity (nếu cần)
-//	        MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
-//	        map.add("grant_type", grantType);
-//	        map.add("client_id", clientId);
-//	        map.add("client_secret", clientSecret);
-//
-//	        HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(map, headers);
-//
-//	        // Thực hiện yêu cầu POST
-//	        ResponseEntity<String> responseEntity = rest.exchange(
-//	        		url,
-//	                HttpMethod.POST,
-//	                entity,
-//	                String.class
-//	        );
-//	        
-//	        int statusCode = responseEntity.getStatusCode().value();
-//	        if (statusCode == 200) {
-//	            // Đọc nội dung phản hồi
-//	            String jsonResponse = responseEntity.getBody();
-//
-//	            // Convert object
-//	            ResponseToken res = null;
-//	            try {
-//	            	res = mapper.readValue(jsonResponse, ResponseToken.class);
-//				} catch (JsonProcessingException e) {
-//					e.printStackTrace();
-//					return null;
-//				}
-//	            
-//	            // Trích xuất token từ phản hồi JSON
-//	            String token = res.getAccessToken();
-//	            int tokenExpire = res.getExpiresIn();
-//	            
-//	            // Set token vào redis
-//	            redisTemplate.opsForValue().set("ACCESS_TOKEN_PVCB", token, tokenExpire, TimeUnit.MINUTES);
-//
-//	            // Trả về token
-//	            return token;
-//	        } else {
-//	            // Xử lý lỗi, ví dụ: log lỗi, thông báo người dùng, v.v.
-//	            System.err.println("Error occurred. Status code: " + statusCode);
-//	        }
-//	        return null;
-//	    }
+	public String fetchToken() throws JsonProcessingException{
+		String url = baseUrl + "/api/auth/token";
 
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_JSON);
+
+		GetTokenRequest getTokenRequest = GetTokenRequest.builder()
+				.client_id("")
+				.auth_key("")
+				.build();
+		
+		log.info(">> Execute Request GetToken EVNCPC: [Url: {}, Request: {} ]", url, mapper.writeValueAsString(getTokenRequest));
+
+		// Tạo HttpEntity
+		HttpEntity<?> entity = new HttpEntity<>(getTokenRequest, headers);
+
+		ResponseWrapper<String> responseEntity;
+		try {
+			responseEntity = requestExtendVer2(HttpMethod.POST, headers, entity, String.class, url, true);
+			int statusCode = responseEntity.getStatusCode();
+			
+			log.info(">> Execute Request GetToken EVNCPC: [StatusCode: {}, Response: {} ]", statusCode, responseEntity.getBody());
+			
+			if (statusCode == 200) {
+				// Đọc nội dung phản hồi
+				String jsonResponse = responseEntity.getBody();
+
+				// Convert object
+				GetTokenResponse res = null;
+				try {
+					res = mapper.readValue(jsonResponse, GetTokenResponse.class);
+				} catch (JsonProcessingException e) {
+					e.printStackTrace();
+					return null;
+				}
+
+				// Trích xuất token từ phản hồi JSON
+				String token = res.getAccess_token();
+
+				// Set token vào redis
+				redisTemplate.opsForValue().set("ACCESS_TOKEN_EVNCPC", token, tokenExpire, TimeUnit.MINUTES);
+
+				// Trả về token
+				return token;
+			} else {
+				System.err.println("Error occurred. Status code: " + statusCode);
+			}
+			return null;
+		} catch (JsonProcessingException e) {
+			e.printStackTrace();
+			return null;
+		}
+
+	}
 
 }

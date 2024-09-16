@@ -34,6 +34,7 @@ import org.springframework.web.client.RestTemplate;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.config.LoggingInterceptor;
 import vn.paytech.provider.gateway.config.ResponseWrapper;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -253,7 +254,12 @@ public abstract class CoreChannel {
         } catch (ResourceAccessException e) {
             // Handle resource access error
         	responseHeaders = null;
-        	responseStatusCode = 500;
+        	
+        	if (e.getMessage().contains("ConnectTimeoutException")) {
+        		responseStatusCode = Integer.valueOf(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code);
+			} else {
+				responseStatusCode = 500;
+			}
         	
         	responseStr = e.getRootCause().getMessage();
             log.error("Resource access error: {}", e.getMessage());

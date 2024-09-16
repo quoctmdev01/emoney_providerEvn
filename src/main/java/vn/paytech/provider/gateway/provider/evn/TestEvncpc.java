@@ -2,7 +2,55 @@ package vn.paytech.provider.gateway.provider.evn;
 
 public class TestEvncpc {
 	
-	public static String emulatorCpc(String url, String customerId) {
+	public static int emulatorStatusCpc(String url, String customerId, String idHoadon) {
+		int response = 200;
+		
+		if (url.endsWith("bankconfirm")) {
+			switch (customerId) {
+			case "PC10II0000150":
+				if (idHoadon.equals("1288771924")) {
+					response = 610;
+				}else if(idHoadon.equals("1288771925")) {
+					
+				}
+				
+				break;
+				
+			case "PC10II0000157":
+				if (idHoadon.equals("1288771924")) {
+					
+				}else if(idHoadon.equals("1288771925")) {
+					response = 610;
+				}
+				
+				break;
+			case "PC10II0000158":
+				if (idHoadon.equals("1288771924")) {
+					
+				}else if(idHoadon.equals("1288771925")) {
+					response = 610;
+				}
+				
+				break;
+			case "PC10II0000159":
+				if (idHoadon.equals("1288771924")) {
+					
+				}else if(idHoadon.equals("1288771925")) {
+					response = 610;
+				}
+				
+				break;
+
+			default:
+				break;
+			}
+		}
+		
+		return response;
+	
+	}
+	
+	public static String emulatorCpc(String url, String customerId, String idHoadon) {
 		String response ="";
 		
 		if(url.endsWith("bankrequest")) {
@@ -10,11 +58,11 @@ public class TestEvncpc {
 		}
 		
 		if(url.endsWith("bankconfirm")) {
-			response = emulatorConfirm(customerId);
+			response = emulatorConfirm(customerId, idHoadon);
 		}
 		
 		if(url.endsWith("bankcheckconfirm")) {
-			response = emulatorCheckConfirm(customerId);
+			response = emulatorCheckConfirm(customerId, idHoadon);
 		}
 		
 		if(url.endsWith("bankcancel")) {
@@ -36,6 +84,27 @@ public class TestEvncpc {
 		String response ="";
 		switch (customerId) {
 		case "PC10II0000112":
+			
+		case "PC10II0000143":
+		case "PC10II0000144":
+		case "PC10II0000145":
+		case "PC10II0000146":
+		case "PC10II0000147":
+		case "PC10II0000148":
+		case "PC10II0000149":
+		case "PC10II0000150":
+		case "PC10II0000151":
+		case "PC10II0000152":
+		case "PC10II0000153":
+		case "PC10II0000154":
+		case "PC10II0000155":
+		case "PC10II0000156":
+		case "PC10II0000157":
+		case "PC10II0000158":
+		case "PC10II0000159":
+		case "PC10II0000160":
+		case "PC10II0000161":
+		case "PC10II0000162":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -296,7 +365,7 @@ public class TestEvncpc {
 		
 	}
 	
-public static String emulatorConfirm(String customerId) {
+public static String emulatorConfirm(String customerId, String idHoadon) {
 		
 		String response ="";
 		switch (customerId) {
@@ -425,6 +494,252 @@ public static String emulatorConfirm(String customerId) {
 					+ "}";
 			break;
 			
+		
+		case "PC10II0000143":
+			response ="{\r\n"
+					+ "  \"status\": \"success\",\r\n"
+					+ "  \"statuscode\": 0,\r\n"
+					+ "  \"message\": \"success: bankrequest\"\r\n"
+					+ "}";
+			break;
+			
+		case "PC10II0000144":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 4,\r\n"
+						+ "  \"message\": \"faile: không tồn tại hóa đơn\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000145":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000146":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000147":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000148":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000149":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000150":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000151":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000152":
+			
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 5,\r\n"
+						+ "  \"message\": \": quá hạn mức bảo lãnh\"\r\n"
+						+ "}";
+			}
+			break;
+		case "PC10II0000153":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 4,\r\n"
+						+ "  \"message\": \"faile: Khách hàng đã thanh toán\"\r\n"
+						+ "}";
+			}
+			break;
+			
+			
+		case "PC10II0000154":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \"faile: lỗi không xác định\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000155":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \"faile: lỗi không xác định\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000156":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \"faile: lỗi không xác định\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000157":
+		case "PC10II0000158":
+		case "PC10II0000159":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000160":
+		case "PC10II0000161":
+		case "PC10II0000162":
+			response ="{\r\n"
+					+ "  \"status\": \"success\",\r\n"
+					+ "  \"statuscode\": 0,\r\n"
+					+ "  \"message\": \"success: bankrequest\"\r\n"
+					+ "}";
+			break;
+			
 
 		default:
 			break;
@@ -435,7 +750,7 @@ public static String emulatorConfirm(String customerId) {
 	}
 
 
-	public static String emulatorCheckConfirm(String customerId) {
+	public static String emulatorCheckConfirm(String customerId, String idHoadon) {
 		String response ="";
 		switch (customerId) {
 		case "PC10II0000100":
@@ -494,6 +809,134 @@ public static String emulatorConfirm(String customerId) {
 					+ "  \"statuscode\": 99,\r\n"
 					+ "  \"message\": \": Lỗi khác nghiệp vụ\"\r\n"
 					+ "}";
+			break;
+			
+		case "PC10II0000148":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000149":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 20,\r\n"
+						+ "  \"message\": \"faile: thất bại hóa đơn đã được gạch nợ\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000150":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000151":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 20,\r\n"
+						+ "  \"message\": \"faile: thất bại hóa đơn đã được gạch nợ\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 99,\r\n"
+						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000155":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000156":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 20,\r\n"
+						+ "  \"message\": \"faile: thất bại hóa đơn đã được gạch nợ\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000157":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PC10II0000158":
+			if (idHoadon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else if(idHoadon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 20,\r\n"
+						+ "  \"message\": \"faile: thất bại hóa đơn đã được gạch nợ\"\r\n"
+						+ "}";
+			}
 			break;
 			
 			

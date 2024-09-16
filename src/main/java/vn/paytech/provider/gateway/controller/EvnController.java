@@ -117,7 +117,7 @@ public class EvnController extends BaseController {
 			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
 		log.info("Request searchBill: " + request);
 		super.validateRequest(request);
-		boolean kyXaNhat = true;
+		boolean kyXaNhat = false;
 		
 		request.setKyXaNhat(kyXaNhat);
 		
