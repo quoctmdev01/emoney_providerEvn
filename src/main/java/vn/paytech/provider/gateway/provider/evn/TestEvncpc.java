@@ -1,6 +1,11 @@
 package vn.paytech.provider.gateway.provider.evn;
 
+
 public class TestEvncpc {
+	
+	private static int test1 = 0;
+	private static int test2 = 0;
+	private static int test3 = 0;
 	
 	public static int emulatorStatusCpc(String url, String customerId, String idHoadon) {
 		int response = 200;
@@ -39,6 +44,10 @@ public class TestEvncpc {
 					response = 610;
 				}
 				
+				break;
+				
+			case "PC10II0000165":
+				response = 610;
 				break;
 
 			default:
@@ -194,7 +203,10 @@ public class TestEvncpc {
 		case "PC10II0000140":
 		case "PC10II0000141":
 		case "PC10II0000142":
-		
+			
+		case "PC10II0000163":
+		case "PC10II0000164":
+		case "PC10II0000165":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -239,6 +251,89 @@ public class TestEvncpc {
 					+ "  \"statuscode\": 0,\r\n"
 					+ "  \"message\": \"success: bankrequest\"\r\n"
 					+ "}";
+			break;
+			
+		case "PC10II0000166":
+			
+			if (test2 == 0 ) {
+				response ="{\r\n"
+						+ "  \"data\": {\r\n"
+						+ "    \"KhachHang\": {\r\n"
+						+ "      \"MAKH\": \""+customerId+"\",\r\n"
+						+ "      \"TENKH\": \"Cao Văn Thạch\",\r\n"
+						+ "      \"DIACHIKH\": \" Yên Hòa, T.T Cam Đức, huyện Cam Lâm\",\r\n"
+						+ "      \"MADL\": \"PQ1100\",\r\n"
+						+ "      \"MASOTHUEKH\": \"-\",\r\n"
+						+ "      \"PHIEN\": \"_\",\r\n"
+						+ "      \"SOGHICSCMIS\": \"-\",\r\n"
+						+ "      \"DANHSO\": \"_\",\r\n"
+						+ "      \"SOCONGTO\": \"-\",\r\n"
+						+ "      \"NGANHNGHE\": \" \",\r\n"
+						+ "      \"DIENTHOAI\": \".\"\r\n"
+						+ "    },\r\n"
+						+ "    \"HoaDon\": [\r\n"
+						+ "      {\r\n"
+						+ "        \"MAHD\": \"23031\",\r\n"
+						+ "        \"SOTIEN\": 200000,\r\n"
+						+ "        \"SOTIENEnc\": \"wdvHcJrnhVG8DCHF+xZWuQ==\",\r\n"
+						+ "        \"MOTA\": \"03/23(1): 159049\",\r\n"
+						+ "        \"TUNGAY\": \"0001-01-01T00:00:00\",\r\n"
+						+ "        \"DENNGAY\": \"0001-01-01T00:00:00\",\r\n"
+						+ "        \"GIABIEU\": \"\",\r\n"
+						+ "        \"HOADONID\": 1288771924,\r\n"
+						+ "        \"SOHO\": 0\r\n"
+						+ "      }\r\n"
+						+ "    ],\r\n"
+						+ "    \"TienDichVu\": [\r\n"
+						+ "      {\r\n"
+						+ "        \"MADL\": \"PQ1100\",\r\n"
+						+ "        \"HOADONID\": 2065924,\r\n"
+						+ "        \"LOAI_HDON\": \"DC\",\r\n"
+						+ "        \"TEN_LOAI_HDON\": \"Phi dong cat dien\",\r\n"
+						+ "        \"NGAY_PSINH\": \"2021-11-26T00:00:00\",\r\n"
+						+ "        \"SO_TIEN\": 10000,\r\n"
+						+ "        \"SOTIENEnc\": \"AdZ2vniptWU2GPN7m1uupw==\"\r\n"
+						+ "      }\r\n"
+						+ "    ]\r\n"
+						+ "  },\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}else {
+				response ="{\r\n"
+						+ "  \"data\": {\r\n"
+						+ "    \"KhachHang\": {\r\n"
+						+ "      \"MAKH\": \""+customerId+"\",\r\n"
+						+ "      \"TENKH\": \"Cao Văn Thạch\",\r\n"
+						+ "      \"DIACHIKH\": \" Yên Hòa, T.T Cam Đức, huyện Cam Lâm\",\r\n"
+						+ "      \"MADL\": \"PQ1100\",\r\n"
+						+ "      \"MASOTHUEKH\": \"-\",\r\n"
+						+ "      \"PHIEN\": \"_\",\r\n"
+						+ "      \"SOGHICSCMIS\": \"-\",\r\n"
+						+ "      \"DANHSO\": \"_\",\r\n"
+						+ "      \"SOCONGTO\": \"-\",\r\n"
+						+ "      \"NGANHNGHE\": \" \",\r\n"
+						+ "      \"DIENTHOAI\": \".\"\r\n"
+						+ "    },\r\n"
+						+ "    \"HoaDon\": [],\r\n"
+						+ "    \"TienDichVu\": [\r\n"
+						+ "      {\r\n"
+						+ "        \"MADL\": \"PQ1100\",\r\n"
+						+ "        \"HOADONID\": 2065924,\r\n"
+						+ "        \"LOAI_HDON\": \"DC\",\r\n"
+						+ "        \"TEN_LOAI_HDON\": \"Phi dong cat dien\",\r\n"
+						+ "        \"NGAY_PSINH\": \"2021-11-26T00:00:00\",\r\n"
+						+ "        \"SO_TIEN\": 10000,\r\n"
+						+ "        \"SOTIENEnc\": \"AdZ2vniptWU2GPN7m1uupw==\"\r\n"
+						+ "      }\r\n"
+						+ "    ]\r\n"
+						+ "  },\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}
 			break;
 			
 		case "PC10II0000101":
@@ -584,19 +679,21 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 			break;
 			
 		case "PC10II0000149":
-			if (idHoadon.equals("1288771924")) {
+			
+			if (test3 == 0) {
 				response ="{\r\n"
 						+ "  \"status\": \"faile\",\r\n"
 						+ "  \"statuscode\": 99,\r\n"
 						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
 						+ "}";
-			}else if(idHoadon.equals("1288771925")) {
-				response ="{\r\n"
-						+ "  \"status\": \"faile\",\r\n"
-						+ "  \"statuscode\": 99,\r\n"
-						+ "  \"message\": \": Lỗi khác do nghiệp vụ\"\r\n"
-						+ "}";
+			}else {
+					response ="{\r\n"
+							+ "  \"status\": \"success\",\r\n"
+							+ "  \"statuscode\": 20,\r\n"
+							+ "  \"message\": \"faile: thất bại hóa đơn đã được gạch nợ\"\r\n"
+							+ "}";
 			}
+			test3++;
 			break;
 			
 		case "PC10II0000150":
@@ -738,6 +835,36 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 					+ "  \"statuscode\": 0,\r\n"
 					+ "  \"message\": \"success: bankrequest\"\r\n"
 					+ "}";
+			break;
+			
+		case "PC10II0000163":
+			if (test1 == 0 ) {
+				response ="{\r\n"
+						+ "  \"status\": \"faile\",\r\n"
+						+ "  \"statuscode\": 6,\r\n"
+						+ "  \"message\": \"faile: ngày nộp khác ngày hệ thống\"\r\n"
+						+ "}";
+			}else {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}
+			test1++;
+			break;
+			
+		case "PC10II0000164":
+			
+		case "PC10II0000166":
+			if (test2 == 0 ) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: bankrequest\"\r\n"
+						+ "}";
+			}
+			test2++;
 			break;
 			
 
