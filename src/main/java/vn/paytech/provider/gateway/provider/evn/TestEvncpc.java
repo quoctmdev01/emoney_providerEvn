@@ -7,6 +7,9 @@ public class TestEvncpc {
 	private static int test2 = 0;
 	private static int test3 = 0;
 	
+	private static int test4 = 0;
+	private static int test5 = 0;
+	
 	public static int emulatorStatusCpc(String url, String customerId, String idHoadon) {
 		int response = 200;
 		
@@ -133,6 +136,14 @@ public class TestEvncpc {
 		case "PC10II0000172":
 		case "PC10II0000173":
 		case "PC10II0000174":
+			
+		case "PC10II0000176":
+		case "PC10II0000177":
+		case "PC10II0000178":
+		case "PC10II0000179":
+		case "PC10II0000180":
+		case "PC10II0000181":
+		case "PC10II0000182":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -227,6 +238,7 @@ public class TestEvncpc {
 		case "PC10II0000164":
 		case "PC10II0000165":
 		case "PC10II0000167":
+		case "PC10II0000175":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -507,6 +519,14 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 		case "PC10II0000172":
 		case "PC10II0000173":
 		case "PC10II0000174":
+			
+		case "PC10II0000176":
+		case "PC10II0000177":
+		case "PC10II0000178":
+		case "PC10II0000179":
+		case "PC10II0000180":
+		case "PC10II0000181":
+		case "PC10II0000182":
 			response ="{\r\n"
 					+ "  \"status\": \"success\",\r\n"
 					+ "  \"statuscode\": 0,\r\n"
@@ -1156,15 +1176,104 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 			
 			// hủy 2 hóa đơn
 		case "PC10II0000168":
-			response ="{\r\n"
-					+ "  \"status\": \"success\",\r\n"
-					+ "  \"statuscode\": 0,\r\n"
-					+ "  \"message\": \"success: bankrequest\"\r\n"
-					+ "}";
+			if (idHoaDon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 4,\r\n"
+						+ "  \"message\": \"faile: Không tìm thấy hóa đơn\"\r\n"
+						+ "}";
+			}else if(idHoaDon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 4,\r\n"
+						+ "  \"message\": \"faile: Không tìm thấy hóa đơn\"\r\n"
+						+ "}";
+			}
 			break;
 		case "PC10II0000169":
+			if (idHoaDon.equals("1288771925")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 0,\r\n"
+						+ "  \"message\": \"success: Thành công\"\r\n"
+						+ "}";
+			}else if(idHoaDon.equals("1288771924")) {
+				response ="{\r\n"
+						+ "  \"status\": \"success\",\r\n"
+						+ "  \"statuscode\": 4,\r\n"
+						+ "  \"message\": \"faile: Không tìm thấy hóa đơn\"\r\n"
+						+ "}";
+			}
+			break;
+			
 		case "PC10II0000170":
+			if (test4 ==0) {
+				if (idHoaDon.equals("1288771925")) {
+					response ="{\r\n"
+							+ "  \"status\": \"success\",\r\n"
+							+ "  \"statuscode\": 0,\r\n"
+							+ "  \"message\": \"success: Thành công\"\r\n"
+							+ "}";
+				}else if(idHoaDon.equals("1288771924")) {
+					response ="{\r\n"
+							+ "  \"status\": \"success\",\r\n"
+							+ "  \"statuscode\": 99,\r\n"
+							+ "  \"message\": \"faile: Lỗi khác hệ thống\"\r\n"
+							+ "}";
+					test4++;
+				}
+			}else {
+				if (idHoaDon.equals("1288771925")) {
+					response ="{\r\n"
+							+ "  \"status\": \"success\",\r\n"
+							+ "  \"statuscode\": 0,\r\n"
+							+ "  \"message\": \"success: Thành công\"\r\n"
+							+ "}";
+				}else if(idHoaDon.equals("1288771924")) {
+					response ="{\r\n"
+							+ "  \"status\": \"success\",\r\n"
+							+ "  \"statuscode\": 0,\r\n"
+							+ "  \"message\": \"success: Thành công\"\r\n"
+							+ "}";
+				}
+			}
+			
+			break;
+			
 		case "PC10II0000171":
+			if (test5 == 0) {
+				if (idHoaDon.equals("1288771925")) {
+					response ="{\r\n"
+							+ "  \"status\": \"success\",\r\n"
+							+ "  \"statuscode\": 0,\r\n"
+							+ "  \"message\": \"success: Thành công\"\r\n"
+							+ "}";
+				}else if(idHoaDon.equals("1288771924")) {
+					response ="{\r\n"
+							+ "  \"status\": \"success\",\r\n"
+							+ "  \"statuscode\": 99,\r\n"
+							+ "  \"message\": \"faile: Lỗi khác hệ thống\"\r\n"
+							+ "}";
+					test5++;
+				}
+			} else {
+				if (idHoaDon.equals("1288771925")) {
+					response ="{\r\n"
+							+ "  \"status\": \"success\",\r\n"
+							+ "  \"statuscode\": 0,\r\n"
+							+ "  \"message\": \"success: Thành công\"\r\n"
+							+ "}";
+				}else if(idHoaDon.equals("1288771924")) {
+					response ="{\r\n"
+							+ "  \"status\": \"success\",\r\n"
+							+ "  \"statuscode\": 23,\r\n"
+							+ "  \"message\": \"faile: Quá thời gian hủy\"\r\n"
+							+ "}";
+				}
+			}
+			
+			break;
+			
 		case "PC10II0000172":
 		case "PC10II0000173":
 		case "PC10II0000174":
