@@ -1126,6 +1126,7 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 		String response ="";
 		switch (customerId) {
 		case "PC10II0000100":
+		case "PC10II0000176":
 			response ="{\r\n"
 					+ "  \"status\": \"success\",\r\n"
 					+ "  \"statuscode\": 0,\r\n"
