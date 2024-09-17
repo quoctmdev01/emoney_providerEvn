@@ -301,7 +301,7 @@ public class EvncpcChannel extends CoreChannel {
 		
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
-    		int responseStatusCode = 200;
+    		int responseStatusCode = TestEvncpc.emulatorStatusCpc(url, bankCancelRequest.getPma_khang(), bankCancelRequest.getPid_hdon());
     		String responseBody  = TestEvncpc.emulatorCpc(url, bankCancelRequest.getPma_khang(), bankCancelRequest.getPid_hdon());
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {

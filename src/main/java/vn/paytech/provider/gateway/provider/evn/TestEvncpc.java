@@ -55,6 +55,17 @@ public class TestEvncpc {
 			}
 		}
 		
+		if (url.endsWith("bankcancel")) {
+			switch (customerId) {
+			case "PC10II0000167":
+				response = 610;
+				break;
+			default:
+				break;
+
+			}
+		}
+		
 		return response;
 	
 	}
@@ -75,7 +86,7 @@ public class TestEvncpc {
 		}
 		
 		if(url.endsWith("bankcancel")) {
-			response = emulatorCancel(customerId);
+			response = emulatorCancel(customerId, idHoadon);
 		}
 		
 		if(url.endsWith("bankrequest_tiendatcoc")) {
@@ -114,6 +125,14 @@ public class TestEvncpc {
 		case "PC10II0000160":
 		case "PC10II0000161":
 		case "PC10II0000162":
+			
+		case "PC10II0000168":
+		case "PC10II0000169":
+		case "PC10II0000170":
+		case "PC10II0000171":
+		case "PC10II0000172":
+		case "PC10II0000173":
+		case "PC10II0000174":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -207,6 +226,7 @@ public class TestEvncpc {
 		case "PC10II0000163":
 		case "PC10II0000164":
 		case "PC10II0000165":
+		case "PC10II0000167":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -477,8 +497,16 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 		case "PC10II0000140":
 		case "PC10II0000141":
 		case "PC10II0000142":
-		
+		case "PC10II0000167":
 		case "PC10II0000100":
+			
+		case "PC10II0000168":
+		case "PC10II0000169":
+		case "PC10II0000170":
+		case "PC10II0000171":
+		case "PC10II0000172":
+		case "PC10II0000173":
+		case "PC10II0000174":
 			response ="{\r\n"
 					+ "  \"status\": \"success\",\r\n"
 					+ "  \"statuscode\": 0,\r\n"
@@ -1074,7 +1102,7 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 		return response;
 	}
 	
-	public static String emulatorCancel(String customerId) {
+	public static String emulatorCancel(String customerId, String idHoaDon) {
 		String response ="";
 		switch (customerId) {
 		case "PC10II0000100":
@@ -1125,6 +1153,23 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 		case "PC10II0000140":
 		case "PC10II0000141":
 		case "PC10II0000142":
+			
+			// hủy 2 hóa đơn
+		case "PC10II0000168":
+			response ="{\r\n"
+					+ "  \"status\": \"success\",\r\n"
+					+ "  \"statuscode\": 0,\r\n"
+					+ "  \"message\": \"success: bankrequest\"\r\n"
+					+ "}";
+			break;
+		case "PC10II0000169":
+		case "PC10II0000170":
+		case "PC10II0000171":
+		case "PC10II0000172":
+		case "PC10II0000173":
+		case "PC10II0000174":
+			
+			
 
 		default:
 			break;

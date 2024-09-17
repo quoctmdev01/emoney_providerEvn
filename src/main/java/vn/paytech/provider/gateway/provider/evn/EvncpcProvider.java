@@ -438,7 +438,7 @@ public class EvncpcProvider extends CoreProvider {
 		if(response.getStatusCode() == 200) {
 			bankCancelResponse = mapper.readValue(response.getBody(), BankCancelResponse.class);
 		} else {
-			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "EVN CPC thông báo lỗi: " + response.getBody());
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "EVN CPC thông báo lỗi: " + response.getStatusCode());
 		}
 		
 		if(bankCancelResponse == null) {
