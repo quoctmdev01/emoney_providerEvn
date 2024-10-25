@@ -79,6 +79,9 @@ public class EvncpcChannel extends CoreChannel {
 	@Value("${evncpc.tokenExpire}")
 	int tokenExpire;
 	
+	@Value("${evncpc.url_token}")
+	String urlToken;
+	
 	@Autowired
 	private RedisTemplate<String, String> redisTemplate;
 
@@ -118,7 +121,7 @@ public class EvncpcChannel extends CoreChannel {
     		String responseBody  = TestEvncpc.emulatorCpc(url, customerId, null);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
-			response =  processRequest(builder.toUriString(), bankRequest, true);
+			response =  processRequest(HttpMethod.GET, builder.toUriString(), bankRequest, true);
 		}
 		
 		log.info(">> Execute Response BankCheck EVNCPC: [CustomerId: {}, Response: {} ]", customerId, response.getBody());
@@ -147,7 +150,7 @@ public class EvncpcChannel extends CoreChannel {
     		String responseBody  = TestEvncpc.emulatorCpc(url, bankConfirmRequest.getPma_khang(), bankConfirmRequest.getPid_hdon());
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
-			response =  processRequest(url, bankConfirmRequest, true);
+			response =  processRequest(HttpMethod.POST, url, bankConfirmRequest, true);
 		}
 		
 		log.info(">> Execute RESPONSE  BankConfirm EVNCPC: [CustomerId: {}, httpStatus: {} | {}]", bankConfirmRequest.getPma_khang(), response.getStatusCode(), response.getBody());
@@ -171,7 +174,7 @@ public class EvncpcChannel extends CoreChannel {
 		
 		String url = baseUrl + "/" + context;
 		
-		ResponseWrapper<String> response = processRequest(url, bankConfirmDichVu, true);
+		ResponseWrapper<String> response = processRequest(HttpMethod.POST, url, bankConfirmDichVu, true);
 				
 		return response;
 	}
@@ -196,7 +199,7 @@ public class EvncpcChannel extends CoreChannel {
 		
 		String url = baseUrl + "/bankrequesthoadon";
 		
-		ResponseWrapper<String> response = processRequest(url, bankRequestHoaDon, true);
+		ResponseWrapper<String> response = processRequest(HttpMethod.POST, url, bankRequestHoaDon, true);
 		
 		return response;
 	}
@@ -234,7 +237,7 @@ public class EvncpcChannel extends CoreChannel {
 			}
 		}
 		
-		ResponseWrapper<String> response = processRequest(url, bankCheckConfirm, true);
+		ResponseWrapper<String> response = processRequest(HttpMethod.POST, url, bankCheckConfirm, true);
 		
 		return response;
 	}
@@ -270,7 +273,7 @@ public class EvncpcChannel extends CoreChannel {
     		String responseBody  = TestEvncpc.emulatorCpc(url, ma_khang, ma_hd);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
-			response =  processRequest(url, bankCheckConfirmRequest, true);
+			response =  processRequest(HttpMethod.POST, url, bankCheckConfirmRequest, true);
 		}
 		
 		log.info(">> Execute Response BankCheckConfirm EVNCPC: [CustomerId: {}, Response: {} ]", ma_khang, response.getBody());
@@ -305,7 +308,7 @@ public class EvncpcChannel extends CoreChannel {
     		String responseBody  = TestEvncpc.emulatorCpc(url, bankCancelRequest.getPma_khang(), bankCancelRequest.getPid_hdon());
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
-			response =  processRequest(url, bankCancelRequest, true);
+			response =  processRequest(HttpMethod.POST, url, bankCancelRequest, true);
 		}
 		
 		log.info(">> Execute Response BankCancel EVNCPC: [CustomerId: {}, Response: {} ]", bankCancelRequest.getPma_khang(), response.getBody());
@@ -332,7 +335,7 @@ public class EvncpcChannel extends CoreChannel {
     		String responseBody  = TestEvncpc.emulatorCpc(url, ma_dviqly, null);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
-			response = processRequest(url, bankRequestTienDatCoc, true);
+			response = processRequest(HttpMethod.POST, url, bankRequestTienDatCoc, true);
 		}
 		
 		log.info(">> Execute Response TienDatCoc EVNCPC: [CustomerId: {}, Response: {} ]", ma_dviqly, response.getBody());
@@ -349,18 +352,18 @@ public class EvncpcChannel extends CoreChannel {
 	 * @throws JsonProcessingException
 	 * @throws JAXBException
 	 */
-	private ResponseWrapper<String> processRequest(String url, Object obj, boolean enableLog) throws JsonProcessingException, JAXBException {
+	private ResponseWrapper<String> processRequest(HttpMethod httpMethod, String url, Object obj, boolean enableLog) throws JsonProcessingException, JAXBException {
 		
-		//String token = this.getToken();
+		String token = this.getToken();
 		
 		HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-		//headers.set("Authorization", "Bearer " + token);
+		headers.set("Authorization", "Bearer " + token);
         
         // Tạo HttpEntity (nếu cần)
      	HttpEntity<?> entity = new HttpEntity<>(obj,headers);
   
-		ResponseWrapper<String> response = requestExtendVer2(HttpMethod.POST, headers, entity, String.class, url, enableLog);
+		ResponseWrapper<String> response = requestExtendVer2(httpMethod, headers, entity, String.class, url, enableLog);
 		
 		return response;
 	}
@@ -605,15 +608,19 @@ public class EvncpcChannel extends CoreChannel {
 	 * @throws JsonProcessingException 
 	 */
 	public String fetchToken() throws JsonProcessingException{
-		String url = baseUrl + "/api/auth/token";
+		String url = urlToken + "/api/auth/token";
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
+		headers.set("client_id", "970426");
+		headers.set("client_secret", "1ip2nYauiMzpxXmFt2dfMm8kV7pYwBM");
 
 		GetTokenRequest getTokenRequest = GetTokenRequest.builder()
 				.client_id("")
 				.auth_key("")
 				.build();
+		
+		
 		
 		log.info(">> Execute Request GetToken EVNCPC: [Url: {}, Request: {} ]", url, mapper.writeValueAsString(getTokenRequest));
 
