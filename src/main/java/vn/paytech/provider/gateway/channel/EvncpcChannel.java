@@ -65,7 +65,7 @@ public class EvncpcChannel extends CoreChannel {
 	String baseUrl;
 	
 	@Value("${evncpc.bankid}")
-	int bankid;
+	String bankid;
 	
 	@Value("${evncpc.pass_conn}")
 	String pass_conn;
@@ -82,11 +82,20 @@ public class EvncpcChannel extends CoreChannel {
 	@Value("${evncpc.url_token}")
 	String urlToken;
 	
+	@Value("${evncpc.clientId}")
+	String clientId;
+	
+	@Value("${evncpc.clientSecret}")
+	String clientSecret;
+	
+	@Value("${evncpc.pLoaiKH}")
+	String pLoaiKH;
+	
 	@Autowired
 	private RedisTemplate<String, String> redisTemplate;
 
 	
-	public int getBankId() {
+	public String getBankId() {
 		return this.bankid;
 	}
 	
@@ -101,13 +110,14 @@ public class EvncpcChannel extends CoreChannel {
 	 */
 	public ResponseWrapper<String> bankrequest(String customerId, String channel, String context) throws JsonProcessingException, JAXBException {
 		BankRequest bankRequest = new BankRequest();
-		bankRequest.setBankid(bankid);
+		bankRequest.setPbankid(bankid);
 		bankRequest.setMa_khang(customerId);
+		bankRequest.setPloai_khang(pLoaiKH);
 		
 		String url = baseUrl + "/" + context;
 		
 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
-				.queryParam("pbankdd", bankRequest.getBankid())
+				.queryParam("pbankid", bankRequest.getPbankid())
 				.queryParam("pma_khang", bankRequest.getMa_khang())
 				.queryParam("ploai_khang", bankRequest.getPloai_khang());
 		
@@ -160,7 +170,7 @@ public class EvncpcChannel extends CoreChannel {
 	
 	public ResponseWrapper<String> bankConfirmDichVu(String ma_dviqly, String dainhd, String hoadon_id, String loai_hdon, String kieuthu, String ma_khang, String macn, String magiaodich, String ngaygio, String sotien, String context) throws JsonProcessingException, JAXBException {
 		BankConfirmDichVuRequest bankConfirmDichVu = new BankConfirmDichVuRequest();
-		bankConfirmDichVu.setBankid(bankid);
+		bankConfirmDichVu.setPbankid(bankid);
 		bankConfirmDichVu.setPass_conn(pass_conn);
 		
 		bankConfirmDichVu.setDainhd(dainhd);
@@ -191,7 +201,7 @@ public class EvncpcChannel extends CoreChannel {
 	@Deprecated
 	public ResponseWrapper<String> bankRequestHoaDon(String hoadon_id, String ma_dviqly) throws JsonProcessingException, JAXBException {
 		BankRequestHoaDon bankRequestHoaDon = new BankRequestHoaDon();
-		bankRequestHoaDon.setBankid(bankid);
+		bankRequestHoaDon.setPbankid(bankid);
 		bankRequestHoaDon.setPass_conn(pass_conn);
 		
 		bankRequestHoaDon.setHoadon_id(hoadon_id);
@@ -215,7 +225,7 @@ public class EvncpcChannel extends CoreChannel {
 	 */
 	public ResponseWrapper<String> bankCheckConfirm(String ma_khang, String ma_gd, String ma_hd, String so_tien, String context) throws JsonProcessingException, JAXBException {
 		BankCheckConfirm bankCheckConfirm = new BankCheckConfirm();
-		bankCheckConfirm.setBankid(bankid);
+		bankCheckConfirm.setPbankid(bankid);
 		bankCheckConfirm.setPass_conn(pass_conn);
 		
 		bankCheckConfirm.setMa_hd(ma_hd);
@@ -612,8 +622,8 @@ public class EvncpcChannel extends CoreChannel {
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
-		headers.set("client_id", "970426");
-		headers.set("client_secret", "1ip2nYauiMzpxXmFt2dfMm8kV7pYwBM");
+		headers.set("client_id", clientId);
+		headers.set("client_secret", clientSecret);
 
 		GetTokenRequest getTokenRequest = GetTokenRequest.builder()
 				.client_id("")
@@ -638,17 +648,8 @@ public class EvncpcChannel extends CoreChannel {
 				// Đọc nội dung phản hồi
 				String jsonResponse = responseEntity.getBody();
 
-				// Convert object
-				GetTokenResponse res = null;
-				try {
-					res = mapper.readValue(jsonResponse, GetTokenResponse.class);
-				} catch (JsonProcessingException e) {
-					e.printStackTrace();
-					return null;
-				}
-
 				// Trích xuất token từ phản hồi JSON
-				String token = res.getAccess_token();
+				String token = jsonResponse;
 
 				// Set token vào redis
 				redisTemplate.opsForValue().set("ACCESS_TOKEN_EVNCPC", token, tokenExpire, TimeUnit.MINUTES);

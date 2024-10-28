@@ -24,7 +24,7 @@ public class BankCheckConfirmNew extends BaseRequest {
         map.add("ma_gd", this.ma_gd);
         map.add("id_hdon", this.id_hdon);
         
-        map.add("bankid", String.valueOf(this.bankid));
+        map.add("bankid", String.valueOf(this.pbankid));
         map.add("pass_conn", this.pass_conn);
         
         return map;

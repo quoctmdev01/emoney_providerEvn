@@ -8,7 +8,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public abstract class BaseRequest {
-	int bankid;
+	String pbankid;
 	String pass_conn;
 
 	public abstract MultiValueMap <String, String> convertToMultiValueMap();

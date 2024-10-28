@@ -20,7 +20,7 @@ public class BankRequestHoaDon extends BaseRequest {
         map.add("ma_dviqly", this.ma_dviqly);
         map.add("hoadon_id", this.hoadon_id);
         
-        map.add("bankid", String.valueOf(this.bankid));
+        map.add("bankid", String.valueOf(this.pbankid));
         map.add("pass_conn", this.pass_conn);
         
         return map;

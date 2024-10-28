@@ -26,7 +26,7 @@ public class BankCancelRequest extends BaseRequest {
         map.add("magiaodich", this.magiaodich);
         map.add("mahuygiaodich", mahuygiaodich);
         
-        map.add("bankid", String.valueOf(this.bankid));
+        map.add("bankid", String.valueOf(this.pbankid));
         map.add("pass_conn", this.pass_conn);
         
         return map;

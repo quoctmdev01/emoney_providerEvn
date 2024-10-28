@@ -20,7 +20,7 @@ public class BankRequest extends BaseRequest {
         
         map.add("ma_khang", this.ma_khang);
         map.add("madiemthu", this.madiemthu);
-        map.add("bankid", String.valueOf(this.bankid));
+        map.add("bankid", String.valueOf(this.pbankid));
         map.add("pass_conn", this.pass_conn);
         
         return map;

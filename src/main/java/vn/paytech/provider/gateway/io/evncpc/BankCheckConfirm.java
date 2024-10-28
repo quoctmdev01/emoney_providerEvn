@@ -23,7 +23,7 @@ public class BankCheckConfirm extends BaseRequest {
         map.add("ma_khang", this.ma_khang);
         map.add("ma_gd", this.ma_gd);
         
-        map.add("bankid", String.valueOf(this.bankid));
+        map.add("bankid", String.valueOf(this.pbankid));
         map.add("pass_conn", this.pass_conn);
         
         return map;

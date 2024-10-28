@@ -32,7 +32,7 @@ public class BankConfirmRequest extends BaseRequest {
         map.add("kieuthu", this.kieuthu);
         map.add("dainhd", this.dainhd);
         
-        map.add("bankid", String.valueOf(this.bankid));
+        map.add("bankid", String.valueOf(this.pbankid));
         map.add("pass_conn", this.pass_conn);
         
         return map;
