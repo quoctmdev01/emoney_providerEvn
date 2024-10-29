@@ -190,7 +190,7 @@ public class EvncpcProvider extends CoreProvider {
 								case "PHIEN":
 									data = khachHang.getPHIEN();
 									break;
-								case "SOTIEN":
+								case "CURRENCY":
 									data = String.valueOf(amountHD);
 									break;
 								default:
