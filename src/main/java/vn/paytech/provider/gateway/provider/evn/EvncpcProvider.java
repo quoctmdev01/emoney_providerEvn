@@ -169,7 +169,7 @@ public class EvncpcProvider extends CoreProvider {
 					if (Thang.equals(Thang_XaNhat) && Nam.equals(Nam_XaNhat)) {
 						if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(hoaDon.getHOADONID()))) {
 							// giải mã tiền thanh toán
-							long amountHD = converAmount(hoaDon.getSOTIEN());
+							long amountHD = converAmount(hoaDon.getSOTIENEnc());
 							
 							totalAmount += amountHD;
 							for (InvoiceDetailConfigVO item: invoiceDetailConfig) {
