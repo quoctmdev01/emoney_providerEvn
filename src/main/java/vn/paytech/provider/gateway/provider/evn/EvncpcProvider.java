@@ -374,7 +374,7 @@ public class EvncpcProvider extends CoreProvider {
 				.pmagiaodich(magiaodich)
 				.pmacn(macn)
 				.pkieuthu(kieuthu)
-				.pbankid(bankid)
+				//.pbankid(bankid)
 				.build();
 		
 		ResponseWrapper<String> response = evncpcChannel.bankConfirm(bankConfirmRequest, context);
