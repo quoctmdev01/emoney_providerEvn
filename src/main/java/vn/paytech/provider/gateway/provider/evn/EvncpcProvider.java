@@ -352,12 +352,25 @@ public class EvncpcProvider extends CoreProvider {
 		String ngaygio = DateUtils.formatDate(new Date(), JConstants.GLOBAL_FORMAT);
 		Long sotien = invoice.getAmount();
 		
+		// test
+//		BankConfirmRequest bankConfirmRequest = BankConfirmRequest.builder()
+//				.pma_dviqly(invoice.getPayerId())
+//				.pma_khang(ma_khang)
+//				.pid_hdon(hoadon_id)
+//				.pso_tien(sotien)
+//				.pngaygio(ngaygio)
+//				.pmagiaodich(magiaodich)
+//				.pmacn(macn)
+//				.pkieuthu(kieuthu)
+//				.pbankid(bankid)
+//				.build();
+		
 		BankConfirmRequest bankConfirmRequest = BankConfirmRequest.builder()
 				.pma_dviqly(invoice.getPayerId())
 				.pma_khang(ma_khang)
 				.pid_hdon(hoadon_id)
 				.pso_tien(sotien)
-				.pngaygio(ngaygio)
+				.pngaygio(DateUtils.formatDate(new Date(), JConstants.YYYY_MM_DD_HH_mm_ss))
 				.pmagiaodich(magiaodich)
 				.pmacn(macn)
 				.pkieuthu(kieuthu)

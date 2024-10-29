@@ -250,14 +250,18 @@ public class ControllerException extends BaseController {
 	@ExceptionHandler(RestException.class)
 	public final ResponseEntity<Rest> handleRestException(RestException ex, WebRequest request) throws IOException {
 		ex.printStackTrace();
+		Rest rest = null;
 		if(ex.getCause() ==null || ex.getCause().getMessage() == null) {
-			Rest rest = new Rest(ex.getMessage(), i18n.msg(ex.getMessage()), ex.getData());
-			return new ResponseEntity<>(rest, HttpStatus.OK);
+			rest = new Rest(ex.getMessage(), i18n.msg(ex.getMessage()), ex.getData());
 		}else
 		{
-			Rest rest = new Rest(ex.getMessage(), ex.getCause().getMessage(), ex.getData());
-			return new ResponseEntity<>(rest, HttpStatus.OK);
+			rest = new Rest(ex.getMessage(), ex.getCause().getMessage(), ex.getData());
 		}
+		
+		// In log thông tin `rest` trước khi trả về
+	    log.info("Handling RestException with response body: {}, data:{}", rest, ex.getData());
+	    
+	    return new ResponseEntity<>(rest, HttpStatus.OK);
 	}
 
 	@ResponseStatus(HttpStatus.NOT_FOUND)

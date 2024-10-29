@@ -80,6 +80,15 @@ public class BaseController {
 	}
 	
 	protected ResponseEntity response(Object data) throws JsonProcessingException {
+		String responseJson = null;
+        try {
+            // Convert response data to JSON string
+            responseJson = mapper.writeValueAsString(data);
+            log.info(">> Response Data: {}", responseJson);  // In log response trước khi trả về
+        } catch (JsonProcessingException e) {
+            log.error("Error converting response data to JSON", e);
+        }
+		
 		if (data instanceof CommonCode) {
 			String code = CommonCode.valueOf(data.toString()).code;
 			return response(code, msg(code));
@@ -123,6 +132,10 @@ public class BaseController {
 //		} catch (JsonProcessingException e) {
 //			log.error(e.getMessage(), e);
 //		}
+		
+		// In log thông tin về `rest` và `status`
+	    log.info("Returning response with body: {} and status: {}", rest, status);
+		
 		return new ResponseEntity<>(rest, headers, status);
 	}
 	

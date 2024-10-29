@@ -343,10 +343,14 @@ public class EvncpcChannel extends CoreChannel {
 				.pbankid(String.valueOf(bankid))
 				.pma_dviqly(ma_dviqly)
 				.build();
-
+		
 		String url = baseUrl + "/" + context;
 		
-		log.info(">> Execute Request TienDatCoc EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_dviqly, url, mapper.writeValueAsString(bankRequestTienDatCoc));
+		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
+				.queryParam("pma_dviqly", bankRequestTienDatCoc.getPma_dviqly())
+				.queryParam("pbankid", bankRequestTienDatCoc.getPbankid());
+
+		log.info(">> Execute Request TienDatCoc EVNCPC: [CustomerId: {}, Resquest: {} ]", ma_dviqly, url, builder.toUriString());
 		
 		ResponseWrapper<String> response = null;
 		
@@ -356,7 +360,7 @@ public class EvncpcChannel extends CoreChannel {
     		String responseBody  = TestEvncpc.emulatorCpc(url, ma_dviqly, null);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
-			response = processRequest(HttpMethod.POST, url, bankRequestTienDatCoc, true);
+			response = processRequest(HttpMethod.GET, builder.toUriString(), bankRequestTienDatCoc, true);
 		}
 		
 		log.info(">> Execute Response TienDatCoc EVNCPC: [CustomerId: {}, Response: {} ]", ma_dviqly, response.getBody());
