@@ -292,7 +292,7 @@ public abstract class CoreChannel {
 					log.error(e2.getMessage(), e2);
 				}
 				
-				log.error(e.getMessage(), e);
+				//log.error(e.getMessage(), e);
 			}
         } else {
         	responseBody = null;

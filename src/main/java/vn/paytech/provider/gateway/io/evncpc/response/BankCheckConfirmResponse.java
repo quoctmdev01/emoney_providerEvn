@@ -1,9 +1,11 @@
 package vn.paytech.provider.gateway.io.evncpc.response;
 
+import java.util.List;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.paytech.provider.gateway.io.evncpc.DataResponse;
+import vn.paytech.provider.gateway.io.evncpc.Data;
 
 @Getter
 @Setter
@@ -11,8 +13,8 @@ import vn.paytech.provider.gateway.io.evncpc.DataResponse;
 public class BankCheckConfirmResponse {
 
 	private String status;
-	private int statuscode;
+	private int statuscode = 9999;
 	private String message;
-	private DataResponse data;
+	private List<Data> data;
 
 }

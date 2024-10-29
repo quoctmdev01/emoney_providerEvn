@@ -18,6 +18,6 @@ public class BankCancelRequest {
 	Long pso_tien;
 	String pmagiaodich;
 	String pmagiaodich_canhuy;
-	String bankid;
+	String pbankid;
 
 }

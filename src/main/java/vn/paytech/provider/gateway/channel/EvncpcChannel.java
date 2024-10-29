@@ -36,7 +36,10 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.extern.slf4j.Slf4j;
+import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.config.ResponseWrapper;
+import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.evncpc.BankCheckConfirm;
 import vn.paytech.provider.gateway.io.evncpc.BankConfirmDichVuRequest;
 import vn.paytech.provider.gateway.io.evncpc.BankRequest;
@@ -273,7 +276,15 @@ public class EvncpcChannel extends CoreChannel {
 		
 		String url = baseUrl + "/" + context;
 		
-		log.info(">> Execute Request BankCheckConfirm EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", ma_khang, url, mapper.writeValueAsString(bankCheckConfirmRequest));
+		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
+				.queryParam("pma_dviqly", bankCheckConfirmRequest.getPma_dviqly())
+				.queryParam("pma_khang", bankCheckConfirmRequest.getPma_khang())
+				.queryParam("pid_hdon", bankCheckConfirmRequest.getPid_hdon())
+				.queryParam("pma_gd", bankCheckConfirmRequest.getPma_gd())
+				.queryParam("pbankid", bankCheckConfirmRequest.getPbankid());
+		
+		
+		log.info(">> Execute Request BankCheckConfirm EVNCPC: [CustomerId: {},  Resquest: {} ]", ma_khang, builder.toUriString());
 		
 		ResponseWrapper<String> response = null;
 		
@@ -283,7 +294,7 @@ public class EvncpcChannel extends CoreChannel {
     		String responseBody  = TestEvncpc.emulatorCpc(url, ma_khang, ma_hd);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
-			response =  processRequest(HttpMethod.POST, url, bankCheckConfirmRequest, true);
+			response =  processRequest(HttpMethod.GET, builder.toUriString(), bankCheckConfirmRequest, true);
 		}
 		
 		log.info(">> Execute Response BankCheckConfirm EVNCPC: [CustomerId: {}, Response: {} ]", ma_khang, response.getBody());
@@ -374,6 +385,24 @@ public class EvncpcChannel extends CoreChannel {
      	HttpEntity<?> entity = new HttpEntity<>(obj,headers);
   
 		ResponseWrapper<String> response = requestExtendVer2(httpMethod, headers, entity, String.class, url, enableLog);
+		
+		if (response.getStatusCode() == Integer.valueOf(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code)) {
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+		}
+		
+		else if (response.getStatusCode() == 401) {
+			redisTemplate.delete("ACCESS_TOKEN_EVNCPC");
+			this.getToken();
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Merchant Unauthorized");
+		}
+		
+		else if (response.getStatusCode() == 500) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + response.getStatusCode());
+		}
+		
+		else if (response.getStatusCode() == 400) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Lỗi valid CPC. StatusCode: " + response.getStatusCode());
+		}
 		
 		return response;
 	}

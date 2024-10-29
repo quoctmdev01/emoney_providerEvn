@@ -17,7 +17,7 @@ import lombok.Setter;
 public class BankConfirmResponse {
 
 	private String status;
-	private int statuscode;
+	private int statuscode = 9999;
 	private String message;
 
 }
