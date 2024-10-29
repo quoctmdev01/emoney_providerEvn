@@ -370,7 +370,7 @@ public class EvncpcProvider extends CoreProvider {
 				.pma_khang(ma_khang)
 				.pid_hdon(hoadon_id)
 				.pso_tien(sotien)
-				.pngaygio("2024-10-25T10:01:16.415Z")
+				.pngaygio(DateUtils.formatDate(new Date(), JConstants.GLOBAL_FORMAT))
 				.pmagiaodich(magiaodich)
 				.pmacn(macn)
 				.pkieuthu(kieuthu)
