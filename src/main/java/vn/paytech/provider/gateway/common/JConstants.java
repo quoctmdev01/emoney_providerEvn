@@ -149,4 +149,14 @@ public class JConstants {
 			this.value = value;
 		}
 	}
+	
+	public static enum EnumStatusInquiry {
+		OFF(0), ON(1);
+		
+		public final int value;
+
+		EnumStatusInquiry(int value) {
+			this.value = value;
+		}
+	}
 }

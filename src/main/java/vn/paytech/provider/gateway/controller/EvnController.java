@@ -17,6 +17,7 @@ import javax.validation.constraints.NotBlank;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -81,6 +82,9 @@ import vn.paytech.provider.gateway.vo.ServiceVO;
 @RequestMapping(URI.PROVIDER_GW + URI.API)
 @Slf4j
 public class EvnController extends BaseController {
+	
+	@Value("${evncpc.timeInquiry}")
+	private int timeInquiry; 
 	
 	private final OrderService orderService;
 	private final InvoiceService invoiceService;
@@ -583,8 +587,8 @@ public class EvnController extends BaseController {
         log.info("Checking... Detect diff minutes: {}", diffInMinutes);
         
         // Kiểm tra xem thời gian hiện tại có lớn hơn 3 phút so với createDate hay không
-        if (diffInMinutes < 3) {
-        	log.info("Diff minutes < 3 -> Stop inquiry, return PENDING");
+        if (diffInMinutes < timeInquiry) {
+        	log.info("Diff minutes < {} -> Stop inquiry, return PENDING", timeInquiry);
         	order.setStatus("PENDING");
 //			orderService.save(order);
 			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);

@@ -31,6 +31,7 @@ import vn.paytech.provider.gateway.common.JCode.CommonCode;
 import vn.paytech.provider.gateway.common.JCode.EvnSpcProviderCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.common.JConstants.EnumStatusInquiry;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
 import vn.paytech.provider.gateway.config.ResponseWrapper;
 import vn.paytech.provider.gateway.common.JConstants;
@@ -70,10 +71,13 @@ public class EvncpcProvider extends CoreProvider {
 	private List<GuaranteeData> listGuarantee = new ArrayList<GuaranteeData>();
 	
 	@Value("${evncpc.bankid}")
-	String bankid;
+	private String bankid;
 	
 	@Value("${evncpc.decryptKey}")
-	String decryptKey;
+	private String decryptKey;
+	
+	@Value("${evncpc.isFailed}")
+	private int isFailed;
 	
 	@PostConstruct
 	private void init() throws ServiceException {
@@ -361,7 +365,7 @@ public class EvncpcProvider extends CoreProvider {
 				.pid_hdon(hoadon_id)
 				.pso_tien(sotien)
 				.pngaygio(ngaygio)
-				.pmagiaodich("429101725875082")
+				.pmagiaodich(magiaodich)
 				.pmacn(macn)
 				.pkieuthu(kieuthu)
 				.pbankid(bankid)
@@ -526,7 +530,12 @@ public class EvncpcProvider extends CoreProvider {
 		
 		if(bankCheckConfirmResponse.getData() == null || bankCheckConfirmResponse.getData().size()<=0) {
 			log.info(">> DATA RESPONSE is null");
-			affectedRow = changeStatus(TransactionStatus.PENDING);
+			if (isFailed == EnumStatusInquiry.ON.value) 
+				affectedRow = changeStatus(TransactionStatus.FAILED);
+			else 
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+			
+			
 			if(affectedRow < 1) {
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
