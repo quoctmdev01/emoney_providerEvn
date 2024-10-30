@@ -269,6 +269,9 @@ public class EvncpcProvider extends CoreProvider {
 		case 3: // không tìm thấy mã KH
 			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tồn tại/Không lấy được thông tin khách hàng");
 			
+		case 5: // không tìm thấy mã KH
+			throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, "Vượt quá số tiền đặt cọc");
+			
 		// BankId không phù hơp
 		// Chưa kích hoạt cổng
 		// Đơn vị chưa thực hiện chức năng này
@@ -352,26 +355,13 @@ public class EvncpcProvider extends CoreProvider {
 		String ngaygio = DateUtils.formatDate(new Date(), JConstants.GLOBAL_FORMAT);
 		Long sotien = invoice.getAmount();
 		
-		// test
-//		BankConfirmRequest bankConfirmRequest = BankConfirmRequest.builder()
-//				.pma_dviqly(invoice.getPayerId())
-//				.pma_khang(ma_khang)
-//				.pid_hdon(hoadon_id)
-//				.pso_tien(sotien)
-//				.pngaygio(ngaygio)
-//				.pmagiaodich(magiaodich)
-//				.pmacn(macn)
-//				.pkieuthu(kieuthu)
-//				.pbankid(bankid)
-//				.build();
-		
 		BankConfirmRequest bankConfirmRequest = BankConfirmRequest.builder()
 				.pma_dviqly(invoice.getPayerId())
 				.pma_khang(ma_khang)
 				.pid_hdon(hoadon_id)
 				.pso_tien(sotien)
-				.pngaygio(DateUtils.formatDate(new Date(), JConstants.GLOBAL_FORMAT))
-				//.pmagiaodich(magiaodich)
+				.pngaygio(ngaygio)
+				.pmagiaodich("429101725875082")
 				.pmacn(macn)
 				.pkieuthu(kieuthu)
 				.pbankid(bankid)
