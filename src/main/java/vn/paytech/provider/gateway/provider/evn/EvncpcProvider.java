@@ -365,7 +365,7 @@ public class EvncpcProvider extends CoreProvider {
 				.pid_hdon(hoadon_id)
 				.pso_tien(sotien)
 				.pngaygio(ngaygio)
-				.pmagiaodich("2024-09-25T10:33:45.275Z")
+				.pmagiaodich(magiaodich)
 				.pmacn(macn)
 				.pkieuthu(kieuthu)
 				.pbankid(bankid)
