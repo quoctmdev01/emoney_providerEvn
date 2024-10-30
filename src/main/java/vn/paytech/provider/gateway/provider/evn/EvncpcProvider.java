@@ -356,7 +356,7 @@ public class EvncpcProvider extends CoreProvider {
 		String kieuthu = "VIDIENTU"; // COUNTER | VIDIENTU
 		String macn = order.getChannel();
 		String magiaodich = invoice.getId();
-		String ngaygio = DateUtils.formatDate(new Date(), JConstants.YYYY_MM_DD_HH_mm_ss);
+		String ngaygio = DateUtils.formatDate(new Date(), JConstants.GLOBAL_FORMAT);
 		Long sotien = invoice.getAmount();
 		
 		BankConfirmRequest bankConfirmRequest = BankConfirmRequest.builder()
@@ -364,7 +364,7 @@ public class EvncpcProvider extends CoreProvider {
 				.pma_khang(ma_khang)
 				.pid_hdon(hoadon_id)
 				.pso_tien(sotien)
-				.pngaygio(ngaygio)
+				.pngaygio("2024-10-30T10:33:45.275Z")
 				.pmagiaodich(magiaodich)
 				.pmacn(macn)
 				.pkieuthu(kieuthu)
