@@ -371,10 +371,10 @@ public class EvncpcProvider extends CoreProvider {
 				.pid_hdon(hoadon_id)
 				.pso_tien(sotien)
 				.pngaygio(DateUtils.formatDate(new Date(), JConstants.GLOBAL_FORMAT))
-				.pmagiaodich(magiaodich)
+				//.pmagiaodich(magiaodich)
 				.pmacn(macn)
 				.pkieuthu(kieuthu)
-				.pbankid("9570")
+				.pbankid(bankid)
 				.build();
 		
 		ResponseWrapper<String> response = evncpcChannel.bankConfirm(bankConfirmRequest, context);
