@@ -41,6 +41,7 @@ import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.evncpc.BankResponse;
 import vn.paytech.provider.gateway.io.evncpc.Data;
+import vn.paytech.provider.gateway.io.evncpc.DataTienDatCoc;
 import vn.paytech.provider.gateway.io.evncpc.HoaDon;
 import vn.paytech.provider.gateway.io.evncpc.Khachhang;
 import vn.paytech.provider.gateway.io.evncpc.request.BankCancelRequest;
@@ -95,6 +96,7 @@ public class EvncpcProvider extends CoreProvider {
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("PHONE", "SĐT", "DIENTHOAI"));
 		
 		String bankId = String.valueOf(evncpcChannel.getBankId());
+		listGuarantee.add(new GuaranteeData(bankId, "Đà Nẵng", "PP", null, null, null, null, null));
 		listGuarantee.add(new GuaranteeData(bankId, "Quảng Bình", "PC01", null, null, null, null, null));
 		listGuarantee.add(new GuaranteeData(bankId, "Quảng Trị", "PC02", null, null, null, null, null));
 		listGuarantee.add(new GuaranteeData(bankId, "Huế", "PC03", null, null, null, null, null));
@@ -106,7 +108,6 @@ public class EvncpcProvider extends CoreProvider {
 		listGuarantee.add(new GuaranteeData(bankId, "Kon Tum", "PC11", null, null, null, null, null));
 		listGuarantee.add(new GuaranteeData(bankId, "Đăk Lăk", "PC12", null, null, null, null, null));
 		listGuarantee.add(new GuaranteeData(bankId, "Đăk Nông", "PC13", null, null, null, null, null));
-		listGuarantee.add(new GuaranteeData(bankId, "Đà Nẵng", "PP", null, null, null, null, null));
 		listGuarantee.add(new GuaranteeData(bankId, "Khánh Hòa", "PQ", null, null, null, null, null));
 	}
 
@@ -616,8 +617,11 @@ public class EvncpcProvider extends CoreProvider {
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Lỗi không lấy được dữ liệu bảo lãnh");
 			}
 			
-			GuaranteeData guaranteeData = new GuaranteeData(String.valueOf(evncpcChannel.getBankId()), "CPC", String.valueOf(dataSet.getTONG_THU()), String.valueOf(dataSet.getTIEN_BLANH()), String.valueOf(dataSet.getRate()) + "%", dataSet.getStatus(), DateUtils.toNow());
-			listGuaranteeData.add(guaranteeData);
+			for (DataTienDatCoc data : dataSet.getData()) {
+				GuaranteeData guaranteeData = new GuaranteeData(String.valueOf(evncpcChannel.getBankId()), ma_dviqly+"-"+guaranteeItem.getName(), String.valueOf(data.getTONG_THU()), String.valueOf(data.getTIEN_BLANH()), String.valueOf(data.getRate()) + "%", data.getStatus(), DateUtils.toNow());
+				listGuaranteeData.add(guaranteeData);
+				
+			}
 		}
 		
 	}
