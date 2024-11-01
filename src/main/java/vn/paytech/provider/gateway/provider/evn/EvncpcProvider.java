@@ -80,6 +80,10 @@ public class EvncpcProvider extends CoreProvider {
 	@Value("${evncpc.isFailed}")
 	private int isFailed;
 	
+	@Value("${evncpc.rateGuarantee}")
+	private int rateGuarantee;
+	
+	
 	@PostConstruct
 	private void init() throws ServiceException {
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("BILLID", "Mã hóa đơn", "HOADONID"));
@@ -618,6 +622,9 @@ public class EvncpcProvider extends CoreProvider {
 			}
 			
 			for (DataTienDatCoc data : dataSet.getData()) {
+				if (data.getTYLE_THU() <= rateGuarantee) {
+					break;
+				}
 				GuaranteeData guaranteeData = new GuaranteeData(String.valueOf(evncpcChannel.getBankId()), ma_dviqly+"-"+guaranteeItem.getName(), String.valueOf(data.getTONG_THU()), String.valueOf(data.getTIEN_BLANH()), String.valueOf(data.getRate()) + "%", data.getStatus(), DateUtils.toNow());
 				listGuaranteeData.add(guaranteeData);
 				
