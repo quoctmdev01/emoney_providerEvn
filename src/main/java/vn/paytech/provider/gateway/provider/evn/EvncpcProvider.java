@@ -296,6 +296,7 @@ public class EvncpcProvider extends CoreProvider {
 			JsonProcessingException, InterruptedException, Exception {		
 		int affectedRow = changeStatus(TransactionStatus.PENDING);
 		if(affectedRow < 1) {
+			log.info("!! Update Database Failed !!");
 			throw new RestException(CommonCode.SYSTEM_ERROR);
 		}
 		
@@ -396,6 +397,7 @@ public class EvncpcProvider extends CoreProvider {
 			if (status == 0) {
 				affectedRow = changeStatus(TransactionStatus.APPROVED);
 				if(affectedRow < 1) {
+					log.info("!! Update Database Failed !!");
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
 			}
@@ -407,12 +409,14 @@ public class EvncpcProvider extends CoreProvider {
 			case 6:	// Ngay Nop <> Ngay he thong (Chi cho huy cac hoa don trong ngay)
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if(affectedRow < 1) {
+					log.info("!! Update Database Failed !!");
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
 				throw new ProviderFailedResultException("Nhà cung cấp phản hồi mã lỗi: " + status +" - "+ bankConfirmResponse.getMessage());
 			case 3:	// Khong tim thay thong tin khach hang
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if(affectedRow < 1) {
+					log.info("!! Update Database Failed !!");
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND);
@@ -424,6 +428,7 @@ public class EvncpcProvider extends CoreProvider {
 			case 5:	// Hết hạn mức
 				affectedRow = changeStatus(TransactionStatus.FAILED);
 				if(affectedRow < 1) {
+					log.info("!! Update Database Failed !!");
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
 				throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code,
@@ -435,6 +440,7 @@ public class EvncpcProvider extends CoreProvider {
 			default:
 				affectedRow = changeStatus(TransactionStatus.PENDING);
 				if(affectedRow < 1) {
+					log.info("!! Update Database Failed !!");
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi: " + response.getStatusCode() +" - "+ bankConfirmResponse.getMessage());
@@ -486,6 +492,7 @@ public class EvncpcProvider extends CoreProvider {
 			if (status == 0) {
 				affectedRow = changeStatus(TransactionStatus.REFUNDED);
 				if(affectedRow < 1) {
+					log.info("!! Update Database Failed !!");
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
 			}
@@ -519,6 +526,7 @@ public class EvncpcProvider extends CoreProvider {
 			// trạng thái request mà evncpc trả về không phải là 200 thì cũng cho pending trọn đời
 			affectedRow = changeStatus(TransactionStatus.PENDING);
 			if(affectedRow < 1) {
+				log.info("!! Update Database Failed !!");
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
 			return;
@@ -528,6 +536,7 @@ public class EvncpcProvider extends CoreProvider {
 			log.info(">> bankCheckConfirmResponse is null");
 			affectedRow = changeStatus(TransactionStatus.PENDING);
 			if(affectedRow < 1) {
+				log.info("!! Update Database Failed !!");
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
 			return;
@@ -542,6 +551,7 @@ public class EvncpcProvider extends CoreProvider {
 			
 			
 			if(affectedRow < 1) {
+				log.info("!! Update Database Failed !!");
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
 			return;
@@ -566,6 +576,7 @@ public class EvncpcProvider extends CoreProvider {
 			log.info(">> VALID DATA FAILED!!!!!!!");
 			affectedRow = changeStatus(TransactionStatus.PENDING);
 			if(affectedRow < 1) {
+				log.info("!! Update Database Failed !!");
 				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
 			return;

@@ -54,7 +54,6 @@ import vn.paytech.provider.gateway.io.evncpc.request.BankCheckConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.request.BankConfirmRequest;
 import vn.paytech.provider.gateway.io.evncpc.request.BankRequestTienDatCoc;
 import vn.paytech.provider.gateway.io.evncpc.request.GetTokenRequest;
-import vn.paytech.provider.gateway.io.evncpc.response.GetTokenResponse;
 import vn.paytech.provider.gateway.provider.evn.TestEvncpc;
 import vn.paytech.provider.gateway.utils.Utils;
 
@@ -64,7 +63,7 @@ import vn.paytech.provider.gateway.utils.Utils;
 @RefreshScope
 public class EvncpcChannel extends CoreChannel {
 	
-	@Value("${evncpc.url}")
+	@Value("${evncpc.baseUrl}")
 	String baseUrl;
 	
 	@Value("${evncpc.bankid}")
@@ -82,9 +81,6 @@ public class EvncpcChannel extends CoreChannel {
 	@Value("${evncpc.tokenExpire}")
 	int tokenExpire;
 	
-	@Value("${evncpc.url_token}")
-	String urlToken;
-	
 	@Value("${evncpc.clientId}")
 	String clientId;
 	
@@ -93,6 +89,24 @@ public class EvncpcChannel extends CoreChannel {
 	
 	@Value("${evncpc.pLoaiKH}")
 	String pLoaiKH;
+	
+	@Value("${evncpc.api.endpointLogin}")
+	String endpointLogin;
+	
+	@Value("${evncpc.api.endpointBankrequest}")
+	String endpointBankrequest;
+	
+	@Value("${evncpc.api.endpointBankconfirm}")
+	String endpointBankconfirm;
+	
+	@Value("${evncpc.api.endpointBankcheckconfirm}")
+	String endpointBankcheckconfirm;
+	
+	@Value("${evncpc.api.endpointBankcancel}")
+	String endpointBankcancel;
+	
+	@Value("${evncpc.api.endpointGuarantee}")
+	String endpointGuarantee;
 	
 	@Autowired
 	private RedisTemplate<String, String> redisTemplate;
@@ -117,7 +131,7 @@ public class EvncpcChannel extends CoreChannel {
 		bankRequest.setMa_khang(customerId);
 		bankRequest.setPloai_khang(pLoaiKH);
 		
-		String url = baseUrl + "/" + context;
+		String url = endpointBankrequest;
 		
 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
 				.queryParam("pbankid", bankRequest.getPbankid())
@@ -151,7 +165,7 @@ public class EvncpcChannel extends CoreChannel {
 	 */
 	public ResponseWrapper<String> bankConfirm(BankConfirmRequest bankConfirmRequest, String context) throws JsonProcessingException, JAXBException {
 		
-		String url = baseUrl + "/" + context;
+		String url = endpointBankconfirm + "/" + context;
 		
 		log.info(">> Execute Request BankConfirm EVNCPC: [CustomerId: {}, URL: {} | {}]", bankConfirmRequest.getPma_khang(), url, mapper.writeValueAsString(bankConfirmRequest));
 		
@@ -274,7 +288,7 @@ public class EvncpcChannel extends CoreChannel {
 				.pbankid(String.valueOf(bankid))
 				.build();
 		
-		String url = baseUrl + "/" + context;
+		String url = endpointBankcheckconfirm;
 		
 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
 				.queryParam("pma_dviqly", bankCheckConfirmRequest.getPma_dviqly())
@@ -317,7 +331,7 @@ public class EvncpcChannel extends CoreChannel {
 	public ResponseWrapper<String> bankCancel(BankCancelRequest bankCancelRequest, String context) throws JsonProcessingException, JAXBException {
 
 		
-		String url = baseUrl + "/" + context;
+		String url = endpointBankcancel;
 		
 		log.info(">> Execute Request BankCancel EVNCPC: [CustomerId: {}, URL: {}, Resquest: {} ]", bankCancelRequest.getPma_khang(), url, mapper.writeValueAsString(bankCancelRequest));
 		
@@ -344,7 +358,7 @@ public class EvncpcChannel extends CoreChannel {
 				.pma_dviqly(ma_dviqly)
 				.build();
 		
-		String url = baseUrl + "/" + context;
+		String url = endpointGuarantee;
 		
 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
 				.queryParam("pma_dviqly", bankRequestTienDatCoc.getPma_dviqly())
@@ -651,7 +665,7 @@ public class EvncpcChannel extends CoreChannel {
 	 * @throws JsonProcessingException 
 	 */
 	public String fetchToken() throws JsonProcessingException{
-		String url = urlToken + "/api/auth/token";
+		String url = endpointLogin;
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
