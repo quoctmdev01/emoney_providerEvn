@@ -3,52 +3,41 @@ package vn.paytech.provider.gateway.provider.evn;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.InetAddress;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.net.UnknownHostException;
 import java.rmi.RemoteException;
-import java.text.ParseException;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import javax.annotation.PostConstruct;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import org.apache.axis.AxisFault;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.datacontract.schemas._2004._07.PaymentGatewayEVNSPC.PaymentInfo;
 import org.json.JSONObject;
 import org.json.XML;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.ClientHttpRequestFactory;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.client.RestTemplate;
 import org.tempuri.BasicHttpBinding_IPaymentServiceStub;
 import org.tempuri.GetBillByBankResponseGetBillByBankResult;
 import org.tempuri.GetHanMucTienThuResponseGetHanMucTienThuResult;
-import org.tempuri.PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import okhttp3.ConnectionPool;
@@ -72,11 +61,26 @@ import vn.paytech.provider.gateway.io.EvnPaymentData;
 import vn.paytech.provider.gateway.io.EvnPaymentResponse;
 import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.evnspc.BillInfo;
+import vn.paytech.provider.gateway.io.evnspc.BillInfoTransaction;
 import vn.paytech.provider.gateway.io.evnspc.CustomerInfo;
 import vn.paytech.provider.gateway.io.evnspc.request.GetBillRequest;
+import vn.paytech.provider.gateway.io.evnspc.request.GuaranteeRequest;
+import vn.paytech.provider.gateway.io.evnspc.request.InquiryBillRequest;
+import vn.paytech.provider.gateway.io.evnspc.request.NotifyDebtRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.PayBillRequest;
+import vn.paytech.provider.gateway.io.evnspc.request.RegisterDebtNotificationRequest;
+import vn.paytech.provider.gateway.io.evnspc.request.RevertBillRequest;
+import vn.paytech.provider.gateway.io.evnspc.request.UnsubscribeDebtNotificationRequest;
 import vn.paytech.provider.gateway.io.evnspc.response.GetBillResponse;
+import vn.paytech.provider.gateway.io.evnspc.response.GuaranteeResponse;
+import vn.paytech.provider.gateway.io.evnspc.response.InquiryBillResponse;
+import vn.paytech.provider.gateway.io.evnspc.response.NotifyDebtResponse;
+import vn.paytech.provider.gateway.io.evnspc.response.PayBillResponse;
+import vn.paytech.provider.gateway.io.evnspc.response.RegisterDebtNotificationResponse;
+import vn.paytech.provider.gateway.io.evnspc.response.RevertBillResponse;
+import vn.paytech.provider.gateway.io.evnspc.response.UnsubscribeDebtNotificationResponse;
 import vn.paytech.provider.gateway.provider.CoreProvider;
+import vn.paytech.provider.gateway.provider.evn.common.EvnspcManager;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.VO;
@@ -100,6 +104,36 @@ public class EvnspcProvider extends CoreProvider {
 	
 	@Value("${evnspc.deploy}")
 	private int deploy;
+	
+	@Value("${evnspc.api.endpointTraCuuNo}")
+	private String endpointTraCuuNo;
+	
+	@Value("${evnspc.api.endpointThanhToan}")
+	private String endpointThanhToan;
+	
+	@Value("${evnspc.api.endpointHuyGiaoDich}")
+	private String endpointHuyGiaoDich;
+	
+	@Value("${evnspc.api.endpointTraCuuThanhToan}")
+	private String endpointTraCuuThanhToan;
+	
+	@Value("${evnspc.api.endpointGuarantee}")
+	private String endpointGuarantee;
+	
+	@Value("${evnspc.api.endpointRegister}")
+	private String endpointRegister;
+	
+	@Value("${evnspc.api.endpointDangKyTBNo}")
+	private String endpointDangKyTBNo;
+	
+	@Value("${evnspc.api.endpointHuyTBNo}")
+	private String endpointHuyTBNo;
+	
+	@Value("${evnspc.api.endpointThonBaoNo}")
+	private String endpointThonBaoNo;
+	
+	@Autowired
+	EvnspcManager evnspcManager;
 
 	private BasicHttpBinding_IPaymentServiceStub evnspcService = null;
 
@@ -168,8 +202,9 @@ public class EvnspcProvider extends CoreProvider {
 				.bankid(idHoaDon)
 				.maThanhToan(order.getCustomerId())
 				.build();
+		log.info(">> Execute REQUEST QueryBill SPC: [CustomerId: {} | request: {}]", order.getCustomerId(), mapper.writeValueAsString(getBillRequest));
 		
-		ResponseEntity<String> responseEntity = responseEntity(getBillRequest, url ,HttpMethod.POST);
+		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(getBillRequest, endpointTraCuuNo ,HttpMethod.POST);
 		
 		String jsonResponse = "";
 
@@ -183,8 +218,12 @@ public class EvnspcProvider extends CoreProvider {
 		}
 
 		int statusCode = responseEntity.getStatusCode().value();
-		log.info(">> Execute RESPONSE QueryBill PVCB: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+		log.info(">> Execute RESPONSE QueryBill SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
 
+		if (statusCode != 200) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
+		}
+		
 		GetBillResponse getBillResponse = mapper.readValue(jsonResponse, GetBillResponse.class);
 		CustomerInfo customerInfo = getBillResponse.getThongTinKhachHang();
 		
@@ -338,7 +377,14 @@ public class EvnspcProvider extends CoreProvider {
 
 	@Override
 	public void approve() throws Exception {
-		log.info("start approve invoice customer_id: " + invoice.getCustomerId());
+		log.info(">>Start approve invoice customer_id: " + invoice.getCustomerId());
+		
+		int affectedRow = changeStatus(TransactionStatus.PENDING);
+		if(affectedRow < 1) {
+			log.info("!! Update Database Failed !!");
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
+
 
 		if (!enable) {
 			throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
@@ -437,58 +483,59 @@ public class EvnspcProvider extends CoreProvider {
 		// log lại toàn bộ thông số truyền vào service evnspc
 		log.info("payload: " + payload);
 
-		String Status = "";
-		String TransactionCodeRes = "";
+		int status = 999;
+		String transactionCodeRes = "";
 		
-		PayBillRequest payBillRequest = PayBillRequest.builder()
-				.bankid(bankid)
-				.maThanhToan(invoice.getCustomerId())
-				.kyHieu(kyHieuHoaDon)
-				.build();
-		
-		PayBillFeesByCustomerCodeResponsePayBillFeesByCustomerCodeResult checkBillResponse = null;
 		try {
+			// todo pay nợ
+			PayBillRequest payBillRequest = PayBillRequest.builder()
+					.bankid(bankid)
+					.maThanhToan(invoice.getCustomerId())
+					.kyHieu(billCode)
+					.amount(invoice.getAmount())
+					.ngayThanhToan(payDate.toString())
+					.maGiaoDich(transactionCode)
+					.maBoPhanThanhToan(departCode)
+					.build();
+			log.info(">> Execute REQUEST PayBill SPC: [CustomerId: {} | request: {}]", order.getCustomerId(), mapper.writeValueAsString(payBillRequest));
+			
+			ResponseEntity<String> responseEntity = evnspcManager.responseEntity(payBillRequest, endpointThanhToan ,HttpMethod.POST);
+			String jsonResponse = "";
 
-			checkBillResponse = evnspcService.payBillFeesByCustomerCode(bankid, invoice.getCustomerId(), billCodes,
-					amounts, payDate, transactionCodes, kyHieuHoaDon, departCode, daInHD);
+			// data test
+			if (deploy == 1) {
+				String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+				jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
+			} else {
+				jsonResponse = responseEntity.getBody();
+			}
+
+			int statusCode = responseEntity.getStatusCode().value();
+			log.info(">> Execute RESPONSE PayBill SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+
+			if (statusCode != 200) {
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
+			}
+			
+			PayBillResponse payBillResponse = mapper.readValue(jsonResponse, PayBillResponse.class);
+			
 			// nếu response về từ evnspc null -> cập nhật pending
-			if (checkBillResponse == null) {
+			if (payBillResponse == null) {
 				changeStatus(TransactionStatus.PENDING);
 				throw new RestException("099",
 						"Nhà cung cấp phản hồi không hợp lệ -> Response from payBillFeesByCustomerCode null");
 			}
 
-			NodeList nodeList1 = checkBillResponse.get_any()[1].getChildNodes();
-
-			Node node1 = nodeList1.item(0);
-
-			NodeList nodeList2 = node1.getChildNodes();
-
-			NodeList node3 = nodeList2.item(0).getChildNodes();
-
-			for (int i = 0; i < node3.getLength(); i++) {
-				String nodeName = node3.item(i).getNodeName();
-				log.info(node3.item(i).getNodeName());
-				NodeList node4 = node3.item(i).getChildNodes();
-
-				String nodeValue = node4.item(0).getNodeValue();
-				log.info(nodeValue);
-				if (nodeName.equals("Status")) {
-					Status = String.valueOf(nodeValue);
-				}
-				if (nodeName.equals("TransactionCode")) {
-					TransactionCodeRes = nodeValue;
-				}
-			}
-
-			if (Utils.isEmpty(Status) || Utils.isEmpty(TransactionCodeRes)) {
+			status = payBillResponse.getStatus();
+			transactionCodeRes = payBillResponse.getMaGiaoDich();
+			if (Utils.isEmpty(transactionCodeRes)) {
 				changeStatus(TransactionStatus.PENDING);
 				throw new RestException("099",
 						"Nhà cung cấp phản hồi không hợp lệ -> Status hoặc TransactionCode rỗng");
 			}
 
-			if (!TransactionCodeRes.equals(transactionCode)) {
+			if (!transactionCodeRes.equals(transactionCode)) {
 				changeStatus(TransactionStatus.PENDING);
 				throw new RestException("099", "Nhà cung cấp phản hồi không hợp lệ -> TransactionCode không khớp");
 			}
@@ -499,49 +546,50 @@ public class EvnspcProvider extends CoreProvider {
 			throw e;
 		}
 
-		switch (Status) {
-		case "0":
-			if (Utils.isProduct(env))
-				getPhieuThu(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
+		switch (status) {
+		case 0:
+//			if (Utils.isProduct(env))
+//				getPhieuThu(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
 
 			changeStatus(TransactionStatus.APPROVED);
 			break;
-		case "1":
+		case 1:
 			changeStatus(TransactionStatus.FAILED);
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
 					"Xóa nợ không thành công, còn hóa đơn của kỳ/tháng trước đó chưa thanh toán");
-		case "3":
-		case "7":
+		case 3:
+		case 7:
 			changeStatus(TransactionStatus.FAILED);
 			throw new RestException(MerchantCode.INVOICE_PAID);
-		case "4":
+		case 4:
 			changeStatus(TransactionStatus.FAILED);
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Xóa nợ không thành công, số tiền thu không đúng với số tiền trên hóa đơn");
-		case "5":
+		case 5:
 			changeStatus(TransactionStatus.FAILED);
 			throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code,
 					"Xóa nợ không thành công, không đủ tiền được phép thu / hết hạn mức EVN SPC");
-		case "6":
+		case 6:
+		case -1:
 		default:
 			changeStatus(TransactionStatus.PENDING);
 			throw new RestException(MerchantCode.MERCHANT_ERROR);
 		}
 	}
 
-	private void getPhieuThu(String transactionCode, String maLoaiDichVu, String idHoaDon, String loaiPS, Long amount)
-			throws IOException {
-		switch (maLoaiDichVu) {
-		case "TD":
-			getPhieuThuTienDien(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
-			break;
-		case "VC":
-			getPhieuThuTienCSPK(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
-			break;
-		default:
-			getPhieuThuTienDichVu(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
-			break;
-		}
-	}
+//	private void getPhieuThu(String transactionCode, String maLoaiDichVu, String idHoaDon, String loaiPS, Long amount)
+//			throws IOException {
+//		switch (maLoaiDichVu) {
+//		case "TD":
+//			getPhieuThuTienDien(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
+//			break;
+//		case "VC":
+//			getPhieuThuTienCSPK(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
+//			break;
+//		default:
+//			getPhieuThuTienDichVu(transactionCode, maLoaiDichVu, idHoaDon, loaiPS, amount);
+//			break;
+//		}
+//	}
 
 	private void getPhieuThuTienDien(String transactionCode, String maLoaiDichVu, String idHoaDon, String loaiPS,
 			Long amount) throws IOException {
@@ -705,475 +753,115 @@ public class EvnspcProvider extends CoreProvider {
 	}
 
 	@Override
-	public void cancel() throws IOException {
+	public void cancel() throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
 		log.info("Cancel request: " + Utils.getRefundId(invoice.getId()) + " " + invoice.getCustomerId());
+		
+		String transactionCodeCancel = "CAN" + Utils.uniqueNumeric(10);
+		
+		RevertBillRequest revertBillRequest = RevertBillRequest.builder()
+				.bankid(bankid)
+				.maThanhToan(invoice.getCustomerId())
+				.kyHieu(invoice.getRefId())
+				.amount(invoice.getAmount())
+				.ngayHuyGD(DateUtils.formatDateTimeSeperator(Instant.now()))
+				.maHuyGD(transactionCodeCancel)
+				.build();
+		log.info(">> Execute REQUEST RevertBill SPC: [CustomerId: {} | request: {}]", order.getCustomerId(), mapper.writeValueAsString(revertBillRequest));
+		
+		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(revertBillRequest, endpointHuyGiaoDich ,HttpMethod.POST);
+		
+		String jsonResponse = "";
 
-		String tuNgay = null;
-		String denNgay = null;
-		try {
-			tuNgay = DateUtils.toGlobalFormat(
-					DateUtils.getStartTime(DateUtils.toString(invoice.getUpdateDate(), JConstants.YYYYMMDD)));
-			
-			denNgay = DateUtils
-					.toGlobalFormat(DateUtils.getEndTime(DateUtils.toString(invoice.getUpdateDate(), JConstants.YYYYMMDD)));
-		} catch (ParseException e1) {
-			log.error(e1.getMessage(), e1);
+		// data test
+		if (deploy == 1) {
+			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
+
+		} else {
+			jsonResponse = responseEntity.getBody();
+		}
+
+		int statusCode = responseEntity.getStatusCode().value();
+		log.info(">> Execute RESPONSE RevertBill SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+
+		if (statusCode != 200) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
 		}
 		
-		tuNgay = DateUtils.formatDate(DateUtils.getStartDay(invoice.getUpdateDate()), JConstants.YYYYMMDDHHmmssXXX);
-		denNgay = DateUtils.formatDate(DateUtils.getEndDay(invoice.getUpdateDate()), JConstants.YYYYMMDDHHmmssXXX);
-		
-		String transactionCode = invoice.getRefId();
-		
-//		PaymentInfo[] paymentInfos = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, transactionCode);
+		RevertBillResponse revertBillResponse = mapper.readValue(jsonResponse, RevertBillResponse.class);
 
-		String payloadGetPaymentInfo = PAYMENT_GET_INFO_PAYLOAD.replace("BANK_ID", bankid).replace("TU_NGAY", tuNgay)
-				.replace("DEN_NGAY", denNgay).replace("TRANSACTION_CODE", transactionCode);
-		
-		log.info("PAYMENT_GET_INFO_PAYLOAD: " + payloadGetPaymentInfo);
-		
-		response = requestEvnSPC(payloadGetPaymentInfo, "GetPaymentInfos");
-
-		log.info("PAYMENT_GET_INFO_PAYLOAD response: " + response);
-
-		JSONObject jsonPaymentInfosResult = null;
-//		if(Utils.isProduct(env)) {
-			// parse response GetPaymentInfos
-			JSONObject jsonObject = XML.toJSONObject(response);
-	
-			JSONObject jsonEnvelope = jsonObject.getJSONObject("s:Envelope");
-			
-			if (Utils.isEmpty(jsonEnvelope.toString())) {
-				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
-			}
-			
-			JSONObject jsonBody = jsonEnvelope.getJSONObject("s:Body");
-			
-			if (Utils.isEmpty(jsonBody.toString())) {
-				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
-			}
-			
-			JSONObject jsonPaymentInfosResponse = jsonBody.getJSONObject("GetPaymentInfosResponse");
-			
-			if (Utils.isEmpty(jsonPaymentInfosResponse.toString())) {
-				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
-			}
-			
-			jsonPaymentInfosResult = jsonPaymentInfosResponse.getJSONObject("GetPaymentInfosResult");
-	
-			// thông tin trả về từ ws của EVN SPC là trắng, không có thông tin nào của khách
-			// hàng
-			if (Utils.isEmpty(jsonPaymentInfosResult.toString())) {
-				throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
-			}
-//		}
-
-		if(jsonPaymentInfosResult == null && Utils.isProduct(env)) {
-			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
+		if (Objects.isNull(revertBillResponse) || !transactionCodeCancel.equals(revertBillResponse.getMaGiaoDich())) {
+			log.info("revertBillResponse response null | Không tìm thấy thông tin mã khách hàng");
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
 		}
 		
-		try {
-			int jsonEnvelopeCancelStatus = 999;
-//			if(Utils.isProduct(env)) {
-				JSONObject paymentInfo = jsonPaymentInfosResult.getJSONObject("a:PaymentInfo");
-				String amount = String.valueOf(paymentInfo.getLong("a:Amount"));
-	
-	//			String hoaDonId = String.valueOf(paymentInfo.getLong("a:HoaDonID"));
-				String data = invoice.getData();
-	
-				JsonNode invoiceDetailNode = mapper.readTree(data);
-	
-				String billCode = "";
-				int indexHasBill = -1;
-				String idHoaDon = invoice.getBillId();
-	
-				for (int i = 0; i < invoiceDetailNode.size(); i++) {
-					for (int j = 0; j < invoiceDetailNode.get(i).size(); j++) {
-						if (invoiceDetailNode.get(i).get(j).get("type").textValue().equals("BILLID")
-								&& invoiceDetailNode.get(i).get(j).get("value").textValue().equals(idHoaDon)) {
-							indexHasBill = i;
-						}
-					}
-				}
-	
-				for (int i = 0; i < invoiceDetailNode.get(indexHasBill).size(); i++) {
-					if (invoiceDetailNode.get(indexHasBill).get(i).get("type").textValue().equals("BILLCODE")) {
-						billCode = invoiceDetailNode.get(indexHasBill).get(i).get("value").textValue();
-					}
-				}
-	
-				String cancelDate = DateUtils.toGlobalFormat(new Date());
-	
-				String payloadCancelBillByCustomerCode = CANCEL_BILL_BY_CUSTOMER_CODE.replace("BANK_ID", bankid)
-						.replace("CUSTOMER_CODE", invoice.getCustomerId()).replace("BILL_CODE", billCode)
-						.replace("AMOUNT_STR", amount).replace("CANCEL_DATE", cancelDate)
-						.replace("TRANSACTION_CODE", transactionCode);
-	
-				log.info("CancelBillFeesByCustomerCode request: " + payloadCancelBillByCustomerCode);
-	
-				response = requestEvnSPC(payloadCancelBillByCustomerCode, "CancelBillFeesByCustomerCode");
-				
-	//			String[] billCodes = new String[] {billCode};
-	//			long[] amounts = new long[] {Long.parseLong(amount)};
-	//			evnspcService.cancelBillFeesByCustomerCode(bankid, invoice.getCustomerId(), billCodes, amounts, cancelDate, transactionCode);
-	
-				log.info("CancelBillFeesByCustomerCode response: " + response);
-	
-				// parse response CancelBillFeesByCustomerCode
-				JSONObject jsonObjectCancel = XML.toJSONObject(response);
-				jsonObjectCancel = jsonObjectCancel.getJSONObject("s:Envelope");
-				
-				if(jsonObjectCancel == null) {
-					throw new RestException(CommonCode.SYSTEM_ERROR.code,
-							"Hủy giao dịch thất bại do EVN response không hợp lệ. Không có s:Envelope");
-				}
-				
-				jsonObjectCancel = jsonObjectCancel.getJSONObject("s:Body");
-				
-				if(jsonObjectCancel == null) {
-					throw new RestException(CommonCode.SYSTEM_ERROR.code,
-							"Hủy giao dịch thất bại do EVN response không hợp lệ. Không có s:Body");
-				}
-				
-				jsonObjectCancel = jsonObjectCancel.getJSONObject("CancelBillFeesByCustomerCodeResponse");
-				
-				if(jsonObjectCancel == null) {
-					throw new RestException(CommonCode.SYSTEM_ERROR.code,
-							"Hủy giao dịch thất bại do EVN response không hợp lệ. Không có CancelBillFeesByCustomerCodeResponse");
-				}
-				
-				jsonEnvelopeCancelStatus = jsonObjectCancel.getInt("CancelBillFeesByCustomerCodeResult");
-
-				log.info("Start generate CancelBillFeesByCustomerCodeResponse for invoice id: " + invoice.getId());
-
-				String generateCancelBillFeesByCustomerCodeResponse = lineSeparator + "=================================="
-						+ lineSeparator + "Request: " + lineSeparator + "BankID: " + bankid + lineSeparator
-						+ "CustomerCode: " + invoice.getCustomerId() + lineSeparator + "Billcodes: " + billCode
-						+ lineSeparator + "Amount: " + invoice.getAmount() + lineSeparator + "TransactionCode: "
-						+ transactionCode + lineSeparator + "CancelDate: " + cancelDate + lineSeparator
-						+ "==================================" + lineSeparator + "Response: " + lineSeparator
-						+ "CancelBillFeesByCustomerCode: " + jsonEnvelopeCancelStatus + lineSeparator
-						+ "==================================";
-
-				log.info("End generate CancelBillFeesByCustomerCodeResponse. Result: "
-						+ generateCancelBillFeesByCustomerCodeResponse);
-//			}
-			
-			int affectedRow = 0;
-			
-			if(Utils.isNotProduct(env)) {
-				switch (invoice.getCustomerId()) {
-				case "PB16000001111":
-					throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
-				case "PB16000001112":
-					jsonEnvelopeCancelStatus = 909;
-					throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + jsonEnvelopeCancelStatus + ") ");
-				case "PB16000001113":
-					jsonEnvelopeCancelStatus = 3;
-					break;
-				case "PB16000001114":
-					jsonEnvelopeCancelStatus = 0;
-					if(invoice.getBillId().equals("123123")) {
-						throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
-					}
-					break;
-				case "PB16000001115":
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				case "PB16000000010":
-					jsonEnvelopeCancelStatus = 0;
-					break;
-					
-				default:
-					break;
-				}
+		int status = revertBillResponse.getStatus();
+		
+		int affectedRow = 0;
+		switch (status) {
+		case 0:
+			affectedRow = changeStatus(TransactionStatus.REFUNDED);
+			if(affectedRow < 1) {
+				log.info("!! Update Database Failed !!");
+				throw new RestException(CommonCode.SYSTEM_ERROR);
 			}
-			
-			switch (jsonEnvelopeCancelStatus) {
-			case 0:
-				affectedRow = changeStatus(TransactionStatus.REFUNDED);
-				if(affectedRow < 1) {
-					throw new RestException(CommonCode.SYSTEM_ERROR);
-				}
-				break;
-			case 1:
-				throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
-			case 2:
-				throw new RestException(CommonCode.SYSTEM_ERROR.code,
-						"Hủy giao dịch thất bại do gateway truyền sai số tiền");
-			case 3:
-				throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
-			default:
-//				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: " + jsonEnvelopeCancelStatus);
-				throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + jsonEnvelopeCancelStatus + ") ");
-			}
-		} catch (Exception e) {
-			throw e;
+			break;
+		case 7: // không có quyền hủy 
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+		case 2: // truyền sai số tiền
+			throw new RestException(CommonCode.SYSTEM_ERROR.code,
+					"Hủy giao dịch thất bại do gateway truyền sai số tiền");
+		case 3: // hết thời gian hủy
+			throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
+		default:
+			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ") ");
 		}
 	}
 
 	@Override
-	public void inquiry() throws IOException {
-		
-		
-		
-//		String idHoaDon = invoice.getBillId();
-//		
-//		String payload = CHECK_BILL
-//				.replace("HOADON_ID", invoice.getBillId())
-//				.replace("BANK_ID", bankid)
-//				.replace("CUSTOMER_CODE", invoice.getCustomerId());
-//		log.info("authorize request: " + payload);
-//		
-//		response = requestEvnSPC(payload, "CheckBill");
-//		
-//		JSONObject jsonObjectInquiry = XML.toJSONObject(response);
-//		JSONObject jsonEnvelope = jsonObjectInquiry.getJSONObject("s:Envelope").getJSONObject("s:Body")
-//				.getJSONObject("CheckBillResponse").getJSONObject("CheckBillResult");
-//		
-//		// thông tin trả về từ ws của EVN SPC là trắng, không có thông tin nào của khách hàng
-//		if(Utils.isEmpty(jsonEnvelope.toString())) {
-//			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
-//		}
-
+	public void inquiry() throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
+		log.info("Inquiry request OrderId: {}, InvoiceId: {}, CustomerId: {} ", invoice.getOrderId(), invoice.getId(), invoice.getCustomerId());
 		if (Utils.isEmpty(invoice.getRefId())) {
 			throw new RestException(MerchantCode.INVOICE_NOTFOUND);
 		}
+		
+		InquiryBillRequest inquiryBillRequest = InquiryBillRequest.builder()
+				.bankid(bankid)
+				.maGiaoDich(invoice.getRefId())
+				.MA_DVIQLY(invoice.getRefId())
+				.TU_NGAY(DateUtils.formatDateSeperator(invoice.getCreateDate()))
+				.DEN_NGAY(DateUtils.formatDateSeperator(invoice.getUpdateDate() != null ? invoice.getUpdateDate() : invoice.getCreateDate()))
+				.build();
+		log.info(">> Execute REQUEST InquiryBill SPC: [CustomerId: {} | request: {}]", order.getCustomerId(), mapper.writeValueAsString(inquiryBillRequest));
+		
+		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(inquiryBillRequest, endpointTraCuuThanhToan ,HttpMethod.POST);
+		
+		String jsonResponse = "";
 
-		// test inquiry
-		Calendar tuNgay = Calendar.getInstance();
-		tuNgay.setTime(invoice.getCreateDate());
-		tuNgay.set(Calendar.HOUR, 0);
-		tuNgay.set(Calendar.MINUTE, 0);
-		tuNgay.set(Calendar.SECOND, 1);
+		// data test
+		if (deploy == 1) {
+			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
-		Calendar denNgay = Calendar.getInstance();
-		denNgay.setTime(invoice.getUpdateDate() != null ? invoice.getUpdateDate() : invoice.getCreateDate());
-		denNgay.set(Calendar.HOUR, 23);
-		denNgay.set(Calendar.MINUTE, 59);
-		denNgay.set(Calendar.SECOND, 59);
+		} else {
+			jsonResponse = responseEntity.getBody();
+		}
 
-		// IN13566868711208703648 - failed
-		// IN10693529611208759279 - success
-		PaymentInfo[] listPayment = new PaymentInfo[] {};
-		if(Utils.isProduct(env)) {
-			listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, invoice.getRefId());
+		int statusCode = responseEntity.getStatusCode().value();
+		log.info(">> Execute RESPONSE InquiryBill SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+
+		if (statusCode != 200) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
 		}
 		
-		if(Utils.isNotProduct(env)) {
-			switch (invoice.getCustomerId()) {
-			
-			case "PB16000000020":
-			case "PB16000000022":
-			case "PB16000000224":
-				listPayment = new PaymentInfo[] {};
-				break;
-			
-			case "PB16000000023":
-				listPayment = null;
-				break;
-			case "PB16000000021":
-				PaymentInfo temp2 = new PaymentInfo();
-				temp2.setCustomerCode(invoice.getCustomerId());
-				temp2.setAddress(invoice.getPayerAddress());
-				temp2.setName(invoice.getPayerName());
-				temp2.setHoaDonID(123456);
-				listPayment = new PaymentInfo[] {temp2};
-				break;
-			case "PB16000000014":
-				listPayment = new PaymentInfo[] {};
-				break;
-			case "PB16000000017":
-				PaymentInfo temp1 = new PaymentInfo();
-				temp1.setCustomerCode(invoice.getCustomerId());
-				temp1.setAddress(invoice.getPayerAddress());
-				temp1.setName(invoice.getPayerName());
-				temp1.setHoaDonID(123456);
-				
-				temp2 = new PaymentInfo();
-				temp2.setCustomerCode(invoice.getCustomerId());
-				temp2.setAddress(invoice.getPayerAddress());
-				temp2.setName(invoice.getPayerName());
-				temp2.setHoaDonID(456789);
-				listPayment = new PaymentInfo[] {temp1, temp2};
-				break;
-			case "PB16000000226":
-				temp1 = new PaymentInfo();
-				temp1.setCustomerCode(invoice.getCustomerId());
-				temp1.setAddress(invoice.getPayerAddress());
-				temp1.setName(invoice.getPayerName());
-				temp1.setHoaDonID(456456);
-				listPayment = new PaymentInfo[] {temp1};
+		InquiryBillResponse inquiryBillResponse = mapper.readValue(jsonResponse, InquiryBillResponse.class);
 
-//				temp2 = new PaymentInfo();
-//				temp2.setCustomerCode(invoice.getCustomerId());
-//				temp2.setAddress(invoice.getPayerAddress());
-//				temp2.setName(invoice.getPayerName());
-//				temp2.setHoaDonID(456456);
-//				listPayment = new PaymentInfo[] {temp1,temp2};
-				break;
-			case "PB16000000227":
-				temp1 = new PaymentInfo();
-				temp1.setCustomerCode(invoice.getCustomerId());
-				temp1.setAddress(invoice.getPayerAddress());
-				temp1.setName(invoice.getPayerName());
-				temp1.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp1};
-				
-				break;
-			case "PB16000000221":
-				temp1 = new PaymentInfo();
-				temp1.setCustomerCode(invoice.getCustomerId());
-				temp1.setAddress(invoice.getPayerAddress());
-				temp1.setName(invoice.getPayerName());
-				temp1.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp1};
-			case "PB16000000222":
-				temp2 = new PaymentInfo();
-				temp2.setCustomerCode(invoice.getCustomerId());
-				temp2.setAddress(invoice.getPayerAddress());
-				temp2.setName(invoice.getPayerName());
-				temp2.setHoaDonID(789789);
-				listPayment = new PaymentInfo[] {temp2};
-				break;
-			case "PB16000000220":
-				temp2 = new PaymentInfo();
-				temp2.setCustomerCode(invoice.getCustomerId());
-				temp2.setAddress(invoice.getPayerAddress());
-				temp2.setName(invoice.getPayerName());
-				temp2.setHoaDonID(456456);
-				listPayment = new PaymentInfo[] {temp2};
-				break;
-			case "PB16000000007":
-				temp2 = new PaymentInfo();
-				temp2.setCustomerCode(invoice.getCustomerId());
-				temp2.setAddress(invoice.getPayerAddress());
-				temp2.setName(invoice.getPayerName());
-				temp2.setHoaDonID(456456);
-				listPayment = new PaymentInfo[] { temp2};
-				break;
-			case "PB16000000008":
-				temp2 = new PaymentInfo();
-				temp2.setCustomerCode(invoice.getCustomerId());
-				temp2.setAddress(invoice.getPayerAddress());
-				temp2.setName(invoice.getPayerName());
-				temp2.setHoaDonID(456456);
-				listPayment = new PaymentInfo[] { temp2};
-				break;
-			case "PB16000000009":
-				PaymentInfo temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(789789);
-				listPayment = new PaymentInfo[] {temp3};
-				break;
-			case "PB16000000223":
-				listPayment = new PaymentInfo[] {};
-				break;
-			case "PB16000000015":
-				temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp3};
-				break;
-			case "PB16000000016":
-				temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp3};
-				break;
-			case "PB16000000019":
-				temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp3};
-				break;
-			case "PB16000000230":
-				temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp3};
-				break;
-			case "PB16000000231":
-				temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp3};
-				break;
-			case "PB16000000240":
-				listPayment = new PaymentInfo[] {};
-				break;
-			case "PB16000000241":
-				temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp3};
-				break;
-			case "PB16000000242":
-				listPayment = new PaymentInfo[] {};
-				break;
-			case "PB16000000232":
-				temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(456456);
-				listPayment = new PaymentInfo[] {temp3};
-				break;
-			case "PB16000000233":
-				temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp3};
-				break;
-			case "PB16000000237":
-				temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp3};
-				break;
-			case "PB16000000238":
-				listPayment = new PaymentInfo[] {};
-				break;
-			case "PB16000000239":
-				temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(123123);
-				listPayment = new PaymentInfo[] {temp3};
-				break;
-			case "PB16000000243":
-				listPayment = new PaymentInfo[] {};
-				break;
-			default:
-//				temp1 = new PaymentInfo();
-//				temp1.setCustomerCode(invoice.getCustomerId());
-//				temp1.setAddress(invoice.getPayerAddress());
-//				temp1.setName(invoice.getPayerName());
-//				temp1.setHoaDonID(456789);
-//				listPayment = new PaymentInfo[] {temp1};
-				
-				listPayment = evnspcService.getPaymentInfos(bankid, tuNgay, denNgay, invoice.getRefId());
-				break;
-			}
+		if (Objects.isNull(inquiryBillResponse)) {
+			log.info("revertBillResponse response null | Không tìm thấy thông tin mã khách hàng");
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
 		}
+		
+		List<BillInfoTransaction> listPayment = inquiryBillResponse.getLisTransactions();
 		
 		if(listPayment == null) {
 			log.info("listPayment response from EVNSPC null. Verified: " + mapper.writeValueAsString(listPayment));
@@ -1183,16 +871,16 @@ public class EvnspcProvider extends CoreProvider {
 
 		log.info("listPayment response from EVNSPC: " + mapper.writeValueAsString(listPayment));
 
-		if (listPayment.length < 1) {
-			log.info("listPayment response from EVNSPC length = " + listPayment.length + " -> FAILED");
+		if (listPayment.size() < 1) {
+			log.info("listPayment response from EVNSPC length = " + listPayment.size() + " -> FAILED");
 			changeStatus(TransactionStatus.FAILED);
 //			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
 			return;
 		}
 		
 
-		for (PaymentInfo paymentInfo : listPayment) {
-			if (String.valueOf(paymentInfo.getHoaDonID()).equals(invoice.getBillId())) {
+		for (BillInfoTransaction paymentInfo : listPayment) {
+			if (String.valueOf(paymentInfo.getIdHdon()).equals(invoice.getBillId()) && invoice.getRefId().equals(paymentInfo.getMaGdich())) {
 				int result = changeStatus(TransactionStatus.APPROVED);
 				if (result < 1) {
 					changeStatus(TransactionStatus.PENDING);
@@ -1217,53 +905,69 @@ public class EvnspcProvider extends CoreProvider {
 	}
 
 	@Override
-	public void guarantee() throws RemoteException, JsonProcessingException {
-		GetHanMucTienThuResponseGetHanMucTienThuResult hanmucResult = evnspcService.getHanMucTienThu(bankid, "ALL");
-		log.info(mapper.writeValueAsString(hanmucResult));
+	public void guarantee() throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
+		
+		GuaranteeRequest guaranteeRequest = GuaranteeRequest.builder()
+				.bankid(bankid)
+				.build();
+		
+		log.info(">> Execute REQUEST guarantee SPC: [CustomerId: {} | request: {}]", order.getCustomerId(), mapper.writeValueAsString(guaranteeRequest));
+		
+		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(guaranteeRequest, endpointGuarantee ,HttpMethod.POST);
+		
+		String jsonResponse = "";
 
-		NodeList nodeList1 = hanmucResult.get_any()[1].getChildNodes();
+		// data test
+		if (deploy == 1) {
+			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
-		Node node1 = nodeList1.item(0);
+		} else {
+			jsonResponse = responseEntity.getBody();
+		}
 
-		NodeList nodeList2 = node1.getChildNodes();
+		int statusCode = responseEntity.getStatusCode().value();
+		log.info(">> Execute RESPONSE guarantee SPC: [ httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
 
-		NodeList node3 = nodeList2.item(0).getChildNodes();
+		if (statusCode != 200) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
+		}
+		
+		GuaranteeResponse guaranteeResponse = mapper.readValue(jsonResponse, GuaranteeResponse.class);
 
-		Long tienBaoLanh = 0L;
-		Long tienDuocThu = 0L;
-		for (int i = 0; i < node3.getLength(); i++) {
-			String nodeName = node3.item(i).getNodeName();
-			log.info(node3.item(i).getNodeName());
-			NodeList node4 = node3.item(i).getChildNodes();
-
-			String nodeValue = node4.item(0).getNodeValue();
-			log.info(nodeValue);
-			if (nodeName.equals("TIEN_BAOLANH")) {
-				tienBaoLanh = Long.parseLong(nodeValue);
+		if (Objects.isNull(guaranteeResponse)) {
+			log.info("revertBillResponse response null");
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Dữ liệu null");
+		}
+		
+		int code = guaranteeResponse.getStatus();
+		switch (code) {
+		case 0:
+			int tienBaoLanh = guaranteeResponse.getSTIEN_BLANH();
+			int tienDuocThu = guaranteeResponse.getSTIEN_DTH();
+			
+			String reportDate = DateUtils.formatDate(new Date(), JConstants.DDMMYYYY);
+			
+			int percent = (int) ((tienBaoLanh - tienDuocThu) * 100.0 / tienBaoLanh + 0.5);
+			
+			String status = "Chưa CB";
+			
+			if (percent >= 80 && percent < 90) {
+				status = "Mức 1";
 			}
-			if (nodeName.equals("TIEN_DUOCTHU")) {
-				tienDuocThu = Long.parseLong(nodeValue);
+			if (percent >= 90 && percent < 95) {
+				status = "Mức 2";
 			}
+			if (percent >= 95) {
+				status = "Mức 3";
+			}
+			
+			GuaranteeData guaranteeData = new GuaranteeData(bankid, "SPC", String.valueOf(tienBaoLanh - tienDuocThu), String.valueOf(tienBaoLanh), String.valueOf(percent) + "%", status, reportDate);
+			listGuaranteeData.add(guaranteeData);
+			
+		default:
+			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + code + ") ");
 		}
-		
-		String reportDate = DateUtils.formatDate(new Date(), JConstants.DDMMYYYY);
-		
-		int percent = (int) ((tienBaoLanh - tienDuocThu) * 100.0 / tienBaoLanh + 0.5);
-		
-		String status = "Chưa CB";
-		
-		if (percent >= 80 && percent < 90) {
-			status = "Mức 1";
-		}
-		if (percent >= 90 && percent < 95) {
-			status = "Mức 2";
-		}
-		if (percent >= 95) {
-			status = "Mức 3";
-		}
-		
-		GuaranteeData guaranteeData = new GuaranteeData(bankid, "SPC", String.valueOf(tienBaoLanh - tienDuocThu), String.valueOf(tienBaoLanh), String.valueOf(percent) + "%", status, reportDate);
-		listGuaranteeData.add(guaranteeData);
 	}
 	
 	@Override
@@ -1375,71 +1079,166 @@ public class EvnspcProvider extends CoreProvider {
 		return null;
 	}
 	
-	private <T> ResponseEntity<String> responseEntity(T requestObj, String url, HttpMethod httpMethod) throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception{
-		String token = "";
+	public void registerDebtNotification () throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
 		
-		HttpHeaders headers = new HttpHeaders();
-		headers.set("Authorization", 	"Bearer "+token);
-		headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
-
-		// Tạo HttpEntity (nếu cần)
-		HttpEntity<?> entity = new HttpEntity<>(requestObj,headers);
-
-		// Thực hiện yêu cầu POST
-		ResponseEntity<String> responseEntity = null;
+		// Lấy địa chỉ IP của hệ thống
+	    String systemIP = "";
+	    try {
+	        InetAddress inetAddress = InetAddress.getLocalHost();
+	        systemIP = inetAddress.getHostAddress();
+	    } catch (UnknownHostException e) {
+	        e.printStackTrace();
+	    }
 		
-		try {
-			RestTemplate rest = new RestTemplate(getClientHttpRequestFactory());
-			
-			responseEntity = rest.exchange(url, httpMethod, entity, String.class);
+		RegisterDebtNotificationRequest registerDebtNotificationRequest = RegisterDebtNotificationRequest.builder()
+				.bankid(bankid)
+				.MA_KHANG("")
+				.IP(systemIP)
+				.build();
+		
+		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(registerDebtNotificationRequest, endpointDangKyTBNo ,HttpMethod.POST);
+		
+		String jsonResponse = "";
 
-		} catch (HttpClientErrorException e) {
-			//responseEntity = null;
-			responseEntity = new ResponseEntity<>(e.getResponseBodyAsString(), e.getResponseHeaders(), e.getStatusCode());
-			log.error("HTTP client error: {}", e.getMessage());
-		} catch (HttpServerErrorException e) {
-			//responseEntity = null;
-			 responseEntity = new ResponseEntity<>(e.getResponseBodyAsString(), e.getResponseHeaders(), e.getStatusCode());
-			log.error("HTTP server error: {}", e.getMessage());
-		} catch (ResourceAccessException e) {
+		// data test
+		if (deploy == 1) {
+			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
-			// Xử lý khi gặp lỗi timeout
-			//HttpStatus statusCode = HttpStatus.REQUEST_TIMEOUT;
-			// Xử lý khi gặp trạng thái timeout
-			if (e.getMessage().contains("ConnectTimeoutException")) {
-				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
-			} else {
-				responseEntity = null;
-			}
-			log.error("Resource access error: {}", e.getMessage());
-		} catch (HttpMessageNotReadableException e) {
-
-			responseEntity = null;
-			log.error("Message not readable error: {}", e.getMessage());
-		} catch (Exception e) {
-
-			responseEntity = null;
-			log.error(e.getMessage(), e);
+		} else {
+			jsonResponse = responseEntity.getBody();
 		}
-		return responseEntity;
+
+		int statusCode = responseEntity.getStatusCode().value();
+		log.info(">> Execute RESPONSE RevertBill SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+
+		if (statusCode != 200) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
+		}
+		
+		RegisterDebtNotificationResponse registerDebtNotificationResponse = mapper.readValue(jsonResponse, RegisterDebtNotificationResponse.class);
+
+		if (Objects.isNull(registerDebtNotificationResponse) ) {
+			log.info("registerDebtNotificationResponse response null");
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code);
+		}
+		
+		int status = registerDebtNotificationResponse.getTRANG_THAI();
+		
+		switch (status) {
+		case 0:
+			
+			break;
+		case 1:
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Customer đã được đăng ký trước đó!!");
+		default:
+			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ") ");
+		}
 	}
 	
-	private ClientHttpRequestFactory getClientHttpRequestFactory() {
-	    int timeoutConnect = timeout * 1000; // Thời gian timeout (đơn vị: mili giây)
+	public void unsubscribeDebtNotification () throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
 		
-		//Test timeout
-		//int timeoutConnect = timeout;
+		// Lấy địa chỉ IP của hệ thống
+	    String systemIP = "";
+	    try {
+	        InetAddress inetAddress = InetAddress.getLocalHost();
+	        systemIP = inetAddress.getHostAddress();
+	    } catch (UnknownHostException e) {
+	        e.printStackTrace();
+	    }
 		
-	    RequestConfig config = RequestConfig.custom()
-	            .setConnectTimeout(timeoutConnect)
-	            .setConnectionRequestTimeout(timeoutConnect)
-	            .setSocketTimeout(timeoutConnect)
-	            .build();
-	    CloseableHttpClient client = HttpClientBuilder
-	            .create()
-	            .setDefaultRequestConfig(config)
-	            .build();
-	    return new HttpComponentsClientHttpRequestFactory(client);
-	}
+	    UnsubscribeDebtNotificationRequest registerDebtNotificationRequest = UnsubscribeDebtNotificationRequest.builder()
+				.bankid(bankid)
+				.MA_KHANG("")
+				.IP(systemIP)
+				.build();
+		
+		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(registerDebtNotificationRequest, endpointHuyTBNo ,HttpMethod.POST);
+		
+		String jsonResponse = "";
 
+		// data test
+		if (deploy == 1) {
+			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
+
+		} else {
+			jsonResponse = responseEntity.getBody();
+		}
+
+		int statusCode = responseEntity.getStatusCode().value();
+		log.info(">> Execute RESPONSE RevertBill SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+
+		if (statusCode != 200) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
+		}
+		
+		UnsubscribeDebtNotificationResponse unsubscribeDebtNotificationResponse = mapper.readValue(jsonResponse, UnsubscribeDebtNotificationResponse.class);
+
+		if (Objects.isNull(unsubscribeDebtNotificationResponse) ) {
+			log.info("registerDebtNotificationResponse response null");
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code);
+		}
+		
+		int status = unsubscribeDebtNotificationResponse.getTRANG_THAI();
+		
+		switch (status) {
+		case 0:
+			
+			break;
+		case 1:
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Customer đã được đăng ký trước đó!!");
+		default:
+			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ") ");
+		}
+	}
+	
+	public void notifyDebt () throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
+		
+	    NotifyDebtRequest notifyDebtRequest = NotifyDebtRequest.builder()
+				.bankid(bankid)
+				.build();
+	    log.info(">> Execute REQUEST notifyDebt SPC: [" + mapper.writeValueAsString(notifyDebtRequest) + "]");
+		
+		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(notifyDebtRequest, endpointThonBaoNo ,HttpMethod.POST);
+		
+		String jsonResponse = "";
+
+		// data test
+		if (deploy == 1) {
+			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
+
+		} else {
+			jsonResponse = responseEntity.getBody();
+		}
+
+		int statusCode = responseEntity.getStatusCode().value();
+		log.info(">> Execute RESPONSE notifyDebt SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+
+		if (statusCode != 200) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
+		}
+		
+		NotifyDebtResponse notifyDebtResponse = mapper.readValue(jsonResponse, NotifyDebtResponse.class);
+
+		if (Objects.isNull(notifyDebtResponse) ) {
+			log.info("notifyDebtResponse response null");
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code);
+		}
+		
+		int status = notifyDebtResponse.getTRANG_THAI();
+		
+		switch (status) {
+		case 0:
+			
+			break;
+		case 1:
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Customer đã được đăng ký trước đó!!");
+		default:
+			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ") ");
+		}
+	}
+	
+	
 }

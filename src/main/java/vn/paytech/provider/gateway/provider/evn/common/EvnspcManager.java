@@ -1,0 +1,206 @@
+package vn.paytech.provider.gateway.provider.evn.common;
+
+import java.util.concurrent.TimeUnit;
+
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import lombok.extern.slf4j.Slf4j;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
+import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
+import vn.paytech.provider.gateway.exception.RestException;
+import vn.paytech.provider.gateway.io.evnspc.request.GetTokenRequest;
+
+
+@Component
+@Slf4j
+public class EvnspcManager {
+	
+	@Autowired
+	private RedisTemplate<String, String> redisTemplate;
+	
+	@Autowired
+	protected ObjectMapper mapper;
+	
+	@Value("${evnspc.timeout}")
+	private int timeout;
+	
+	@Value("${evnspc.tokenExpire}")
+	private int tokenExpire;
+	
+	@Value("${evnspc.userName}")
+	private String userName;
+	
+	@Value("${evnspc.api.endpointLogin}")
+	private String endpointLogin;
+	
+	
+	/**
+	 * Lấy token cho API
+	 * @throws JsonProcessingException 
+	 * @throws Exception 
+	 * @throws InterruptedException 
+	 * @throws RestException 
+	 * @throws ProviderFailedResultException 
+	 * @throws ProviderPendingResultException 
+	 */
+	public String getToken() throws JsonProcessingException {
+		//GetToken từ KEY = TOKEN_KEY_PVCB
+		String token = redisTemplate.opsForValue().get("ACCESS_TOKEN_EVNCPC");
+		
+		if (token == null) {
+			//Gọi API login để lấy token mới
+			token = fetchToken();
+		}
+		return token;
+	}
+	
+	/**
+	 * Request Get Token bằng API
+	 * @throws JsonProcessingException 
+	 * @throws Exception 
+	 * @throws InterruptedException 
+	 * @throws RestException 
+	 * @throws ProviderFailedResultException 
+	 * @throws ProviderPendingResultException 
+	 */
+	public String fetchToken() throws JsonProcessingException  {
+
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_JSON);
+
+		GetTokenRequest getTokenRequest = GetTokenRequest.builder()
+				.Username(userName)
+				.Password("")
+				.build();
+		
+		log.info(">> Execute Request GetToken EVNSPC: [Url: {}, Request: {} ]", endpointLogin, mapper.writeValueAsString(getTokenRequest));
+
+		try {
+			HttpEntity<?> entity = new HttpEntity<>(getTokenRequest,headers);
+			RestTemplate rest = new RestTemplate(getClientHttpRequestFactory());
+			// Thực hiện yêu cầu POST
+	        ResponseEntity<String> responseEntity = rest.exchange(
+	        		endpointLogin,
+	                HttpMethod.POST,
+	                entity,
+	                String.class
+	        );
+
+			int statusCode = responseEntity.getStatusCode().value();
+			log.info(">> Execute Request GetToken EVNSPC: [StatusCode: {}, Response: {} ]", statusCode, responseEntity.getBody());
+			
+			if (statusCode == 200) {
+				// Đọc nội dung phản hồi
+				String jsonResponse = responseEntity.getBody();
+
+				// Trích xuất token từ phản hồi JSON
+				String token = jsonResponse;
+
+				// Set token vào redis
+				redisTemplate.opsForValue().set("ACCESS_TOKEN_EVNSPC", token, tokenExpire, TimeUnit.MINUTES);
+
+				// Trả về token
+				return token;
+			} else {
+				System.err.println("Error occurred. Status code: " + statusCode);
+			}
+			return null;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+
+	}
+	
+	public <T> ResponseEntity<String> responseEntity(T requestObj, String url, HttpMethod httpMethod) throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception{
+		String token = getToken();
+		
+		HttpHeaders headers = new HttpHeaders();
+		headers.set("Authorization", 	"Bearer "+token);
+		headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+
+		// Tạo HttpEntity (nếu cần)
+		HttpEntity<?> entity = new HttpEntity<>(requestObj,headers);
+
+		// Thực hiện yêu cầu POST
+		ResponseEntity<String> responseEntity = null;
+		
+		try {
+			RestTemplate rest = new RestTemplate(getClientHttpRequestFactory());
+			
+			responseEntity = rest.exchange(url, httpMethod, entity, String.class);
+			
+			log.error("HTTP Response Status: [{}], Body: [{}]", responseEntity.getStatusCode(), responseEntity.getBody());
+
+		} catch (HttpClientErrorException e) {
+			//responseEntity = null;
+			responseEntity = new ResponseEntity<>(e.getResponseBodyAsString(), e.getResponseHeaders(), e.getStatusCode());
+			log.error("HTTP client error: {}", e.getMessage());
+		} catch (HttpServerErrorException e) {
+			//responseEntity = null;
+			 responseEntity = new ResponseEntity<>(e.getResponseBodyAsString(), e.getResponseHeaders(), e.getStatusCode());
+			log.error("HTTP server error: {}", e.getMessage());
+		} catch (ResourceAccessException e) {
+
+			// Xử lý khi gặp lỗi timeout
+			//HttpStatus statusCode = HttpStatus.REQUEST_TIMEOUT;
+			// Xử lý khi gặp trạng thái timeout
+			if (e.getMessage().contains("ConnectTimeoutException")) {
+				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+			} else {
+				responseEntity = null;
+			}
+			log.error("Resource access error: {}", e.getMessage());
+		} catch (HttpMessageNotReadableException e) {
+
+			responseEntity = null;
+			log.error("Message not readable error: {}", e.getMessage());
+		} catch (Exception e) {
+
+			responseEntity = null;
+			log.error(e.getMessage(), e);
+		}
+		return responseEntity;
+	}
+	
+	private ClientHttpRequestFactory getClientHttpRequestFactory() {
+	    int timeoutConnect = timeout * 1000; // Thời gian timeout (đơn vị: mili giây)
+		
+		//Test timeout
+		//int timeoutConnect = timeout;
+		
+	    RequestConfig config = RequestConfig.custom()
+	            .setConnectTimeout(timeoutConnect)
+	            .setConnectionRequestTimeout(timeoutConnect)
+	            .setSocketTimeout(timeoutConnect)
+	            .build();
+	    CloseableHttpClient client = HttpClientBuilder
+	            .create()
+	            .setDefaultRequestConfig(config)
+	            .build();
+	    return new HttpComponentsClientHttpRequestFactory(client);
+	}
+
+}

@@ -26,6 +26,8 @@ public final class DateUtils {
 	private static final Logger logger = LoggerFactory.getLogger(DateUtils.class);
 	public static final SimpleDateFormat df = new SimpleDateFormat(JConstants.YYYY_MM_DD);
 	public static final SimpleDateFormat reconcileFormat = new SimpleDateFormat(JConstants.YYYYMMDD);
+	private static final DateFormat ddMMyyyyhhmmssSeperator = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+	private static final DateFormat ddMMyyyySeperator = new SimpleDateFormat("dd/MM/yyyy");
 
 	public DateUtils() {
 	}
@@ -866,5 +868,19 @@ public final class DateUtils {
             e.printStackTrace();
         }
 		return null;
+	}
+	
+	/**
+	 * dd/MM/yyyy HH:mm:ss
+	 */
+	public static String formatDateTimeSeperator(Instant date) {
+		return ddMMyyyyhhmmssSeperator.format(date);
+	}
+	
+	/**
+	 * dd/MM/yyyy
+	 */
+	public static String formatDateSeperator(Date date) {
+		return ddMMyyyyhhmmssSeperator.format(date);
 	}
 }

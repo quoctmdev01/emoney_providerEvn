@@ -1,6 +1,5 @@
 package vn.paytech.provider.gateway.client;
 
-import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,7 +11,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -176,7 +174,7 @@ public class ProviderServiceClient {
 		return invoice;
 	}
 
-	public void checkGuarantee(String providerName) throws JsonProcessingException, RemoteException {
+	public void checkGuarantee(String providerName) throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
 		CoreProvider serviceProvider = (CoreProvider) context.getBean(Utils.getBeanProvider(providerName));
 		serviceProvider.guarantee();
 		listGuaranteeData = serviceProvider.getListGuaranteeData();

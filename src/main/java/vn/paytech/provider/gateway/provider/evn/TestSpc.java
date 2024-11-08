@@ -7,12 +7,12 @@ public class TestSpc {
 		String response ="";
 		
 		switch (customerId) {
-		case "PK10000001":
+		case "PB10000001":
 			response="{\r\n"
 					+ "  \"BANK_ID\": \"123456\",\r\n"
-					+ "  \"MA_THANHTOAN\": \"GK12345678901\",\r\n"
+					+ "  \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
 					+ "  \"THONGTIN_KHACHHANG\": {\r\n"
-					+ "    \"MA_THANHTOAN\": \"GK12345678901\",\r\n"
+					+ "    \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
 					+ "    \"TEN_KHACHHANG\": \"Nguyen Van A\",\r\n"
 					+ "    \"DIA_CHI\": \"123 Le Loi, District 1, Ho Chi Minh City\",\r\n"
 					+ "    \"MA_DVIQLY\": \"PC_HCMC\"\r\n"

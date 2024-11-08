@@ -180,10 +180,11 @@ public abstract class CoreProvider {
 		return changeStatus(TransactionStatus.valueOf(status), content);
 	}
 	
-	public abstract void guarantee() throws JsonProcessingException, RemoteException;
+	public abstract void guarantee() throws ProviderPendingResultException, ProviderFailedResultException, RestException, JsonProcessingException, InterruptedException, Exception;
 	public EvnPaymentResponse payments(String fromDate, String toDate, String page) throws JsonMappingException {
 		return null;
 		
 	}
+	
 	
 }
