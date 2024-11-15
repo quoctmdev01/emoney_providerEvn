@@ -519,8 +519,11 @@ public class EvnhanoiProvider extends CoreProvider {
 		if(!invoice.getCustomerId().equals(order.getCustomerId())) {
 			throw new RestException(MerchantCode.MERCHANT_ERROR);
 		}
-		String dateFind = DateUtils.toString(invoice.getCreateDate(), JConstants.YYYYMMDD);
-		DailyPaymentResponse response = evnhanoi.dailyPayment(dateFind, invoice.getCustomerId(), invoice.getBillId(), invoice.getRequestIdApprove(), "1");
+		String dateFind = DateUtils.toString(invoice.getCreateDate(), JConstants.YYYYMMDD); // from
+		
+		String dateTo =  DateUtils.toString(invoice.getUpdateDate() != null ? invoice.getUpdateDate() : invoice.getCreateDate(), JConstants.YYYYMMDD);
+		
+		DailyPaymentResponse response = evnhanoi.dailyPayment(dateFind, dateTo ,invoice.getCustomerId(), invoice.getBillId(), invoice.getRequestIdApprove(), "1");
 		log.info("DailyPaymentResponse: " + mapper.writeValueAsString(response));
 		// timeout or any exception
 		if(response == null) {
@@ -628,7 +631,7 @@ public class EvnhanoiProvider extends CoreProvider {
 	@Override
 	public EvnPaymentResponse payments(String fromDate, String toDate, String page) {
 		log.info("TEST getPayments");
-		DailyPaymentResponse response = evnhanoi.dailyPayment(fromDate, "", "", "", page);
+		DailyPaymentResponse response = evnhanoi.dailyPayment(toDate, fromDate, "", "", "", page);
 		
 		EvnPaymentResponse evnPaymentResponse = new EvnPaymentResponse();
 		

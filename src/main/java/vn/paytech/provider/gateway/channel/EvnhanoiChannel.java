@@ -2879,7 +2879,7 @@ public class EvnhanoiChannel extends CoreChannel {
         return response;
 	}
 	
-	public DailyPaymentResponse dailyPayment(String dateFind, String custCode, String billId, String transCode, String page) {
+	public DailyPaymentResponse dailyPayment(String dateFind, String dateTo, String custCode, String billId, String transCode, String page) {
 		if(Utils.isNotProduct(env)) {
 			DailyPaymentResponse resp = new DailyPaymentResponse();
 			if(Utils.isNotEmpty(custCode))
@@ -2958,7 +2958,8 @@ public class EvnhanoiChannel extends CoreChannel {
 		
 		request.setPage(page);
 		
-		request.setDateFind(dateFind);
+		request.setDateFrom(dateFind);
+		request.setDateTo(dateTo);
 		request.setCustCode(custCode);
 		request.setBillId(billId);
 		request.setTransCode(transCode);
