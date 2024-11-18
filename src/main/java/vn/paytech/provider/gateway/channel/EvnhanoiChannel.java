@@ -48,6 +48,7 @@ import vn.paytech.provider.gateway.io.evnhn.RevertResponse;
 import vn.paytech.provider.gateway.io.evnhn.SearchCustomerDataResponse;
 import vn.paytech.provider.gateway.io.evnhn.SearchCustomerRequest;
 import vn.paytech.provider.gateway.io.evnhn.SearchCustomerResponse;
+import vn.paytech.provider.gateway.provider.evn.TestDataEvnHaNoi;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 
@@ -372,6 +373,13 @@ public class EvnhanoiChannel extends CoreChannel {
 			
 			default:
 //				custCode = "PD08000013186";
+				src = TestDataEvnHaNoi.emualatorCheck(custCode);
+				if (src.length()>0) {
+					resp = mapper.readValue(src, SearchCustomerResponse.class);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				}
 				break;
 			}
 			
@@ -1286,6 +1294,13 @@ public class EvnhanoiChannel extends CoreChannel {
 				return resp;
 				
 			default:
+				src = TestDataEvnHaNoi.emualatorCheck(custCode);
+				if (src.length()>0) {
+					resp = mapper.readValue(src, GetBillResponse.class);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				}
 				break;
 			}
 		}
@@ -2212,6 +2227,11 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setMessage("Test chưa nhập apiAccountId hoặc apiAccountId chưa chính xác");
 				return resp;
 			default:
+				String src = TestDataEvnHaNoi.emualatorPay(custCode, billId, transCode);
+				if (src.length()>0) {
+					resp = mapper.readValue(src, DoPaymentResponse.class);
+					return resp;
+				}
 				break;
 			}
 		}
@@ -2945,6 +2965,20 @@ public class EvnhanoiChannel extends CoreChannel {
 				break;
 				
 			default:
+				String src = TestDataEvnHaNoi.emualatorInqiury(custCode, billId, transCode);
+				if (src.length()>0) {
+					try {
+						resp = mapper.readValue(src, DailyPaymentResponse.class);
+					} catch (JsonMappingException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					} catch (JsonProcessingException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					}
+					return resp;
+				}
+				
 				break;
 			}
 		}
