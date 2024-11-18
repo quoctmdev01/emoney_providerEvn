@@ -417,6 +417,16 @@ public class TestDataEvnHaNoi {
 			responseStr= "{\"code\":\"114\",\"message\":\"accCountId chưa khớp mã\"}";
 			break;
 			
+		case "PD010000000118":
+			
+			responseStr= "{\"code\":\"007\",\"message\":\"chưa nhập accAcountId\"}";
+			break;
+			
+		case "PD010000000119":
+			
+			responseStr= "{\"code\":\"114\",\"message\":\"accCountId chưa khớp mã\"}";
+			break;
+			
 		case "PD010000000106":
 		case "PD010000000107":
 		case "PD010000000108":
