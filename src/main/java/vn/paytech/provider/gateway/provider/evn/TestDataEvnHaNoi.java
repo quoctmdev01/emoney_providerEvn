@@ -1,5 +1,9 @@
 package vn.paytech.provider.gateway.provider.evn;
 
+import vn.paytech.provider.gateway.common.JCode.MerchantCode;
+import vn.paytech.provider.gateway.common.JCode.ProviderCode;
+import vn.paytech.provider.gateway.exception.RestException;
+
 public class TestDataEvnHaNoi {
 
 	public static String emualatorCheck(String customerId) {
@@ -16,17 +20,7 @@ public class TestDataEvnHaNoi {
 		case "PD010000000103":
 		case "PD010000000104":
 		case "PD010000000105":
-		case "PD010000000106":
-		case "PD010000000107":
-		case "PD010000000108":
-		case "PD010000000109":
-		case "PD010000000110":
-		case "PD010000000112":
-		case "PD010000000113":
-		case "PD010000000114":
-		case "PD010000000115":
-		case "PD010000000116":
-		case "PD010000000117":
+		
 			responseStr ="{\r\n"
 					+ "  \"code\": \"000\",\r\n"
 					+ "  \"message\": \"Thành công\",\r\n"
@@ -314,6 +308,84 @@ public class TestDataEvnHaNoi {
 					+ "  ]\r\n"
 					+ "}";
 			break;
+			
+		case "PD010000000106":
+		case "PD010000000107":
+		case "PD010000000108":
+		case "PD010000000109":
+		case "PD010000000110":
+		case "PD010000000112":
+		case "PD010000000113":
+		case "PD010000000114":
+		case "PD010000000115":
+		case "PD010000000116":
+		case "PD010000000117":
+			responseStr ="{\r\n"
+					+ "  \"code\": \"000\",\r\n"
+					+ "  \"message\": \"Thành công\",\r\n"
+					+ "  \"data\": [\r\n"
+					+ "    {\r\n"
+					+ "      \"mgrCode\": \"PD2000\",\r\n"
+					+ "      \"custCode\": \""+customerId+"\",\r\n"
+					+ "      \"billId\": \"1297311656\",\r\n"
+					+ "      \"totalAmount\": \"245721\",\r\n"
+					+ "      \"custName\": \"Công ty TNHH Một Thành Viên Đầu Tư Phát Triển Thủy Lợi Sông Nhuệ\",\r\n"
+					+ "      \"custAddress\": \"Tầng 4, tầng 5 tòa nhà 21 tầng New House Xa La – khu đô thị Xa La – Phúc La – Hà Đông – Hà Nội\",\r\n"
+					+ "      \"custSogcs\": \"PD20914\",\r\n"
+					+ "      \"custType\": \"TD\",\r\n"
+					+ "      \"custPeriodDate\": \"\",\r\n"
+					+ "      \"custBillInfo\": null,\r\n"
+					+ "      \"month\": \"1\",\r\n"
+					+ "      \"year\": \"2023\",\r\n"
+					+ "      \"period\": \"1\"\r\n"
+					+ "    },\r\n"
+					+ "    {\r\n"
+					+ "      \"mgrCode\": \"PD2000\",\r\n"
+					+ "      \"custCode\": \""+customerId+"\",\r\n"
+					+ "      \"billId\": \"1297311657\",\r\n"
+					+ "      \"totalAmount\": \"207131\",\r\n"
+					+ "      \"custName\": \"Công ty TNHH Một Thành Viên Đầu Tư Phát Triển Thủy Lợi Sông Nhuệ\",\r\n"
+					+ "      \"custAddress\": \"Tầng 4, tầng 5 tòa nhà 21 tầng New House Xa La – khu đô thị Xa La – Phúc La – Hà Đông – Hà Nội\",\r\n"
+					+ "      \"custSogcs\": \"PD20914\",\r\n"
+					+ "      \"custType\": \"VC\",\r\n"
+					+ "      \"custPeriodDate\": \"\",\r\n"
+					+ "      \"custBillInfo\": null,\r\n"
+					+ "      \"month\": \"1\",\r\n"
+					+ "      \"year\": \"2023\",\r\n"
+					+ "      \"period\": \"1\"\r\n"
+					+ "    },\r\n"
+					+ "    {\r\n"
+					+ "      \"mgrCode\": \"PD2000\",\r\n"
+					+ "      \"custCode\": \""+customerId+"\",\r\n"
+					+ "      \"billId\": \"1297311658\",\r\n"
+					+ "      \"totalAmount\": \"888160\",\r\n"
+					+ "      \"custName\": \"Công ty TNHH Một Thành Viên Đầu Tư Phát Triển Thủy Lợi Sông Nhuệ\",\r\n"
+					+ "      \"custAddress\": \"Tầng 4, tầng 5 tòa nhà 21 tầng New House Xa La – khu đô thị Xa La – Phúc La – Hà Đông – Hà Nội\",\r\n"
+					+ "      \"custSogcs\": \"PD20914\",\r\n"
+					+ "      \"custType\": \"VD\",\r\n"
+					+ "      \"custPeriodDate\": \"\",\r\n"
+					+ "      \"custBillInfo\": null,\r\n"
+					+ "      \"month\": \"1\",\r\n"
+					+ "      \"year\": \"2023\",\r\n"
+					+ "      \"period\": \"2\"\r\n"
+					+ "    },\r\n"
+					+ "    {\r\n"
+					+ "      \"mgrCode\": \"PD2000\",\r\n"
+					+ "      \"custCode\": \""+customerId+"\",\r\n"
+					+ "      \"billId\": \"1300372567\",\r\n"
+					+ "      \"totalAmount\": \"986748\",\r\n"
+					+ "      \"custName\": \"Công ty TNHH Một Thành Viên Đầu Tư Phát Triển Thủy Lợi Sông Nhuệ\",\r\n"
+					+ "      \"custAddress\": \"Tầng 4, tầng 5 tòa nhà 21 tầng New House Xa La – khu đô thị Xa La – Phúc La – Hà Đông – Hà Nội\",\r\n"
+					+ "      \"custSogcs\": \"PD20914\",\r\n"
+					+ "      \"custType\": \"VC\",\r\n"
+					+ "      \"custPeriodDate\": \"\",\r\n"
+					+ "      \"custBillInfo\": null,\r\n"
+					+ "      \"month\": \"2\",\r\n"
+					+ "      \"year\": \"2023\",\r\n"
+					+ "      \"period\": \"1\"\r\n"
+					+ "    }\r\n"
+					+ "  ]\r\n"
+					+ "}";
 
 		default:
 			break;
@@ -337,6 +409,12 @@ public class TestDataEvnHaNoi {
 			
 		case "PD010000000104":
 		case "PD010000000105":
+			
+		case "PD010000000106":
+		case "PD010000000107":
+		case "PD010000000108":
+		case "PD010000000115":
+			
 			if (billId.equals("1297311656")) {
 				responseStr ="{\"code\":\"000\",\"message\":\"Thành công\",\"data\":[{\"transId\":\""+transCode+"\",\"paymentDate\":\"20230726161828\"}]}";
 			}else {
@@ -344,21 +422,32 @@ public class TestDataEvnHaNoi {
 			}
 			break;
 		
-		case "PD010000000106":
-		case "PD010000000107":
-		case "PD010000000108":
+		
 		case "PD010000000109":
 		case "PD010000000110":
 		case "PD010000000112":
+			
+			if (billId.equals("1297311656") || billId.equals("1297311657")) {
+				responseStr ="{\"code\":\"000\",\"message\":\"Thành công\",\"data\":[{\"transId\":\""+transCode+"\",\"paymentDate\":\"20230726161828\"}]}";
+			}else {
+				responseStr ="{\"code\":\"0123123123123\",\"message\":\"pending\"}";
+			}
+			break;
+			
+		
 		case "PD010000000113":
 		case "PD010000000114":
-		case "PD010000000115":
-		case "PD010000000116":
-		case "PD010000000117":
 			
 		case "PD010000000118":
 		case "PD010000000119":
 			responseStr ="{\"code\":\"0123123123123\",\"message\":\"pending\"}";
+			break;
+			
+		case "PD010000000116":
+		case "PD010000000117":
+			if (billId.equals("1297311656")) {
+				responseStr ="{\"code\":\"0123123123123\",\"message\":\"pending\"}";
+			}
 			break;
 
 		default:
@@ -373,11 +462,15 @@ public class TestDataEvnHaNoi {
 
 		switch (customerId) {
 		case "PD01000000096":
+		case "PD010000000106":
+		case "PD010000000109":
 			responseStr= "{\"totalRecord\":\"1\",\"totalPage\":\"1\",\"code\":\"000\",\"message\":\"Thành công\",\"data\":[{\"number\":\"1\",\"transId\":\"275216335\",\"billId\":\""+billId+"\",\"custCode\":\""+customerId+"\",\"custAddress\":\"Sau C23B/OT Cụm 2 - Xã Thọ Lộc - Huyện Phúc Thọ - TP.Hà Nội\",\"totalDebt\":\"1008169\",\"status\":\"Đã chấm nợ\",\"transCode\":\""+transCode+"\"}]}";
 			
 			break;
 			
 		case "PD01000000097":
+		case "PD010000000107":
+		case "PD010000000110":
 			
 			responseStr= "{\"code\":\"017\",\"message\":\"Không có dữ liệu trả về\"}";
 			
@@ -427,18 +520,23 @@ public class TestDataEvnHaNoi {
 			responseStr= "{\"code\":\"114\",\"message\":\"accCountId chưa khớp mã\"}";
 			break;
 			
-		case "PD010000000106":
-		case "PD010000000107":
 		case "PD010000000108":
-		case "PD010000000109":
-		case "PD010000000110":
+		
 		case "PD010000000112":
+			
+			
 		case "PD010000000113":
 		case "PD010000000114":
-		case "PD010000000115":
-		case "PD010000000116":
+		
 		case "PD010000000117":
 			responseStr ="{\"code\":\"0123123123123\",\"message\":\"pending\"}";
+			break;
+			
+		case "PD010000000115":
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code,"Kết nối timeout");
+			
+		case "PD010000000116":
+			responseStr= "{\"code\":\"017\",\"message\":\"Không có dữ liệu trả về\"}";
 			break;
 
 		default:
