@@ -286,6 +286,7 @@ public class TestDataEvnHaNoi {
 			
 		case "PD010000000118":
 		case "PD010000000119":
+		case "PD010000000120":
 			responseStr ="{\r\n"
 					+ "  \"code\": \"000\",\r\n"
 					+ "  \"message\": \"Thành công\",\r\n"
@@ -445,6 +446,7 @@ public class TestDataEvnHaNoi {
 			
 		case "PD010000000116":
 		case "PD010000000117":
+		case "PD010000000120":
 			if (billId.equals("1297311656")) {
 				responseStr ="{\"code\":\"0123123123123\",\"message\":\"pending\"}";
 			}
@@ -533,6 +535,7 @@ public class TestDataEvnHaNoi {
 			break;
 			
 		case "PD010000000115":
+		case "PD010000000120":
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code,"Kết nối timeout");
 			
 		case "PD010000000116":
