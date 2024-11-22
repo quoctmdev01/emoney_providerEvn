@@ -31,6 +31,7 @@ import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.evnspc.request.GetTokenRequest;
+import vn.paytech.provider.gateway.io.evnspc.response.GetTokenResponse;
 
 
 @Component
@@ -91,8 +92,8 @@ public class EvnspcManager {
 		headers.setContentType(MediaType.APPLICATION_JSON);
 
 		GetTokenRequest getTokenRequest = GetTokenRequest.builder()
-				.Username(userName)
-				.Password("")
+				.Username("quoctm.paytech")
+				.Password("123456aA@")
 				.build();
 		
 		log.info(">> Execute Request GetToken EVNSPC: [Url: {}, Request: {} ]", endpointLogin, mapper.writeValueAsString(getTokenRequest));
@@ -114,9 +115,11 @@ public class EvnspcManager {
 			if (statusCode == 200) {
 				// Đọc nội dung phản hồi
 				String jsonResponse = responseEntity.getBody();
+				
+				GetTokenResponse getTokenResponse = mapper.readValue(jsonResponse, GetTokenResponse.class);
 
 				// Trích xuất token từ phản hồi JSON
-				String token = jsonResponse;
+				String token = getTokenResponse.getToken();
 
 				// Set token vào redis
 				redisTemplate.opsForValue().set("ACCESS_TOKEN_EVNSPC", token, tokenExpire, TimeUnit.MINUTES);

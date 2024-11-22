@@ -93,7 +93,7 @@ public class EvnspcProvider extends CoreProvider {
 	@Value("${evnspc.enable}")
 	private boolean enable;
 
-	@Value("${evnspc.url}")
+	//@Value("${evnspc.url}")
 	private String url;
 
 	@Value("${evnspc.bankid}")
@@ -154,35 +154,28 @@ public class EvnspcProvider extends CoreProvider {
 	private String GET_PHIEU_THU_TIEN_DV = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:GetPhieuThuTienDichVu><tem:BankID>BANK_ID</tem:BankID><tem:TransactionCode>TRANSACTION_CODE</tem:TransactionCode><tem:LoaiHDon>LOAI_HOADON</tem:LoaiHDon><tem:LoaiPSinh>LOAI_PS</tem:LoaiPSinh><tem:HoaDonID>HOADON_ID</tem:HoaDonID><tem:SoTien>SO_TIEN</tem:SoTien></tem:GetPhieuThuTienDichVu></soapenv:Body></soapenv:Envelope>";
 	private String CHECK_BILL = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tem=\"http://tempuri.org/\"><soapenv:Header/><soapenv:Body><tem:CheckBill><tem:CustomerCode>CUSTOMER_CODE</tem:CustomerCode><tem:HoaDonID>HOADON_ID</tem:HoaDonID><tem:BankID>BANK_ID</tem:BankID></tem:CheckBill></soapenv:Body></soapenv:Envelope>";
 
-	@PostConstruct
-	public void init() throws MalformedURLException, AxisFault {
-		HttpLoggingInterceptor logging = new HttpLoggingInterceptor(
-				new okhttp3.logging.HttpLoggingInterceptor.Logger() {
-
-					@Override
-					public void log(String message) {
-						log.debug(message);
-					}
-
-				});
-
-		logging.setLevel(LEVEL);
-
-		client = new OkHttpClient().newBuilder().connectionPool(new ConnectionPool(30, 5, TimeUnit.MINUTES))
-				.callTimeout(60, TimeUnit.SECONDS).connectTimeout(60, TimeUnit.SECONDS)
-				.readTimeout(60, TimeUnit.SECONDS).addInterceptor(logging).build();
-
-		mediaType = MediaType.parse("text/xml");
-
-		lineSeparator = System.getProperty("line.separator");
-
-		// try soap by webservice client
-		if (evnspcService == null) {
-			URL oUrl = new URL(url);
-			evnspcService = new BasicHttpBinding_IPaymentServiceStub(oUrl, null);
-			evnspcService.setTimeout(60000);
-		}
-	}
+//	@PostConstruct
+//	public void init() throws MalformedURLException, AxisFault {
+//		HttpLoggingInterceptor logging = new HttpLoggingInterceptor(
+//				new okhttp3.logging.HttpLoggingInterceptor.Logger() {
+//
+//					@Override
+//					public void log(String message) {
+//						log.debug(message);
+//					}
+//
+//				});
+//
+//		logging.setLevel(LEVEL);
+//
+//		client = new OkHttpClient().newBuilder().connectionPool(new ConnectionPool(30, 5, TimeUnit.MINUTES))
+//				.callTimeout(60, TimeUnit.SECONDS).connectTimeout(60, TimeUnit.SECONDS)
+//				.readTimeout(60, TimeUnit.SECONDS).addInterceptor(logging).build();
+//
+//		mediaType = MediaType.parse("text/xml");
+//
+//		lineSeparator = System.getProperty("line.separator");
+//	}
 
 	// xử lý tra cứu nợ cước cho một mã khách hàng
 	@Override
@@ -199,7 +192,7 @@ public class EvnspcProvider extends CoreProvider {
 		
 		// todo check nợ
 		GetBillRequest getBillRequest = GetBillRequest.builder()
-				.bankid(idHoaDon)
+				.bankid(bankid)
 				.maThanhToan(order.getCustomerId())
 				.build();
 		log.info(">> Execute REQUEST QueryBill SPC: [CustomerId: {} | request: {}]", order.getCustomerId(), mapper.writeValueAsString(getBillRequest));
