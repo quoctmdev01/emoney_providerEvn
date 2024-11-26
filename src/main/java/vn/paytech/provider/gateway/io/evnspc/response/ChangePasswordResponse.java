@@ -12,7 +12,7 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ChangePasswordResponse {
 	@JsonProperty("status")
-	Integer status;
+	String status;
 
 	@JsonProperty("message")
 	String message;

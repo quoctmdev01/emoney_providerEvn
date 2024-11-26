@@ -2,6 +2,8 @@ package vn.paytech.provider.gateway.schedule;
 
 import java.util.concurrent.TimeUnit;
 
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -33,11 +35,16 @@ public class ChangePasswordEvnSpcTask {
 	@Value("${evnspc.username}")
 	private String username;
 	
+	//@PostConstruct
+    public void onStartup() throws Exception {
+        changPassword(); // Gọi ngay khi ứng dụng khởi động
+    }
+	
 	//@Scheduled(cron = "20 0 6 * * ?")
 	public ChangePasswordResponse changPassword() throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception {
 		
 		String passToken = redisTemplate.opsForValue().get(username);
-		String newPassword = Utils.uniqueNumeric(10);
+		String newPassword = Utils.uniqueNumeric(10)+"aA@";
 		
 		ChangePasswordRequest changePasswordRequest = ChangePasswordRequest.builder()
 				.username(username)
@@ -49,9 +56,12 @@ public class ChangePasswordEvnSpcTask {
 		
 		ChangePasswordResponse changePasswordResponse = evnspcProvider.changePass(changePasswordRequest);
 		
-		if (changePasswordResponse.getStatus() != null && changePasswordResponse.getStatus() == 0) {
-			
-			// xoa di truoc
+		if (changePasswordResponse.getStatus() != null && "Success".equalsIgnoreCase(changePasswordResponse.getStatus())) {
+
+			// Xóa key Redis trước
+			redisTemplate.delete(username);
+
+			// Thêm key mới vào Redis
 			redisTemplate.opsForValue().set(username, newPassword);
 		}
 		

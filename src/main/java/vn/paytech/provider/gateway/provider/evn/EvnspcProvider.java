@@ -1315,7 +1315,7 @@ public class EvnspcProvider extends CoreProvider {
 			}
 
 			int statusCode = responseEntity.getStatusCode().value();
-			log.info(">> Execute RESPONSE changePass SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+			//log.info(">> Execute RESPONSE changePass SPC:  [httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
 
 			if (statusCode != 200) {
 				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);

@@ -56,6 +56,9 @@ public class EvnspcManager {
 	@Value("${evnspc.api.endpointLogin}")
 	private String endpointLogin;
 	
+	@Value("${evnspc.username}")
+	private String username;
+	
 	
 	/**
 	 * Lấy token cho API
@@ -84,10 +87,12 @@ public class EvnspcManager {
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
+		
+		String passToken = redisTemplate.opsForValue().get(username);
 
 		GetTokenRequest getTokenRequest = GetTokenRequest.builder()
-				.Username("quoctm.paytech")
-				.Password("123456aA@")
+				.Username(username)
+				.Password(passToken)
 				.build();
 		
 		log.info(">> Execute Request GetToken EVNSPC: [Url: {}, Request: {} ]", endpointLogin, mapper.writeValueAsString(getTokenRequest));
