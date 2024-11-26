@@ -16,6 +16,6 @@ public class UnsubscribeDebtNotificationResponse {
 	@JsonProperty("MA_KHANG")
 	String MA_KHANG;
 
-	@JsonProperty("TRANG_THAI")
-	int TRANG_THAI;
+	@JsonProperty("TRANGTHAI")
+	Integer TRANG_THAI;
 }

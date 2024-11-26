@@ -17,15 +17,15 @@ public class InquiryBillRequest {
 	@JsonProperty("BANK_ID")
 	String bankid;
 	
-	@JsonProperty("MA_GDICH")
+	@JsonProperty("MA_GIAODICH")
 	String maGiaoDich;
 	
 	@JsonProperty("MA_DVIQLY")
 	String MA_DVIQLY;
 	
-	@JsonProperty("TU_NGAY")
+	@JsonProperty("TUNGAY")
 	String TU_NGAY;
 	
-	@JsonProperty("DEN_NGAY")
+	@JsonProperty("DENNGAY")
 	String DEN_NGAY;
 }

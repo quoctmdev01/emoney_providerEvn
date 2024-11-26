@@ -21,5 +21,5 @@ public class GetTokenResponse {
 
 	String token;
 	String expiration;
-	int passwordValidityDaysRemaining;
+	Integer passwordValidityDaysRemaining;
 }

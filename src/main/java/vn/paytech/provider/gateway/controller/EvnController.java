@@ -14,11 +14,7 @@ import java.util.Optional;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
-import org.springframework.http.HttpMethod;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -32,11 +28,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
-import vn.paytech.provider.gateway.common.JCode.InvoiceCode;
 import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.OrderCode;
 import vn.paytech.provider.gateway.common.JCode.OrderType;
@@ -52,12 +45,10 @@ import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.entity.Trace;
 import vn.paytech.provider.gateway.exception.NotFoundOrderException;
-import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.ApproveOrderRequest;
 import vn.paytech.provider.gateway.io.EvnPayResponse;
-import vn.paytech.provider.gateway.io.EvnPaymentData;
 import vn.paytech.provider.gateway.io.EvnPaymentResponse;
 import vn.paytech.provider.gateway.io.EvnRevertRequest;
 import vn.paytech.provider.gateway.io.GuaranteeData;
@@ -80,6 +71,9 @@ import vn.paytech.provider.gateway.vo.ServiceVO;
 @RequestMapping(URI.PROVIDER_GW + URI.API)
 @Slf4j
 public class EvnController extends BaseController {
+	
+	@Value("${evnspc.timeInquiry}")
+	private int timeInquiry;
 	
 	private final OrderService orderService;
 	private final InvoiceService invoiceService;
@@ -585,8 +579,8 @@ public class EvnController extends BaseController {
         log.info("Checking... Detect diff minutes: {}", diffInMinutes);
         
         // Kiểm tra xem thời gian hiện tại có lớn hơn 3 phút so với createDate hay không
-        if (diffInMinutes < 3) {
-        	log.info("Stop inquiry, return PENDING cause diff minutes < 3");
+        if (diffInMinutes < timeInquiry) {
+        	log.info("Stop inquiry, return PENDING cause diff minutes < {}",timeInquiry);
         	order.setStatus("PENDING");
 //			orderService.save(order);
 			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);

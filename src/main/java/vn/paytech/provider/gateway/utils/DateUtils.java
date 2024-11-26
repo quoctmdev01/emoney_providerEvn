@@ -873,7 +873,7 @@ public final class DateUtils {
 	/**
 	 * dd/MM/yyyy HH:mm:ss
 	 */
-	public static String formatDateTimeSeperator(Instant date) {
+	public static String formatDateTimeSeperator(Date date) {
 		return ddMMyyyyhhmmssSeperator.format(date);
 	}
 	

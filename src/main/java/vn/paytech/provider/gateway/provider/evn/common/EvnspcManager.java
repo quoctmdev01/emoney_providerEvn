@@ -61,14 +61,11 @@ public class EvnspcManager {
 	 * Lấy token cho API
 	 * @throws JsonProcessingException 
 	 * @throws Exception 
-	 * @throws InterruptedException 
-	 * @throws RestException 
-	 * @throws ProviderFailedResultException 
-	 * @throws ProviderPendingResultException 
+	 * @throws JsonProcessingException 
 	 */
 	public String getToken() throws JsonProcessingException {
 		//GetToken từ KEY = TOKEN_KEY_PVCB
-		String token = redisTemplate.opsForValue().get("ACCESS_TOKEN_EVNCPC");
+		String token = redisTemplate.opsForValue().get("ACCESS_TOKEN_EVNSPC");
 		
 		if (token == null) {
 			//Gọi API login để lấy token mới
@@ -81,10 +78,7 @@ public class EvnspcManager {
 	 * Request Get Token bằng API
 	 * @throws JsonProcessingException 
 	 * @throws Exception 
-	 * @throws InterruptedException 
-	 * @throws RestException 
-	 * @throws ProviderFailedResultException 
-	 * @throws ProviderPendingResultException 
+	 * @throws JsonProcessingException 
 	 */
 	public String fetchToken() throws JsonProcessingException  {
 
@@ -205,5 +199,5 @@ public class EvnspcManager {
 	            .build();
 	    return new HttpComponentsClientHttpRequestFactory(client);
 	}
-
+	
 }

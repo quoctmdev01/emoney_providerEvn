@@ -20,14 +20,14 @@ public class GuaranteeResponse {
 	String tenDonVi;
 
 	@JsonProperty("STIEN_BLANH")
-	int STIEN_BLANH;
+	Integer STIEN_BLANH;
 
 	@JsonProperty("STIEN_DTH")
-	int STIEN_DTH;
+	Integer STIEN_DTH;
 
 	@JsonProperty("STIEN_DATHU")
-	int STIEN_DATHU;
+	Integer STIEN_DATHU;
 
 	@JsonProperty("TRANGTHAI")
-	int status;
+	Integer status;
 }

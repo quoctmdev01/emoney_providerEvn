@@ -39,8 +39,8 @@ public class PayBillRequest {
 	@JsonProperty("MA_GIAODICH")
 	String maGiaoDich;
 	
-	@JsonProperty("KYHIEU_HOADON")
-	String kyHieuHoaDon;
+//	@JsonProperty("KYHIEU_HOADON")
+//	String kyHieuHoaDon;
 	
 	@JsonProperty("MA_BOPHAN_THANHTOAN")
 	String maBoPhanThanhToan;

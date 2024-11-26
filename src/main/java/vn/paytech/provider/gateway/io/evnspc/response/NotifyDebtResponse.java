@@ -21,8 +21,8 @@ public class NotifyDebtResponse {
 	String MA_KHANG;
 	
 	@JsonProperty("SO_TIEN")
-	int SO_TIEN;
+	Integer SO_TIEN;
 
 	@JsonProperty("TRANG_THAI")
-	int TRANG_THAI;
+	Integer TRANG_THAI;
 }
