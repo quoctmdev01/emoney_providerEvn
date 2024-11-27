@@ -387,44 +387,44 @@ public class EvnspcProvider extends CoreProvider {
 			throw new RestException(CommonCode.FEATURE_NOT_AVAILABLE);
 		}
 
-		String data = invoice.getData();
-
-		JsonNode invoiceDetailNode = mapper.readTree(data);
-
 		String billCode = "";
-		int indexHasBill = -1;
 		String idHoaDon = invoice.getBillId();
-
-		String maLoaiDichVu = "";
-		String loaiPS = "";
-
-		Long amount = 0L;
 
 		log.info("order.getBillData size: " + order.getBillData().size());
 		log.info("invoiceDetail size: " + invoiceDetail.size());
-
-		for (int i = 0; i < invoiceDetailNode.size(); i++) {
-			for (int j = 0; j < invoiceDetailNode.get(i).size(); j++) {
-				if (invoiceDetailNode.get(i).get(j).get("type").textValue().equals("BILLID")
-						&& invoiceDetailNode.get(i).get(j).get("value").textValue().equals(idHoaDon)) {
+		
+		// Lấy index chứa hóa đơn hiện tại trong mảng hóa đơn
+		List<List<VO>> billData = order.getBillData();
+		Integer indexHasBill = null;
+		for (int i = 0; i < billData.size(); i++) {
+			boolean detected = false;
+			List<VO> lstVO = billData.get(i);
+			for (VO vo : lstVO) {
+				if (vo.getType().equals("BILLID") && vo.getValue().equals(idHoaDon)) {
+					detected = true;
 					indexHasBill = i;
+					break;
 				}
 			}
-		}
-
-		for (int i = 0; i < invoiceDetailNode.get(indexHasBill).size(); i++) {
-			if (invoiceDetailNode.get(indexHasBill).get(i).get("type").textValue().equals("BILLCODE")) {
-				billCode = invoiceDetailNode.get(indexHasBill).get(i).get("value").textValue();
-			}
-
-			if (invoiceDetailNode.get(indexHasBill).get(i).get("type").textValue().equals("CURRENCY")) {
-				amount = Long.parseLong(invoiceDetailNode.get(indexHasBill).get(i).get("value").textValue());
-			}
-
-			if (invoiceDetailNode.get(indexHasBill).get(i).get("type").textValue().equals("LoaiPS")) {
-				loaiPS = invoiceDetailNode.get(indexHasBill).get(i).get("value").textValue();
+			if (detected) {
+				break;
 			}
 		}
+		if (indexHasBill == null) {
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Không lấy được thông tin hóa đơn!");
+		}
+
+		List<VO> listVOHasBill = billData.get(indexHasBill);
+
+		// Lấy thông tin loại hóa đơn
+		for (VO vo : listVOHasBill) {
+			if (vo.getType().equals("BILLCODE")) {
+				billCode = vo.getValue();
+				break;
+			}
+		}
+
+		
 
 		transactionCode = invoice.getRefId();
 		if (Utils.isEmpty(transactionCode)) {
@@ -500,7 +500,7 @@ public class EvnspcProvider extends CoreProvider {
 
 			// data test
 			if (deploy == 1) {
-				String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+				String emulatorError = TestSpc.emulatorPay(invoice.getCustomerId(), transactionCode, idHoaDon);
 				jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
 			} else {
@@ -866,7 +866,7 @@ public class EvnspcProvider extends CoreProvider {
 
 		// data test
 		if (deploy == 1) {
-			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			String emulatorError = TestSpc.emulatorInquiry(invoice.getCustomerId(), invoice.getRefId(), invoice.getBillId());
 			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
 		} else {
