@@ -21,6 +21,7 @@ import vn.paytech.provider.gateway.io.evnspc.request.GotPasswordRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.RegisterAccountRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.ResetPasswordRequest;
 import vn.paytech.provider.gateway.provider.evn.EvnspcProvider;
+import vn.paytech.provider.gateway.schedule.ChangePasswordEvnSpcTask;
 
 @RestController
 @RequestMapping(URI.PROVIDER_GW + URI.API + URI.ACCOUNT)
@@ -28,6 +29,9 @@ import vn.paytech.provider.gateway.provider.evn.EvnspcProvider;
 public class AccountController extends BaseController {
 	@Autowired
 	EvnspcProvider evnspcProvider;
+	
+	@Autowired
+	ChangePasswordEvnSpcTask changePasswordEvnSpcTask;
 
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.EVN + "/register", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -63,6 +67,14 @@ public class AccountController extends BaseController {
 		log.info("Request changePass: " + mapper.writeValueAsString(changePasswordRequest));
 
 		return response(evnspcProvider.changePass(changePasswordRequest));
+	}
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V2 + URI.EVN + "/changePass", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity<?> changePassV2() throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
+
+		return response(changePasswordEvnSpcTask.changePasswordV2());
 	}
 
 }

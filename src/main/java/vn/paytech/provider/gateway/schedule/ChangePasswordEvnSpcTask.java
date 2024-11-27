@@ -1,5 +1,6 @@
 package vn.paytech.provider.gateway.schedule;
 
+import java.time.LocalDateTime;
 import java.util.concurrent.TimeUnit;
 
 import javax.annotation.PostConstruct;
@@ -35,12 +36,12 @@ public class ChangePasswordEvnSpcTask {
 	@Value("${evnspc.username}")
 	private String username;
 	
-	//@PostConstruct
-    public void onStartup() throws Exception {
-        changPassword(); // Gọi ngay khi ứng dụng khởi động
-    }
+//	@PostConstruct
+//    public void onStartup() throws Exception {
+//    	scheduledChangePassword(); // Gọi ngay khi ứng dụng khởi động
+//    }
 	
-	//@Scheduled(cron = "20 0 6 * * ?")
+    //@Scheduled(cron = "0 0 3 L * ?") // 3h sáng ngày cuối cùng mỗi tháng
 	public ChangePasswordResponse changPassword() throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception {
 		
 		String passToken = redisTemplate.opsForValue().get(username);
@@ -67,5 +68,70 @@ public class ChangePasswordEvnSpcTask {
 		
 		return changePasswordResponse;
 	}
+    
+    @Scheduled(cron = "0 0 3 L * ?") // 3h sáng ngày cuối cùng mỗi tháng
+    public void scheduledChangePassword() {
+        log.info(">> Starting scheduled password change at {}", LocalDateTime.now());
+
+        int maxRetries = 3;
+        int attempt = 0;
+
+        while (attempt < maxRetries) {
+            try {
+                attempt++;
+                log.info(">> Attempt {} to change password", attempt);
+                
+                ChangePasswordResponse response = changePasswordV2();
+
+                if ("Success".equalsIgnoreCase(response.getStatus())) {
+                    log.info(">> Password change successful on attempt {}", attempt);
+                    break;
+                } else {
+                    log.error(">> Password change failed on attempt {} with response: {}", attempt, response);
+                }
+
+            } catch (Exception e) {
+                log.error(">> Exception occurred during password change on attempt {}: {}", attempt, e.getMessage(), e);
+            }
+
+            if (attempt < maxRetries) {
+                log.info(">> Retrying password change...");
+            } else {
+                log.error(">> Password change failed after {} attempts", maxRetries);
+            }
+        }
+
+        log.info(">> Scheduled password change completed at {}", LocalDateTime.now());
+    }
+
+    public ChangePasswordResponse changePasswordV2() throws Exception {
+        String passToken = redisTemplate.opsForValue().get(username);
+        if (passToken == null) {
+            throw new IllegalStateException(">> No password token found in Redis for username: " + username);
+        }
+
+        String newPassword = Utils.uniqueNumeric(10) + "aA@";
+
+        ChangePasswordRequest changePasswordRequest = ChangePasswordRequest.builder()
+                .username(username)
+                .oldPassword(passToken)
+                .newPassword(newPassword)
+                .build();
+
+        log.info(">> Requesting password change: {}", new ObjectMapper().writeValueAsString(changePasswordRequest));
+
+        ChangePasswordResponse changePasswordResponse = evnspcProvider.changePass(changePasswordRequest);
+
+        if ("Success".equalsIgnoreCase(changePasswordResponse.getStatus())) {
+            log.info(">> Password change successful, updating Redis cache...");
+            redisTemplate.delete(username);
+            redisTemplate.opsForValue().set(username, newPassword);
+        } else {
+            log.warn(">> Password change returned non-success status: {}", changePasswordResponse.getStatus());
+        }
+
+        return changePasswordResponse;
+    }
+    
 	
 }
