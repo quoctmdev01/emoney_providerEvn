@@ -833,7 +833,7 @@ public class EvnspcProvider extends CoreProvider {
 			}
 			break;
 		case 7: // không có quyền hủy 
-			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Nhà cung cấp response kết quả payment thất bại: (" + status + ") ");
 		case 2: // truyền sai số tiền
 			throw new RestException(CommonCode.SYSTEM_ERROR.code,
 					"Hủy giao dịch thất bại do gateway truyền sai số tiền");
