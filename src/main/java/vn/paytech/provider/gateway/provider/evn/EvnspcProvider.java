@@ -795,7 +795,7 @@ public class EvnspcProvider extends CoreProvider {
 
 		// data test
 		if (deploy == 1) {
-			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			String emulatorError = TestSpc.emulatorCancel(invoice.getCustomerId());
 			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
 		} else {

@@ -182,7 +182,6 @@ public class TestSpc {
 			break;
 			
 		case "PB10000005":
-		case "PB10000008":
 		case "PB10000009":
 			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 			
@@ -198,6 +197,7 @@ public class TestSpc {
 		
 		
 		case "PB100000010":
+		case "PB10000008":
 			if (billId.endsWith("1425168699")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
@@ -414,5 +414,14 @@ public class TestSpc {
 		
 		return response;
 	}
+	
+	
+	public static String emulatorCancel(String customerId) {
+		String response ="";
+		
+		return response;
+		
+	}
+	
 
 }
