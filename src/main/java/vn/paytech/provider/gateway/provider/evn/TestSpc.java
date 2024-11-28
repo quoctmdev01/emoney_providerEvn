@@ -36,7 +36,7 @@ public class TestSpc {
 					+ "                \"KY_HIEU\": \"240810TD\",\r\n"
 					+ "                \"THANG\": 8,\r\n"
 					+ "                \"NAM\": 2024,\r\n"
-					+ "                \"HOADON_ID\": 1425168699,\r\n"
+					+ "                \"HOADON_ID\": 25168699,\r\n"
 					+ "                \"SO_TIEN\": 38018,\r\n"
 					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
 					+ "            },\r\n"
@@ -44,7 +44,7 @@ public class TestSpc {
 					+ "                \"KY_HIEU\": \"240810VC\",\r\n"
 					+ "                \"THANG\": 8,\r\n"
 					+ "                \"NAM\": 2024,\r\n"
-					+ "                \"HOADON_ID\": 1425168810,\r\n"
+					+ "                \"HOADON_ID\": 25168810,\r\n"
 					+ "                \"SO_TIEN\": 3205,\r\n"
 					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
 					+ "            }\r\n"
@@ -96,7 +96,7 @@ public class TestSpc {
 					+ "                \"KY_HIEU\": \"240810TD\",\r\n"
 					+ "                \"THANG\": 8,\r\n"
 					+ "                \"NAM\": 2024,\r\n"
-					+ "                \"HOADON_ID\": 1425168699,\r\n"
+					+ "                \"HOADON_ID\": 25168699,\r\n"
 					+ "                \"SO_TIEN\": 38018,\r\n"
 					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
 					+ "            },\r\n"
@@ -104,7 +104,7 @@ public class TestSpc {
 					+ "                \"KY_HIEU\": \"240810VC\",\r\n"
 					+ "                \"THANG\": 8,\r\n"
 					+ "                \"NAM\": 2024,\r\n"
-					+ "                \"HOADON_ID\": 1425168810,\r\n"
+					+ "                \"HOADON_ID\": 25168810,\r\n"
 					+ "                \"SO_TIEN\": 3205,\r\n"
 					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
 					+ "            },\r\n"
@@ -112,7 +112,7 @@ public class TestSpc {
 					+ "                \"KY_HIEU\": \"240710TD\",\r\n"
 					+ "                \"THANG\": 7,\r\n"
 					+ "                \"NAM\": 2024,\r\n"
-					+ "                \"HOADON_ID\": 1425168811,\r\n"
+					+ "                \"HOADON_ID\": 25168811,\r\n"
 					+ "                \"SO_TIEN\": 3000,\r\n"
 					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
 					+ "            }\r\n"
@@ -136,7 +136,7 @@ public class TestSpc {
 		
 		switch (customerId) {
 		case "PB10000001":
-			if (billId.endsWith("1425168699")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -152,7 +152,7 @@ public class TestSpc {
 			
 			
 		case "PB10000002":
-			if (billId.endsWith("1425168699")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": -1\r\n"
@@ -198,7 +198,7 @@ public class TestSpc {
 		
 		case "PB100000010":
 		case "PB10000008":
-			if (billId.endsWith("1425168699")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -210,7 +210,8 @@ public class TestSpc {
 			break;
 			
 		case "PB100000018":
-			if (billId.endsWith("1425168699")) {
+		case "PB100000033":
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -232,12 +233,12 @@ public class TestSpc {
 			break;
 			
 		case "PB100000020":
-			if (billId.endsWith("1425168699")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
 						+ "}";
-			}else if(billId.endsWith("1425168810")) {
+			}else if(billId.endsWith("25168810")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -252,12 +253,12 @@ public class TestSpc {
 			break;
 
 		case "PB100000021":
-			if (billId.endsWith("1425168699")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
 						+ "}";
-			}else if(billId.endsWith("1425168810")) {
+			}else if(billId.endsWith("25168810")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -274,12 +275,12 @@ public class TestSpc {
 		case "PB100000022":
 		case "PB100000023":
 		case "PB100000024":
-			if (billId.endsWith("1425168699")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
 						+ "}";
-			}else if(billId.endsWith("1425168810")) {
+			}else if(billId.endsWith("25168810")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -291,7 +292,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000025":
-			if (billId.endsWith("1425168699")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": 4\r\n"
@@ -302,10 +303,52 @@ public class TestSpc {
 			
 		case "PB100000026":
 		case "PB100000027":
-			if (billId.endsWith("1425168699")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 						+ "    \"TRANGTHAI\": -1\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PB100000028":
+		case "PB100000029":
+		case "PB100000030":
+			if (billId.endsWith("25168699")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else if(billId.endsWith("25168810")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": -1\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PB100000031":
+		case "PB100000032":
+			if (billId.endsWith("25168699")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else if(billId.endsWith("25168810")) {
+				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+			}
+			break;
+			
+		case "PB100000034":
+			if (billId.endsWith("25168699")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else if(billId.endsWith("25168810")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
 						+ "}";
 			}
 			break;
@@ -336,6 +379,9 @@ public class TestSpc {
 		case "PB10000006":
 		case "PB10000008":
 		case "PB100000026":
+		case "PB100000028":
+		case "PB100000029":
+		case "PB100000032":
 				response ="{\r\n"
 						+ "    \"DANHSACH_GIAODICH\": [\r\n"
 						+ "        {\r\n"
@@ -362,7 +408,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000023":
-			if (billId.endsWith("1425168811")) {
+			if (billId.endsWith("25168811")) {
 				response ="{\r\n"
 						+ "    \"DANHSACH_GIAODICH\": [\r\n"
 						+ "        {\r\n"
