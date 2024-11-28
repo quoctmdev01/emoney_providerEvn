@@ -4,6 +4,17 @@ import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.exception.RestException;
 
 public class TestSpc {
+	private static int test1 =0;
+	private static int test2 =0;
+	private static int test3 =0;
+	
+	private static int test4 =0;
+	private static int test5 =0;
+	
+	private static int test6 =0;
+	private static int test7 =0;
+	private static int test8 =0;
+
 	
 	public static String emulatorQuery(String customerId) {
 		
@@ -25,6 +36,16 @@ public class TestSpc {
 		case "PB100000014":
 		case "PB100000015":
 		case "PB100000016":
+			
+		case "PB100000044":
+		case "PB100000045":
+		case "PB100000046":
+		case "PB100000047":
+		case "PB100000048":
+		case "PB100000049":
+		case "PB100000050":
+		case "PB100000051":
+			
 			response="{\r\n"
 					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
 					+ "        \"MA_DVIQLY\": \"PB0101\",\r\n"
@@ -72,19 +93,6 @@ public class TestSpc {
 		case "PB100000032":
 		case "PB100000033":
 		case "PB100000034":
-		case "PB100000035":
-		case "PB100000036":
-		case "PB100000037":
-		case "PB100000038":
-		case "PB100000039":
-		case "PB100000040":
-		case "PB100000041":
-		case "PB100000042":
-		case "PB100000043":
-		case "PB100000044":
-		case "PB100000045":
-		case "PB100000046":
-		case "PB100000047":
 			response="{\r\n"
 					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
 					+ "        \"MA_DVIQLY\": \"PB0101\",\r\n"
@@ -121,7 +129,38 @@ public class TestSpc {
 					+ "    \"TRANGTHAI\": 0\r\n"
 					+ "}";
 			break;
-
+			
+		case "PB100000035":
+		case "PB100000036":
+		case "PB100000037":
+		case "PB100000038":
+		case "PB100000039":
+		case "PB100000040":
+		case "PB100000041":
+		case "PB100000042":
+		case "PB100000043":
+			response="{\r\n"
+					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
+					+ "        \"MA_DVIQLY\": \"PB0101\",\r\n"
+					+ "        \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+					+ "        \"TEN_KHACHHANG\": \"Công ty TNHH Đầu Tư Đại Nam\",\r\n"
+					+ "        \"DIA_CHI\": \" 49B/7/3-T476, Kp.Phú Xuân, P.Tân Phú, TP.Đồng Xoài, tỉnh Bình Phước\",\r\n"
+					+ "        \"DANHSACH_HOADON\": [\r\n"
+					+ "            {\r\n"
+					+ "                \"KY_HIEU\": \"240810TD\",\r\n"
+					+ "                \"THANG\": 8,\r\n"
+					+ "                \"NAM\": 2024,\r\n"
+					+ "                \"HOADON_ID\": 25168699,\r\n"
+					+ "                \"SO_TIEN\": 38018,\r\n"
+					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+					+ "            }\r\n"
+					+ "        ]\r\n"
+					+ "    },\r\n"
+					+ "    \"TRANGTHAI\": 0\r\n"
+					+ "}";
+			break;
+			
+		
 		default:
 			break;
 		}
@@ -226,6 +265,25 @@ public class TestSpc {
 			break;
 			
 		case "PB100000019":
+			
+		case "PB100000035":
+		case "PB100000036":
+		case "PB100000037":
+		case "PB100000038":
+		case "PB100000039":
+		case "PB100000040":
+		case "PB100000041":
+		case "PB100000042":
+		case "PB100000043":
+			
+		case "PB100000044":
+		case "PB100000045":
+		case "PB100000046":
+		case "PB100000047":
+		case "PB100000048":
+		case "PB100000049":
+		case "PB100000050":
+		case "PB100000051":
 			response="{\r\n"
 					+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 					+ "    \"TRANGTHAI\": 0\r\n"
@@ -462,8 +520,183 @@ public class TestSpc {
 	}
 	
 	
-	public static String emulatorCancel(String customerId) {
+	public static String emulatorCancel(String customerId, String billId) {
 		String response ="";
+		switch (customerId) {
+		case "PB100000035":
+			response="{\r\n"
+					+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+					+ "    \"TRANGTHAI\": 7\r\n"
+					+ "}";
+			break;
+
+			
+		case "PB100000036":
+			response="{\r\n"
+					+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+					+ "    \"TRANGTHAI\": 7\r\n"
+					+ "}";
+			break;
+
+		case "PB100000037":
+			throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+			
+		case "PB100000038":
+			if (test1 ==0) {
+				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+			}else {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}
+			test1++;
+			break;
+			
+			
+		case "PB100000039":
+			if (test2 ==0) {
+				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+			}else {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+						+ "    \"TRANGTHAI\": 7\r\n"
+						+ "}";
+			}
+			test2++;
+			break;
+			
+		case "PB100000040":
+			if (test3 ==0) {
+				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+			}else {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+						+ "    \"TRANGTHAI\": 123123\r\n"
+						+ "}";
+			}
+			test3++;
+			break;
+			
+		case "PB100000044":
+			if (billId.endsWith("25168699")) {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+						+ "    \"TRANGTHAI\": 123123\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PB100000045":
+			if (billId.endsWith("25168699")) {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+						+ "    \"TRANGTHAI\": 7\r\n"
+						+ "}";
+			}
+			break;
+			
+			
+			
+		case "PB100000046":
+			if (billId.endsWith("25168699")) {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else {
+				if (test4 == 0) {
+					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+				}else {
+					response="{\r\n"
+							+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+							+ "    \"TRANGTHAI\": 0\r\n"
+							+ "}";
+					test4++;
+				}
+				
+			}
+			break;
+			
+		case "PB100000047":
+			if (billId.endsWith("25168699")) {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else {
+				if (test5 == 0) {
+					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+				}else {
+					response="{\r\n"
+							+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+							+ "    \"TRANGTHAI\": 123123\r\n"
+							+ "}";
+				}
+				test5++;
+				
+			}
+			break;
+			
+		case "PB100000048":
+			response="{\r\n"
+					+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+					+ "    \"TRANGTHAI\": 7\r\n"
+					+ "}";
+			break;
+			
+		case "PB100000049":
+			response="{\r\n"
+					+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+					+ "    \"TRANGTHAI\": 123123\r\n"
+					+ "}";
+			break;
+			
+		case "PB100000050":
+			if (billId.endsWith("25168699")) {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+						+ "    \"TRANGTHAI\": 123123\r\n"
+						+ "}";
+			}
+			break;
+			
+		case "PB100000051":
+			if (billId.endsWith("25168699")) {
+				if (test6 == 0) {
+					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+				}else {
+					response="{\r\n"
+							+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
+							+ "    \"TRANGTHAI\": 0\r\n"
+							+ "}";
+				}
+				test6++;
+			}
+			break;
+			
+			
+			
+			
+			
+			
+		case "PB100000041":
+		case "PB100000042":
+		case "PB100000043":
+			
+		default:
+			break;
+		}
 		
 		return response;
 		
