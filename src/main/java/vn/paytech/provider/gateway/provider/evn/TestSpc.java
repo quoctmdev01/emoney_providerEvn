@@ -53,6 +53,74 @@ public class TestSpc {
 					+ "    \"TRANGTHAI\": 0\r\n"
 					+ "}";
 			break;
+			
+		case "PB100000017":
+		case "PB100000018":
+		case "PB100000019":
+		case "PB100000020":
+		case "PB100000021":
+		case "PB100000022":
+		case "PB100000023":
+		case "PB100000024":
+		case "PB100000025":
+		case "PB100000026":
+		case "PB100000027":
+		case "PB100000028":
+		case "PB100000029":
+		case "PB100000030":
+		case "PB100000031":
+		case "PB100000032":
+		case "PB100000033":
+		case "PB100000034":
+		case "PB100000035":
+		case "PB100000036":
+		case "PB100000037":
+		case "PB100000038":
+		case "PB100000039":
+		case "PB100000040":
+		case "PB100000041":
+		case "PB100000042":
+		case "PB100000043":
+		case "PB100000044":
+		case "PB100000045":
+		case "PB100000046":
+		case "PB100000047":
+			response="{\r\n"
+					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
+					+ "        \"MA_DVIQLY\": \"PB0101\",\r\n"
+					+ "        \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+					+ "        \"TEN_KHACHHANG\": \"Công ty TNHH Đầu Tư Đại Nam\",\r\n"
+					+ "        \"DIA_CHI\": \" 49B/7/3-T476, Kp.Phú Xuân, P.Tân Phú, TP.Đồng Xoài, tỉnh Bình Phước\",\r\n"
+					+ "        \"DANHSACH_HOADON\": [\r\n"
+					+ "            {\r\n"
+					+ "                \"KY_HIEU\": \"240810TD\",\r\n"
+					+ "                \"THANG\": 8,\r\n"
+					+ "                \"NAM\": 2024,\r\n"
+					+ "                \"HOADON_ID\": 1425168699,\r\n"
+					+ "                \"SO_TIEN\": 38018,\r\n"
+					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+					+ "            },\r\n"
+					+ "            {\r\n"
+					+ "                \"KY_HIEU\": \"240810VC\",\r\n"
+					+ "                \"THANG\": 8,\r\n"
+					+ "                \"NAM\": 2024,\r\n"
+					+ "                \"HOADON_ID\": 1425168810,\r\n"
+					+ "                \"SO_TIEN\": 3205,\r\n"
+					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+					+ "            },\r\n"
+					+ "            {\r\n"
+					+ "                \"KY_HIEU\": \"240710TD\",\r\n"
+					+ "                \"THANG\": 7,\r\n"
+					+ "                \"NAM\": 2024,\r\n"
+					+ "                \"HOADON_ID\": 1425168811,\r\n"
+					+ "                \"SO_TIEN\": 3000,\r\n"
+					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+					+ "            }\r\n"
+					+ "        ]\r\n"
+					+ "    },\r\n"
+					+ "    \"TRANGTHAI\": 0\r\n"
+					+ "}";
+			break;
 
 		default:
 			break;
@@ -99,6 +167,7 @@ public class TestSpc {
 			break;
 			
 		case "PB10000003":
+		case "PB100000017":
 			response="{\r\n"
 					+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 					+ "    \"TRANGTHAI\": -1\r\n"
@@ -140,6 +209,109 @@ public class TestSpc {
 			
 			break;
 			
+		case "PB100000018":
+			if (billId.endsWith("1425168699")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 4\r\n"
+						+ "}";
+			}
+			
+			break;
+			
+		case "PB100000019":
+			response="{\r\n"
+					+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+					+ "    \"TRANGTHAI\": 0\r\n"
+					+ "}";
+			break;
+			
+		case "PB100000020":
+			if (billId.endsWith("1425168699")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else if(billId.endsWith("1425168810")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 4\r\n"
+						+ "}";
+			}
+			
+			break;
+
+		case "PB100000021":
+			if (billId.endsWith("1425168699")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else if(billId.endsWith("1425168810")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": -1\r\n"
+						+ "}";
+			}
+			
+			break;
+			
+		case "PB100000022":
+		case "PB100000023":
+		case "PB100000024":
+			if (billId.endsWith("1425168699")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else if(billId.endsWith("1425168810")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			}else {
+				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+			}
+			
+			break;
+			
+		case "PB100000025":
+			if (billId.endsWith("1425168699")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": 4\r\n"
+						+ "}";
+			}
+			
+			break;
+			
+		case "PB100000026":
+		case "PB100000027":
+			if (billId.endsWith("1425168699")) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANGTHAI\": -1\r\n"
+						+ "}";
+			}
+			break;
+			
+			
+			
 		case "PB100000012":
 		case "PB100000013":
 		case "PB100000014":
@@ -163,7 +335,34 @@ public class TestSpc {
 		case "PB10000003":
 		case "PB10000006":
 		case "PB10000008":
-			if (billId.endsWith("1425168699")) {
+		case "PB100000026":
+				response ="{\r\n"
+						+ "    \"DANHSACH_GIAODICH\": [\r\n"
+						+ "        {\r\n"
+						+ "            \"MA_DVIQLY\": \"PB0601\",\r\n"
+						+ "            \"BANK_ID\": \"970482\",\r\n"
+						+ "            \"MA_GDICH\": \""+maGiaodich+"\",\r\n"
+						+ "            \"MA_HUY_GDICH\": \"DUOCLV_HUY_191010TD\",\r\n"
+						+ "            \"NGAY_GDICH\": \"23/11/2024 13:35:38\",\r\n"
+						+ "            \"NGAY_HUY_GDICH\": \"22/09/2024 21:37:00\",\r\n"
+						+ "            \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+						+ "            \"TEN_KHANG\": \"Công ty Cổ phần Viễn thông Di động Toàn Cầu\",\r\n"
+						+ "            \"DCHI_KHANG\": \"Số 280B Lạc Long Quân, phường Bưởi, quận Tây Hồ, thành phố Hà Nội, Việt Nam.\",\r\n"
+						+ "            \"ID_HDON\": "+billId+",\r\n"
+						+ "            \"KY\": 1,\r\n"
+						+ "            \"THANG\": 11,\r\n"
+						+ "            \"NAM\": 2019,\r\n"
+						+ "            \"LOAI_HDON\": \"DC\",\r\n"
+						+ "            \"SO_TIEN\": 107800\r\n"
+						+ "        }\r\n"
+						+ "    ],\r\n"
+						+ "    \"TRANGTHAI\": 0\r\n"
+						+ "}";
+			
+			break;
+			
+		case "PB100000023":
+			if (billId.endsWith("1425168811")) {
 				response ="{\r\n"
 						+ "    \"DANHSACH_GIAODICH\": [\r\n"
 						+ "        {\r\n"
@@ -189,6 +388,14 @@ public class TestSpc {
 			}
 			
 			break;
+			
+			
+			
+			
+			
+			
+			
+			
 			
 		case "PB10000007":
 		
