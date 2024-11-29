@@ -646,7 +646,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000044":
-			if (billId.endsWith("25168699")) {
+			if (billId.endsWith("25168810")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -660,7 +660,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000045":
-			if (billId.endsWith("25168699")) {
+			if (billId.endsWith("25168810")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -676,7 +676,7 @@ public class TestSpc {
 			
 			
 		case "PB100000046":
-			if (billId.endsWith("25168699")) {
+			if (billId.endsWith("25168810")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -696,7 +696,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000047":
-			if (billId.endsWith("25168699")) {
+			if (billId.endsWith("25168810")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -730,7 +730,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000050":
-			if (billId.endsWith("25168699")) {
+			if (billId.endsWith("25168810")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
 						+ "    \"TRANGTHAI\": 123123\r\n"
@@ -739,7 +739,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000051":
-			if (billId.endsWith("25168699")) {
+			if (billId.endsWith("25168810")) {
 				if (test6 == 0) {
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
@@ -754,7 +754,7 @@ public class TestSpc {
 			
 			
 		case "PB100000052":
-			if (billId.endsWith("25168699")) {
+			if (billId.endsWith("25168811")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \"DUOCLV_HUY1_240510TD\",\r\n"
 						+ "    \"TRANGTHAI\": 7\r\n"
