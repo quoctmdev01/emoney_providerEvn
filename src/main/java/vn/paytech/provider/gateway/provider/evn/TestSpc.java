@@ -646,7 +646,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000044":
-			if (billId.endsWith("25168810")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -660,7 +660,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000045":
-			if (billId.endsWith("25168810")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -676,33 +676,34 @@ public class TestSpc {
 			
 			
 		case "PB100000046":
-			if (billId.endsWith("25168810")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
 						+ "}";
 			}else {
 				if (test4 == 0) {
+					test4++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
 							+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 							+ "    \"TRANGTHAI\": 0\r\n"
 							+ "}";
-					test4++;
 				}
 				
 			}
 			break;
 			
 		case "PB100000047":
-			if (billId.endsWith("25168810")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
 						+ "}";
 			}else {
 				if (test5 == 0) {
+					test5++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
@@ -710,8 +711,6 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 123123\r\n"
 							+ "}";
 				}
-				test5++;
-				
 			}
 			break;
 			
@@ -730,17 +729,9 @@ public class TestSpc {
 			break;
 			
 		case "PB100000050":
-			if (billId.endsWith("25168810")) {
-				response="{\r\n"
-						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
-						+ "    \"TRANGTHAI\": 123123\r\n"
-						+ "}";
-			}
-			break;
-			
-		case "PB100000051":
-			if (billId.endsWith("25168810")) {
-				if (test6 == 0) {
+			if (billId.endsWith("25168699")) {
+				if (test16 == 0) {
+					test16++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
@@ -748,7 +739,20 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 0\r\n"
 							+ "}";
 				}
-				test6++;
+			}
+			break;
+			
+		case "PB100000051":
+			if (billId.endsWith("25168699")) {
+				if (test6 == 0) {
+					test6++;
+					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
+				}else {
+					response="{\r\n"
+							+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
+							+ "    \"TRANGTHAI\": 7\r\n"
+							+ "}";
+				}
 			}
 			break;
 			
@@ -765,6 +769,7 @@ public class TestSpc {
 		case "PB100000053":
 			if (billId.endsWith("25168811")) {
 				if (test7 == 0) {
+					test7++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
@@ -772,13 +777,13 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 0\r\n"
 							+ "}";
 				}
-				test7++;
 			}
 			break;
 			
 		case "PB100000054":
 			if (billId.endsWith("25168811")) {
 				if (test8 == 0) {
+					test8++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
@@ -786,13 +791,13 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 7\r\n"
 							+ "}";
 				}
-				test8++;
 			}
 			break;
 			
 		case "PB100000055":
 			if (billId.endsWith("25168811")) {
 				if (test9 == 0) {
+					test9++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
@@ -800,7 +805,6 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 123123\r\n"
 							+ "}";
 				}
-				test9++;
 			}
 			break;
 			
@@ -827,6 +831,7 @@ public class TestSpc {
 			}
 			else if (billId.endsWith("25168810")) {
 				if (test10 == 0) {
+					test10++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
@@ -834,7 +839,6 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 0\r\n"
 							+ "}";
 				}
-				test10++;
 			}
 			
 			else {
@@ -855,6 +859,7 @@ public class TestSpc {
 			}
 			else if (billId.endsWith("25168810")) {
 				if (test11 == 0) {
+					test11++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
@@ -862,7 +867,6 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 7\r\n"
 							+ "}";
 				}
-				test11++;
 			}
 			
 			else {
@@ -882,6 +886,7 @@ public class TestSpc {
 			}
 			else if (billId.endsWith("25168810")) {
 				if (test12 == 0) {
+					test12++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
@@ -889,7 +894,7 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 123123\r\n"
 							+ "}";
 				}
-				test12++;
+				
 			}
 			
 			else {
@@ -937,6 +942,7 @@ public class TestSpc {
 			
 			else {
 				if (test13 == 0) {
+					test13++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
@@ -944,7 +950,6 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 7\r\n"
 							+ "}";
 				}
-				test13++;
 			}
 			break;
 			
@@ -964,6 +969,7 @@ public class TestSpc {
 			
 			else {
 				if (test14 == 0) {
+					test14++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
@@ -971,7 +977,7 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 123123\r\n"
 							+ "}";
 				}
-				test14++;
+				
 			}
 			break;
 		case "PB100000063":
@@ -990,6 +996,7 @@ public class TestSpc {
 			
 			else {
 				if (test15 == 0) {
+					test15++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 				}else {
 					response="{\r\n"
@@ -997,7 +1004,6 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 0\r\n"
 							+ "}";
 				}
-				test15++;
 			}
 			break;
 		case "PB100000064":
