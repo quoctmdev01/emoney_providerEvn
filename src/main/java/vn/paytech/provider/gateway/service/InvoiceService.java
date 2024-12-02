@@ -52,6 +52,10 @@ public class InvoiceService {
 		return invoiceRepository.findByOrderId(orderId);
 	}
 	
+	public List<Invoice> findfindByOrderIdOrderByUpdateDateAscByOrderId(String orderId) {
+		return invoiceRepository.findByOrderIdOrderByUpdateDateAsc(orderId);
+	}
+	
 	
 
 }

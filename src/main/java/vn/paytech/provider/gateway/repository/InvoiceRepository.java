@@ -21,4 +21,5 @@ public interface InvoiceRepository extends PagingAndSortingRepository<Invoice, S
 	@Query(value = "update provider_gw_schema.invoice set status = :status, content = :content, ref_id = :refId, request_id_approve = :requestIdApprove where id = :id", nativeQuery = true)
 	int updateStatus(@Param("id") String id, @Param("status") String status, @Param("content") String content, @Param("refId") String refId, @Param("requestIdApprove") String requestIdApprove);
 
+	List<Invoice> findByOrderIdOrderByUpdateDateAsc(String orderId);
 }

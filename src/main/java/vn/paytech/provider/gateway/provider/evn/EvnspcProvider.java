@@ -1111,7 +1111,7 @@ public class EvnspcProvider extends CoreProvider {
 		return null;
 	}
 	
-	public void registerDebtNotification () throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
+	public RegisterDebtNotificationResponse registerDebtNotification (String customerId) throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
 		
 		// Lấy địa chỉ IP của hệ thống
 	    String systemIP = "";
@@ -1124,7 +1124,7 @@ public class EvnspcProvider extends CoreProvider {
 		
 		RegisterDebtNotificationRequest registerDebtNotificationRequest = RegisterDebtNotificationRequest.builder()
 				.bankid(bankid)
-				.MA_KHANG("")
+				.MA_KHANG(customerId)
 				.IP(systemIP)
 				.build();
 		
@@ -1159,8 +1159,7 @@ public class EvnspcProvider extends CoreProvider {
 		
 		switch (status) {
 		case 0:
-			
-			break;
+			return registerDebtNotificationResponse;
 		case 1:
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Customer đã được đăng ký trước đó!!");
 		default:
@@ -1168,7 +1167,7 @@ public class EvnspcProvider extends CoreProvider {
 		}
 	}
 	
-	public void unsubscribeDebtNotification () throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
+	public UnsubscribeDebtNotificationResponse unsubscribeDebtNotification (String customerId) throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
 		
 		// Lấy địa chỉ IP của hệ thống
 	    String systemIP = "";
@@ -1181,7 +1180,7 @@ public class EvnspcProvider extends CoreProvider {
 		
 	    UnsubscribeDebtNotificationRequest registerDebtNotificationRequest = UnsubscribeDebtNotificationRequest.builder()
 				.bankid(bankid)
-				.MA_KHANG("")
+				.MA_KHANG(customerId)
 				.IP(systemIP)
 				.build();
 		
@@ -1216,8 +1215,7 @@ public class EvnspcProvider extends CoreProvider {
 		
 		switch (status) {
 		case 0:
-			
-			break;
+			return unsubscribeDebtNotificationResponse;
 		case 1:
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Customer đã được đăng ký trước đó!!");
 		default:
@@ -1225,7 +1223,7 @@ public class EvnspcProvider extends CoreProvider {
 		}
 	}
 	
-	public void notifyDebt () throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
+	public NotifyDebtResponse notifyDebt() throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
 		
 	    NotifyDebtRequest notifyDebtRequest = NotifyDebtRequest.builder()
 				.bankid(bankid)
@@ -1263,8 +1261,7 @@ public class EvnspcProvider extends CoreProvider {
 		
 		switch (status) {
 		case 0:
-			
-			break;
+			return notifyDebtResponse;
 		case 1:
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Customer đã được đăng ký trước đó!!");
 		default:

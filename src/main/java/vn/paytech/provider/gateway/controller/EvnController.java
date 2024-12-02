@@ -45,6 +45,7 @@ import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.entity.Provider;
 import vn.paytech.provider.gateway.entity.Trace;
 import vn.paytech.provider.gateway.exception.NotFoundOrderException;
+import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.ApproveOrderRequest;
@@ -56,6 +57,7 @@ import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.io.OrderBatchRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.io.Rest;
+import vn.paytech.provider.gateway.provider.evn.EvnspcProvider;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
 import vn.paytech.provider.gateway.service.ProviderService;
@@ -79,12 +81,14 @@ public class EvnController extends BaseController {
 	private final InvoiceService invoiceService;
 	private final ProviderServiceClient providerServiceClient;
 	private final ProviderService providerService;
+	private final EvnspcProvider evnspcProvider;
 	
-	public EvnController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient, ProviderService providerService) {
+	public EvnController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient, ProviderService providerService, EvnspcProvider evnspcProvider) {
 		this.orderService = orderService;
 		this.invoiceService = invoiceService;
 		this.providerServiceClient = providerServiceClient;
 		this.providerService = providerService;
+		this.evnspcProvider = evnspcProvider;
 	}
 
 		
@@ -642,7 +646,7 @@ public class EvnController extends BaseController {
 		}
 		Order order = _order.get();
 		
-		List<Invoice> lstInvoice  = invoiceService.findByOrderId(order.getId());
+		List<Invoice> lstInvoice  = invoiceService.findfindByOrderIdOrderByUpdateDateAscByOrderId(order.getId());
 		
 		if(lstInvoice.size() == 0) {
 			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND);
@@ -921,5 +925,37 @@ public class EvnController extends BaseController {
 		EvnPaymentResponse listPayment = providerServiceClient.getPayments(providerName, fromDate, toDate, page);
 		
 		return response(listPayment);
+	}
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V1 + URI.EVN + "/registerDebtNotify", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity<?> registerDebtNotification(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
+
+		return response(evnspcProvider.registerDebtNotification(request.getCustomerId()));
+	}
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V1 + URI.EVN + "/unSubscribeDebtNotify", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity<?> unSubscribeDebtNotify(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel,
+			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
+
+		return response(evnspcProvider.unsubscribeDebtNotification(request.getCustomerId()));
+	}
+	
+	@CrossOrigin(origins = "*")
+	@GetMapping(value = URI.V1 + URI.EVN + "/notifyDebt")
+	@ResponseBody
+	public ResponseEntity<?> notifyDebt(
+			@RequestHeader(name = "traceId", required = true) String traceId,
+			@RequestHeader(name = "channel", required = true) String channel) throws RestException, Exception {
+
+		return response(evnspcProvider.notifyDebt());
 	}
 }
