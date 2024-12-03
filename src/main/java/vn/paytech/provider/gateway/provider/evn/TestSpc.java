@@ -207,6 +207,10 @@ public class TestSpc {
 		case "PB100000077":
 			response = "{\"THONGTIN_KHACHHANG\":\"Không tìm thấy thông tin khách hàng, hoặc đối tác chưa ký hợp đồng thanh toán với điện lực\",\"TRANGTHAI\":1}";
 			break;
+			
+		case "PB100000078":
+			response = "{\"THONGTIN_KHACHHANG\":\"Không tìm thấy thông tin khách hàng, hoặc đối tác chưa ký hợp đồng thanh toán với điện lực\",\"TRANGTHAI\":123123}";
+			break;
 		
 		default:
 			break;

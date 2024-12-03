@@ -228,6 +228,8 @@ public class EvnspcProvider extends CoreProvider {
 			int trangThai = rootNode.get("TRANGTHAI").asInt();
 			if (trangThai == 1) {
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
+			}else {
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Lỗi không xác định. StatusCode: " + trangThai);
 			}
 			
 		}
