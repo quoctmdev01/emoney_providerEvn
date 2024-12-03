@@ -219,7 +219,18 @@ public class EvnspcProvider extends CoreProvider {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
 		}
 		
-		GetBillResponse getBillResponse = mapper.readValue(jsonResponse, GetBillResponse.class);
+		// parse dữ liệu
+		GetBillResponse getBillResponse = null;
+		try {
+			getBillResponse = mapper.readValue(jsonResponse, GetBillResponse.class);
+		} catch (Exception e) {
+			JsonNode rootNode = mapper.readTree(jsonResponse);
+			int trangThai = rootNode.get("TRANGTHAI").asInt();
+			if (trangThai == 1) {
+				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
+			}
+			
+		}
 		CustomerInfo customerInfo = getBillResponse.getThongTinKhachHang();
 		
 		if (customerInfo == null) {
