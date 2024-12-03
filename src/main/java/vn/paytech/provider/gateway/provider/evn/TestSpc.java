@@ -776,7 +776,7 @@ public class TestSpc {
 		break;
 			
 		case "PB100000053":
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				if (test7 == 0) {
 					test7++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
@@ -790,7 +790,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000054":
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				if (test8 == 0) {
 					test8++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
@@ -804,7 +804,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000055":
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				if (test9 == 0) {
 					test9++;
 					throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
@@ -818,7 +818,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000056":
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -832,7 +832,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000057":
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -860,7 +860,7 @@ public class TestSpc {
 			
 		case "PB100000058":
 			
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -887,7 +887,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000059":
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -914,7 +914,7 @@ public class TestSpc {
 			}
 			break;
 		case "PB100000060":
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -936,7 +936,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000061":
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -963,7 +963,7 @@ public class TestSpc {
 			break;
 			
 		case "PB100000062":
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -990,7 +990,7 @@ public class TestSpc {
 			}
 			break;
 		case "PB100000063":
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
@@ -1016,7 +1016,7 @@ public class TestSpc {
 			}
 			break;
 		case "PB100000064":
-			if (billId.endsWith("25168811")) {
+			if (billId.endsWith("25168699")) {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
 						+ "    \"TRANGTHAI\": 0\r\n"
