@@ -786,6 +786,11 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 0\r\n"
 							+ "}";
 				}
+			}else {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
+						+ "    \"TRANGTHAI\": 3\r\n"
+						+ "}";
 			}
 			break;
 			
@@ -797,9 +802,14 @@ public class TestSpc {
 				}else {
 					response="{\r\n"
 							+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
-							+ "    \"TRANGTHAI\": 7\r\n"
+							+ "    \"TRANGTHAI\": 3\r\n"
 							+ "}";
 				}
+			}else {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
+						+ "    \"TRANGTHAI\": 3\r\n"
+						+ "}";
 			}
 			break;
 			
@@ -814,6 +824,11 @@ public class TestSpc {
 							+ "    \"TRANGTHAI\": 123123\r\n"
 							+ "}";
 				}
+			}else {
+				response="{\r\n"
+						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
+						+ "    \"TRANGTHAI\": 3\r\n"
+						+ "}";
 			}
 			break;
 			
@@ -826,7 +841,7 @@ public class TestSpc {
 			}else {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
-						+ "    \"TRANGTHAI\": 7\r\n"
+						+ "    \"TRANGTHAI\": 3\r\n"
 						+ "}";
 			}
 			break;
@@ -873,7 +888,7 @@ public class TestSpc {
 				}else {
 					response="{\r\n"
 							+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
-							+ "    \"TRANGTHAI\": 7\r\n"
+							+ "    \"TRANGTHAI\": 3\r\n"
 							+ "}";
 				}
 			}
@@ -930,7 +945,7 @@ public class TestSpc {
 			else {
 				response="{\r\n"
 						+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
-						+ "    \"TRANGTHAI\": 7\r\n"
+						+ "    \"TRANGTHAI\": 3\r\n"
 						+ "}";
 			}
 			break;
@@ -956,7 +971,7 @@ public class TestSpc {
 				}else {
 					response="{\r\n"
 							+ "    \"MA_HUY_GD\": \""+transactionCodeCancel+"\",\r\n"
-							+ "    \"TRANGTHAI\": 7\r\n"
+							+ "    \"TRANGTHAI\": 3\r\n"
 							+ "}";
 				}
 			}
