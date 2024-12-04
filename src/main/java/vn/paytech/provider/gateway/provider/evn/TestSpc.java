@@ -33,6 +33,10 @@ public class TestSpc {
 
 	
 	public static String emulatorQuery(String customerId) {
+		try {
+			Thread.sleep(2000); 
+		} catch (InterruptedException e) {
+		}
 		
 		String response ="";
 		
@@ -221,6 +225,7 @@ public class TestSpc {
 	
 	
 	public static String emulatorPay(String customerId, String maGiaodich, String billId) {
+		
 		
 		String response ="";
 		
