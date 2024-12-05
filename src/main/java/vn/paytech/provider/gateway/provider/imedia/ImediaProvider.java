@@ -64,6 +64,11 @@ public class ImediaProvider extends CoreProvider {
 		switch (order.getCustomerId()) {
 		
 		// TH pending => Thành công
+		case "0551810088":
+			result = 0;
+			break;
+		
+		// TH pending => Thành công
 		case "0940101010":
 			result = -13;
 			break;
