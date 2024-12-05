@@ -93,10 +93,10 @@ public class ImediaChannel extends CoreChannel {
 	public String username = "";
 	
 	private static final String XML_LOGIN_REQUEST = "<Envelope xmlns=\"http://schemas.xmlsoap.org/soap/envelope/\"><Body><signInAsPartner xmlns=\"http://interfaces.itopup.vnptepay.vn\"><username>[username]</username>" + "<password>[password]</password>" + "</signInAsPartner></Body>" + "</Envelope>";
-	private static final String keyImediaTokenDefault = "imedia_token_default_gw2";
-	private static final String keyImediaTokenEpoint = "imedia_token_epoint_gw2";
-	private static final String keyImediaTokenMyPoint = "imedia_token_mypoint_gw2";
-	private static final String keyImediaTokenTellerV2 = "imedia_token_teller_v2_gw2";
+	private static final String keyImediaTokenDefault = "imedia_token_default_gw2_1";
+	private static final String keyImediaTokenEpoint = "imedia_token_epoint_gw2_1";
+	private static final String keyImediaTokenMyPoint = "imedia_token_mypoint_gw2_1";
+	private static final String keyImediaTokenTellerV2 = "imedia_token_teller_v2_gw2_1";
 	
 	private static final String XML_TOPUP_REQUEST = "<Envelope xmlns=\"http://schemas.xmlsoap.org/soap/envelope/\">" + "<Body>"
 			+ "<requestHandle xmlns=\"http://interfaces.itopup.vnptepay.vn\">" + "<requestData>[string]</requestData>"
@@ -129,6 +129,7 @@ public class ImediaChannel extends CoreChannel {
 				break;
 			case Vietnamobile:
 				imediaProviderCode = "VNmobile";
+				break;
 			case Reddi:
 				imediaProviderCode = "Reddi";
 				break;
@@ -146,7 +147,7 @@ public class ImediaChannel extends CoreChannel {
 				imediaProviderCode = "DataVNP";
 				break;
 			case Mobifone:
-				imediaProviderCode = "DataVMS3";
+				imediaProviderCode = "DataVMS";
 				break;
 			default:
 				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
