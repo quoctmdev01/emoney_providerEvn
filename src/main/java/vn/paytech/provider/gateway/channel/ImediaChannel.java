@@ -129,6 +129,8 @@ public class ImediaChannel extends CoreChannel {
 				break;
 			case Vietnamobile:
 				imediaProviderCode = "VNmobile";
+			case Reddi:
+				imediaProviderCode = "Reddi";
 				break;
 			default:
 				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
