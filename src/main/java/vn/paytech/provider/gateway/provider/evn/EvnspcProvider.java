@@ -1138,8 +1138,11 @@ public class EvnspcProvider extends CoreProvider {
 		RegisterDebtNotificationRequest registerDebtNotificationRequest = RegisterDebtNotificationRequest.builder()
 				.bankid(bankid)
 				.MA_KHANG(customerId)
+				.KHOA_BMAT(customerId)
 				.IP(systemIP)
 				.build();
+		
+		log.info(">> Execute REQUEST registerDebtNotification SPC: [CustomerId: {} | request: {}]", customerId, mapper.writeValueAsString(registerDebtNotificationRequest));
 		
 		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(registerDebtNotificationRequest, endpointDangKyTBNo ,HttpMethod.POST);
 		
@@ -1147,7 +1150,7 @@ public class EvnspcProvider extends CoreProvider {
 
 		// data test
 		if (deploy == 1) {
-			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			String emulatorError = TestSpc.emulatorRegister(customerId);
 			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
 		} else {
@@ -1155,7 +1158,7 @@ public class EvnspcProvider extends CoreProvider {
 		}
 
 		int statusCode = responseEntity.getStatusCode().value();
-		log.info(">> Execute RESPONSE RevertBill SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+		log.info(">> Execute RESPONSE registerDebtNotificationRequest SPC: [CustomerId: " + customerId + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
 
 		if (statusCode != 200) {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
@@ -1191,19 +1194,22 @@ public class EvnspcProvider extends CoreProvider {
 	        e.printStackTrace();
 	    }
 		
-	    UnsubscribeDebtNotificationRequest registerDebtNotificationRequest = UnsubscribeDebtNotificationRequest.builder()
+	    UnsubscribeDebtNotificationRequest unsubscribeDebtNotification = UnsubscribeDebtNotificationRequest.builder()
 				.bankid(bankid)
 				.MA_KHANG(customerId)
+				.KHOA_BMAT(customerId)
 				.IP(systemIP)
 				.build();
+	    
+		log.info(">> Execute REQUEST unsubscribeDebtNotification SPC: [CustomerId: {} | request: {}]", customerId, mapper.writeValueAsString(unsubscribeDebtNotification));
 		
-		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(registerDebtNotificationRequest, endpointHuyTBNo ,HttpMethod.POST);
+		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(unsubscribeDebtNotification, endpointHuyTBNo ,HttpMethod.POST);
 		
 		String jsonResponse = "";
 
 		// data test
 		if (deploy == 1) {
-			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			String emulatorError = TestSpc.emulatorQuery(customerId);
 			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
 		} else {
@@ -1211,7 +1217,7 @@ public class EvnspcProvider extends CoreProvider {
 		}
 
 		int statusCode = responseEntity.getStatusCode().value();
-		log.info(">> Execute RESPONSE RevertBill SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+		log.info(">> Execute RESPONSE unsubscribeDebtNotification SPC: [CustomerId: " + customerId + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
 
 		if (statusCode != 200) {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
@@ -1230,7 +1236,7 @@ public class EvnspcProvider extends CoreProvider {
 		case 0:
 			return unsubscribeDebtNotificationResponse;
 		case 1:
-			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Customer đã được đăng ký trước đó!!");
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Customer đã được hủy trước đó!!");
 		default:
 			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + status + ") ");
 		}
@@ -1249,7 +1255,7 @@ public class EvnspcProvider extends CoreProvider {
 
 		// data test
 		if (deploy == 1) {
-			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			String emulatorError = TestSpc.emulatorQuery("");
 			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
 		} else {
@@ -1257,7 +1263,7 @@ public class EvnspcProvider extends CoreProvider {
 		}
 
 		int statusCode = responseEntity.getStatusCode().value();
-		log.info(">> Execute RESPONSE notifyDebt SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+		log.info(">> Execute RESPONSE notifyDebt SPC: | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
 
 		if (statusCode != 200) {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
@@ -1284,13 +1290,14 @@ public class EvnspcProvider extends CoreProvider {
 	
 	public RegisterAccountResponse registerAccount(RegisterAccountRequest registerAccountRequest) throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception {
 		
-	ResponseEntity<String> responseEntity = evnspcManager.responseEntity(registerAccountRequest, endpointDangKyAcc ,HttpMethod.POST);
+		log.info(">> Execute REQUEST registerAccount SPC: userName: [{}], requestBody: [{}]", registerAccountRequest.getUserName(), mapper.writeValueAsString(registerAccountRequest));
+		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(registerAccountRequest, endpointDangKyAcc ,HttpMethod.POST);
 		
 		String jsonResponse = "";
 
 		// data test
 		if (deploy == 1) {
-			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			String emulatorError = TestSpc.emulatorQuery("");
 			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
 		} else {
@@ -1298,7 +1305,7 @@ public class EvnspcProvider extends CoreProvider {
 		}
 
 		int statusCode = responseEntity.getStatusCode().value();
-		log.info(">> Execute RESPONSE registerAccount SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+		log.info(">> Execute RESPONSE registerAccount SPC: [userName: " + registerAccountRequest.getUserName() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
 
 		if (statusCode != 200) {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
@@ -1317,7 +1324,7 @@ public class EvnspcProvider extends CoreProvider {
 
 			// data test
 			if (deploy == 1) {
-				String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+				String emulatorError = TestSpc.emulatorQuery("");
 				jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
 			} else {

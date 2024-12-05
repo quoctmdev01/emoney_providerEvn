@@ -5,6 +5,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -36,7 +37,7 @@ public class AccountController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.EVN + "/register", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity<?> register(RegisterAccountRequest registerAccountRequest) throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
+	public ResponseEntity<?> register(@RequestBody RegisterAccountRequest registerAccountRequest) throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
 		log.info("Request register: " + mapper.writeValueAsString(registerAccountRequest));
 
 		return response(evnspcProvider.registerAccount(registerAccountRequest));
@@ -63,7 +64,7 @@ public class AccountController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.EVN + "/changePass", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity<?> changePass(ChangePasswordRequest changePasswordRequest) throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
+	public ResponseEntity<?> changePass(@RequestBody ChangePasswordRequest changePasswordRequest) throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
 		log.info("Request changePass: " + mapper.writeValueAsString(changePasswordRequest));
 
 		return response(evnspcProvider.changePass(changePasswordRequest));

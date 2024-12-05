@@ -13,7 +13,7 @@ import lombok.experimental.FieldDefaults;
 public class RegisterAccountResponse {
 
 	@JsonProperty("status")
-	Integer status;
+	String status;
 
 	@JsonProperty("message")
 	String message;

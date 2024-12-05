@@ -1086,5 +1086,31 @@ public class TestSpc {
 		
 	}
 	
+	public static String emulatorRegister(String customerId) {
+		String response ="";
+		switch (customerId) {
+		case "PB100000035":
+			response="{\r\n"
+					+ "    \"MA_KHANG\": \""+customerId+"\",\r\n"
+					+ "    \"TRANGTHAI\": 7\r\n"
+					+ "}";
+			break;
+		}
+		return response;
+	}
+	
+	public static String emulatorUnsubribe(String customerId) {
+		String response ="";
+		switch (customerId) {
+		case "PB100000036":
+			response="{\r\n"
+					+ "    \"MA_KHANG\": \""+customerId+"\",\r\n"
+					+ "    \"TRANGTHAI\": 7\r\n"
+					+ "}";
+			break;
+		}
+		return response;
+	}
+	
 
 }
