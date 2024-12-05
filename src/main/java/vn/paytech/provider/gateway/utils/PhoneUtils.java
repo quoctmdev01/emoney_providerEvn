@@ -12,6 +12,7 @@ public class PhoneUtils {
 		String regExpVinaphone = "(09[1|4]|08[1|2|3|4|5|8]|848[1|2|3|4|5|8])+([0-9]{7})";
 		String regExpVietnammobile = "(09[2]|05[6|8])+([0-9]{7})";
 		String regExpGMobile = "(09[9]|05[9])+([0-9]{7})";
+		String regExpReddi = "(055)+([0-9]{7})";
 		
 //		if(phoneNumber.equalsIgnoreCase("0983559164")) {
 //			return Telco.ViettelX;
@@ -27,6 +28,8 @@ public class PhoneUtils {
 			return Telco.VNmobile;
 		} else if (Pattern.matches(regExpGMobile, phoneNumber)) {
 			return Telco.Gmobile;
+		} else if (Pattern.matches(regExpReddi, phoneNumber)) {
+			return Telco.Reddi;
 		}
 		return null;
 

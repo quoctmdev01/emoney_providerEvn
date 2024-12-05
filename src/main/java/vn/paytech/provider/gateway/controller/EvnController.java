@@ -249,7 +249,26 @@ public class EvnController extends BaseController {
 			try {
 				log.info("STEP 3a." + 0 +": Request payBill: " + request + " - AuthorizePayment.");
 				taction.authorize();
-				
+			} catch (ProviderPendingResultException e) {
+				order.setStatus(OrderStatus.PENDING.name());
+				orderService.save(order);
+				throw e;
+			} catch (RestException e) {
+				log.info("Mã lỗi: " + e.getMessage());
+				order.setStatus(OrderStatus.FAILED.name());
+				orderService.save(order);
+				if(e.getMessage().equals(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code)) {
+					throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
+				}
+				throw e;
+			} catch (Exception e) {
+				log.info(e.getMessage(), e);
+				order.setStatus(OrderStatus.FAILED.name());
+				orderService.save(order);
+				throw e;
+			}
+			
+			try {
 				log.info("STEP 3b." + 0 +": Request payBill: " + request + " - ApprovePayment.");
 				taction.approve();
 			} catch (ProviderPendingResultException e) {
@@ -257,12 +276,13 @@ public class EvnController extends BaseController {
 				orderService.save(order);
 				throw e;
 			} catch (RestException e) {
+				
 				order.setStatus(OrderStatus.FAILED.name());
 				orderService.save(order);
 				throw e;
 			} catch (Exception e) {
 				log.info(e.getMessage(), e);
-				order.setStatus(OrderStatus.PENDING.name());
+				order.setStatus(OrderStatus.FAILED.name());
 				orderService.save(order);
 				throw e;
 			} 
@@ -305,10 +325,10 @@ public class EvnController extends BaseController {
 					throw e;
 				} catch (Exception e) {
 					log.info(e.getMessage(), e);
-//					order.setStatus(OrderStatus.FAILED.name());
-//					if(flagSuccessPartial) {
+					order.setStatus(OrderStatus.FAILED.name());
+					if(flagSuccessPartial) {
 						order.setStatus(OrderStatus.PENDING.name());
-//					}
+					}
 					orderService.save(order);
 					if(flagSuccessPartial) {
 						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
@@ -412,7 +432,7 @@ public class EvnController extends BaseController {
 					
 					log.info("STEP 3b." + i +": Request payBill: " + request + " - ApprovePayment.");
 					taction.approve();
-
+					
 					flagSuccessPartial = true;
 				} catch (ProviderPendingResultException e) {
 					order.setStatus(OrderStatus.PENDING.name());
@@ -463,21 +483,17 @@ public class EvnController extends BaseController {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
 		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
-		
 		if(!_order.isPresent()) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
-				
+		
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
 		
 		EvnPayResponse response = new EvnPayResponse(_order.get().getVO(), lstInvoiceByOrder);
-		
-		if(response.getOrder().getStatus().equals("FAILED")) {
-			
-		}
-		
 		return response(response);
 	}
+	
+	
 	
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.EVN + "/revert", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -690,48 +706,54 @@ public class EvnController extends BaseController {
 		return response(lastInvoice);
 	}
 	
-	
-	// to-do: V3: truy vấn theo paymentCycle
-	@CrossOrigin(origins = "*")
-	@PostMapping(value = URI.V3 + URI.EVN + "/check", produces = MediaType.APPLICATION_JSON_VALUE)
-	@ResponseBody
-	public ResponseEntity searchBillV3(
-			@RequestHeader(name = "traceId", required = true) String traceId,
-			@RequestHeader(name = "channel", required = true) String channel,
-			@RequestHeader(name = "saveOrder", required = false, defaultValue = "true") boolean saveOrder,
-			@Valid @RequestBody OrderRequest request) throws RestException, Exception {
-		log.info("Request searchBill: " + request);
-		super.validateRequest(request);
-		requestBody = mapper.writeValueAsString(request);
-
-		request.setProviderCode(JConstants.EVN);
-		
-		InvoiceVO invoiceVO = providerServiceClient.checkInvoice(request);
-		
-		Order order = new Order(invoiceVO.getInvoice());
-		
-		ServiceVO serviceVO = invoiceVO.getService();
-		if (serviceVO != null) {
-			order.setServiceCode(serviceVO.getCode());
-		}
-		Long amount = invoiceVO.getAmount();
-		if (amount == null || amount == 0) {
-			throw new RestException(MerchantCode.INVOICE_PAID);
-		}
-		order.setChannel(channel);
-		order.setAmount(amount);
-		order.setRefId(traceId);
-		order.setPayerId(request.getPayerId());
-		order.setServiceProvider(invoiceVO.getProvider().getName());
-		order.setData(invoiceVO.getContent());
-		order.setCustomerId(request.getCustomerId());
-		order.setType(OrderType.PAYMENT.name());
-		order.setMoreInfo(request.getMoreInfo());
-		order.setProviderCode(JConstants.EVN);
-		if(saveOrder)
-			order = orderService.save(order);
-		OrderVO orderVO = order.getVO();
-		
-		return response(orderVO);
-	}
+//	@CrossOrigin(origins = "*")
+//	@GetMapping(value = URI.V1 + URI.FINVIET + URI.EVN + "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+//	@ResponseBody
+//	public ResponseEntity inquiryV1Finviet(
+//			@RequestHeader(name = "traceId", required = true) String traceId,
+//			@RequestHeader(name = "channel", required = true) String channel,
+//			@NotBlank(message="id cannot be Blank")
+//			@PathVariable String id) throws Exception {
+//		log.info("Request inquiry: " + id);
+//		if(Utils.isEmpty(id)) {
+//			log.info("order not found!");
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
+//		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
+//		if(!_order.isPresent()) {
+//			log.info("order bot found!");
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
+//
+//		Order order = _order.get();
+//		
+//		List<Invoice> _invoice = invoiceService.findByOrderIdAndRequestIdNotNull(order.getId());
+//		
+//		if(_invoice.size() == 0) {
+//			log.info("invoice not found!");
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
+//		
+//		Collections.sort(_invoice, (inv1, inv2) -> inv2.getCreateDate().compareTo(inv1.getCreateDate()));
+//		
+//		Invoice lastInvoice = _invoice.get(0);
+//		
+////		providerServiceClient.setInvoice(lastInvoice);
+////		providerServiceClient.setOrder(order);
+//		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
+//		
+//		lastInvoice = providerServiceClient.getInvoice();
+//		// để không trả về cho client, response này bảo mật
+//		lastInvoice.setResponseData(null);
+//		
+//		if(!lastInvoice.getStatus().equals(order.getStatus())) {
+//			order.setStatus(lastInvoice.getStatus());
+//			orderService.save(order);
+//		}
+//		
+//		List<Invoice> lstInvoiceByOrder = new ArrayList<Invoice>();
+//		lstInvoiceByOrder.add(lastInvoice);
+//		EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+//		return response(response);
+//	}
 }

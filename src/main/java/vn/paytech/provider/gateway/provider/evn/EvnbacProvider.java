@@ -7,6 +7,7 @@ import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import javax.annotation.PostConstruct;
 import javax.xml.parsers.DocumentBuilder;
@@ -101,7 +102,7 @@ public class EvnbacProvider extends CoreProvider {
 
 		client = new OkHttpClient().newBuilder().addInterceptor(logging).build();
 
-		mediaType = MediaType.parse("application/xml");
+		mediaType = MediaType.parse("text/xml");
 	}
 
 	/**
@@ -118,7 +119,7 @@ public class EvnbacProvider extends CoreProvider {
 		
 		invoice.setStatus(TransactionStatus.AUTHORIZED.name());
 		
-		queryCustomerAddress();
+// 		queryCustomerAddress();
 	}
 
 	@Override
@@ -273,9 +274,9 @@ public class EvnbacProvider extends CoreProvider {
 			invoice.setAmount(totalAmount);
 		}
 		
-		queryBillInfoDetails(IdHD, LoaiDichVuCode);
+// 		queryBillInfoDetails(IdHD, LoaiDichVuCode);
 		
-		bankRequestHoaDonStatus(IdHD);
+// 		bankRequestHoaDonStatus(IdHD);
 		
 	}
 
@@ -341,6 +342,10 @@ public class EvnbacProvider extends CoreProvider {
 
 		Document documentBody = parseXmlFromString(contents.trim());
 		NodeList dataList = documentBody.getElementsByTagName("DATA");
+		
+		if(dataList.getLength() < 1) {
+			throw new RestException(ProviderCode.PROVIDER_INVOICE_NOT_FOUND.code, "Không tồn tại hóa đơn cần hủy?");
+		}
 
 		for (int i = 0; i < dataList.getLength(); i++) {
 			Node childData = dataList.item(i);
@@ -357,19 +362,25 @@ public class EvnbacProvider extends CoreProvider {
 					case "017":
 						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Nhà cung cấp phản hồi giao dịch không hợp lệ (017)");
 					case "025":
-						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Đã thực hiện hủy giao dịch trước đó (025)");
+						throw new RestException(ProviderCode.PROVIDER_CANCELED_BEFORE.code, "Đã thực hiện hủy giao dịch trước đó (025)");
 					case "033":
 						throw new RestException(EvnSpcProviderCode.CANCEL_FAILED_BY_TIME_INVALID);
 					default:
-						throw new NotFoundException(element.getElementsByTagName("F40").item(0).getTextContent());
+//						throw new NotFoundException(element.getElementsByTagName("F40").item(0).getTextContent());
+						throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: " + ResponeCode + " | " + element.getElementsByTagName("F40").item(0).getTextContent());
 					}
 //					changeStatus(TransactionStatus.FAILED);
 					
+				} else {
+					changeStatus(TransactionStatus.REFUNDED);
+					
+					return;
 				}
 			}
 		}
-
-		changeStatus(TransactionStatus.REFUNDED);
+		
+		throw new RestException(CommonCode.SYSTEM_ERROR.code, "Lỗi không xác định, hệ thống cần kiểm tra lại!");
+		
 	}
 
 
@@ -508,7 +519,7 @@ public class EvnbacProvider extends CoreProvider {
 					.replace("MA_DL", EvnbacUtils.EncryptBank(maDL, keyValue))
 					.replace("MAC", mac);
 
-			log.debug("queryCustomerAddress payload: " + payload);
+			log.info("queryCustomerAddress payload: " + payload);
 
 			String resp = requestEvnNPC(payload);
 //			invoice.setResponseData(response);
@@ -537,7 +548,7 @@ public class EvnbacProvider extends CoreProvider {
 					.replace("MESSAGE_DATE", messageDate).replace("TRANS_TYPE", transType).replace("BANK_ID", bankid)
 					.replace("MAC", mac);
 
-			log.debug("queryBillInfo payload: " + payload);
+			log.info("queryBillInfo payload: " + payload);
 			if(Utils.isNotProduct(env) && customerId.equals("PA09040012675")) {
 				response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
 						"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" + 
@@ -579,7 +590,7 @@ public class EvnbacProvider extends CoreProvider {
 					.replace("ID_HD", EvnbacUtils.EncryptBank(idHoaDon, keyValue))
 					.replace("MAC", mac);
 
-			log.debug("bankRequestHoaDonStatus payload: " + payload);
+			log.info("bankRequestHoaDonStatus payload: " + payload);
 
 			String resp = requestEvnNPC(payload);
 //			invoice.setResponseData(resp);
@@ -611,7 +622,7 @@ public class EvnbacProvider extends CoreProvider {
 					.replace("LOAI_DV", loaiDichVu)
 					.replace("MAC", mac);
 
-			log.debug("queryBillInfoDetails payload: " + payload);
+			log.info("queryBillInfoDetails payload: " + payload);
 
 			String resp = requestEvnNPC(payload);
 //			invoice.setResponseData(response);
@@ -624,11 +635,29 @@ public class EvnbacProvider extends CoreProvider {
 	}
 
 	private String requestEvnNPC(String payload) throws IOException {
-		RequestBody body = RequestBody.create(payload, mediaType);
-		Request request = new Request.Builder().url(url).method("POST", body)
-				.addHeader("Content-Type", "application/xml").build();
+	    // Khởi tạo OkHttpClient với timeout
+        OkHttpClient client = new OkHttpClient.Builder()
+                .connectTimeout(60, TimeUnit.SECONDS)
+                .writeTimeout(60, TimeUnit.SECONDS)
+                .readTimeout(60, TimeUnit.SECONDS)
+                .build();
 
-		Response response = client.newCall(request).execute();
+        // Tạo payload và request
+        RequestBody body = RequestBody.create(payload, mediaType);
+        Request request = new Request.Builder()
+                .url(url)
+                .method("POST", body)
+                .addHeader("Content-Type", "application/xml")
+                .build();
+
+        // Thực hiện request và nhận phản hồi
+        Response response = client.newCall(request).execute();
+	    
+// 		RequestBody body = RequestBody.create(payload, mediaType);
+// 		Request request = new Request.Builder().url(url).method("POST", body)
+// 				.addHeader("Content-Type", "text/xml").build();
+
+// 		Response response = client.newCall(request).execute();
 
 		return response.body().string();
 	}
