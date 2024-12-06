@@ -187,7 +187,7 @@ public class EvnspcProvider extends CoreProvider {
 		}
 		String idHoaDon = invoice.getBillId();
 		if (Utils.isEmpty(transactionCode) && Utils.isNotEmpty(idHoaDon)) {
-			transactionCode = "IN" + Utils.uniqueNumeric(10) + idHoaDon;
+			transactionCode = "IN" + Utils.uniqueNumeric(10) + Utils.formatHoaDonId(idHoaDon);
 			invoice.setRefId(transactionCode);
 			log.info("transactionCode: " + transactionCode);
 		}
@@ -441,7 +441,7 @@ public class EvnspcProvider extends CoreProvider {
 
 		transactionCode = invoice.getRefId();
 		if (Utils.isEmpty(transactionCode)) {
-			transactionCode = "IN" + idHoaDon + Utils.uniqueNumeric(10);
+			transactionCode = "IN" + Utils.uniqueNumeric(10) + Utils.formatHoaDonId(idHoaDon);
 		}
 
 		invoice.setRefId(transactionCode);
@@ -567,7 +567,6 @@ public class EvnspcProvider extends CoreProvider {
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code,
 					"Xóa nợ không thành công, còn hóa đơn của kỳ/tháng trước đó chưa thanh toán");
 		case 3:
-		case 7:
 			changeStatus(TransactionStatus.FAILED);
 			throw new RestException(MerchantCode.INVOICE_PAID);
 		case 4:
@@ -577,6 +576,10 @@ public class EvnspcProvider extends CoreProvider {
 			changeStatus(TransactionStatus.FAILED);
 			throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code,
 					"Xóa nợ không thành công, không đủ tiền được phép thu / hết hạn mức EVN SPC");
+		case 7:
+			changeStatus(TransactionStatus.FAILED);
+			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Xóa nợ không thành công, Không có quyền thanh toán");
+			
 		case 6:
 		case -1:
 		default:

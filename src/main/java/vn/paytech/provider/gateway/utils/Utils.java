@@ -167,4 +167,12 @@ public class Utils {
         DecimalFormat df = new DecimalFormat("###,###,###");
         return df.format(number);
     }
+    
+    public static String formatHoaDonId(String idHoaDon) {
+        if (idHoaDon == null) {
+            throw new IllegalArgumentException("idHoaDon không được null");
+        }
+
+        return String.format("%1$" + 10 + "s", idHoaDon).replace(' ', '0');
+    }
 }
