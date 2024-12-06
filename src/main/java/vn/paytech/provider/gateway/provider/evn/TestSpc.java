@@ -185,6 +185,7 @@ public class TestSpc {
 		case "PB100000041":
 		case "PB100000042":
 		case "PB100000043":
+		case "PB100000079":
 			response="{\r\n"
 					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
 					+ "        \"MA_DVIQLY\": \"PB0101\",\r\n"
@@ -365,6 +366,8 @@ public class TestSpc {
 		case "PB100000073":
 		case "PB100000074":
 		case "PB100000075":
+			
+		case "PB100000079":
 			response="{\r\n"
 					+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 					+ "    \"TRANGTHAI\": 0\r\n"
