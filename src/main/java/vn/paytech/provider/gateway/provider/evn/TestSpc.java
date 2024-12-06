@@ -186,6 +186,7 @@ public class TestSpc {
 		case "PB100000042":
 		case "PB100000043":
 		case "PB100000079":
+		case "PB100000080":
 			response="{\r\n"
 					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
 					+ "        \"MA_DVIQLY\": \"PB0101\",\r\n"
@@ -287,6 +288,13 @@ public class TestSpc {
 			response="{\r\n"
 					+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 					+ "    \"TRANGTHAI\": -1\r\n"
+					+ "}";
+			break;
+			
+		case "PB100000080":
+			response="{\r\n"
+					+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+					+ "    \"TRANGTHAI\": 1123123\r\n"
 					+ "}";
 			break;
 			
