@@ -233,48 +233,79 @@ public class EvnspcProvider extends CoreProvider {
 			}
 			
 		}
-		CustomerInfo customerInfo = getBillResponse.getThongTinKhachHang();
 		
-		if (customerInfo == null) {
-			log.info("customerInfo response null -> Không tìm thấy thông tin mã khách hàng");
-			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
-		}
-		
-		String customerInfoStr = mapper.writeValueAsString(customerInfo);
-		invoice.setRequestAuthorize(getBillRequest.toString());
-		invoice.setResponseAuthorize(jsonResponse);
-		log.info("getCustomerFeeInfo response -> " + customerInfoStr);
-
-		String address = customerInfo.getAddress();
-		invoice.setPayerAddress(address);
-		order.setPayerAddress(address);
-
-		String name = customerInfo.getName();
-		String maDvQly = customerInfo.getMaDviQly();
-		invoice.setPayerName(name);
-		invoice.setPayerId(maDvQly);
-		order.setPayerName(name);
-
-		List<BillInfo> billList = customerInfo.getDanhSachHoaDon();
-		if (!Utils.isNotEmpty(billList) || billList.size() < 1) {
-			throw new RestException(MerchantCode.INVOICE_PAID, order);
-		}
-		log.info("billList: " + mapper.writeValueAsString(billList));
-
-		Long totalAmount = 0L;
-
-		// hóa đơn xa nhất là hóa đơn đầu tiên trong danh sách
-		BillInfo billInfoXaNhat = billList.get(0);
-
-		// lấy toàn bộ hóa đơn cùng tháng và năm với hóa đơn xa nhất
-		for (BillInfo billInfo : billList) {
-
-			List<VO> lstVO = new ArrayList<VO>();
+		int status = getBillResponse.getTRANGTHAI();
+		switch (status) {
+		case 0:
 			
-			if(order.isKyXaNhat()) {
-				if (billInfo.getMonth().equals(billInfoXaNhat.getMonth())
-						&& billInfo.getYear().equals(billInfoXaNhat.getYear())
-				) {
+			CustomerInfo customerInfo = getBillResponse.getThongTinKhachHang();
+			
+			if (customerInfo == null) {
+				log.info("customerInfo response null -> Không tìm thấy thông tin mã khách hàng");
+				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
+			}
+			
+			String customerInfoStr = mapper.writeValueAsString(customerInfo);
+			invoice.setRequestAuthorize(getBillRequest.toString());
+			invoice.setResponseAuthorize(jsonResponse);
+			log.info("getCustomerFeeInfo response -> " + customerInfoStr);
+
+			String address = customerInfo.getAddress();
+			invoice.setPayerAddress(address);
+			order.setPayerAddress(address);
+
+			String name = customerInfo.getName();
+			String maDvQly = customerInfo.getMaDviQly();
+			invoice.setPayerName(name);
+			invoice.setPayerId(maDvQly);
+			order.setPayerName(name);
+
+			List<BillInfo> billList = customerInfo.getDanhSachHoaDon();
+			if (!Utils.isNotEmpty(billList) || billList.size() < 1) {
+				throw new RestException(MerchantCode.INVOICE_PAID, order);
+			}
+			log.info("billList: " + mapper.writeValueAsString(billList));
+
+			Long totalAmount = 0L;
+
+			// hóa đơn xa nhất là hóa đơn đầu tiên trong danh sách
+			BillInfo billInfoXaNhat = billList.get(0);
+
+			// lấy toàn bộ hóa đơn cùng tháng và năm với hóa đơn xa nhất
+			for (BillInfo billInfo : billList) {
+
+				List<VO> lstVO = new ArrayList<VO>();
+				
+				if(order.isKyXaNhat()) {
+					if (billInfo.getMonth().equals(billInfoXaNhat.getMonth())
+							&& billInfo.getYear().equals(billInfoXaNhat.getYear())
+					) {
+						if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(billInfo.getHoaDonID()))) {
+							totalAmount += billInfo.getAmount();
+							lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getAmount()), "CURRENCY"));
+			
+							lstVO.add(new VO("ID HĐ", String.valueOf(billInfo.getHoaDonID()), "BILLID"));
+			
+							lstVO.add(new VO("Mã HĐ", billInfo.getKyHieu(), "BILLCODE"));
+			
+							lstVO.add(new VO("Tháng", String.valueOf(billInfo.getMonth()), "Thang"));
+							lstVO.add(new VO("Năm", String.valueOf(billInfo.getYear()), "Nam"));
+			
+							String dot = billInfo.getKyHieu().substring(4, 5);
+							lstVO.add(new VO("Đợt", dot, "DOT"));
+			
+							lstVO.add(new VO("Kỳ", billInfo.getKyHieu().substring(2, 4) + "/" + billInfo.getYear(), "KYTT"));
+			
+							String maLoaiHoaDon = billInfo.getKyHieu().substring(5, 6);
+							lstVO.add(new VO("Loại phát sinh", maLoaiHoaDon, "LoaiPS"));
+			
+							String maLoaiDichVu = billInfo.getKyHieu().substring(6, 8);
+							lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
+			
+							invoiceDetail.add(lstVO);
+						}
+					}
+				} else {
 					if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(billInfo.getHoaDonID()))) {
 						totalAmount += billInfo.getAmount();
 						lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getAmount()), "CURRENCY"));
@@ -300,41 +331,24 @@ public class EvnspcProvider extends CoreProvider {
 						invoiceDetail.add(lstVO);
 					}
 				}
-			} else {
-				if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(billInfo.getHoaDonID()))) {
-					totalAmount += billInfo.getAmount();
-					lstVO.add(new VO("Số tiền", String.valueOf(billInfo.getAmount()), "CURRENCY"));
-	
-					lstVO.add(new VO("ID HĐ", String.valueOf(billInfo.getHoaDonID()), "BILLID"));
-	
-					lstVO.add(new VO("Mã HĐ", billInfo.getKyHieu(), "BILLCODE"));
-	
-					lstVO.add(new VO("Tháng", String.valueOf(billInfo.getMonth()), "Thang"));
-					lstVO.add(new VO("Năm", String.valueOf(billInfo.getYear()), "Nam"));
-	
-					String dot = billInfo.getKyHieu().substring(4, 5);
-					lstVO.add(new VO("Đợt", dot, "DOT"));
-	
-					lstVO.add(new VO("Kỳ", billInfo.getKyHieu().substring(2, 4) + "/" + billInfo.getYear(), "KYTT"));
-	
-					String maLoaiHoaDon = billInfo.getKyHieu().substring(5, 6);
-					lstVO.add(new VO("Loại phát sinh", maLoaiHoaDon, "LoaiPS"));
-	
-					String maLoaiDichVu = billInfo.getKyHieu().substring(6, 8);
-					lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
-	
-					invoiceDetail.add(lstVO);
-				}
 			}
-		}
 
-		log.info("invoice list response for client: " + mapper.writeValueAsString(invoiceDetail));
+			log.info("invoice list response for client: " + mapper.writeValueAsString(invoiceDetail));
 
-		invoice.setAmount(totalAmount);
+			invoice.setAmount(totalAmount);
+			
+			// check hạn mức
+			if(Utils.isNotEmpty(invoice.getId()) && Utils.isProduct(env) && invoiceDetail.size() > 1)
+				checkHanMuc();
+			
+			break;
+		case -1:
+		default:
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Lỗi không xác định. StatusCode: " + status);
 		
-		// check hạn mức
-		if(Utils.isNotEmpty(invoice.getId()) && Utils.isProduct(env) && invoiceDetail.size() > 1)
-			checkHanMuc();
+		}
+		
+		
 	}
 
 	private void checkHanMuc() throws Exception {
