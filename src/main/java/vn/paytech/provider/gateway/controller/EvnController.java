@@ -510,6 +510,14 @@ public class EvnController extends BaseController {
 				
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
 		
+		// approve rồi thì trả về luôn
+		if(order.getStatus().equals(OrderStatus.APPROVED.name())) {
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+
+			return response(response); 
+		}
+
+		
 		if(lstInvoiceByOrder.size() == 0) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
 		}
