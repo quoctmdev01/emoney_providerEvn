@@ -143,6 +143,14 @@ public class TestSpc {
 		case "PB100000074":
 		case "PB100000075":
 			
+		case "PB100000084":
+		case "PB100000085":
+		case "PB100000086":
+		case "PB100000087":
+		case "PB100000088":
+		case "PB100000089":
+		case "PB100000090":
+			
 			response="{\r\n"
 					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
 					+ "        \"MA_DVIQLY\": \"PB0101\",\r\n"
@@ -380,6 +388,14 @@ public class TestSpc {
 		case "PB100000075":
 			
 		case "PB100000079":
+			
+		case "PB100000084":
+		case "PB100000085":
+		case "PB100000086":
+		case "PB100000087":
+		case "PB100000088":
+		case "PB100000089":
+		case "PB100000090":
 			response="{\r\n"
 					+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 					+ "    \"TRANGTHAI\": 0\r\n"
@@ -1176,6 +1192,41 @@ public class TestSpc {
 					+ "    \"TRANGTHAI\": 7\r\n"
 					+ "}";
 			break;
+			
+		case "PB100000084":
+		case "PB100000085":
+		case "PB100000087":
+		case "PB100000088":
+			response="{\r\n"
+					+ "    \"MA_KHANG\": \""+customerId+"\",\r\n"
+					+ "    \"TRANGTHAI\": -1\r\n"
+					+ "}";
+			break;
+			
+		
+		case "PB100000086":
+			response="{\r\n"
+					+ "    \"MA_KHANG\": \""+customerId+"\",\r\n"
+					+ "    \"TRANGTHAI\": 7\r\n"
+					+ "}";
+			break;
+		
+		
+		case "PB100000089":
+			response="{\r\n"
+					+ "    \"MA_KHANG\": \""+customerId+"\",\r\n"
+					+ "    \"TRANGTHAI\": 2\r\n"
+					+ "}";
+			break;
+		case "PB100000090":
+			response="{\r\n"
+					+ "    \"MA_KHANG\": \""+customerId+"\",\r\n"
+					+ "    \"TRANGTHAI\": 2\r\n"
+					+ "}";
+			break;
+			
+			
+			
 		}
 		return response;
 	}

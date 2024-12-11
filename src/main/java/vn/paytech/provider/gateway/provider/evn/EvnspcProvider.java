@@ -886,7 +886,8 @@ public class EvnspcProvider extends CoreProvider {
 				.maGiaoDich(invoice.getRefId())
 				.MA_DVIQLY(invoice.getPayerId())
 				.TU_NGAY(DateUtils.formatDateTimeSeperator(invoice.getCreateDate()))
-				.DEN_NGAY(DateUtils.formatDateTimeSeperator(invoice.getUpdateDate() != null ? invoice.getUpdateDate() : invoice.getCreateDate()))
+				//.DEN_NGAY(DateUtils.formatDateTimeSeperator(invoice.getUpdateDate() != null ? invoice.getUpdateDate() : invoice.getCreateDate()))
+				.DEN_NGAY(DateUtils.formatDateTimeSeperator(new Date())) 
 				.build();
 		log.info(">> Execute REQUEST InquiryBill SPC: [CustomerId: {} | request: {}]", order.getCustomerId(), mapper.writeValueAsString(inquiryBillRequest));
 		
