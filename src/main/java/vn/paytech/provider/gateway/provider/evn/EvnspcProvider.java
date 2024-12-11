@@ -9,6 +9,7 @@ import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import javax.xml.parsers.DocumentBuilder;
@@ -56,6 +57,7 @@ import vn.paytech.provider.gateway.io.GuaranteeData;
 import vn.paytech.provider.gateway.io.evnspc.BillInfo;
 import vn.paytech.provider.gateway.io.evnspc.BillInfoTransaction;
 import vn.paytech.provider.gateway.io.evnspc.CustomerInfo;
+import vn.paytech.provider.gateway.io.evnspc.GuaranteeInfo;
 import vn.paytech.provider.gateway.io.evnspc.request.ChangePasswordRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.GetBillRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.GuaranteeRequest;
@@ -974,7 +976,7 @@ public class EvnspcProvider extends CoreProvider {
 				.bankid(bankid)
 				.build();
 		
-		log.info(">> Execute REQUEST guarantee SPC: [CustomerId: {} | request: {}]", order.getCustomerId(), mapper.writeValueAsString(guaranteeRequest));
+		log.info(">> Execute REQUEST guarantee SPC: [request: {}]", mapper.writeValueAsString(guaranteeRequest));
 		
 		ResponseEntity<String> responseEntity = evnspcManager.responseEntity(guaranteeRequest, endpointGuarantee ,HttpMethod.POST);
 		
@@ -982,7 +984,7 @@ public class EvnspcProvider extends CoreProvider {
 
 		// data test
 		if (deploy == 1) {
-			String emulatorError = TestSpc.emulatorQuery(order.getCustomerId());
+			String emulatorError = TestSpc.emulatorQuery("");
 			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
 
 		} else {
@@ -998,7 +1000,7 @@ public class EvnspcProvider extends CoreProvider {
 		
 		GuaranteeResponse guaranteeResponse = mapper.readValue(jsonResponse, GuaranteeResponse.class);
 
-		if (Objects.isNull(guaranteeResponse)) {
+		if (Objects.isNull(guaranteeResponse) || guaranteeResponse.getLstGuaranteeInfo().isEmpty()) {
 			log.info("revertBillResponse response null");
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Dữ liệu null");
 		}
@@ -1006,27 +1008,30 @@ public class EvnspcProvider extends CoreProvider {
 		int code = guaranteeResponse.getStatus();
 		switch (code) {
 		case 0:
-			int tienBaoLanh = guaranteeResponse.getSTIEN_BLANH();
-			int tienDuocThu = guaranteeResponse.getSTIEN_DTH();
-			
-			String reportDate = DateUtils.formatDate(new Date(), JConstants.DDMMYYYY);
-			
-			int percent = (int) ((tienBaoLanh - tienDuocThu) * 100.0 / tienBaoLanh + 0.5);
-			
-			String status = "Chưa CB";
-			
-			if (percent >= 80 && percent < 90) {
-				status = "Mức 1";
+			for (GuaranteeInfo guaranteeInfo : guaranteeResponse.getLstGuaranteeInfo()) {
+				long tienBaoLanh = guaranteeInfo.getSTIEN_BLANH();
+				long tienDuocThu = guaranteeInfo.getSTIEN_DATHU();
+				
+				String reportDate = DateUtils.formatDate(new Date(), JConstants.DDMMYYYY);
+				
+				long percent = (long) ((tienBaoLanh - tienDuocThu) * 100.0 / tienBaoLanh + 0.5);
+				
+				String status = "Chưa CB";
+				
+				if (percent >= 80 && percent < 90) {
+					status = "Mức 1";
+				}
+				if (percent >= 90 && percent < 95) {
+					status = "Mức 2";
+				}
+				if (percent >= 95) {
+					status = "Mức 3";
+				}
+				
+				GuaranteeData guaranteeData = new GuaranteeData(bankid, "SPC", String.valueOf(tienBaoLanh - tienDuocThu), String.valueOf(tienBaoLanh), String.valueOf(percent) + "%", status, reportDate);
+				listGuaranteeData.add(guaranteeData);
 			}
-			if (percent >= 90 && percent < 95) {
-				status = "Mức 2";
-			}
-			if (percent >= 95) {
-				status = "Mức 3";
-			}
-			
-			GuaranteeData guaranteeData = new GuaranteeData(bankid, "SPC", String.valueOf(tienBaoLanh - tienDuocThu), String.valueOf(tienBaoLanh), String.valueOf(percent) + "%", status, reportDate);
-			listGuaranteeData.add(guaranteeData);
+			break;
 			
 		default:
 			throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Nhà cung cấp phản hồi mã lỗi không xác định: (" + code + ") ");

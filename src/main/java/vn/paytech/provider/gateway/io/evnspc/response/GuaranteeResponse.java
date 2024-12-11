@@ -1,32 +1,22 @@
 package vn.paytech.provider.gateway.io.evnspc.response;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import vn.paytech.provider.gateway.io.evnspc.GuaranteeInfo;
 
 @Getter
 @Setter
-@Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class GuaranteeResponse {
-	@JsonProperty("MA_DVIQLY")
-	String maDvQly;
-
-	@JsonProperty("TEN_DONVI")
-	String tenDonVi;
-
-	@JsonProperty("STIEN_BLANH")
-	Integer STIEN_BLANH;
-
-	@JsonProperty("STIEN_DTH")
-	Integer STIEN_DTH;
-
-	@JsonProperty("STIEN_DATHU")
-	Integer STIEN_DATHU;
+	
+	@JsonProperty("BAOLANH")
+	List<GuaranteeInfo> lstGuaranteeInfo;
 
 	@JsonProperty("TRANGTHAI")
 	Integer status;
