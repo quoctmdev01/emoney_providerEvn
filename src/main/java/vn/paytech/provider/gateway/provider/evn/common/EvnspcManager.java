@@ -1,5 +1,7 @@
 package vn.paytech.provider.gateway.provider.evn.common;
 
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.http.client.config.RequestConfig;
@@ -7,6 +9,7 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -17,6 +20,8 @@ import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
@@ -203,6 +208,63 @@ public class EvnspcManager {
 	            .setDefaultRequestConfig(config)
 	            .build();
 	    return new HttpComponentsClientHttpRequestFactory(client);
+	}
+	
+	public ResponseEntity<String> sendMultipartRequest(String filePath, String bankId, String url) 
+	        throws Exception {
+	    String token = getToken();
+
+	    // 1. Tạo headers và set Authorization
+	    HttpHeaders headers = new HttpHeaders();
+	    headers.set("Authorization", "Bearer " + token);
+	    headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+	    // 2. Tạo MultiValueMap để chứa dữ liệu form
+	    MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+	    
+	    // Đọc file và thêm vào body
+	    File file = new File(filePath);
+	    if (!file.exists()) {
+	        throw new FileNotFoundException("File không tồn tại tại: " + filePath);
+	    }
+	    body.add("SOURCE_FILE", new FileSystemResource(file));
+	    body.add("BANK_ID", bankId);
+
+	    // 3. Tạo HttpEntity với body và headers
+	    HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
+
+	    // 4. Gửi request với RestTemplate
+	    ResponseEntity<String> responseEntity = null;
+
+	    try {
+	        RestTemplate restTemplate = new RestTemplate(getClientHttpRequestFactory());
+
+	        // Gửi POST request
+	        responseEntity = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+
+	        log.info("HTTP Response Status: [{}], Body: [{}]", 
+	                  responseEntity.getStatusCode(), responseEntity.getBody());
+
+	    } catch (HttpClientErrorException e) {
+	        responseEntity = new ResponseEntity<>(e.getResponseBodyAsString(), 
+	                         e.getResponseHeaders(), e.getStatusCode());
+	        log.error("HTTP client error: {}", e.getMessage());
+	    } catch (HttpServerErrorException e) {
+	        responseEntity = new ResponseEntity<>(e.getResponseBodyAsString(), 
+	                         e.getResponseHeaders(), e.getStatusCode());
+	        log.error("HTTP server error: {}", e.getMessage());
+	    } catch (ResourceAccessException e) {
+	        if (e.getMessage().contains("ConnectTimeoutException")) {
+	            throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, 
+	                                   "Connect timeout NCC");
+	        }
+	        responseEntity = null;
+	        log.error("Resource access error: {}", e.getMessage());
+	    } catch (Exception e) {
+	        responseEntity = null;
+	        log.error("Unknown error: {}", e.getMessage(), e);
+	    }
+	    return responseEntity;
 	}
 	
 }

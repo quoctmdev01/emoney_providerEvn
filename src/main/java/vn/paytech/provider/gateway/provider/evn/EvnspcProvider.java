@@ -64,6 +64,7 @@ import vn.paytech.provider.gateway.io.evnspc.request.GuaranteeRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.InquiryBillRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.NotifyDebtRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.PayBillRequest;
+import vn.paytech.provider.gateway.io.evnspc.request.ReconcileRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.RegisterAccountRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.RegisterDebtNotificationRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.RevertBillRequest;
@@ -1365,6 +1366,33 @@ public class EvnspcProvider extends CoreProvider {
 			
 			return changePasswordResponse;
 		}
+	
+	public ChangePasswordResponse reconcile(ReconcileRequest reconcileRequest) throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception {
+
+		ResponseEntity<String> responseEntity = evnspcManager.sendMultipartRequest(reconcileRequest.getFilePath(), bankid, url);
+
+		String jsonResponse = "";
+
+		// data test
+		if (deploy == 1) {
+			String emulatorError = TestSpc.emulatorQuery("");
+			jsonResponse = emulatorError != "" ? emulatorError : responseEntity.getBody();
+
+		} else {
+			jsonResponse = responseEntity.getBody();
+		}
+
+		int statusCode = responseEntity.getStatusCode().value();
+		//log.info(">> Execute RESPONSE changePass SPC:  [httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
+
+		if (statusCode != 200) {
+			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
+		}
+
+		ChangePasswordResponse changePasswordResponse = mapper.readValue(jsonResponse, ChangePasswordResponse.class);
+
+		return changePasswordResponse;
+	}
 		
 	
 	
