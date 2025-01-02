@@ -154,12 +154,17 @@ public class EvnspcManager {
 		// Thực hiện yêu cầu POST
 		ResponseEntity<String> responseEntity = null;
 		
+		log.info(">> Sending request to URL: {}", url);
+	    log.info(">> HTTP Method: {}", httpMethod);
+	    log.info(">> Request Headers: {}", headers);
+	    log.info(">> Request Body: {}", requestObj);
+		
 		try {
 			RestTemplate rest = new RestTemplate(getClientHttpRequestFactory());
 			
 			responseEntity = rest.exchange(url, httpMethod, entity, String.class);
 			
-			log.error("HTTP Response Status: [{}], Body: [{}]", responseEntity.getStatusCode(), responseEntity.getBody());
+			log.error(">> HTTP Response Status: [{}], Body: [{}]", responseEntity.getStatusCode(), responseEntity.getBody());
 
 		} catch (HttpClientErrorException e) {
 			//responseEntity = null;
@@ -232,6 +237,11 @@ public class EvnspcManager {
 
 	    // 3. Tạo HttpEntity với body và headers
 	    HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
+	    
+	    // Ghi log các thông tin request
+	    log.info(">> Sending request to URL: {}", url);
+	    log.info(">> Request Headers: {}", headers);
+	    log.info(">> Request Body: SOURCE_FILE={}, BANK_ID={}", filePath, bankId);
 
 	    // 4. Gửi request với RestTemplate
 	    ResponseEntity<String> responseEntity = null;
@@ -242,7 +252,7 @@ public class EvnspcManager {
 	        // Gửi POST request
 	        responseEntity = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
 
-	        log.info("HTTP Response Status: [{}], Body: [{}]", 
+	        log.info(">> HTTP Response Status: [{}], Body: [{}]", 
 	                  responseEntity.getStatusCode(), responseEntity.getBody());
 
 	    } catch (HttpClientErrorException e) {
