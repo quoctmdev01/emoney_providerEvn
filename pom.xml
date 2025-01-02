@@ -432,6 +432,13 @@
 			<artifactId>reactor-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		
+		<dependency>
+			<groupId>commons-net</groupId>
+			<artifactId>commons-net</artifactId>
+			<version>3.8.0</version> <!-- Bạn có thể chọn phiên bản phù hợp hoặc
+			mới nhất -->
+		</dependency>
 
 	</dependencies>
 

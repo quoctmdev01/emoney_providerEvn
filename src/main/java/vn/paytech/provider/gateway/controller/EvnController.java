@@ -57,10 +57,13 @@ import vn.paytech.provider.gateway.io.InvoiceRequest;
 import vn.paytech.provider.gateway.io.OrderBatchRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.io.Rest;
+import vn.paytech.provider.gateway.io.evnspc.request.ChangePasswordRequest;
+import vn.paytech.provider.gateway.io.evnspc.request.ReconcileRequest;
 import vn.paytech.provider.gateway.provider.evn.EvnspcProvider;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
 import vn.paytech.provider.gateway.service.ProviderService;
+import vn.paytech.provider.gateway.service.ReconcileRequestService;
 import vn.paytech.provider.gateway.transaction.CoreInvoice;
 import vn.paytech.provider.gateway.transaction.PaymentAction;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -82,13 +85,15 @@ public class EvnController extends BaseController {
 	private final ProviderServiceClient providerServiceClient;
 	private final ProviderService providerService;
 	private final EvnspcProvider evnspcProvider;
+	private final ReconcileRequestService reconcileRequestService;
 	
-	public EvnController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient, ProviderService providerService, EvnspcProvider evnspcProvider) {
+	public EvnController(OrderService orderService, InvoiceService invoiceService, ProviderServiceClient providerServiceClient, ProviderService providerService, EvnspcProvider evnspcProvider, ReconcileRequestService reconcileRequestService) {
 		this.orderService = orderService;
 		this.invoiceService = invoiceService;
 		this.providerServiceClient = providerServiceClient;
 		this.providerService = providerService;
 		this.evnspcProvider = evnspcProvider;
+		this.reconcileRequestService = reconcileRequestService;
 	}
 
 		
@@ -965,5 +970,16 @@ public class EvnController extends BaseController {
 			@RequestHeader(name = "channel", required = true) String channel) throws RestException, Exception {
 
 		return response(evnspcProvider.notifyDebt());
+	}
+	
+	@CrossOrigin(origins = "*")
+	@PostMapping(value = URI.V1 + URI.EVN + "/reconcile", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public ResponseEntity<?> reconcile(@RequestBody ReconcileRequest reconcileRequest) throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
+		log.info("Request reconcile: " + mapper.writeValueAsString(reconcileRequest));
+		
+		reconcileRequestService.create(reconcileRequest);
+
+		return response(evnspcProvider.reconcile(reconcileRequest));
 	}
 }

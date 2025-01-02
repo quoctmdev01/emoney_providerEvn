@@ -1,6 +1,9 @@
 package vn.paytech.provider.gateway.provider.evn;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
@@ -9,12 +12,13 @@ import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+
 import org.json.JSONObject;
 import org.json.XML;
 import org.slf4j.Logger;
@@ -37,6 +41,7 @@ import org.xml.sax.SAXException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
+
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -82,6 +87,7 @@ import vn.paytech.provider.gateway.io.evnspc.response.UnsubscribeDebtNotificatio
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.provider.evn.common.EvnspcManager;
 import vn.paytech.provider.gateway.utils.DateUtils;
+import vn.paytech.provider.gateway.utils.FTPUtil;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.VO;
 
@@ -144,8 +150,14 @@ public class EvnspcProvider extends CoreProvider {
 	@Value("${evnspc.api.endpointChangePass}")
 	private String endpointChangePass;
 	
+	@Value("${evnspc.api.endpointReconcile}")
+	private String endpointReconcile;
+	
 	@Autowired
 	EvnspcManager evnspcManager;
+	
+	@Autowired
+	FTPUtil ftpUtil;
 
 	private BasicHttpBinding_IPaymentServiceStub evnspcService = null;
 
@@ -1368,8 +1380,27 @@ public class EvnspcProvider extends CoreProvider {
 		}
 	
 	public ChangePasswordResponse reconcile(ReconcileRequest reconcileRequest) throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception {
-
-		ResponseEntity<String> responseEntity = evnspcManager.sendMultipartRequest(reconcileRequest.getFilePath(), bankid, url);
+		
+		// 1. Lấy file từ FTP
+	    byte[] ftpFileBytes = ftpUtil.downloadFromFTP(reconcileRequest.getFilePath());
+	    if (ftpFileBytes == null || ftpFileBytes.length == 0) {
+	        throw new FileNotFoundException("Không tải được file từ FTP tại: " + reconcileRequest.getFilePath());
+	    }
+	    
+	    // 2. Tạo đường dẫn cục bộ giống đường dẫn trên FTP
+	    String localFilePath = "/reconcile/" + reconcileRequest.getFilePath();
+	    File localFile = new File(localFilePath);
+	    if (!localFile.getParentFile().exists()) {
+	        localFile.getParentFile().mkdirs(); // Tạo thư mục nếu chưa tồn tại
+	        localFile.createNewFile();
+	    }
+	    
+	    // 3. Lưu file vào đường dẫn tương ứng
+	    try (FileOutputStream fos = new FileOutputStream(localFile)) {
+	        fos.write(ftpFileBytes);
+	    }
+		
+		ResponseEntity<String> responseEntity = evnspcManager.sendMultipartRequest(localFilePath, bankid, endpointReconcile);
 
 		String jsonResponse = "";
 
