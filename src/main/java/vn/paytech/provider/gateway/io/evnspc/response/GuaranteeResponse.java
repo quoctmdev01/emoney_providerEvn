@@ -18,6 +18,6 @@ public class GuaranteeResponse {
 	@JsonProperty("BAOLANH")
 	List<GuaranteeInfo> lstGuaranteeInfo;
 
-	@JsonProperty("TRANGTHAI")
+	@JsonProperty("TRANG_THAI")
 	Integer status;
 }
