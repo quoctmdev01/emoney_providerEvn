@@ -53,6 +53,7 @@ import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.common.JConstants;
 import vn.paytech.provider.gateway.common.JConstants.TransactionStatus;
+import vn.paytech.provider.gateway.entity.ReconcileRequest;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
 import vn.paytech.provider.gateway.exception.RestException;
@@ -69,7 +70,7 @@ import vn.paytech.provider.gateway.io.evnspc.request.GuaranteeRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.InquiryBillRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.NotifyDebtRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.PayBillRequest;
-import vn.paytech.provider.gateway.io.evnspc.request.ReconcileRequest;
+import vn.paytech.provider.gateway.io.evnspc.request.ReconcilationRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.RegisterAccountRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.RegisterDebtNotificationRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.RevertBillRequest;
@@ -80,12 +81,14 @@ import vn.paytech.provider.gateway.io.evnspc.response.GuaranteeResponse;
 import vn.paytech.provider.gateway.io.evnspc.response.InquiryBillResponse;
 import vn.paytech.provider.gateway.io.evnspc.response.NotifyDebtResponse;
 import vn.paytech.provider.gateway.io.evnspc.response.PayBillResponse;
+import vn.paytech.provider.gateway.io.evnspc.response.ReconcilationFileResponse;
 import vn.paytech.provider.gateway.io.evnspc.response.RegisterAccountResponse;
 import vn.paytech.provider.gateway.io.evnspc.response.RegisterDebtNotificationResponse;
 import vn.paytech.provider.gateway.io.evnspc.response.RevertBillResponse;
 import vn.paytech.provider.gateway.io.evnspc.response.UnsubscribeDebtNotificationResponse;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.provider.evn.common.EvnspcManager;
+import vn.paytech.provider.gateway.service.ReconcileRequestService;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.FTPUtil;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -155,6 +158,9 @@ public class EvnspcProvider extends CoreProvider {
 	
 	@Autowired
 	EvnspcManager evnspcManager;
+	
+	@Autowired
+	ReconcileRequestService reconcileRequestService;
 	
 	@Autowired
 	FTPUtil ftpUtil;
@@ -1379,16 +1385,23 @@ public class EvnspcProvider extends CoreProvider {
 			return changePasswordResponse;
 		}
 	
-	public ChangePasswordResponse reconcile(ReconcileRequest reconcileRequest) throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception {
+	public ReconcilationFileResponse reconcile(ReconcileRequest reconcileRequest) throws ProviderPendingResultException, ProviderFailedResultException, JsonProcessingException, RestException, InterruptedException, Exception {
+		
+		// Update pending
+		int affectedRow = reconcileRequestService.updateStatus(reconcileRequest.getId(), "099");
+		if(affectedRow < 1) {
+			log.info("!! Update Database Failed !!");
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
 		
 		// 1. Lấy file từ FTP
-	    byte[] ftpFileBytes = ftpUtil.downloadFromFTP(reconcileRequest.getFilePath());
+	    byte[] ftpFileBytes = ftpUtil.downloadFromFTP(reconcileRequest.getPathFtp());
 	    if (ftpFileBytes == null || ftpFileBytes.length == 0) {
-	        throw new FileNotFoundException("Không tải được file từ FTP tại: " + reconcileRequest.getFilePath());
+	        throw new FileNotFoundException("Không tải được file từ FTP tại: " + reconcileRequest.getPathFtp());
 	    }
 	    
 	    // 2. Tạo đường dẫn cục bộ giống đường dẫn trên FTP
-	    String localFilePath = "/reconcile/" + reconcileRequest.getFilePath();
+	    String localFilePath = "/reconcile/" + reconcileRequest.getPathFtp();
 	    File localFile = new File(localFilePath);
 	    if (!localFile.getParentFile().exists()) {
 	        localFile.getParentFile().mkdirs(); // Tạo thư mục nếu chưa tồn tại
@@ -1419,10 +1432,17 @@ public class EvnspcProvider extends CoreProvider {
 		if (statusCode != 200) {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
 		}
+		
+		// Update Succ
+		affectedRow = reconcileRequestService.updateStatus(reconcileRequest.getId(), "100");
+		if(affectedRow < 1) {
+			log.info("!! Update Database Failed !!");
+			throw new RestException(CommonCode.SYSTEM_ERROR);
+		}
 
-		ChangePasswordResponse changePasswordResponse = mapper.readValue(jsonResponse, ChangePasswordResponse.class);
+		ReconcilationFileResponse reconcilationFileResponse = mapper.readValue(jsonResponse, ReconcilationFileResponse.class);
 
-		return changePasswordResponse;
+		return reconcilationFileResponse;
 	}
 		
 	

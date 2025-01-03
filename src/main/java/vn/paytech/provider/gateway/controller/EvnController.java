@@ -43,6 +43,7 @@ import vn.paytech.provider.gateway.common.URI;
 import vn.paytech.provider.gateway.entity.Invoice;
 import vn.paytech.provider.gateway.entity.Order;
 import vn.paytech.provider.gateway.entity.Provider;
+import vn.paytech.provider.gateway.entity.ReconcileRequest;
 import vn.paytech.provider.gateway.entity.Trace;
 import vn.paytech.provider.gateway.exception.NotFoundOrderException;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
@@ -58,7 +59,7 @@ import vn.paytech.provider.gateway.io.OrderBatchRequest;
 import vn.paytech.provider.gateway.io.OrderRequest;
 import vn.paytech.provider.gateway.io.Rest;
 import vn.paytech.provider.gateway.io.evnspc.request.ChangePasswordRequest;
-import vn.paytech.provider.gateway.io.evnspc.request.ReconcileRequest;
+import vn.paytech.provider.gateway.io.evnspc.request.ReconcilationRequest;
 import vn.paytech.provider.gateway.provider.evn.EvnspcProvider;
 import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.OrderService;
@@ -975,10 +976,10 @@ public class EvnController extends BaseController {
 	@CrossOrigin(origins = "*")
 	@PostMapping(value = URI.V1 + URI.EVN + "/reconcile", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	public ResponseEntity<?> reconcile(@RequestBody ReconcileRequest reconcileRequest) throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
-		log.info("Request reconcile: " + mapper.writeValueAsString(reconcileRequest));
+	public ResponseEntity<?> reconcile(@RequestBody ReconcilationRequest request) throws ProviderPendingResultException, ProviderFailedResultException, RestException, InterruptedException, Exception {
+		log.info("Request reconcile: " + mapper.writeValueAsString(request));
 		
-		reconcileRequestService.create(reconcileRequest);
+		ReconcileRequest reconcileRequest = reconcileRequestService.create(request);
 
 		return response(evnspcProvider.reconcile(reconcileRequest));
 	}

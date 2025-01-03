@@ -1,7 +1,10 @@
 package vn.paytech.provider.gateway.service;
 
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
+
+import javax.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,7 +25,7 @@ public class ReconcileRequestService {
 		return reconcileRequest;
 	}
 	
-	public ReconcileRequest create(vn.paytech.provider.gateway.io.evnspc.request.ReconcileRequest request) {
+	public ReconcileRequest create(vn.paytech.provider.gateway.io.evnspc.request.ReconcilationRequest request) {
 		String uuid = UUID.randomUUID().toString().replaceAll("-", "");
 		ReconcileRequest reconcileRequest = new ReconcileRequest();
 		reconcileRequest.setId(uuid);
@@ -39,6 +42,25 @@ public class ReconcileRequestService {
 		this.save(reconcileRequest);
 		log.debug("Create ReconcileRequest " + reconcileRequest.getId());
 		return reconcileRequest;
+	}
+	
+	@Transactional
+	public int resetReconcileRequest(ReconcileRequest reconcileRequest) {
+		
+		int affected_row = reconcileRequestRepository.resetReconcile(reconcileRequest.getId());
+		return affected_row;
+	} 
+	
+	@Transactional
+	public int updateStatus(String id, String status) {
+		int affected_row = reconcileRequestRepository.updateStatus(id, status);
+		return affected_row;
+	} 
+	
+	public List<ReconcileRequest> getReconcileRequests(String status, int timeDelayReconcileRequest, int maxReconcileRequest, int limitNumberPendingPrcessor){
+		
+		
+		return null;
 	}
 
 }

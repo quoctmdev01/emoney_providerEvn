@@ -1,9 +1,6 @@
 package vn.paytech.provider.gateway.schedule;
 
 import java.time.LocalDateTime;
-import java.util.concurrent.TimeUnit;
-
-import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
