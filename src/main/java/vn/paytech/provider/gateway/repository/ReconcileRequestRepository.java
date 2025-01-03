@@ -22,7 +22,13 @@ public interface ReconcileRequestRepository extends JpaRepository<ReconcileReque
 	@Query(value = "update provider_gw_schema.reconcile_request set updated_date = now(), status =:status where id = :id", nativeQuery = true)
 	int updateStatus(@Param("id") String id, @Param("status") String status);
 
-	@Query(value = "update provider_gw_schema.reconcile_request set updated_date = now(), status =:status where id = :id", nativeQuery = true)
+	@Query(value = "SELECT * \r\n"
+			+ "FROM provider_gw_schema.reconcile_request\r\n"
+			+ "WHERE status = :status\r\n"
+			+ "  AND reload_count <= :limitNumberPendingPrcessor\r\n"
+			+ "  AND reload_time <= current_timestamp - (:timeDelayReconcileRequest * INTERVAL '1 second')\r\n"
+			+ "ORDER BY reload_time ASC\r\n"
+			+ "LIMIT :maxReconcileRequest", nativeQuery = true)
 	List<ReconcileRequest> getReconcileRequests(@Param("status") String status, @Param("timeDelayReconcileRequest") int timeDelayReconcileRequest, @Param("maxReconcileRequest") int maxReconcileRequest, @Param("limitNumberPendingPrcessor") int limitNumberPendingPrcessor);
 
 }

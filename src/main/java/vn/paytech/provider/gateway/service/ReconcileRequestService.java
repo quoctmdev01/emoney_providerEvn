@@ -58,9 +58,7 @@ public class ReconcileRequestService {
 	} 
 	
 	public List<ReconcileRequest> getReconcileRequests(String status, int timeDelayReconcileRequest, int maxReconcileRequest, int limitNumberPendingPrcessor){
-		
-		
-		return null;
+		return reconcileRequestRepository.getReconcileRequests(status, timeDelayReconcileRequest, maxReconcileRequest, limitNumberPendingPrcessor);
 	}
 
 }
