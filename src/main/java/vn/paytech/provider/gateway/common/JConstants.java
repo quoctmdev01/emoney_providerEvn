@@ -71,7 +71,7 @@ public class JConstants {
 	}
 	
 	public enum Telco {
-		Viettel, Vinaphone, Mobifone, Vietnamobile, VNmobile, Gmobile
+		Viettel, Vinaphone, Mobifone, Vietnamobile, VNmobile, Gmobile, Reddi
 	}
 	
 	public static enum ChannelType {

@@ -261,12 +261,15 @@ public class EvnhcmProvider extends CoreProvider {
 					LocalDateTime dateTime = LocalDateTime.parse(tuNgay, formatter);
 //					String nam = String.valueOf(dateTime.getYear());
 					
+
 //					String nam = (String) evnData.get(i).getOrDefault("Nam", "");
+
+
 					String nam = (String) evnData.get(i).getOrDefault("Nam", "");
 					if(nam.length() < 3) {
 						nam = "20" + nam;
 					}
-					
+
 					
 					String thang = (String) evnData.get(i).getOrDefault("Thang", "");
 					
