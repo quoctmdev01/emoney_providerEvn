@@ -267,6 +267,7 @@ public class EvnhcmProvider extends CoreProvider {
 						nam = "20" + nam;
 					}
 					
+					
 					String thang = (String) evnData.get(i).getOrDefault("Thang", "");
 					
 					if(thang.length() < 2) {
