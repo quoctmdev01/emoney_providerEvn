@@ -70,7 +70,6 @@ import vn.paytech.provider.gateway.io.evnspc.request.GuaranteeRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.InquiryBillRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.NotifyDebtRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.PayBillRequest;
-import vn.paytech.provider.gateway.io.evnspc.request.ReconcilationRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.RegisterAccountRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.RegisterDebtNotificationRequest;
 import vn.paytech.provider.gateway.io.evnspc.request.RevertBillRequest;
@@ -91,6 +90,7 @@ import vn.paytech.provider.gateway.provider.evn.common.EvnspcManager;
 import vn.paytech.provider.gateway.service.ReconcileRequestService;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.FTPUtil;
+import vn.paytech.provider.gateway.utils.SendNotificationUtilFacade;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.VO;
 
@@ -156,6 +156,13 @@ public class EvnspcProvider extends CoreProvider {
 	@Value("${evnspc.api.endpointReconcile}")
 	private String endpointReconcile;
 	
+	@Value("${gateway.routes.notification-paytech.report-bot-id}")
+	private int botId;
+	
+	@Value("${gateway.routes.notification-paytech.report-group-id}")
+	private int groupId;
+
+	
 	@Autowired
 	EvnspcManager evnspcManager;
 	
@@ -164,6 +171,9 @@ public class EvnspcProvider extends CoreProvider {
 	
 	@Autowired
 	FTPUtil ftpUtil;
+	
+	@Autowired
+	SendNotificationUtilFacade sendNotificationUtilFacade;
 
 	private BasicHttpBinding_IPaymentServiceStub evnspcService = null;
 
@@ -1401,7 +1411,7 @@ public class EvnspcProvider extends CoreProvider {
 	    }
 	    
 	    // 2. Tạo đường dẫn cục bộ giống đường dẫn trên FTP
-	    String localFilePath = "/reconcile/" + reconcileRequest.getPathFtp();
+	    String localFilePath = "/reconcile_spc/" + reconcileRequest.getPathFtp();
 	    File localFile = new File(localFilePath);
 	    if (!localFile.getParentFile().exists()) {
 	        localFile.getParentFile().mkdirs(); // Tạo thư mục nếu chưa tồn tại
@@ -1433,16 +1443,30 @@ public class EvnspcProvider extends CoreProvider {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
 		}
 		
-		// Update Succ
-		affectedRow = reconcileRequestService.updateStatus(reconcileRequest.getId(), "100");
-		if(affectedRow < 1) {
-			log.info("!! Update Database Failed !!");
-			throw new RestException(CommonCode.SYSTEM_ERROR);
-		}
+		
 
 		ReconcilationFileResponse reconcilationFileResponse = mapper.readValue(jsonResponse, ReconcilationFileResponse.class);
+		
+		log.info(">> Thành công: {}, .. Thất bại: {}", reconcilationFileResponse.getTHANHCONG(), reconcilationFileResponse.getTHATBAI().size());
+		// cảnh báo telegram
+		if (reconcilationFileResponse.getTHATBAI() != null && reconcilationFileResponse.getTHATBAI().size() > 0 && reconcileRequest.getReloadCount() > 5) {
+			StringBuilder sb = new StringBuilder();
+			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("⚠️ *Cảnh báo đối soát SPC thất bại ngày:* ⚠️", 30), Utils.getAlignedString(reconcileRequest.getDateReconcilation(), 18)));
+			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Điện lực:",25), Utils.getAlignedString(reconcileRequest.getUnit(),18)));
+			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Thành công:",25), Utils.getAlignedString(reconcilationFileResponse.getTHANHCONG(),18)));
+			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Thất bại:",25), Utils.getAlignedString(String.valueOf(reconcilationFileResponse.getTHATBAI().size()),18)));
+			
+			sendNotificationUtilFacade.sendTelegramMessage(botId, groupId, sb.toString());
+		}else if (reconcilationFileResponse.getTHATBAI() != null && reconcilationFileResponse.getTHATBAI().size() <= 0) {
+			// Update Succ
+			affectedRow = reconcileRequestService.updateStatus(reconcileRequest.getId(), "100");
+			if(affectedRow < 1) {
+				log.info("!! Update Database Failed !!");
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+		}
 
-		return reconcilationFileResponse;
+		return null;
 	}
 		
 	

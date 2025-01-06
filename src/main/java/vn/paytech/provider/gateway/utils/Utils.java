@@ -175,4 +175,20 @@ public class Utils {
 
         return String.format("%1$" + 10 + "s", idHoaDon).replace(' ', '0');
     }
+    
+    public static String getAlignedString(String text, int size) {
+        try {
+            if (text != null && !text.trim().isEmpty()) {
+                text = text.trim();
+                if (text.length() >= size) {
+                    return text;
+                }
+                return text.concat(new String(new char[size - text.length()]));
+            }
+            return new String(new char[size]);
+        } catch (Exception e) {
+            log.error("Convert Failed: {}", e.getMessage());
+        }
+        return "";
+    }
 }
