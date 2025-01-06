@@ -1,7 +1,6 @@
 package vn.paytech.provider.gateway.schedule;
 
 import java.util.Hashtable;
-import java.util.Iterator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +38,7 @@ public class ReconcilationEvnSpcTask {
 	@Autowired
 	ReconcileRequestService reconcileRequestService;
 
-	@Scheduled(cron = "0 */1 * * * ?") // 2 phút chạy một lần
+	@Scheduled(cron = "0 */2 * * * ?") // 2 phút chạy một lần
 	public void scheduledRetryReconcile() {
 		
 		if (allowPendingProcessor!=1) return;
