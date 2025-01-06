@@ -1,7 +1,9 @@
 package vn.paytech.provider.gateway.schedule;
 
+import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,22 +40,28 @@ public class ReconcilationEvnSpcTask {
 	@Autowired
 	ReconcileRequestService reconcileRequestService;
 
-	@Scheduled(cron = "0 */2 * * * ?") // 2 phút chạy một lần
+	//@Scheduled(cron = "0 */2 * * * ?") // 2 phút chạy một lần
+	@Scheduled(cron = "0 */1 * * * ?") // 1 phút chạy một lần
 	public void scheduledRetryReconcile() {
 		
 		if (allowPendingProcessor!=1) return;
 		try {
 			Thread.sleep(1000);
+			
+			log.info(">>> START retry reconcile: {}");
 			List<ReconcileRequest> reconcileRequests = reconcileRequestService.getReconcileRequests("099", timeDelayReconcileRequest, maxReconcileRequest, limitNumberPendingPrcessor);
-			Hashtable<String, String> TEMP = new Hashtable<String, String>();
+			
+			Set<String> processedIds = new HashSet<>();
 			
 			while (reconcileRequests.size() >0) {
 				
 				for (ReconcileRequest reconcileRequest : reconcileRequests) {
-					if (TEMP.containsKey(reconcileRequest.getId())) continue;
+					if (processedIds.contains(reconcileRequest.getId())) continue;
 					
 					log.info(">>> START retry reconcile: {}", reconcileRequest.getId());
-					TEMP.put(reconcileRequest.getId(), "1");
+					
+					processedIds.add(reconcileRequest.getId());
+					 
 					reconcileRequestService.resetReconcileRequest(reconcileRequest);
 					evnspcProvider.reconcile(reconcileRequest);
 					log.info(">>> END retry reconcile: {}", reconcileRequest.getId());
