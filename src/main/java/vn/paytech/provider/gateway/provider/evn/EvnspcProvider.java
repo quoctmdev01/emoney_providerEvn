@@ -1452,6 +1452,7 @@ public class EvnspcProvider extends CoreProvider {
 		if (reconcilationFileResponse.getTHATBAI() != null && reconcilationFileResponse.getTHATBAI().size() > 0 && reconcileRequest.getReloadCount() >= 5) {
 			StringBuilder sb = new StringBuilder();
 			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("⚠️ *Cảnh báo đối soát SPC thất bại ngày:* ⚠️", 30), Utils.getAlignedString(reconcileRequest.getDateReconcilation(), 18)));
+			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Mã đối soát:",25), Utils.getAlignedString(reconcileRequest.getId(),18)));
 			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Điện lực:",25), Utils.getAlignedString(reconcileRequest.getUnit(),18)));
 			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Thành công:",25), Utils.getAlignedString(reconcilationFileResponse.getTHANHCONG(),18)));
 			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Thất bại:",25), Utils.getAlignedString(String.valueOf(reconcilationFileResponse.getTHATBAI().size()),18)));
