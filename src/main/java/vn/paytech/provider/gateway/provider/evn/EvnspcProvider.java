@@ -1447,7 +1447,7 @@ public class EvnspcProvider extends CoreProvider {
 
 		ReconcilationFileResponse reconcilationFileResponse = mapper.readValue(jsonResponse, ReconcilationFileResponse.class);
 		
-		log.info(">> Thành công: {}, .. Thất bại: {}", reconcilationFileResponse.getTHANHCONG(), reconcilationFileResponse.getTHATBAI().size());
+		//log.info(">> Thành công: {}, .. Thất bại: {}", reconcilationFileResponse.getTHANHCONG(), reconcilationFileResponse.getTHATBAI().size());
 		// cảnh báo telegram
 		if (reconcilationFileResponse.getTHATBAI() != null && reconcilationFileResponse.getTHATBAI().size() > 0 && reconcileRequest.getReloadCount() > 5) {
 			StringBuilder sb = new StringBuilder();
