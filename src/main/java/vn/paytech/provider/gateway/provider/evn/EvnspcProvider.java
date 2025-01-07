@@ -1449,7 +1449,7 @@ public class EvnspcProvider extends CoreProvider {
 		
 		//log.info(">> Thành công: {}, .. Thất bại: {}", reconcilationFileResponse.getTHANHCONG(), reconcilationFileResponse.getTHATBAI().size());
 		// cảnh báo telegram
-		if (reconcilationFileResponse.getTHATBAI() != null && reconcilationFileResponse.getTHATBAI().size() > 0 && reconcileRequest.getReloadCount() >= 5) {
+		if ((reconcilationFileResponse.getTHATBAI() != null && reconcilationFileResponse.getTHATBAI().size() > 0) || reconcileRequest.getReloadCount() >= 5) {
 			StringBuilder sb = new StringBuilder();
 			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("⚠️ *Cảnh báo đối soát SPC thất bại ngày:* ⚠️", 30), Utils.getAlignedString(reconcileRequest.getDateReconcilation(), 18)));
 			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Mã đối soát:",25), Utils.getAlignedString(reconcileRequest.getId(),18)));
