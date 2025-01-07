@@ -1457,7 +1457,7 @@ public class EvnspcProvider extends CoreProvider {
 			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Thất bại:",25), Utils.getAlignedString(String.valueOf(reconcilationFileResponse.getTHATBAI().size()),18)));
 			
 			sendNotificationUtilFacade.sendTelegramMessage(botId, groupId, sb.toString());
-		}else if (reconcilationFileResponse.getTHATBAI() != null && reconcilationFileResponse.getTHATBAI().size() <= 0) {
+		}else if (reconcilationFileResponse.getTHATBAI() == null || reconcilationFileResponse.getTHATBAI().size() <= 0) {
 			// Update Succ
 			affectedRow = reconcileRequestService.updateStatus(reconcileRequest.getId(), "100");
 			if(affectedRow < 1) {
