@@ -42,6 +42,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 
+import lombok.Getter;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -1449,7 +1450,15 @@ public class EvnspcProvider extends CoreProvider {
 		
 		//log.info(">> Thành công: {}, .. Thất bại: {}", reconcilationFileResponse.getTHANHCONG(), reconcilationFileResponse.getTHATBAI().size());
 		// cảnh báo telegram
-		if ((reconcilationFileResponse.getTHATBAI() != null && reconcilationFileResponse.getTHATBAI().size() > 0) || reconcileRequest.getReloadCount() >= 5) {
+		if (reconcilationFileResponse.getTHATBAI() != null && reconcilationFileResponse.getTHATBAI().size() > 0) {
+			
+			// Update FAI
+			affectedRow = reconcileRequestService.updateStatus(reconcileRequest.getId(), "101");
+			if (affectedRow < 1) {
+				log.info("!! Update Database Failed !!");
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			
 			StringBuilder sb = new StringBuilder();
 			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("⚠️ *Cảnh báo đối soát SPC thất bại ngày:* ⚠️", 30), Utils.getAlignedString(reconcileRequest.getDateReconcilation(), 18)));
 			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Mã đối soát:",25), Utils.getAlignedString(reconcileRequest.getId(),18)));
@@ -1458,7 +1467,19 @@ public class EvnspcProvider extends CoreProvider {
 			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Thất bại:",25), Utils.getAlignedString(String.valueOf(reconcilationFileResponse.getTHATBAI().size()),18)));
 			
 			sendNotificationUtilFacade.sendTelegramMessage(botId, groupId, sb.toString());
-		}else if (reconcilationFileResponse.getTHATBAI() == null || reconcilationFileResponse.getTHATBAI().size() <= 0) {
+		}
+		else if (reconcileRequest.getReloadCount() >= 5) {
+			
+			StringBuilder sb = new StringBuilder();
+			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("⚠️ *Cảnh báo đối soát SPC Pending ngày:* ⚠️", 30), Utils.getAlignedString(reconcileRequest.getDateReconcilation(), 18)));
+			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Mã đối soát:",25), Utils.getAlignedString(reconcileRequest.getId(),18)));
+			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Điện lực:",25), Utils.getAlignedString(reconcileRequest.getUnit(),18)));
+			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Thành công:",25), Utils.getAlignedString(reconcilationFileResponse.getTHANHCONG(),18)));
+			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Thất bại:",25), Utils.getAlignedString(String.valueOf(reconcilationFileResponse.getTHATBAI().size()),18)));
+			sendNotificationUtilFacade.sendTelegramMessage(botId, groupId, sb.toString());
+
+		}
+		else if (reconcilationFileResponse.getTHATBAI() == null || reconcilationFileResponse.getTHATBAI().size() <= 0) {
 			// Update Succ
 			affectedRow = reconcileRequestService.updateStatus(reconcileRequest.getId(), "100");
 			if(affectedRow < 1) {
