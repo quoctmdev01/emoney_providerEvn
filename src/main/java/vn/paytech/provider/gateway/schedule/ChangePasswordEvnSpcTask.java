@@ -18,6 +18,7 @@ import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.io.evnspc.request.ChangePasswordRequest;
 import vn.paytech.provider.gateway.io.evnspc.response.ChangePasswordResponse;
 import vn.paytech.provider.gateway.provider.evn.EvnspcProvider;
+import vn.paytech.provider.gateway.utils.SendNotificationUtilFacade;
 import vn.paytech.provider.gateway.utils.Utils;
 
 @Component
@@ -30,8 +31,17 @@ public class ChangePasswordEvnSpcTask {
 	@Autowired
 	EvnspcProvider evnspcProvider;
 	
+	@Autowired
+	SendNotificationUtilFacade sendNotificationUtilFacade;
+	
 	@Value("${evnspc.username}")
 	private String username;
+	
+	@Value("${gateway.routes.notification-paytech.report-bot-id}")
+	private int botId;
+	
+	@Value("${gateway.routes.notification-paytech.report-group-id}")
+	private int groupId;
 	
 //	@PostConstruct
 //    public void onStartup() throws Exception {
@@ -85,10 +95,21 @@ public class ChangePasswordEvnSpcTask {
                     break;
                 } else {
                     log.error(">> Password change failed on attempt {} with response: {}", attempt, response);
+                    
+                    StringBuilder sb = new StringBuilder();
+        			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("⚠️ *Cảnh báo Thay đổi mật khẩu EVNSPC thất bại:* ⚠️", 30), Utils.getAlignedString(LocalDateTime.now().toString(), 18)));
+        			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Status:",25), Utils.getAlignedString(response.getStatus(),18)));
+        			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Message:",25), Utils.getAlignedString(response.getMessage(),18)));
+        			sendNotificationUtilFacade.sendTelegramMessage(botId, groupId, sb.toString());
                 }
 
             } catch (Exception e) {
                 log.error(">> Exception occurred during password change on attempt {}: {}", attempt, e.getMessage(), e);
+                
+                StringBuilder sb = new StringBuilder();
+    			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("⚠️ *Cảnh báo Thay đổi mật khẩu EVNSPC thất bại:* ⚠️", 30), Utils.getAlignedString(LocalDateTime.now().toString(), 18)));
+    			sb.append(String.format("`%s: %s`\n", Utils.getAlignedString("Message:",25), Utils.getAlignedString("Có lỗi ngoại lệ",18)));
+    			sendNotificationUtilFacade.sendTelegramMessage(botId, groupId, sb.toString());
             }
 
             if (attempt < maxRetries) {
