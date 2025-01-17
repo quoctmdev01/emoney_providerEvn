@@ -52,8 +52,8 @@ import vn.paytech.provider.gateway.vo.OrderVO;
 import vn.paytech.provider.gateway.vo.VO;
 
 
-@Component
-@Scope("prototype")
+//@Component
+//@Scope("prototype")
 public class EvnbacProvider extends CoreProvider {
 	static Logger log = LoggerFactory.getLogger(EvnbacProvider.class.getName());
 

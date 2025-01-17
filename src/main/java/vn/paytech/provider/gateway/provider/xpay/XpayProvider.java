@@ -34,8 +34,8 @@ import vn.paytech.provider.gateway.repository.OrderRepository;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 
-@Component
-@Scope("prototype")
+//@Component
+//@Scope("prototype")
 @Slf4j
 @RefreshScope
 public class XpayProvider extends CoreProvider {

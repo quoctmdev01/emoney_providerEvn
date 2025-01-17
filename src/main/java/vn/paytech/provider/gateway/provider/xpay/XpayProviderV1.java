@@ -26,10 +26,10 @@ import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.repository.OrderRepository;
 import vn.paytech.provider.gateway.utils.Utils;
 
-@Component
-@Scope("prototype")
+//@Component
+//@Scope("prototype")
 @Slf4j
-@RefreshScope
+//@RefreshScope
 public class XpayProviderV1 extends CoreProvider {
 	
 	@Autowired

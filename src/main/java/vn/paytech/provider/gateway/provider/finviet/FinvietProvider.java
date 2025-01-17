@@ -22,8 +22,8 @@ import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.provider.CoreProvider;
 import vn.paytech.provider.gateway.utils.Utils;
 
-@Component
-@Scope("prototype")
+//@Component
+//@Scope("prototype")
 @Slf4j
 public class FinvietProvider extends CoreProvider {
 

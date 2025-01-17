@@ -46,8 +46,8 @@ import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.PhoneUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 
-@Component
-@Scope("prototype")
+//@Component
+//@Scope("prototype")
 @Slf4j
 public class FinviettopupProvider extends CoreProvider {
 	@Value("${finviet.baseUrl}")

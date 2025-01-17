@@ -72,8 +72,8 @@ import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.VO;
 
-@Component
-@Scope("prototype")
+//@Component
+//@Scope("prototype")
 public class EvnspcProvider extends CoreProvider {
 	static Logger log = LoggerFactory.getLogger(EvnspcProvider.class.getName());
 

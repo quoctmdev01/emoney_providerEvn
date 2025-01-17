@@ -60,8 +60,8 @@ import vn.paytech.provider.gateway.utils.FinvietUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.VO;
 
-@Component
-@Scope("prototype")
+//@Component
+//@Scope("prototype")
 @Slf4j
 public class FinvietevnProvider extends CoreProvider {
 	@Value("${finviet.baseUrl}")
