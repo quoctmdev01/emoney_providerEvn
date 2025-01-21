@@ -30,7 +30,7 @@ public class RedisConfig {
     @Value("${redis.pool.min-idle:10}")
     private int minIdle;
 
-    @Value("${redis.timeout:2000}")
+    @Value("${redis.timeout:30000}")
     private int timeout;
     
     @Bean
