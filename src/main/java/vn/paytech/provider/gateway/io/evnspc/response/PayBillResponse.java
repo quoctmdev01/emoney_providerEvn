@@ -21,7 +21,7 @@ public class PayBillResponse {
 	@JsonProperty("MA_GIAODICH")
 	String maGiaoDich;
 	
-	@JsonProperty("TRANGTHAI")
+	@JsonProperty("TRANG_THAI")
 	Integer status = 999;
 
 }

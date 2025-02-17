@@ -21,7 +21,7 @@ public class RevertBillResponse {
 	@JsonProperty("MA_HUY_GD")
 	String maGiaoDich;
 	
-	@JsonProperty("TRANGTHAI")
+	@JsonProperty("TRANG_THAI")
 	Integer status = 999;
 
 }

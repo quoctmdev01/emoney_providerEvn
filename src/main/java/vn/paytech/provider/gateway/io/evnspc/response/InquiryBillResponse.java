@@ -25,7 +25,7 @@ public class InquiryBillResponse {
 	@JsonProperty("DANHSACH_GIAODICH")
 	List<BillInfoTransaction> lisTransactions;
 	
-	@JsonProperty("TRANGTHAI")
+	@JsonProperty("TRANG_THAI")
 	Integer TRANGTHAI = 999;
 
 }

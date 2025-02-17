@@ -20,6 +20,6 @@ public class NotifyDebtResponse {
 	@JsonProperty("DANHSACH_NO")
 	List<BillInfoNotify> DANHSACH_NO;
 	
-	@JsonProperty("TRANGTHAI")
+	@JsonProperty("TRANG_THAI")
 	Integer TRANG_THAI;
 }

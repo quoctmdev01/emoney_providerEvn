@@ -24,7 +24,7 @@ public class GetBillResponse {
 	@JsonProperty("THONGTIN_KHACHHANG")
 	CustomerInfo thongTinKhachHang;
 	
-	@JsonProperty("TRANGTHAI")
+	@JsonProperty("TRANG_THAI")
 	Integer TRANGTHAI = 999;
 
 }

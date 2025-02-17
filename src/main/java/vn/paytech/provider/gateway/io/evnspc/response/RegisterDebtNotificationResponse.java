@@ -23,6 +23,6 @@ public class RegisterDebtNotificationResponse {
 	@JsonProperty("MA_KHANG")
 	String MA_KHANG;
 
-	@JsonProperty("TRANGTHAI")
+	@JsonProperty("TRANG_THAI")
 	Integer TRANG_THAI;
 }
