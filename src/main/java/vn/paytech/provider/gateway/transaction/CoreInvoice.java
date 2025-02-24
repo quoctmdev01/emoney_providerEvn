@@ -83,6 +83,8 @@ public abstract class CoreInvoice {
 	protected boolean directApprove = false;
 	protected boolean kyXaNhat = false;
 	
+	protected String postType;
+	
 	public List<List<VO>> invoiceDetail = new ArrayList<List<VO>>();
 	
 	@Autowired
@@ -128,6 +130,7 @@ public abstract class CoreInvoice {
 		invoice.setProvider(provider);
 		invoice.setStatus(TransactionStatus.CREATED.name());
 		invoice.setType(Utils.getTransactionType(this.getClass()));
+		invoice.setMethod(postType);
 		save(invoice);
 	}
 	

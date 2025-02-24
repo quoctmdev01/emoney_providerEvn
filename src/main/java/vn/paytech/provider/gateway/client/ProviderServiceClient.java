@@ -149,6 +149,7 @@ public class ProviderServiceClient {
 		action.setBean(request);
 		action.setUseBackup(request.isUseBackup());
 		action.setRepay(request.isRepay());
+		action.setPostType(request.getPostType());
 		action.createInvoice();
 
 		action.authorize();

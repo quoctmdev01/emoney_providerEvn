@@ -38,6 +38,7 @@ public class PaymentAction extends CoreTransaction {
 		InvoiceRequest invoiceRequest = new InvoiceRequest(billId, order.getVO(), amount);
 		invoiceRequest.setUseBackup(useBackup);
 		invoiceRequest.setRepay(repay);
+		invoiceRequest.setPostType(postType);
 		invoice = providerServiceClient.authorizeInvoice(invoiceRequest);
 	}
 

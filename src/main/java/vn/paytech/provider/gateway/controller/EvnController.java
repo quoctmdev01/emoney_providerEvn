@@ -237,6 +237,7 @@ public class EvnController extends BaseController {
 	public ResponseEntity payOne(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
+			@RequestHeader(name = "postType", required = true) String postType,
 			@RequestBody ApproveOrderRequest request) throws Exception {
 		log.info("STEP 1: Request payBill: " + request);
 		super.validateRequest(request);
@@ -266,6 +267,13 @@ public class EvnController extends BaseController {
 		
 		PaymentAction taction = (PaymentAction) context.getBean(Utils.getBeanName(PaymentAction.class));
 		taction.setOrder(order);
+		
+		// handle postType
+		if (Utils.isNotEmpty(postType)) {
+			taction.setPostType(postType);
+		} else {
+			taction.setPostType("EPOINT");
+		}
 		
 		if(!provider.isPartialPayment()) {
 			log.info("STEP 3: Request payBill: " + request + " - START PayBill.");

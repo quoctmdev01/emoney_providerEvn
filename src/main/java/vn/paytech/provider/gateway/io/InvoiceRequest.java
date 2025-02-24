@@ -24,6 +24,7 @@ public class InvoiceRequest extends Request {
 	private boolean useBackup = false;
 	private boolean kyXaNhat;
 //	private CustomerVO customer;
+	private String postType;
 	
 	public String toString() {
 		return this.id + "," + this.status + "," + this.amount;

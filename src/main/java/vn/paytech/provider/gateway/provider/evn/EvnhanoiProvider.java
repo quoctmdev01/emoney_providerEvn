@@ -367,8 +367,7 @@ public class EvnhanoiProvider extends CoreProvider {
 			throw new RestException(CommonCode.SYSTEM_ERROR);
 		}
 		
-		String channel = order.getChannel();
-		channel = "EPOINT";
+		String channel = invoice.getMethod(); // EPOINT | AUTO
 		
 		DoPaymentResponse response = evnhanoi.doPayment(order.getCustomerId(), transCode, String.valueOf(invoice.getAmount()), channel, invoice.getBillId());
 		

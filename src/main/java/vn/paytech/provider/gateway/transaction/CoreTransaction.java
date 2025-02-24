@@ -30,6 +30,8 @@ public abstract class CoreTransaction {
 	
 	protected boolean repay = false;
 	protected boolean useBackup = false;
+	
+	protected String postType;
 			
 	public abstract void authorize() throws Exception;
 	public abstract void approve() throws Exception;
