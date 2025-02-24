@@ -237,7 +237,7 @@ public class EvnController extends BaseController {
 	public ResponseEntity payOne(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@RequestHeader(name = "postType", required = true) String postType,
+			@RequestHeader(name = "postType") String postType,
 			@RequestBody ApproveOrderRequest request) throws Exception {
 		log.info("STEP 1: Request payBill: " + request);
 		super.validateRequest(request);
