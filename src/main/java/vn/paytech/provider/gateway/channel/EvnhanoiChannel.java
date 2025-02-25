@@ -94,7 +94,8 @@ public class EvnhanoiChannel extends CoreChannel {
 	
 	public SearchCustomerResponse searchCustomer(String custName, String custCode, String custAddress, String custSogcs, int maxResult) throws JsonMappingException, JsonProcessingException {
 		// setup testcase
-		if(Utils.isNotProduct(env)) {
+		//if(Utils.isNotProduct(env)) {
+		if(Utils.isLocal(env)) {
 			switch (custCode) {
 			case "PD01000000060":
 				List<SearchCustomerDataResponse> data = new ArrayList<>();
@@ -397,7 +398,8 @@ public class EvnhanoiChannel extends CoreChannel {
 	}
 	
 	public GetBillResponse getBill(String custCode) throws JsonProcessingException {
-		if(Utils.isNotProduct(env)) {
+		//if(Utils.isNotProduct(env)) {
+		if(Utils.isLocal(env)) {
 			GetBillResponse resp = new GetBillResponse();
 			switch (custCode) {
 			case "PD06000044026":
@@ -1420,7 +1422,8 @@ public class EvnhanoiChannel extends CoreChannel {
 	}
 	
 	public BillDetailResponse billDetail(String custCode, String billId) {
-		if(Utils.isNotProduct(env)) {
+		//if(Utils.isNotProduct(env)) {
+		if(Utils.isLocal(env)) {
 			BillDetailResponse resp = new BillDetailResponse();
 			switch (custCode) {
 			case "PD06000044026":
@@ -1716,7 +1719,8 @@ public class EvnhanoiChannel extends CoreChannel {
 	
 	public DoPaymentResponse doPayment(String custCode, String transCode, String amount, String postType, String billId) throws JsonMappingException, JsonProcessingException {
 		log.info("custCode: " + custCode + ", transCode: " + transCode + ", amount: " + amount + ", postType: " + postType + ", billId: " + billId);
-		if(Utils.isNotProduct(env)) {
+		//if(Utils.isNotProduct(env)) {
+		if(Utils.isLocal(env)) {
 			DoPaymentResponse resp = new DoPaymentResponse();
 			switch (custCode) {
 			case "PD29007366726":
@@ -2510,7 +2514,8 @@ public class EvnhanoiChannel extends CoreChannel {
 		String cancelDate = DateUtils.toDateString(JConstants.yyyyMMddHHmmss);
 		String transCancelCode = Utils.generateTransactionCode();
 		
-		if(Utils.isNotProduct(env)) {
+		//if(Utils.isNotProduct(env)) {
+		if(Utils.isLocal(env)) {
 			RevertResponse resp = new RevertResponse();
 			switch (custCode) {
 			case "PD01000000033":
@@ -2880,7 +2885,8 @@ public class EvnhanoiChannel extends CoreChannel {
 	}
 	
 	public DailyPaymentResponse dailyPayment(String dateFind, String dateTo, String custCode, String billId, String transCode, String page) {
-		if(Utils.isNotProduct(env)) {
+		//if(Utils.isNotProduct(env)) {
+		if(Utils.isLocal(env)) {
 			DailyPaymentResponse resp = new DailyPaymentResponse();
 			if(Utils.isNotEmpty(custCode))
 			switch (custCode) {
