@@ -94,8 +94,7 @@ public class EvnhanoiChannel extends CoreChannel {
 	
 	public SearchCustomerResponse searchCustomer(String custName, String custCode, String custAddress, String custSogcs, int maxResult) throws JsonMappingException, JsonProcessingException {
 		// setup testcase
-		//if(Utils.isNotProduct(env)) {
-		if(Utils.isLocal(env)) {
+		if(Utils.isNotProduct(env)) {
 			switch (custCode) {
 			case "PD01000000060":
 				List<SearchCustomerDataResponse> data = new ArrayList<>();
@@ -286,6 +285,15 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000093":
 			case "PD01000000094":
 			case "PD01000000095":
+			case "PD01000000160":
+			case "PD01000000161":
+			case "PD01000000162":
+			case "PD01000000163":
+			case "PD01000000164":
+			case "PD01000000165":
+			case "PD01000000166":
+			case "PD01000000167":
+			case "PD01000000168":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -398,8 +406,7 @@ public class EvnhanoiChannel extends CoreChannel {
 	}
 	
 	public GetBillResponse getBill(String custCode) throws JsonProcessingException {
-		//if(Utils.isNotProduct(env)) {
-		if(Utils.isLocal(env)) {
+		if(Utils.isNotProduct(env)) {
 			GetBillResponse resp = new GetBillResponse();
 			switch (custCode) {
 			case "PD06000044026":
@@ -659,6 +666,8 @@ public class EvnhanoiChannel extends CoreChannel {
 				return resp;
 			case "PD01000000093":
 			case "PD01000000094":
+			case "PD01000000163":
+			case "PD01000000166":
 				
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
@@ -861,6 +870,49 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"custType\" : \"TD\"," + 
 						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
 						"    \"month\" : \"12\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD01000000160":
+			case "PD01000000161":
+			case "PD01000000162":
+			case "PD01000000164":
+			case "PD01000000165":
+			case "PD01000000167":
+			case "PD01000000168":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"DC\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
 						"    \"year\" : \"2022\"," + 
 						"    \"period\" : \"1\"" + 
 						"  } ]" + 
@@ -1422,8 +1474,7 @@ public class EvnhanoiChannel extends CoreChannel {
 	}
 	
 	public BillDetailResponse billDetail(String custCode, String billId) {
-		//if(Utils.isNotProduct(env)) {
-		if(Utils.isLocal(env)) {
+		if(Utils.isNotProduct(env)) {
 			BillDetailResponse resp = new BillDetailResponse();
 			switch (custCode) {
 			case "PD06000044026":
@@ -1719,8 +1770,7 @@ public class EvnhanoiChannel extends CoreChannel {
 	
 	public DoPaymentResponse doPayment(String custCode, String transCode, String amount, String postType, String billId) throws JsonMappingException, JsonProcessingException {
 		log.info("custCode: " + custCode + ", transCode: " + transCode + ", amount: " + amount + ", postType: " + postType + ", billId: " + billId);
-		//if(Utils.isNotProduct(env)) {
-		if(Utils.isLocal(env)) {
+		if(Utils.isNotProduct(env)) {
 			DoPaymentResponse resp = new DoPaymentResponse();
 			switch (custCode) {
 			case "PD29007366726":
@@ -2005,6 +2055,9 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setMessage("Lỗi không xác định");
 				return resp;
 			case "PD01000000057":
+			case "PD01000000160":
+			case "PD01000000161":
+			case "PD01000000162":
 				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 pending");
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
@@ -2095,6 +2148,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			
 				
 			case "PD27007685885":
+			case "PD01000000164":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				if(billId.equals("456456")) {
@@ -2214,6 +2268,14 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setData(data);
 				resp.setCode("007");
 				resp.setMessage("Test chưa nhập apiAccountId hoặc apiAccountId chưa chính xác");
+				return resp;
+			case "PD01000000163":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				dataRespList.add(doPaymentDataResponse1);
+				resp.setData(dataRespList);
+				resp.setCode("026");
+				resp.setMessage("Giả lập hết hạn mức bảo lãnh");
 				return resp;
 			default:
 				break;
@@ -2514,8 +2576,7 @@ public class EvnhanoiChannel extends CoreChannel {
 		String cancelDate = DateUtils.toDateString(JConstants.yyyyMMddHHmmss);
 		String transCancelCode = Utils.generateTransactionCode();
 		
-		//if(Utils.isNotProduct(env)) {
-		if(Utils.isLocal(env)) {
+		if(Utils.isNotProduct(env)) {
 			RevertResponse resp = new RevertResponse();
 			switch (custCode) {
 			case "PD01000000033":
@@ -2593,7 +2654,8 @@ public class EvnhanoiChannel extends CoreChannel {
 				
 				
 			case "PD01000000076":
-				if(transId.equals("456456_test")) {
+			case "PD01000000167":
+				if(transId.equals("456456")) {
 					resp.setCode("096");
 					resp.setMessage("Test mã lỗi 096");
 					return resp;
@@ -2739,7 +2801,8 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp = null;
 				return resp;
 			case "PD01000000091":
-				if(transId.equals("456456_test")) {
+			case "PD01000000168":
+				if(transId.equals("456456")) {
 					resp = null;
 					return resp;
 				} else {
@@ -2758,6 +2821,11 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000095":
 				resp.setCode("046");
 				resp.setMessage("Test không tồn tại hóa đơn hủy");
+				return resp;
+				
+			case "PD01000000166":
+				resp.setCode("072");
+				resp.setMessage("Hết thời gian hủy");
 				return resp;
 			default:
 				break;
@@ -2885,8 +2953,7 @@ public class EvnhanoiChannel extends CoreChannel {
 	}
 	
 	public DailyPaymentResponse dailyPayment(String dateFind, String dateTo, String custCode, String billId, String transCode, String page) {
-		//if(Utils.isNotProduct(env)) {
-		if(Utils.isLocal(env)) {
+		if(Utils.isNotProduct(env)) {
 			DailyPaymentResponse resp = new DailyPaymentResponse();
 			if(Utils.isNotEmpty(custCode))
 			switch (custCode) {
@@ -2946,6 +3013,33 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000044":
 			case "PD29007366726":
 			case "PD18007255149":
+				resp.setCode("008");
+				resp.setMessage("Không có hóa đơn phù hợp");
+				break;
+				
+			case "PD01000000160":
+				resp.setCode("999");
+				resp.setMessage("Thích thì lỗi");
+				return resp;
+			case "PD01000000161":
+				if(billId.equals("123123")) {
+					data = new ArrayList<>();
+					dailyPaymentDataResponse1 = new DailyPaymentDataResponse("1", "123123", billId, custCode, "Address Test" + custCode, "123123", "Đã chấm nợ");
+					data.add(dailyPaymentDataResponse1);
+					resp.setCode("000");
+					resp.setMessage("success");
+					resp.setData(data);
+					return resp;
+				} else if(billId.equals("456456")) {
+					data = new ArrayList<>();
+					dailyPaymentDataResponse1 = new DailyPaymentDataResponse("1", "456456", billId, custCode, "Address Test" + custCode, "456456", "Đã chấm nợ");
+					data.add(dailyPaymentDataResponse1);
+					resp.setCode("000");
+					resp.setMessage("success");
+					resp.setData(data);
+					return resp;
+				}
+			case "PD01000000162":
 				resp.setCode("008");
 				resp.setMessage("Không có hóa đơn phù hợp");
 				break;
