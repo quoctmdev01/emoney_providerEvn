@@ -3050,9 +3050,9 @@ public class EvnhanoiChannel extends CoreChannel {
 					return resp;
 				}
 			case "PD01000000162":
-				resp.setCode("008");
+				resp.setCode("017");
 				resp.setMessage("Không có hóa đơn phù hợp");
-				break;
+				return resp;
 				
 			default:
 				break;
