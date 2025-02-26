@@ -294,6 +294,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000166":
 			case "PD01000000167":
 			case "PD01000000168":
+			case "PD01000000169":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -1337,6 +1338,15 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setData(data);
 				resp.setCode("007");
 				resp.setMessage("Test Chưa nhập apiAccountId hoặc apiAccountId là không chính xác");
+				return resp;
+				
+			case "PD01000000169":
+				data = new ArrayList<>();
+				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
+				data.add(getBillDataResponse1);
+				resp.setData(data);
+				resp.setCode("026");
+				resp.setMessage("hết hạn mức");
 				return resp;
 				
 			default:
