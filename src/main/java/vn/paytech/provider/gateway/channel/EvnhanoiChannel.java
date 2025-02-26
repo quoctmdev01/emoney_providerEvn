@@ -1918,7 +1918,9 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000091":	
 			case "PD01000000092":
 			case "PD01000000095":
-			
+			case "PD01000000166":
+			case "PD01000000167":
+			case "PD01000000168":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123_test");
@@ -2665,7 +2667,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				
 			case "PD01000000076":
 			case "PD01000000167":
-				if(transId.equals("456456")) {
+				if(transId.equals("456456_test")) {
 					resp.setCode("096");
 					resp.setMessage("Test mã lỗi 096");
 					return resp;
@@ -2812,7 +2814,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				return resp;
 			case "PD01000000091":
 			case "PD01000000168":
-				if(transId.equals("456456")) {
+				if(transId.equals("456456_test")) {
 					resp = null;
 					return resp;
 				} else {
