@@ -361,4 +361,15 @@ public class EvnbacUtils {
         pass = new SecretKeySpec(keys.getBytes(), mode);
         return pass;
     }
+    
+    public static void main(String[] args) throws Exception {
+    	String input = "hallo";
+		System.out.println("input: " + input);
+		
+		String inputEncrypt = EvnbacUtils.EncryptBank(input, "jPXpvDZISs7B8tte1qPu2hWd");
+		System.out.println("inputEncrypt: " + inputEncrypt);
+		
+		String outPut = EvnbacUtils.DecryptBank(inputEncrypt, "jPXpvDZISs7B8tte1qPu2hWd");
+		System.out.println("outPut: " + outPut);
+	}
 }

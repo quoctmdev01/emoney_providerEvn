@@ -46,6 +46,7 @@ import vn.paytech.provider.gateway.exception.NotFoundException;
 import vn.paytech.provider.gateway.exception.NotFoundInvoiceException;
 import vn.paytech.provider.gateway.exception.RestException;
 import vn.paytech.provider.gateway.provider.CoreProvider;
+import vn.paytech.provider.gateway.provider.evn.common.TestEvnNPC;
 import vn.paytech.provider.gateway.utils.DateUtils;
 import vn.paytech.provider.gateway.utils.EvnbacUtils;
 import vn.paytech.provider.gateway.utils.Utils;
@@ -444,7 +445,12 @@ public class EvnbacProvider extends CoreProvider {
 
 			log.info("transConfirm payload: " + payload);
 //			url = "https://1b239186c4936ee0febefc701a804ab5.m.pipedream.net"; // for testing
-			response = requestEvnNPC(payload);
+			if (Utils.isNotProduct(env)) {
+				response = TestEvnNPC.emulatorPay(customerId);
+			} else {
+				response = requestEvnNPC(payload);
+				
+			}
 			log.info("response transConfirm: " + response);
 			invoice.setResponseData(response);
 			invoice.setResponseDate(new Date());
@@ -549,18 +555,8 @@ public class EvnbacProvider extends CoreProvider {
 					.replace("MAC", mac);
 
 			log.info("queryBillInfo payload: " + payload);
-			if(Utils.isNotProduct(env) && customerId.equals("PA09040012675")) {
-				response = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + 
-						"<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" + 
-						"<MESSAGE>" + 
-						"    <DATA>" + 
-						"        <F02>E0BB4D7C7D6CEDAD77FFCFE14395F329</F02>" + 
-						"        <F39>031</F39>" + 
-						"        <F47>B342EC038509F579</F47>" + 
-						"        <F127>1321EA4811F85408FF88C170D5942A9E4CB03633817AA3D3B273FC83028F7273</F127>" + 
-						"    </DATA>" + 
-						"</MESSAGE>" + 
-						"]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+			if(Utils.isNotProduct(env) ) {
+				response = TestEvnNPC.emulatorQuery(customerId);
 			} else {
 				response = requestEvnNPC(payload);
 			}
