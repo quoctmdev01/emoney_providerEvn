@@ -556,7 +556,7 @@ public class EvnbacProvider extends CoreProvider {
 
 			log.info("queryBillInfo payload: " + payload);
 			if(Utils.isNotProduct(env) ) {
-				response = TestEvnNPC.emulatorQuery(customerId);
+				response = TestEvnNPC.emulatorQuery(customerId, order.getPaymentCycle());
 			} else {
 				response = requestEvnNPC(payload);
 			}
