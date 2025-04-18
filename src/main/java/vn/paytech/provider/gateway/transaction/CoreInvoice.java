@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.core.env.Environment;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -123,12 +124,16 @@ public abstract class CoreInvoice {
 	}
 	
 	private void create() throws InterruptedException {
-		this.invoice = new Invoice(bean);
-		invoice.setBillId(bean.getBillId());
-		invoice.setProvider(provider);
-		invoice.setStatus(TransactionStatus.CREATED.name());
-		invoice.setType(Utils.getTransactionType(this.getClass()));
-		save(invoice);
+		try {
+			this.invoice = new Invoice(bean);
+			invoice.setBillId(bean.getBillId());
+			invoice.setProvider(provider);
+			invoice.setStatus(TransactionStatus.CREATED.name());
+			invoice.setType(Utils.getTransactionType(this.getClass()));
+			save(invoice);
+		} catch (DataIntegrityViolationException ex) {
+			throw new ProviderFailedResultException("Lỗi trùng key Invoice: Failed");
+		}
 	}
 	
 	public Invoice save(Invoice invoice) {
