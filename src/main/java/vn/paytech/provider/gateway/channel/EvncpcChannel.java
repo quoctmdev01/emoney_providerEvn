@@ -125,7 +125,7 @@ public class EvncpcChannel extends CoreChannel {
 	 * @throws JsonProcessingException
 	 * @throws JAXBException
 	 */
-	public ResponseWrapper<String> bankrequest(String customerId, String channel, String context) throws JsonProcessingException, JAXBException {
+	public ResponseWrapper<String> bankrequest(String customerId, String channel, String context, String paymenCycle) throws JsonProcessingException, JAXBException {
 		BankRequest bankRequest = new BankRequest();
 		bankRequest.setPbankid(bankid);
 		bankRequest.setMa_khang(customerId);
@@ -145,7 +145,7 @@ public class EvncpcChannel extends CoreChannel {
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = 200;
-    		String responseBody  = TestEvncpc.emulatorCpc(url, customerId, null);
+    		String responseBody  = TestEvncpc.emulatorCpc(url, customerId, null, paymenCycle);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response =  processRequest(HttpMethod.GET, builder.toUriString(), bankRequest, true);
@@ -174,7 +174,7 @@ public class EvncpcChannel extends CoreChannel {
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = TestEvncpc.emulatorStatusCpc(url, bankConfirmRequest.getPma_khang(), bankConfirmRequest.getPid_hdon());
-    		String responseBody  = TestEvncpc.emulatorCpc(url, bankConfirmRequest.getPma_khang(), bankConfirmRequest.getPid_hdon());
+    		String responseBody  = TestEvncpc.emulatorCpc(url, bankConfirmRequest.getPma_khang(), bankConfirmRequest.getPid_hdon(), null);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response =  processRequest(HttpMethod.POST, url, bankConfirmRequest, true);
@@ -305,7 +305,7 @@ public class EvncpcChannel extends CoreChannel {
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = 200;
-    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_khang, ma_hd);
+    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_khang, ma_hd, null);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response =  processRequest(HttpMethod.GET, builder.toUriString(), bankCheckConfirmRequest, true);
@@ -340,7 +340,7 @@ public class EvncpcChannel extends CoreChannel {
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = TestEvncpc.emulatorStatusCpc(url, bankCancelRequest.getPma_khang(), bankCancelRequest.getPid_hdon());
-    		String responseBody  = TestEvncpc.emulatorCpc(url, bankCancelRequest.getPma_khang(), bankCancelRequest.getPid_hdon());
+    		String responseBody  = TestEvncpc.emulatorCpc(url, bankCancelRequest.getPma_khang(), bankCancelRequest.getPid_hdon(), null);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response =  processRequest(HttpMethod.POST, url, bankCancelRequest, true);
@@ -371,7 +371,7 @@ public class EvncpcChannel extends CoreChannel {
 		if (deploy == 1 ) {
 			HttpHeaders responseHeaders = new HttpHeaders();
     		int responseStatusCode = 200;
-    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_dviqly, null);
+    		String responseBody  = TestEvncpc.emulatorCpc(url, ma_dviqly, null, null);
     		response =   new ResponseWrapper<>(responseHeaders, responseStatusCode, responseBody);
 		}else {
 			response = processRequest(HttpMethod.GET, builder.toUriString(), bankRequestTienDatCoc, true);

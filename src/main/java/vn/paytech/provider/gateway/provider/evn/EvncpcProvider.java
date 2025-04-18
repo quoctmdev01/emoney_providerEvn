@@ -399,6 +399,13 @@ public class EvncpcProvider extends CoreProvider {
 					log.info("!! Update Database Failed !!");
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
+			}else {
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if(affectedRow < 1) {
+					log.info("!! Update Database Failed !!");
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Có lỗi bất thường xảy ra: " + status);
 			}
 		}
 		else {
@@ -646,7 +653,7 @@ public class EvncpcProvider extends CoreProvider {
 	private BankResponse getBankRequestDataSet() throws JAXBException, JsonProcessingException {
 		String context = "bankrequest";
 		
-		ResponseWrapper<String> response = evncpcChannel.bankrequest(order.getCustomerId(), order.getChannel(), context);
+		ResponseWrapper<String> response = evncpcChannel.bankrequest(order.getCustomerId(), order.getChannel(), context, order.getPaymentCycle());
 		
 		BankResponse dataSet = null;
 		
