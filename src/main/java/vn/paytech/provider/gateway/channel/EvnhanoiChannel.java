@@ -296,6 +296,14 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000168":
 			case "PD01000000169":
 			case "PD29090001":
+				
+			case "PD01000000170":
+			case "PD01000000171":
+			case "PD01000000172":
+			case "PD01000000173":
+			case "PD01000000174":
+			case "PD01000000175":
+			case "PD01000000176":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -1351,6 +1359,248 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setMessage("hết hạn mức");
 				return resp;
 				
+			case "PD01000000170":
+				src = "{" + 
+						"  \"time\" : 1682302880149," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"qY3RiGO2qmcAoXFMUWtPe2RjxlXv0poBlxQzFLN1Wf3cIBdLjcKCsXtYlZLbHwYicnRE/qeqEiIdtbL5oThSSA==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \"PD01000000170\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"175909212\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \"PD01000000170\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"12\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \"PD01000000170\"," + 
+						"    \"billId\" : \"789789\"," + 
+						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"DC\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"12\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD01000000171":
+			case "PD01000000172":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD1100\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"281357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD11931\"," + 
+						"    \"custType\" : \"DC\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD1100\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"344780928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD11931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"12\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD01000000173":
+			case "PD01000000174":
+				src = "{" + 
+						"  \"time\" : 1682302880149," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"qY3RiGO2qmcAoXFMUWtPe2RjxlXv0poBlxQzFLN1Wf3cIBdLjcKCsXtYlZLbHwYicnRE/qeqEiIdtbL5oThSSA==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"175909212\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"07\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"CD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"08\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"789789\"," + 
+						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"DC\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"08\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"012012\"," + 
+						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"VC\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"09\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD01000000175":
+			case "PD01000000176":
+				src = "{" + 
+						"  \"time\" : 1682302880149," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"qY3RiGO2qmcAoXFMUWtPe2RjxlXv0poBlxQzFLN1Wf3cIBdLjcKCsXtYlZLbHwYicnRE/qeqEiIdtbL5oThSSA==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"175909212\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"07\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"CD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"08\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"789789\"," + 
+						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"DC\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"08\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"012012\"," + 
+						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"VC\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"09\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"345345\"," + 
+						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"DD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"10\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD2300\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"678678\"," + 
+						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
+						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
+						"    \"custSogcs\" : \"PD23931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
 			default:
 				break;
 			}
@@ -1923,6 +2173,9 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000166":
 			case "PD01000000167":
 			case "PD01000000168":
+			case "PD01000000171":
+			case "PD01000000173":
+			case "PD01000000175":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123_test");
@@ -1945,6 +2198,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp.setMessage("Hóa đơn đã được chấm bởi đơn vị khác");
 				return resp;
 			case "PD01000000052":
+			case "PD01000000172":
 				log.info("Test case hóa đơn đầu thành công, hóa đơn 2 thất bại");
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
@@ -2147,6 +2401,48 @@ public class EvnhanoiChannel extends CoreChannel {
 					resp.setData(dataRespList);
 					resp.setCode("026");
 					resp.setMessage("Giả lập hết hạn mức bảo lãnh");
+					return resp;
+				} else {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				}
+				
+			case "PD01000000174":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("789789")) {
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("026");
+					resp.setMessage("Giả lập hết hạn mức bảo lãnh");
+					return resp;
+				} else {
+					doPaymentDataResponse1.setTransId("123123_test");
+					doPaymentDataResponse1.setPaymentDate(DateUtils.toNow());
+					
+					dataRespList.add(doPaymentDataResponse1);
+					
+					resp.setData(dataRespList);
+					resp.setCode("000");
+					resp.setMessage("success");
+					return resp;
+				}
+				
+			case "PD01000000176":
+				dataRespList = new ArrayList<>();
+				doPaymentDataResponse1 = new DoPaymentDataResponse();
+				if(billId.equals("012012")) {
+					
+					resp = null;
 					return resp;
 				} else {
 					doPaymentDataResponse1.setTransId("123123_test");
