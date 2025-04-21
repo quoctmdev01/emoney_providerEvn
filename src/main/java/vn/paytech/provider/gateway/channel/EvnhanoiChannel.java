@@ -1369,7 +1369,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \"PD01000000170\"," + 
 						"    \"billId\" : \"123123\"," + 
-						"    \"totalAmount\" : \"175909212\"," + 
+						"    \"totalAmount\" : \"10000\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
 						"    \"custSogcs\" : \"PD23931\"," + 
@@ -1382,7 +1382,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \"PD01000000170\"," + 
 						"    \"billId\" : \"456456\"," + 
-						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"totalAmount\" : \"10000\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
 						"    \"custSogcs\" : \"PD23931\"," + 
@@ -1395,7 +1395,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \"PD01000000170\"," + 
 						"    \"billId\" : \"789789\"," + 
-						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"totalAmount\" : \"10000\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
 						"    \"custSogcs\" : \"PD23931\"," + 
@@ -1420,7 +1420,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD1100\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"123123\"," + 
-						"    \"totalAmount\" : \"281357280\"," + 
+						"    \"totalAmount\" : \"200000\"," + 
 						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
 						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
 						"    \"custSogcs\" : \"PD11931\"," + 
@@ -1433,7 +1433,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD1100\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"456456\"," + 
-						"    \"totalAmount\" : \"344780928\"," + 
+						"    \"totalAmount\" : \"300000\"," + 
 						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
 						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
 						"    \"custSogcs\" : \"PD11931\"," + 
@@ -1458,7 +1458,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"123123\"," + 
-						"    \"totalAmount\" : \"175909212\"," + 
+						"    \"totalAmount\" : \"250000\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
 						"    \"custSogcs\" : \"PD23931\"," + 
@@ -1471,7 +1471,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"456456\"," + 
-						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"totalAmount\" : \"100000\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
 						"    \"custSogcs\" : \"PD23931\"," + 
@@ -1484,7 +1484,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"789789\"," + 
-						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"totalAmount\" : \"50000\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
 						"    \"custSogcs\" : \"PD23931\"," + 
@@ -1497,7 +1497,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"012012\"," + 
-						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"totalAmount\" : \"12000\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
 						"    \"custSogcs\" : \"PD23931\"," + 
@@ -1522,7 +1522,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"123123\"," + 
-						"    \"totalAmount\" : \"175909212\"," + 
+						"    \"totalAmount\" : \"10000\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
 						"    \"custSogcs\" : \"PD23931\"," + 
@@ -1535,7 +1535,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"456456\"," + 
-						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"totalAmount\" : \"50000\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
 						"    \"custSogcs\" : \"PD23931\"," + 
@@ -1548,7 +1548,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"789789\"," + 
-						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"totalAmount\" : \"60000\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
 						"    \"custSogcs\" : \"PD23931\"," + 
@@ -1561,7 +1561,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"012012\"," + 
-						"    \"totalAmount\" : \"65895120\"," + 
+						"    \"totalAmount\" : \"90000\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
 						"    \"custSogcs\" : \"PD23931\"," + 
@@ -1573,7 +1573,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"  }, {" + 
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
-						"    \"billId\" : \"345345\"," + 
+						"    \"billId\" : \"10000\"," + 
 						"    \"totalAmount\" : \"65895120\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
@@ -1586,7 +1586,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"  }, {" + 
 						"    \"mgrCode\" : \"PD2300\"," + 
 						"    \"custCode\" : \""+custCode+"\"," + 
-						"    \"billId\" : \"678678\"," + 
+						"    \"billId\" : \"15000\"," + 
 						"    \"totalAmount\" : \"65895120\"," + 
 						"    \"custName\" : \"CÔNG TY TNHH NHỰA VICO VIỆT NAM\"," + 
 						"    \"custAddress\" : \"Cụm công nghiệp Trường An - Xã An Khánh - Huyện Hoài Đức - Hà Nội.\"," + 
