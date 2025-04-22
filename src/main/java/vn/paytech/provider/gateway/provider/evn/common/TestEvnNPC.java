@@ -240,10 +240,7 @@ public class TestEvnNPC {
 				return stringResponse = "";
 				
 			case "PA0900000006":
-				if (billId.equals("234234")) {
-                    return stringResponse = "";
-					
-				}else {
+				
 					return stringResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
 							+ "<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:TransConfirmResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:TransConfirmReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
 							+ "<MESSAGE>\r\n"
@@ -256,15 +253,15 @@ public class TestEvnNPC {
 							+ "        <F22>211201</F22>\r\n"
 							+ "        <F32>970461</F32>\r\n"
 							+ "        <F37>91F9E1E6B6A72143CCDFFF77E8F49512</F37>\r\n"
-							+ "        <F39>999</F39>\r\n"
-							+ "        <F40>lỗi cụ rồi</F40>\r\n"
+							+ "        <F39>000</F39>\r\n"
+							+ "        <F40>Thành công</F40>\r\n"
 							+ "        <F49>9EB4BE1DC2FAA788</F49>\r\n"
 							+ "        <F70>1</F70>\r\n"
 							+ "        <F127>9F7E1078D79AF6B1D7BA4D076EE83823B085A54EA836F7F4B273FC83028F7273</F127>\r\n"
 							+ "    </DATA>\r\n"
 							+ "</MESSAGE>\r\n"
 							+ "]]></ns2:TransConfirmReturn></ns2:TransConfirmResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
-				}
+				
 
 				
 
