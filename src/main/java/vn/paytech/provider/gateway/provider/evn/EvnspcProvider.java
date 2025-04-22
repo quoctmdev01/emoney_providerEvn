@@ -385,6 +385,74 @@ public class EvnspcProvider extends CoreProvider {
 			case "PB16000000248":
 				customerInfo =null;
 				break;
+				
+				// case 2 hóa đơn thành công
+			case "PB16000001101":
+				customerInfo.setName("Test KH 1111");
+				customerInfo.setAddress("Address test KH 1111");
+
+				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(200000L, "230115VC", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
+
+				billsTemp = new BillInfo[] { bill1,bill2 };
+				customerInfo.setBills(billsTemp);
+				break;
+				
+			case "PB16000001102":
+			case "PB16000001103":
+				customerInfo.setName("Test KH 1111");
+				customerInfo.setAddress("Address test KH 1111");
+
+				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(200000L, "230115VC", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
+				bill3 = new BillInfo(200000L, "230215TD", tempNgay, 456456, 1, 1, tempNgay, "2", 2023);
+
+				billsTemp = new BillInfo[] { bill1,bill2,bill3 };
+				customerInfo.setBills(billsTemp);
+				break;
+				
+			case "PB16000001104":
+			case "PB16000001105":
+				customerInfo.setName("Test KH 1111");
+				customerInfo.setAddress("Address test KH 1111");
+
+				bill2 = new BillInfo(200000L, "230115VC", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
+				bill3 = new BillInfo(200000L, "230215TD", tempNgay, 456456, 1, 1, tempNgay, "2", 2023);
+
+				billsTemp = new BillInfo[] {bill2,bill3 };
+				customerInfo.setBills(billsTemp);
+				break;
+				
+			case "PB16000001106":
+			case "PB16000001107":
+				customerInfo.setName("Test KH " + order.getCustomerId());
+				customerInfo.setAddress("Address test KH " + order.getCustomerId());
+
+				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(100000L, "230120CD", tempNgay, 456456, 1, 1, tempNgay, "2", 2023);
+				bill3 = new BillInfo(100000L, "230110DC", tempNgay, 789789, 2, 1, tempNgay, "2", 2023);
+				bill4 = new BillInfo(100000L, "230210VC", tempNgay, 123456, 3, 1, tempNgay, "3", 2023);
+				
+				billsTemp = new BillInfo[] {bill1,bill2,bill3,bill4 };
+				customerInfo.setBills(billsTemp);
+				break;
+				
+			case "PB16000001108":
+			case "PB16000001109":
+				customerInfo.setName("Test KH " + order.getCustomerId());
+				customerInfo.setAddress("Address test KH " + order.getCustomerId());
+
+				bill1 = new BillInfo(100000L, "230110CD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(100000L, "230120DC", tempNgay, 456456, 1, 1, tempNgay, "1", 2023);
+				bill3 = new BillInfo(100000L, "230210VC", tempNgay, 789789, 2, 1, tempNgay, "1", 2023);
+				 bill4 = new BillInfo(100000L, "230310DD", tempNgay, 123456, 3, 1, tempNgay, "1", 2023);
+				 bill5 = new BillInfo(100000L, "230410TD", tempNgay, 456789, 4, 1, tempNgay, "1", 2023);
+				
+				
+				billsTemp = new BillInfo[] { bill1, bill2, bill3, bill4, bill5};
+				customerInfo.setBills(billsTemp);
+				break;
+				
 			default:
 				customerInfo = evnspcService.getCustomerFeeInfo(bankid, order.getCustomerId());
 				break;
@@ -744,20 +812,35 @@ public class EvnspcProvider extends CoreProvider {
 				case "PB16000001114":
 				case "PB16000001115":
 				case "PB16000000010":
+				case "PB16000001102":
+				case "PB16000001104":
+				case "PB16000001106":
+				case "PB16000001108":
 					Status = "0";
 					break;
 				case "PB16000000006":
+				case "PB16000001105":
 					Status = "0";
 					if (invoice.getBillId().equals("456456")) {
 						Status = "1";
 					}
 					break;
 				case "PB16000000007":
+				case "PB16000001107":
 					Status = "0";
 					if (invoice.getBillId().equals("789789")) {
 						Status = "1";
 					}
 					break;
+					
+				case "PB16000001101":
+				case "PB16000001103":
+					Status = "0";
+					if (invoice.getBillId().equals("456789")) {
+						Status = "1";
+					}
+					break;
+					
 				case "PB16000000008":
 					Status = "0";
 					if (invoice.getBillId().equals("789789")) {
@@ -765,6 +848,7 @@ public class EvnspcProvider extends CoreProvider {
 					}
 					break;
 				case "PB16000000009":
+				case "PB16000001109":
 					Status = "0";
 					if (invoice.getBillId().equals("789789")) {
 						throw new RestException("099", "Timeout NCC");
