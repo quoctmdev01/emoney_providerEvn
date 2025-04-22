@@ -446,7 +446,7 @@ public class EvnbacProvider extends CoreProvider {
 			log.info("transConfirm payload: " + payload);
 //			url = "https://1b239186c4936ee0febefc701a804ab5.m.pipedream.net"; // for testing
 			if (Utils.isNotProduct(env)) {
-				response = TestEvnNPC.emulatorPay(customerId);
+				response = TestEvnNPC.emulatorPay(customerId, invoice.getBillId());
 			} else {
 				response = requestEvnNPC(payload);
 				
