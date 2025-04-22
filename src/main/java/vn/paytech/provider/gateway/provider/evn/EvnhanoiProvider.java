@@ -92,6 +92,7 @@ public class EvnhanoiProvider extends CoreProvider {
 
 	@Override
 	public void authorize() throws JsonProcessingException, NoSuchAlgorithmException {
+		String idHoaDon = invoice.getBillId();
 		SearchCustomerResponse getCustomerResponse = evnhanoi.searchCustomer("", order.getCustomerId(), "", "", 50);
 		// timeout or any exception
 		if(getCustomerResponse == null) {
@@ -181,7 +182,7 @@ public class EvnhanoiProvider extends CoreProvider {
 					if (bill.getMonth().equals(billXaNhat.getMonth())
 							&& bill.getYear().equals(billXaNhat.getYear())
 					) {
-						String idHoaDon = invoice.getBillId();
+						//String idHoaDon = invoice.getBillId();
 						if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(bill.getBillId()))) {
 //							bill = addBillDetailToGetBillResponse(bill);
 							
@@ -216,34 +217,35 @@ public class EvnhanoiProvider extends CoreProvider {
 					}
 				} else {
 //					bill = addBillDetailToGetBillResponse(bill);
-					
-					totalAmount += Long.parseLong(bill.getTotalAmount());
-					
-					List<VO> lstVO = new ArrayList<VO>();
-					for (InvoiceDetailConfigVO item: invoiceDetailConfig) {
-						String type = item.getType();
-						String key = item.getKey();
-						String data = null;
-						if(type.equals("KYTT")) {
-							data = bill.getMonth() + "/" + bill.getYear();
-						} else {
-							try {
-								Field field = bill.getClass().getDeclaredField(item.getMapKey());
-							    field.setAccessible(true);
-							    data = (String) field.get(bill);
-							} catch (Exception e) {
-								log.warn(e.getMessage(), e);
-								continue;
+					if(Utils.isEmpty(idHoaDon) || idHoaDon.equals(String.valueOf(bill.getBillId()))) {
+						totalAmount += Long.parseLong(bill.getTotalAmount());
+
+						List<VO> lstVO = new ArrayList<VO>();
+						for (InvoiceDetailConfigVO item: invoiceDetailConfig) {
+							String type = item.getType();
+							String key = item.getKey();
+							String data = null;
+							if(type.equals("KYTT")) {
+								data = bill.getMonth() + "/" + bill.getYear();
+							} else {
+								try {
+									Field field = bill.getClass().getDeclaredField(item.getMapKey());
+									field.setAccessible(true);
+									data = (String) field.get(bill);
+								} catch (Exception e) {
+									log.warn(e.getMessage(), e);
+									continue;
+								}
 							}
+
+
+							VO detail = new VO(key, data, type);
+							if(Utils.isNotEmpty(data))
+								lstVO.add(detail);
 						}
-						
-						
-						VO detail = new VO(key, data, type);
-						if(Utils.isNotEmpty(data))
-							lstVO.add(detail);
+
+						invoiceDetail.add(lstVO);
 					}
-					
-					invoiceDetail.add(lstVO);
 				}
 			}
 			
