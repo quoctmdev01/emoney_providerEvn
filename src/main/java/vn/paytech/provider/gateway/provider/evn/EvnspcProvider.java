@@ -444,11 +444,13 @@ public class EvnspcProvider extends CoreProvider {
 				customerInfo.setName("Test KH " + order.getCustomerId());
 				customerInfo.setAddress("Address test KH " + order.getCustomerId());
 
-				bill1 = new BillInfo(100000L, "230110CD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
-				bill2 = new BillInfo(100000L, "230120DC", tempNgay, 456456, 1, 1, tempNgay, "1", 2023);
-				bill3 = new BillInfo(100000L, "230210VC", tempNgay, 789789, 2, 1, tempNgay, "1", 2023);
-				 bill4 = new BillInfo(100000L, "230310DD", tempNgay, 123456, 3, 1, tempNgay, "1", 2023);
-				 bill5 = new BillInfo(100000L, "230410TD", tempNgay, 456789, 4, 1, tempNgay, "1", 2023);
+				bill1 = new BillInfo(100000L, "230710TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(100000L, "230820CD", tempNgay, 456456, 1, 1, tempNgay, "1", 2023);
+				bill3 = new BillInfo(100000L, "230810DC", tempNgay, 789789, 2, 1, tempNgay, "1", 2023);
+				 bill4 = new BillInfo(100000L, "230910VC", tempNgay, 123456, 3, 1, tempNgay, "1", 2023);
+				 bill5 = new BillInfo(100000L, "231010DD", tempNgay, 456789, 4, 1, tempNgay, "1", 2023);
+				 bill5 = new BillInfo(100000L, "231110TD", tempNgay, 909090, 4, 1, tempNgay, "1", 2023);
+
 				
 				
 				billsTemp = new BillInfo[] { bill1, bill2, bill3, bill4, bill5};
@@ -915,7 +917,7 @@ public class EvnspcProvider extends CoreProvider {
 				case "PB16000000009":
 				case "PB16000001109":
 					Status = "0";
-					if (invoice.getBillId().equals("789789")) {
+					if (invoice.getBillId().equals("123456")) {
 						throw new RestException("099", "Timeout NCC");
 					}
 					break;
