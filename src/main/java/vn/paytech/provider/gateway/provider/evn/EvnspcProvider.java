@@ -503,8 +503,23 @@ public class EvnspcProvider extends CoreProvider {
 					
 				}
 				
-			case "PB16000001012":
 			case "PB16000001013":
+				
+				customerInfo.setName("Test KH 1111");
+				customerInfo.setAddress("Address test KH 1111");
+
+				bill1 = new BillInfo(100000L, "230110TD", tempNgay, 123123, 1, 1, tempNgay, "1", 2023);
+				bill2 = new BillInfo(200000L, "230215TD", tempNgay, 456789, 1, 1, tempNgay, "1", 2023);
+				bill3 = new BillInfo(200000L, "230315TD", tempNgay, 456456, 1, 1, tempNgay, "2", 2023);
+
+				billsTemp = new BillInfo[] { bill1,bill2,bill3 };
+				customerInfo.setBills(billsTemp);
+
+
+
+				break;
+				
+			case "PB16000001012":
 				
 				customerInfo.setName("Test KH 1111");
 				customerInfo.setAddress("Address test KH 1111");
