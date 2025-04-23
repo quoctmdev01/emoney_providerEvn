@@ -502,6 +502,7 @@ public class EvnspcProvider extends CoreProvider {
 					customerInfo.setBills(billsTemp);
 					
 				}
+				break;
 				
 			case "PB16000001013":
 				
