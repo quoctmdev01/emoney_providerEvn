@@ -449,11 +449,11 @@ public class EvnspcProvider extends CoreProvider {
 				bill3 = new BillInfo(100000L, "230810DC", tempNgay, 789789, 2, 1, tempNgay, "1", 2023);
 				 bill4 = new BillInfo(100000L, "230910VC", tempNgay, 123456, 3, 1, tempNgay, "1", 2023);
 				 bill5 = new BillInfo(100000L, "231010DD", tempNgay, 456789, 4, 1, tempNgay, "1", 2023);
-				 bill5 = new BillInfo(100000L, "231110TD", tempNgay, 909090, 4, 1, tempNgay, "1", 2023);
+				 bill6 = new BillInfo(100000L, "231110TD", tempNgay, 909090, 4, 1, tempNgay, "1", 2023);
 
 				
 				
-				billsTemp = new BillInfo[] { bill1, bill2, bill3, bill4, bill5};
+				billsTemp = new BillInfo[] { bill1, bill2, bill3, bill4, bill5, bill6};
 				customerInfo.setBills(billsTemp);
 				break;
 				
