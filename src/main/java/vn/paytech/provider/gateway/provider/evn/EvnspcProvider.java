@@ -2021,19 +2021,8 @@ public class EvnspcProvider extends CoreProvider {
 				temp1.setName(invoice.getPayerName());
 				temp1.setHoaDonID(123123);
 				
-				temp2 = new PaymentInfo();
-				temp2.setCustomerCode(invoice.getCustomerId());
-				temp2.setAddress(invoice.getPayerAddress());
-				temp2.setName(invoice.getPayerName());
-				temp2.setHoaDonID(456789);
 				
-				temp3 = new PaymentInfo();
-				temp3.setCustomerCode(invoice.getCustomerId());
-				temp3.setAddress(invoice.getPayerAddress());
-				temp3.setName(invoice.getPayerName());
-				temp3.setHoaDonID(456456);
-				
-				listPayment = new PaymentInfo[] {temp1, temp2};
+				listPayment = new PaymentInfo[] {temp1};
 				break;
 				
 			default:
