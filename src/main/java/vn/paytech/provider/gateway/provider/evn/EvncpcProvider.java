@@ -399,6 +399,13 @@ public class EvncpcProvider extends CoreProvider {
 					log.info("!! Update Database Failed !!");
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
+			}else {
+				affectedRow = changeStatus(TransactionStatus.PENDING);
+				if(affectedRow < 1) {
+					log.info("!! Update Database Failed !!");
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Có lỗi bất thường xảy ra: " + status);
 			}
 		}
 		else {
