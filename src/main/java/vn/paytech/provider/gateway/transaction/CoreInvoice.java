@@ -179,125 +179,125 @@ public abstract class CoreInvoice {
 
 	public abstract void settle();
 
-//	public void doTransformByPaymentCycle() throws JsonMappingException, JsonProcessingException {
-//		if(Utils.isEmpty(bean.getOrder().getPaymentCycle())) {
-//			return;
-//		}
-//		
-//		List<List<VO>> dataTransformed = new ArrayList<List<VO>>();
-//		
-//		List<List<VO>> data = mapper.readValue(invoice.getData(), new TypeReference<List<List<VO>>>() {});
-//		
-//		List<List<VO>> dataOrg = new ArrayList(data);
-//		
-//		String paymentCycle = bean.getOrder().getPaymentCycle();
-//		
-//		Long amountTransformed = 0L;
-//		
-////		log.info(mapper.writeValueAsString(data));
-//		
-//		// reverse list invoice
-//		Collections.reverse(data);
-//		
-////		log.info(mapper.writeValueAsString(data));
-//		
-//		// tìm phần tử đầu tiên
-//		int flag = 0;
-//		for(List<VO> billItem: data) {
-//			boolean needBreak = false;
-//			for(VO item: billItem) {
-//				if(item.getType().equals("KYTT") && item.getValue().equals(paymentCycle)) {
-//					needBreak = true;
-//					break;
-//				}
-//			}
-//			if(needBreak) break;
-//			flag++;
-//		}
-//		
-//		// vị trí của item cuối trong list đầu cần lấy dữ liệu đến
-//		int index = data.size() - 1 - flag;
-//		
-//		for(int i = 0; i < dataOrg.size() ; i++) {
-//			if(i > index) {
-//				break;
-//			}
-//			dataTransformed.add(dataOrg.get(i));
-//		}
-//		
-//		for(List<VO> billItem: dataTransformed) {
-//			for(VO item: billItem) {
-//				if(item.getType().equals("CURRENCY")) {
-//					amountTransformed += Long.parseLong(item.getValue());
-//				}
-//			}
-//		}
-//		
-//		log.info(mapper.writeValueAsString(dataTransformed));
-//		
-//		invoice.setData(mapper.writeValueAsString(dataTransformed));
-//		invoice.setAmount(amountTransformed);
-//	}
-	
 	public void doTransformByPaymentCycle() throws JsonMappingException, JsonProcessingException {
-	    String paymentCycle = bean.getOrder().getPaymentCycle();
-	    if (Utils.isEmpty(paymentCycle)) {
-	        return;
-	    }
-
-	    // Tách chuỗi "MM/YYYY" ra month và year
-	    String[] parts = paymentCycle.split("/");
-	    int targetMonth = Integer.parseInt(parts[0]);
-	    int targetYear  = Integer.parseInt(parts[1]);
-
-	    // Đọc dữ liệu gốc
-	    List<List<VO>> dataOrg = mapper.readValue(
-	        invoice.getData(),
-	        new TypeReference<List<List<VO>>>() {}
-	    );
-
-	    List<List<VO>> dataTransformed = new ArrayList<>();
-	    long amountTransformedAcc = 0L;
-
-	    // Lọc các kỳ nhỏ hơn
-	    for (List<VO> billItem : dataOrg) {
-	        VO cycleVO = null;
-	        for (VO v : billItem) {
-	            if ("KYTT".equals(v.getType())) {
-	                cycleVO = v;
-	                break;
-	            }
-	        }
-	        if (cycleVO == null) {
-	            continue; // không có trường KYTT, bỏ qua
-	        }
-
-	        String[] cparts = cycleVO.getValue().split("/");
-	        int month = Integer.parseInt(cparts[0]);
-	        int year  = Integer.parseInt(cparts[1]);
-
-	        // Giữ nếu trước kỳ target
-	        if (year < targetYear || (year == targetYear && month < targetMonth)) {
-	            dataTransformed.add(billItem);
-	        }
-	    }
-
-	    // Tính tổng CURRENCY
-	    for (List<VO> billItem : dataTransformed) {
-	        for (VO v : billItem) {
-	            if ("CURRENCY".equals(v.getType())) {
-	                amountTransformedAcc += Long.parseLong(v.getValue());
-	            }
-	        }
-	    }
-
-	    // Cập nhật lại invoice
-	    invoice.setData(mapper.writeValueAsString(dataTransformed));
-	    invoice.setAmount(amountTransformedAcc);
-
-	    log.info("Filtered data (cycles < {}): {}", paymentCycle,
-	             mapper.writeValueAsString(dataTransformed));
+		if(Utils.isEmpty(bean.getOrder().getPaymentCycle())) {
+			return;
+		}
+		
+		List<List<VO>> dataTransformed = new ArrayList<List<VO>>();
+		
+		List<List<VO>> data = mapper.readValue(invoice.getData(), new TypeReference<List<List<VO>>>() {});
+		
+		List<List<VO>> dataOrg = new ArrayList(data);
+		
+		String paymentCycle = bean.getOrder().getPaymentCycle();
+		
+		Long amountTransformed = 0L;
+		
+//		log.info(mapper.writeValueAsString(data));
+		
+		// reverse list invoice
+		Collections.reverse(data);
+		
+//		log.info(mapper.writeValueAsString(data));
+		
+		// tìm phần tử đầu tiên
+		int flag = 0;
+		for(List<VO> billItem: data) {
+			boolean needBreak = false;
+			for(VO item: billItem) {
+				if(item.getType().equals("KYTT") && item.getValue().equals(paymentCycle)) {
+					needBreak = true;
+					break;
+				}
+			}
+			if(needBreak) break;
+			flag++;
+		}
+		
+		// vị trí của item cuối trong list đầu cần lấy dữ liệu đến
+		int index = data.size() - 1 - flag;
+		
+		for(int i = 0; i < dataOrg.size() ; i++) {
+			if(i > index) {
+				break;
+			}
+			dataTransformed.add(dataOrg.get(i));
+		}
+		
+		for(List<VO> billItem: dataTransformed) {
+			for(VO item: billItem) {
+				if(item.getType().equals("CURRENCY")) {
+					amountTransformed += Long.parseLong(item.getValue());
+				}
+			}
+		}
+		
+		log.info(mapper.writeValueAsString(dataTransformed));
+		
+		invoice.setData(mapper.writeValueAsString(dataTransformed));
+		invoice.setAmount(amountTransformed);
 	}
+	
+//	public void doTransformByPaymentCycle() throws JsonMappingException, JsonProcessingException {
+//	    String paymentCycle = bean.getOrder().getPaymentCycle();
+//	    if (Utils.isEmpty(paymentCycle)) {
+//	        return;
+//	    }
+//
+//	    // Tách chuỗi "MM/YYYY" ra month và year
+//	    String[] parts = paymentCycle.split("/");
+//	    int targetMonth = Integer.parseInt(parts[0]);
+//	    int targetYear  = Integer.parseInt(parts[1]);
+//
+//	    // Đọc dữ liệu gốc
+//	    List<List<VO>> dataOrg = mapper.readValue(
+//	        invoice.getData(),
+//	        new TypeReference<List<List<VO>>>() {}
+//	    );
+//
+//	    List<List<VO>> dataTransformed = new ArrayList<>();
+//	    long amountTransformedAcc = 0L;
+//
+//	    // Lọc các kỳ nhỏ hơn
+//	    for (List<VO> billItem : dataOrg) {
+//	        VO cycleVO = null;
+//	        for (VO v : billItem) {
+//	            if ("KYTT".equals(v.getType())) {
+//	                cycleVO = v;
+//	                break;
+//	            }
+//	        }
+//	        if (cycleVO == null) {
+//	            continue; // không có trường KYTT, bỏ qua
+//	        }
+//
+//	        String[] cparts = cycleVO.getValue().split("/");
+//	        int month = Integer.parseInt(cparts[0]);
+//	        int year  = Integer.parseInt(cparts[1]);
+//
+//	        // Giữ nếu trước kỳ target
+//	        if (year < targetYear || (year == targetYear && month <= targetMonth)) {
+//	            dataTransformed.add(billItem);
+//	        }
+//	    }
+//
+//	    // Tính tổng CURRENCY
+//	    for (List<VO> billItem : dataTransformed) {
+//	        for (VO v : billItem) {
+//	            if ("CURRENCY".equals(v.getType())) {
+//	                amountTransformedAcc += Long.parseLong(v.getValue());
+//	            }
+//	        }
+//	    }
+//
+//	    // Cập nhật lại invoice
+//	    invoice.setData(mapper.writeValueAsString(dataTransformed));
+//	    invoice.setAmount(amountTransformedAcc);
+//
+//	    log.info("Filtered data (cycles < {}): {}", paymentCycle,
+//	             mapper.writeValueAsString(dataTransformed));
+//	}
 
 
 }
