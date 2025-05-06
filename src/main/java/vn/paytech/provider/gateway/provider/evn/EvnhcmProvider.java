@@ -147,8 +147,13 @@ public class EvnhcmProvider extends CoreProvider {
 
 	@Override
 	public void cancel() throws RemoteException {
+		log.info("EVN HCM refund() begin:" + "customerId:=" + invoice.getCustomerId() + "; " + "billID:="
+				+ invoice.getBillId() + "; amount:= " + invoice.getAmount() + "; invoiceId:=" + invoice.getId()+ "; bankid:=" + bankid);
+		
 		int result = soaphcm.bankCancel(invoice.getCustomerId(), invoice.getBillId(), invoice.getAmount(),
 				invoice.getId(), bankid, token);
+		
+		log.info("EVN HCM refund() status:" + result);
 		if (result != 0)
 			throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT.code, "Lỗi nhà cung cấp trả kết quả hủy giao dịch thất bại. Mã lỗi: " + String.valueOf(result));
 		
