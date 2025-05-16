@@ -304,6 +304,9 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000174":
 			case "PD01000000175":
 			case "PD01000000176":
+				
+			case "PD08001357935":
+			case "PD1200T448501":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -472,6 +475,17 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"year\" : \"2022\"," + 
 						"    \"period\" : \"2\"" + 
 						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD08001357935":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"029\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : []" + 
 						"}";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
@@ -651,6 +665,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
 			case "PD01000000090":
+			case "PD1200T448501":
 			
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
@@ -2176,6 +2191,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000171":
 			case "PD01000000173":
 			case "PD01000000175":
+			case "PD1200T448501":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123_test");
