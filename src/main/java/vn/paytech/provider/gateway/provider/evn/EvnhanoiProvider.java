@@ -176,6 +176,14 @@ public class EvnhanoiProvider extends CoreProvider {
 				if(!bill.getCustCode().equals(order.getCustomerId())) {
 					throw new RestException(CommonCode.SYSTEM_ERROR);
 				}
+				if(!Utils.isNotEmpty(bill.getMgrCode())) {
+					log.error("mgsCode null or empty! >> ERROR!");
+					throw new RestException(CommonCode.SYSTEM_ERROR);
+				}
+				
+				// lưu lại mgsCode để gửi đi thanh toán
+				invoice.setPayerId(bill.getMgrCode());
+				
 //				order.setKyXaNhat(false);
 				if(order.isKyXaNhat()) {
 					if (bill.getMonth().equals(billXaNhat.getMonth())
@@ -246,7 +254,6 @@ public class EvnhanoiProvider extends CoreProvider {
 					invoiceDetail.add(lstVO);
 				}
 			}
-			
 			
 			invoice.setAmount(totalAmount);
 			
@@ -369,7 +376,7 @@ public class EvnhanoiProvider extends CoreProvider {
 		
 		String channel = invoice.getMethod(); // EPOINT | AUTO
 		
-		DoPaymentResponse response = evnhanoi.doPayment(order.getCustomerId(), transCode, String.valueOf(invoice.getAmount()), channel, invoice.getBillId());
+		DoPaymentResponse response = evnhanoi.doPayment(order.getCustomerId(), transCode, String.valueOf(invoice.getAmount()), channel, invoice.getBillId(), invoice.getPayerId());
 		
 		log.info("DoPaymentResponse: " + mapper.writeValueAsString(response));
 		// timeout or any exception

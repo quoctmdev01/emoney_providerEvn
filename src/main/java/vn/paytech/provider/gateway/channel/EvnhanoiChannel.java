@@ -1356,21 +1356,21 @@ public class EvnhanoiChannel extends CoreChannel {
 			}
 		}
 		
-		String mgrCode = getMgrCodeByCustCode(custCode);
+		//String mgrCode = getMgrCodeByCustCode(custCode);
 		
 		// testcase sai mgrCode
-		if(Utils.isNotProduct(env)) {
-			switch (custCode) {
-			case "PD01000000002":
-				mgrCode = "PD0200";
-				break;
-			case "PD06000055394":
-				mgrCode = "PD0700";
-				break;
-			default:
-				break;
-			}
-		}
+//		if(Utils.isNotProduct(env)) {
+//			switch (custCode) {
+//			case "PD01000000002":
+//				mgrCode = "PD0200";
+//				break;
+//			case "PD06000055394":
+//				mgrCode = "PD0700";
+//				break;
+//			default:
+//				break;
+//			}
+//		}
 		
 		GetBillRequest request = new GetBillRequest();
 		// Set BaseRequest properties
@@ -1412,20 +1412,20 @@ public class EvnhanoiChannel extends CoreChannel {
         
         
         // test ko có mgrCode
-        if(Utils.isNotProduct(env)) {
-			switch (custCode) {
-			case "PD01000000008":
-			case "PD06000018898":
-				
-				break;
-
-			default:
-				request.setMgrCode(mgrCode);
-				break;
-			}
-		} else {
-			request.setMgrCode(mgrCode);
-		}
+//        if(Utils.isNotProduct(env)) {
+//			switch (custCode) {
+//			case "PD01000000008":
+//			case "PD06000018898":
+//				
+//				break;
+//
+//			default:
+//				request.setMgrCode(mgrCode);
+//				break;
+//			}
+//		} else {
+//			request.setMgrCode(mgrCode);
+//		}
         
         // testcase sai custCode
   		if(Utils.isNotProduct(env)) {
@@ -1780,7 +1780,7 @@ public class EvnhanoiChannel extends CoreChannel {
         return response;
 	}
 	
-	public DoPaymentResponse doPayment(String custCode, String transCode, String amount, String postType, String billId) throws JsonMappingException, JsonProcessingException {
+	public DoPaymentResponse doPayment(String custCode, String transCode, String amount, String postType, String billId, String mgrCode) throws JsonMappingException, JsonProcessingException {
 		log.info("custCode: " + custCode + ", transCode: " + transCode + ", amount: " + amount + ", postType: " + postType + ", billId: " + billId);
 		if(Utils.isNotProduct(env)) {
 			DoPaymentResponse resp = new DoPaymentResponse();
@@ -2356,7 +2356,7 @@ public class EvnhanoiChannel extends CoreChannel {
 //			paymentDate = DateUtils.toDateString(JConstants.yyyyMMddHHmmss);
 		}
 		
-		String mgrCode = getMgrCodeByCustCode(custCode);
+		//String mgrCode = getMgrCodeByCustCode(custCode);
 		
 		DoPaymentRequest request = new DoPaymentRequest();
 		
