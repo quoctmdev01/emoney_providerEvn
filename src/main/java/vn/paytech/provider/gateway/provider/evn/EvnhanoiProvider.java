@@ -88,6 +88,7 @@ public class EvnhanoiProvider extends CoreProvider {
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chi tiết DNTT", "detailConsumeElectricity"));
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("STRING", "Chi tiết tiền", "detailAmount"));
 		invoiceDetailConfig.add(new InvoiceDetailConfigVO("PHONE", "SĐT", "custPhone"));
+		invoiceDetailConfig.add(new InvoiceDetailConfigVO("MGRCODE", "Đơn vị quản lý", "mgrCode"));
 	}
 
 	@Override
@@ -182,7 +183,7 @@ public class EvnhanoiProvider extends CoreProvider {
 				}
 				
 				// lưu lại mgsCode để gửi đi thanh toán
-				invoice.setPayerId(bill.getMgrCode());
+				//invoice.setPayerId(bill.getMgrCode());
 				
 //				order.setKyXaNhat(false);
 				if(order.isKyXaNhat()) {

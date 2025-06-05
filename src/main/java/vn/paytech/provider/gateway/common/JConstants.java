@@ -67,7 +67,7 @@ public class JConstants {
 	}
 	
 	public static enum FormatType {
-		BILLID, CURRENCY, STRING, NUMBER, DATE, FEE
+		BILLID, CURRENCY, STRING, NUMBER, DATE, FEE, MGRCODE
 	}
 	
 	public enum Telco {

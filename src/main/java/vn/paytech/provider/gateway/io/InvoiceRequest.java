@@ -25,6 +25,7 @@ public class InvoiceRequest extends Request {
 	private boolean kyXaNhat;
 //	private CustomerVO customer;
 	private String postType;
+	private String mgrCode;
 	
 	public String toString() {
 		return this.id + "," + this.status + "," + this.amount;
@@ -51,10 +52,11 @@ public class InvoiceRequest extends Request {
 		this.order = new OrderVO(order);
 	}
 
-	public InvoiceRequest(String billId, OrderVO order, Long amount) {
+	public InvoiceRequest(String billId, OrderVO order, Long amount, String mgrCode) {
 		this.billId = billId;
 		this.order = order;
 		this.amount = amount;
+		this.mgrCode = mgrCode;
 	}
 
 	public InvoiceRequest(Invoice invoice, OrderVO order) {

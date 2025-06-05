@@ -35,7 +35,7 @@ public class PaymentAction extends CoreTransaction {
 	
 	@Override
 	public void authorize() throws ProviderPendingResultException, ProviderFailedResultException, Exception {
-		InvoiceRequest invoiceRequest = new InvoiceRequest(billId, order.getVO(), amount);
+		InvoiceRequest invoiceRequest = new InvoiceRequest(billId, order.getVO(), amount, mgrCode);
 		invoiceRequest.setUseBackup(useBackup);
 		invoiceRequest.setRepay(repay);
 		invoiceRequest.setPostType(postType);

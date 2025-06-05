@@ -32,6 +32,8 @@ public abstract class CoreTransaction {
 	protected boolean useBackup = false;
 	
 	protected String postType;
+	
+	protected String mgrCode;
 			
 	public abstract void authorize() throws Exception;
 	public abstract void approve() throws Exception;

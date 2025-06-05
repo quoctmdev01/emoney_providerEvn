@@ -315,6 +315,9 @@ public class EvnController extends BaseController {
 				long billAmount = Long.parseLong(bill.get(FormatType.CURRENCY.name()).toString());
 				taction.setAmount(billAmount);
 				
+				String mgrCode = bill.get(FormatType.MGRCODE.name()).toString();
+				taction.setMgrCode(mgrCode);
+				
 				try {
 					log.info("STEP 3a." + i +": Request payBill: " + request + " - AuthorizePayment.");
 					taction.authorize();

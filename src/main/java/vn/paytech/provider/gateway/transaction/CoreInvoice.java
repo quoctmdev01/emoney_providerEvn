@@ -133,6 +133,7 @@ public abstract class CoreInvoice {
 			invoice.setStatus(TransactionStatus.CREATED.name());
 			invoice.setType(Utils.getTransactionType(this.getClass()));
 			invoice.setMethod(postType);
+			invoice.setPayerId(bean.getMgrCode());
 			save(invoice);
 		} catch (DataIntegrityViolationException ex) {
 			throw new ProviderFailedResultException("Lỗi trùng key Invoice: Failed");
