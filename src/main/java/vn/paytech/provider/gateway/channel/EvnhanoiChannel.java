@@ -296,6 +296,10 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000168":
 			case "PD01000000169":
 			case "PD29090001":
+				
+			case "PD11000000001":
+			case "PD11000000002":
+			case "PD11000000003":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -666,6 +670,57 @@ public class EvnhanoiChannel extends CoreChannel {
 						"}";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
+				
+			case "PD11000000001":
+				
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD1800\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD11000000002":
+				
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD1100\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
 			case "PD01000000093":
 			case "PD01000000094":
 			case "PD01000000163":
@@ -702,7 +757,7 @@ public class EvnhanoiChannel extends CoreChannel {
 						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
 						"  \"data\" : [ {" + 
 						"    \"mgrCode\" : \"PD0100\"," + 
-						"    \"custCode\" : \"PD01000000053\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"123123\"," + 
 						"    \"totalAmount\" : \"357280\"," + 
 						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
@@ -715,7 +770,44 @@ public class EvnhanoiChannel extends CoreChannel {
 						"    \"period\" : \"1\"" + 
 						"  }, {" + 
 						"    \"mgrCode\" : \"PD0100\"," + 
-						"    \"custCode\" : \"PD01000000053\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"12\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
+			case "PD11000000003":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD1100\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD01931\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2022\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD1800\"," + 
+						"    \"custCode\" : \""+custCode+"\"," + 
 						"    \"billId\" : \"456456\"," + 
 						"    \"totalAmount\" : \"80928\"," + 
 						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
@@ -1923,6 +2015,10 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD01000000166":
 			case "PD01000000167":
 			case "PD01000000168":
+				
+			case "PD11000000001":
+			case "PD11000000002":
+			case "PD11000000003":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123_test");
