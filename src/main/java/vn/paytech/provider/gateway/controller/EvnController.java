@@ -315,7 +315,11 @@ public class EvnController extends BaseController {
 				long billAmount = Long.parseLong(bill.get(FormatType.CURRENCY.name()).toString());
 				taction.setAmount(billAmount);
 				
-				String mgrCode = bill.get(FormatType.MGRCODE.name()).toString();
+
+				if (!bill.containsKey(FormatType.MADL.name()) || bill.get(FormatType.MADL.name()) == null) {
+					throw new RestException("MADL key is missing or null in the bill map");
+				}
+				String mgrCode = bill.get(FormatType.MADL.name()).toString();
 				taction.setMgrCode(mgrCode);
 				
 				try {

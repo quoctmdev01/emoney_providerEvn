@@ -81,8 +81,8 @@ public class OrderService {
 							bill.put(FormatType.CURRENCY.name(), Long.parseLong(vo.getValue()));
 						else if(vo.getType().equalsIgnoreCase(FormatType.FEE.name()))
 							bill.put(FormatType.FEE.name(), Long.parseLong(vo.getValue()));
-						else if(vo.getType().equalsIgnoreCase(FormatType.MGRCODE.name()))
-							bill.put(FormatType.MGRCODE.name(), vo.getValue());
+						else if(vo.getType().equalsIgnoreCase(FormatType.MADL.name()))
+							bill.put(FormatType.MADL.name(), vo.getValue());
 						
 						i++;
 					}
