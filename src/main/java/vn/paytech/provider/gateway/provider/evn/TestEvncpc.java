@@ -144,6 +144,7 @@ public class TestEvncpc {
 		case "PC10II0000180":
 		case "PC10II0000181":
 		case "PC10II0000182":
+		case "PB18II0000102":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -376,7 +377,7 @@ public class TestEvncpc {
 					+ "}";
 			break;
 			
-		case "PC10II0000102":
+		case "PB18II0000100":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -497,7 +498,7 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 		String response ="";
 		switch (customerId) {
 		
-		case "PC10II0000131":
+		case "PB18II0000102":
 		case "PC10II0000132":
 		case "PC10II0000133":
 		case "PC10II0000134":
