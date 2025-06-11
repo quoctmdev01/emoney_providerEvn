@@ -144,7 +144,15 @@ public class TestEvncpc {
 		case "PC10II0000180":
 		case "PC10II0000181":
 		case "PC10II0000182":
+			
 		case "PB18II0000102":
+		case "PC02II0000102":
+		case "PC03II0000102":
+		case "PP11II0000102":
+		case "PC06II0000102":
+		case "PC10II0000102":
+		case "PC12II0000102":
+		case "PQ03II0000102":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -528,6 +536,14 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 		case "PC10II0000180":
 		case "PC10II0000181":
 		case "PC10II0000182":
+			
+		case "PC02II0000102":
+		case "PC03II0000102":
+		case "PP11II0000102":
+		case "PC06II0000102":
+		case "PC10II0000102":
+		case "PC12II0000102":
+		case "PQ03II0000102":
 			response ="{\r\n"
 					+ "  \"status\": \"success\",\r\n"
 					+ "  \"statuscode\": 0,\r\n"
