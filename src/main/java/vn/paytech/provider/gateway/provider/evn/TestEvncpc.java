@@ -337,7 +337,7 @@ public class TestEvncpc {
 					+ "      \"MAKH\": \""+customerId+"\",\r\n"
 					+ "      \"TENKH\": \"Cao Văn Thạch\",\r\n"
 					+ "      \"DIACHIKH\": \" Yên Hòa, T.T Cam Đức, huyện Cam Lâm\",\r\n"
-					+ "      \"MADL\": \"PC05AA\",\r\n"
+					+ "      \"MADL\": \"PP0100\",\r\n"
 					+ "      \"DIENTHOAI\": \".\"\r\n"
 					+ "    },\r\n"
 					+ "    \"HoaDon\": [\r\n"
