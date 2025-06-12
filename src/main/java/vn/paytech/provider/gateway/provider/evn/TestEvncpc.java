@@ -145,7 +145,7 @@ public class TestEvncpc {
 		case "PC10II0000181":
 		case "PC10II0000182":
 			
-		case "PB18II0000102":
+		
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -431,6 +431,37 @@ public class TestEvncpc {
 					+ "      \"TENKH\": \"Cao Văn Thạch\",\r\n"
 					+ "      \"DIACHIKH\": \" Yên Hòa, T.T Cam Đức, huyện Cam Lâm\",\r\n"
 					+ "      \"MADL\": \"PC12AA\",\r\n"
+					+ "      \"DIENTHOAI\": \".\"\r\n"
+					+ "    },\r\n"
+					+ "    \"HoaDon\": [\r\n"
+					+ "      {\r\n"
+					+ "        \"MAHD\": \"23031\",\r\n"
+					+ "        \"SOTIEN\": 200000,\r\n"
+					+ "        \"SOTIENEnc\": \"wdvHcJrnhVG8DCHF+xZWuQ==\",\r\n"
+					+ "        \"MOTA\": \"03/23(1): 159049\",\r\n"
+					+ "        \"TUNGAY\": \"0001-01-01T00:00:00\",\r\n"
+					+ "        \"DENNGAY\": \"0001-01-01T00:00:00\",\r\n"
+					+ "        \"GIABIEU\": \"\",\r\n"
+					+ "        \"HOADONID\": 1288771924,\r\n"
+					+ "        \"SOHO\": 0\r\n"
+					+ "      }\r\n"
+					+ "    ],\r\n"
+					+ "    \"TienDichVu\": []\r\n"
+					+ "  },\r\n"
+					+ "  \"status\": \"success\",\r\n"
+					+ "  \"statuscode\": 0,\r\n"
+					+ "  \"message\": \"success: bankrequest\"\r\n"
+					+ "}";
+			break;
+			
+		case "PB18000000102":
+			response ="{\r\n"
+					+ "  \"data\": {\r\n"
+					+ "    \"KhachHang\": {\r\n"
+					+ "      \"MAKH\": \""+customerId+"\",\r\n"
+					+ "      \"TENKH\": \"Cao Văn Thạch\",\r\n"
+					+ "      \"DIACHIKH\": \" Yên Hòa, T.T Cam Đức, huyện Cam Lâm\",\r\n"
+					+ "      \"MADL\": \"PB1800\",\r\n"
 					+ "      \"DIENTHOAI\": \".\"\r\n"
 					+ "    },\r\n"
 					+ "    \"HoaDon\": [\r\n"
@@ -838,6 +869,8 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 		case "PC05AA0000102":
 		case "PC10AA00000102":
 		case "PC12AA0000102":
+			
+		case "PB18000000102":
 			
 			response ="{\r\n"
 					+ "  \"status\": \"success\",\r\n"
