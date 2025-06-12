@@ -268,8 +268,8 @@ public class TestEvncpc {
 					+ "}";
 			break;
 			
-		case "PC01000000102":
-		case "PC02000000102":
+		case "PC01AA0000102":
+		case "PC02AA0000102":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -299,7 +299,7 @@ public class TestEvncpc {
 					+ "  \"message\": \"success: bankrequest\"\r\n"
 					+ "}";
 			break;
-		case "PC03000000102":
+		case "PC03AA0000102":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -330,7 +330,7 @@ public class TestEvncpc {
 					+ "}";
 			break;
 		case "PP01000000102":
-		case "PC05000000102":
+		case "PC05AA0000102":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -392,7 +392,7 @@ public class TestEvncpc {
 					+ "}";
 			break;
 		case "PC07000000102":
-		case "PC10000000102":
+		case "PC10AA00000102":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -423,7 +423,7 @@ public class TestEvncpc {
 					+ "}";
 			break;
 		case "PC08000000102":
-		case "PC12000000102":
+		case "PC12AA0000102":
 			response ="{\r\n"
 					+ "  \"data\": {\r\n"
 					+ "    \"KhachHang\": {\r\n"
@@ -831,6 +831,14 @@ public static String emulatorConfirm(String customerId, String idHoadon) {
 		case "PC03000000102":
 		case "PC01000000102":
 		case "PC02000000102":
+			
+		case "PC01AA0000102":
+		case "PC02AA0000102":
+		case "PC03AA0000102":
+		case "PC05AA0000102":
+		case "PC10AA00000102":
+		case "PC12AA0000102":
+			
 			response ="{\r\n"
 					+ "  \"status\": \"success\",\r\n"
 					+ "  \"statuscode\": 0,\r\n"
