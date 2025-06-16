@@ -2,6 +2,7 @@ package vn.paytech.provider.gateway.provider.evn;
 
 import java.lang.reflect.Field;
 import java.security.NoSuchAlgorithmException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -201,8 +202,17 @@ public class EvnhanoiProvider extends CoreProvider {
 								String type = item.getType();
 								String key = item.getKey();
 								String data = null;
-								if(type.equals("KYTT") && Utils.isNotEmpty(bill.getMonth()) && Utils.isNotEmpty(bill.getYear())) {
-									data = bill.getMonth() + "/" + bill.getYear();
+								if(type.equals("KYTT")) {
+									if(Utils.isNotEmpty(bill.getMonth()) && Utils.isNotEmpty(bill.getYear())) {
+										data = bill.getMonth() + "/" + bill.getYear();
+									}
+									else {
+										// Lấy tháng/năm hiện tại
+										LocalDate now = LocalDate.now();               // <- phải có import java.time.LocalDate
+										int currentMonth = now.getMonthValue();        // 1–12
+										int currentYear  = now.getYear();              // ví dụ 2025
+										data = currentMonth + "/" + currentYear;       // ví dụ "6/2025"
+									}
 								} else {
 									try {
 										Field fieldBill = bill.getClass().getDeclaredField(item.getMapKey());
@@ -233,8 +243,17 @@ public class EvnhanoiProvider extends CoreProvider {
 						String type = item.getType();
 						String key = item.getKey();
 						String data = null;
-						if(type.equals("KYTT") && Utils.isNotEmpty(bill.getMonth()) && Utils.isNotEmpty(bill.getYear())) {
-							data = bill.getMonth() + "/" + bill.getYear();
+						if(type.equals("KYTT")) {
+							if(Utils.isNotEmpty(bill.getMonth()) && Utils.isNotEmpty(bill.getYear())) {
+								data = bill.getMonth() + "/" + bill.getYear();
+							}
+							else {
+								// Lấy tháng/năm hiện tại
+								LocalDate now = LocalDate.now();               // <- phải có import java.time.LocalDate
+								int currentMonth = now.getMonthValue();        // 1–12
+								int currentYear  = now.getYear();              // ví dụ 2025
+								data = currentMonth + "/" + currentYear;       // ví dụ "6/2025"
+							}
 						} else {
 							try {
 								Field field = bill.getClass().getDeclaredField(item.getMapKey());
