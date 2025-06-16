@@ -201,7 +201,7 @@ public class EvnhanoiProvider extends CoreProvider {
 								String type = item.getType();
 								String key = item.getKey();
 								String data = null;
-								if(type.equals("KYTT")) {
+								if(type.equals("KYTT") && Utils.isNotEmpty(bill.getMonth()) && Utils.isNotEmpty(bill.getYear())) {
 									data = bill.getMonth() + "/" + bill.getYear();
 								} else {
 									try {
@@ -233,7 +233,7 @@ public class EvnhanoiProvider extends CoreProvider {
 						String type = item.getType();
 						String key = item.getKey();
 						String data = null;
-						if(type.equals("KYTT")) {
+						if(type.equals("KYTT") && Utils.isNotEmpty(bill.getMonth()) && Utils.isNotEmpty(bill.getYear())) {
 							data = bill.getMonth() + "/" + bill.getYear();
 						} else {
 							try {
