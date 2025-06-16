@@ -156,7 +156,7 @@ public class EvncpcProvider extends CoreProvider {
 			order.setPayerAddress(payerAddress);
 			invoice.setPayerName(payerName);
 			invoice.setPayerAddress(payerAddress);
-			invoice.setPayerId(khachHang.getMADL());
+			//invoice.setPayerId(khachHang.getMADL());
 			
 			List<HoaDon> hoaDons = dataSet.getData().getHoaDons();
 			if(hoaDons == null || hoaDons.size() < 1) {
