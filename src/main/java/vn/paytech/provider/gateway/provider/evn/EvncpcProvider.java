@@ -349,21 +349,33 @@ public class EvncpcProvider extends CoreProvider {
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Không lấy được thông tin mã loại hóa đơn!");
 		}
 		
+		// Lấy thông tin mã đơn vị quản lý
+		for(VO vo: listVOHasBill) {
+			if(vo.getType().equals("MADL")) {
+				MADL = vo.getValue();
+				break;
+			}
+		}
+		
 		// Nếu là TD và VC thì phải lấy mã đơn vị quản lý để sử dụng cho hàm bankconfirm_dichvu
 		if(!MaLoaiHD.equals("TD") && !MaLoaiHD.equals("VC")) {
 			// Lấy thông tin mã đơn vị quản lý
-			for(VO vo: listVOHasBill) {
-				if(vo.getType().equals("MADL")) {
-					MADL = vo.getValue();
-					break;
-				}
-			}
-			
-			if(Utils.isEmpty(MADL)) {
-				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Không lấy được thông tin mã đơn vị quản lý!");
-			}
+//			for(VO vo: listVOHasBill) {
+//				if(vo.getType().equals("MADL")) {
+//					MADL = vo.getValue();
+//					break;
+//				}
+//			}
+//			
+//			if(Utils.isEmpty(MADL)) {
+//				throw new RestException(CommonCode.SYSTEM_ERROR.code, "Không lấy được thông tin mã đơn vị quản lý!");
+//			}
 			
 			context = "bankconfirm_dichvu";
+		}
+		
+		if(Utils.isEmpty(MADL)) {
+			throw new RestException(CommonCode.SYSTEM_ERROR.code, "Không lấy được thông tin mã đơn vị quản lý!");
 		}
 		
 		String ma_khang = order.getCustomerId();
@@ -374,7 +386,7 @@ public class EvncpcProvider extends CoreProvider {
 		Long sotien = invoice.getAmount();
 		
 		BankConfirmRequest bankConfirmRequest = BankConfirmRequest.builder()
-				.pma_dviqly(invoice.getPayerId())
+				.pma_dviqly(MADL)
 				.pma_khang(ma_khang)
 				.pid_hdon(hoadon_id)
 				.pso_tien(sotien)

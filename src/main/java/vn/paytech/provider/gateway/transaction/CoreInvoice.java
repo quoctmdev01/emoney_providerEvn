@@ -41,6 +41,7 @@ import vn.paytech.provider.gateway.service.InvoiceService;
 import vn.paytech.provider.gateway.service.ProviderService;
 import vn.paytech.provider.gateway.service.RoutingService;
 import vn.paytech.provider.gateway.service.RoutingServiceProviderService;
+import vn.paytech.provider.gateway.utils.EvncpcUtils;
 import vn.paytech.provider.gateway.utils.Utils;
 import vn.paytech.provider.gateway.vo.VO;
 
@@ -130,6 +131,10 @@ public abstract class CoreInvoice {
 			invoice.setProvider(provider);
 			invoice.setStatus(TransactionStatus.CREATED.name());
 			invoice.setType(Utils.getTransactionType(this.getClass()));
+			
+			String mergedPayer = EvncpcUtils.getMergedPayerId(bean.getOrder().getCustomerId());
+	        invoice.setPayerId(mergedPayer);
+			
 			save(invoice);
 		} catch (DataIntegrityViolationException ex) {
 			throw new ProviderFailedResultException("Lỗi trùng key Invoice: Failed");

@@ -1,13 +1,18 @@
 package vn.paytech.provider.gateway.utils;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import vn.paytech.provider.gateway.entity.Invoice;
 
 public class EvncpcUtils {
+	
+	private static final Map<String, String> CTDL_MERGE_MAP = initMapping();
+	
 	public static boolean hasDuplicateBillId(List<Invoice> lstInvoiceByOrder) {
         Set<String> billIdSet = new HashSet<>();
 
@@ -53,6 +58,42 @@ public class EvncpcUtils {
             return billId;
         }
     }
+	
+	private static Map<String,String> initMapping() {
+	    Map<String,String> m = new HashMap<>();
+	    m.put("PC01", "PC02");
+	    m.put("PC02", "PC02");
+	    m.put("PC03", "PC03");
+	    m.put("PP",   "PP");
+	    m.put("PC05", "PP");
+	    m.put("PC06", "PC06");
+	    m.put("PC11", "PC06");
+	    m.put("PC07", "PC07");
+	    m.put("PC10", "PC10");
+	    m.put("PC08", "PC12");
+	    m.put("PC12", "PC12");
+	    m.put("PQ",   "PQ");
+	    m.put("PB18", "PB18"); // Ninh Thuận
+	    return m;
+	}
+	
+	/**
+	 * Lấy payerId đã gộp từ customerId.
+	 * - Với mã kiểu "PCxx..." hoặc "PB18...", ta lấy 4 ký tự đầu.
+	 * - Với mã kiểu "PP..." hoặc "PQ...", ta lấy 2 ký tự đầu.
+	 */
+	public static String getMergedPayerId(String customerId) {
+	    String key;
+	    if (customerId.startsWith("PC") || customerId.startsWith("PB")) {
+	        // 2 chữ + 2 số, ví dụ "PC05", "PB18"
+	        key = customerId.substring(0, 4);
+	    } else {
+	        // 2 chữ, ví dụ "PP", "PQ"
+	        key = customerId.substring(0, 2);
+	    }
+	    // nếu không có trong map thì trả về chính key đó
+	    return CTDL_MERGE_MAP.getOrDefault(key, key);
+	}
 	
 	public static void main(String[] args) {
         // Sử dụng đoạn mã trong hàm main để kiểm tra
