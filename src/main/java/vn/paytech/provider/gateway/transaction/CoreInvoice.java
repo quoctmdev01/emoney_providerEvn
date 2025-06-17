@@ -132,8 +132,8 @@ public abstract class CoreInvoice {
 			invoice.setStatus(TransactionStatus.CREATED.name());
 			invoice.setType(Utils.getTransactionType(this.getClass()));
 			
-			String mergedPayer = EvncpcUtils.getMergedPayerId(bean.getOrder().getCustomerId());
-	        invoice.setPayerId(mergedPayer);
+//			String mergedPayer = EvncpcUtils.getMergedPayerId(bean.get    Order().getCustomerId());
+//	        invoice.setPayerId(mergedPayer);
 			
 			save(invoice);
 		} catch (DataIntegrityViolationException ex) {

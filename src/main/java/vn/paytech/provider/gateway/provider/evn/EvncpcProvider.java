@@ -156,7 +156,7 @@ public class EvncpcProvider extends CoreProvider {
 			order.setPayerAddress(payerAddress);
 			invoice.setPayerName(payerName);
 			invoice.setPayerAddress(payerAddress);
-			//invoice.setPayerId(khachHang.getMADL());
+			invoice.setPayerId(khachHang.getMADL());
 			
 			List<HoaDon> hoaDons = dataSet.getData().getHoaDons();
 			if(hoaDons == null || hoaDons.size() < 1) {
@@ -660,7 +660,7 @@ public class EvncpcProvider extends CoreProvider {
 			}
 			
 			for (DataTienDatCoc data : dataSet.getData()) {
-				if (data.getTYLE_THU() <= rateGuarantee) {
+				if (data.getTYLE_THU() < rateGuarantee) {
 					break;
 				}
 				GuaranteeData guaranteeData = new GuaranteeData(String.valueOf(evncpcChannel.getBankId()), ma_dviqly+"-"+guaranteeItem.getName(), String.valueOf(data.getTONG_THU()), String.valueOf(data.getTIEN_BLANH()), String.valueOf(data.getRate()) + "%", data.getStatus(), DateUtils.toNow());
