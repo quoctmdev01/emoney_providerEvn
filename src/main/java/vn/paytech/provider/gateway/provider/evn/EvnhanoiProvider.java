@@ -204,14 +204,19 @@ public class EvnhanoiProvider extends CoreProvider {
 								String data = null;
 								if(type.equals("KYTT")) {
 									if(Utils.isNotEmpty(bill.getMonth()) && Utils.isNotEmpty(bill.getYear())) {
-										data = bill.getMonth() + "/" + bill.getYear();
+										
+										String thang = bill.getMonth();
+										if(thang.length() < 2) {
+											thang = "0" + thang;
+										}
+										data = thang + "/" + bill.getYear();
 									}
 									else {
 										// Lấy tháng/năm hiện tại
 										LocalDate now = LocalDate.now();               // <- phải có import java.time.LocalDate
 										int currentMonth = now.getMonthValue();        // 1–12
 										int currentYear  = now.getYear();              // ví dụ 2025
-										data = currentMonth + "/" + currentYear;       // ví dụ "6/2025"
+										data = String.format("%02d/%d", currentMonth, currentYear);      // ví dụ "06/2025"
 									}
 								} else {
 									try {
@@ -245,14 +250,18 @@ public class EvnhanoiProvider extends CoreProvider {
 						String data = null;
 						if(type.equals("KYTT")) {
 							if(Utils.isNotEmpty(bill.getMonth()) && Utils.isNotEmpty(bill.getYear())) {
-								data = bill.getMonth() + "/" + bill.getYear();
+								String thang = bill.getMonth();
+								if(thang.length() < 2) {
+									thang = "0" + thang;
+								}
+								data = thang + "/" + bill.getYear();
 							}
 							else {
 								// Lấy tháng/năm hiện tại
 								LocalDate now = LocalDate.now();               // <- phải có import java.time.LocalDate
 								int currentMonth = now.getMonthValue();        // 1–12
 								int currentYear  = now.getYear();              // ví dụ 2025
-								data = currentMonth + "/" + currentYear;       // ví dụ "6/2025"
+								data = String.format("%02d/%d", currentMonth, currentYear);      // ví dụ "06/2025"
 							}
 						} else {
 							try {
