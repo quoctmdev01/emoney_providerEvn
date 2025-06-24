@@ -3,6 +3,7 @@ package vn.paytech.provider.gateway.transaction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -26,12 +27,23 @@ public class EvnAction extends CoreInvoice {
 	@Autowired
     I18nService i18n;
 	
+	@Value("${evnspc.sub_plus}")
+	private String sub_plus;
+
+	
 	@Override
 	public void loadProvider() {
 		if(Utils.isEmpty(bean.getOrder().getServiceProviderRequest())) {
 			String customerId = bean.getOrder().getCustomerId().toUpperCase();
 			bean.getOrder().setCustomerId(customerId);
-			Routing routing = routingService.findByRouting(customerId.substring(0, 2));
+			
+			// Cập nhật đầu mã PC13 về SPC quản lý
+			String subCustomerId = customerId.substring(0, 4);
+			if (!subCustomerId.contains(sub_plus)) {
+				subCustomerId = customerId.substring(0, 2);
+			}
+
+			Routing routing = routingService.findByRouting(subCustomerId);
 			if (routing == null) {
 				throw new NotFoundInvoiceException(i18n.msg("evnhcm_customer_invalid_format"));
 			}

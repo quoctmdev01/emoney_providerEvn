@@ -271,11 +271,13 @@ public class EvnspcProvider extends CoreProvider {
 		}
 		
 		int status = getBillResponse.getTRANGTHAI();
+		
+		CustomerInfo customerInfo = null;
+		if (Utils.isNotEmpty(getBillResponse.getThongTinKhachHang())) {
+			customerInfo = getBillResponse.getThongTinKhachHang();
+		}
 		switch (status) {
 		case 0:
-			
-			CustomerInfo customerInfo = getBillResponse.getThongTinKhachHang();
-			
 			if (customerInfo == null) {
 				log.info("customerInfo response null -> Không tìm thấy thông tin mã khách hàng");
 				throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
@@ -337,6 +339,8 @@ public class EvnspcProvider extends CoreProvider {
 			
 							String maLoaiDichVu = billInfo.getKyHieu().substring(6, 8);
 							lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
+							
+							lstVO.add(new VO("Mã điện lực", maDvQly, "MADL"));
 			
 							invoiceDetail.add(lstVO);
 						}
@@ -363,6 +367,8 @@ public class EvnspcProvider extends CoreProvider {
 		
 						String maLoaiDichVu = billInfo.getKyHieu().substring(6, 8);
 						lstVO.add(new VO("Loại hóa đơn", maLoaiDichVu, "MaLoaiHD"));
+						
+						lstVO.add(new VO("Mã điện lực", maDvQly, "MADL"));
 		
 						invoiceDetail.add(lstVO);
 					}
@@ -378,6 +384,10 @@ public class EvnspcProvider extends CoreProvider {
 				checkHanMuc();
 			
 			break;
+		case 3:
+			// Trạng thái 3: Mã khách hàng bàn giao cho TCT khác
+			throw new RestException(MerchantCode.MERCHANT_MADL_INVALID.code, "Mã khách hàng đã được bàn giao cho ĐL khác: " + customerInfo.getMaDviQly());
+			
 		case -1:
 		default:
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Lỗi không xác định. StatusCode: " + status);
