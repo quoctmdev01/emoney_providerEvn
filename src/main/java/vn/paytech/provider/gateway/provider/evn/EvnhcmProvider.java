@@ -169,10 +169,10 @@ public class EvnhcmProvider extends CoreProvider {
 					i18n.msg("evnhcm_customer_must_equal_to_13_characters"));
 		}
 
-		if (!customerId.startsWith("PE")) {
-			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code,
-					i18n.msg("evnhcm_customer_invalid_format"));
-		}
+//		if (!customerId.startsWith("PE")) {
+//			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code,
+//					i18n.msg("evnhcm_customer_invalid_format"));
+//		}
 
 		BankRequestResponseBankRequestResult response = soaphcm.bankRequest(customerId, diemthu, bankid, token);
 
