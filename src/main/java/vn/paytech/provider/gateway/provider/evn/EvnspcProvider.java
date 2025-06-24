@@ -26,6 +26,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -162,6 +163,9 @@ public class EvnspcProvider extends CoreProvider {
 	
 	@Value("${gateway.routes.notification-paytech.report-group-id}")
 	private int groupId;
+	
+	@Autowired
+	private RedisTemplate<String, String> redisTemplate;
 
 	
 	@Autowired
@@ -1365,6 +1369,9 @@ public class EvnspcProvider extends CoreProvider {
 		}
 		
 		RegisterAccountResponse notifyDebtResponse = mapper.readValue(jsonResponse, RegisterAccountResponse.class);
+		
+		// lưu userName & password vào redis
+		redisTemplate.opsForValue().set(registerAccountRequest.getUserName(), registerAccountRequest.getPassword());
 		
 		return notifyDebtResponse;
 	}

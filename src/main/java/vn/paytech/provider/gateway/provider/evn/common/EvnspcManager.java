@@ -14,6 +14,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.ClientHttpRequestFactory;
@@ -31,6 +32,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.extern.slf4j.Slf4j;
+import vn.paytech.provider.gateway.common.JCode.MerchantCode;
 import vn.paytech.provider.gateway.common.JCode.ProviderCode;
 import vn.paytech.provider.gateway.exception.ProviderFailedResultException;
 import vn.paytech.provider.gateway.exception.ProviderPendingResultException;
@@ -165,8 +167,15 @@ public class EvnspcManager {
 			responseEntity = rest.exchange(url, httpMethod, entity, String.class);
 			
 			log.error(">> HTTP Response Status: [{}], Body: [{}]", responseEntity.getStatusCode(), responseEntity.getBody());
-
+			
 		} catch (HttpClientErrorException e) {
+			
+			if (e.getStatusCode() == HttpStatus.UNAUTHORIZED) {
+				redisTemplate.delete("ACCESS_TOKEN_EVNSPC");
+				this.getToken();
+				throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Merchant Unauthorized");
+			}
+			
 			//responseEntity = null;
 			responseEntity = new ResponseEntity<>(e.getResponseBodyAsString(), e.getResponseHeaders(), e.getStatusCode());
 			log.error("HTTP client error: {}", e.getMessage());
@@ -181,7 +190,7 @@ public class EvnspcManager {
 			// Xử lý khi gặp trạng thái timeout
 			if (e.getMessage().contains("ConnectTimeoutException")) {
 				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
-			} else {
+			}else {
 				responseEntity = null;
 			}
 			log.error("Resource access error: {}", e.getMessage());
