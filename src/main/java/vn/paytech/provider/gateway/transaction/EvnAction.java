@@ -39,7 +39,7 @@ public class EvnAction extends CoreInvoice {
 			
 			// Cập nhật đầu mã PC13 về SPC quản lý
 			String subCustomerId = customerId.substring(0, 4);
-			if (!subCustomerId.contains(sub_plus)) {
+			if (!sub_plus.contains(subCustomerId)) {
 				subCustomerId = customerId.substring(0, 2);
 			}
 
@@ -65,7 +65,15 @@ public class EvnAction extends CoreInvoice {
 			
 			String customerId = bean.getOrder().getCustomerId().toUpperCase();
 			bean.getOrder().setCustomerId(customerId);
-			Routing routing = routingService.findByRouting(customerId.substring(0, 2));
+			
+			// Cập nhật đầu mã PC13 về SPC quản lý
+			String subCustomerId = customerId.substring(0, 4);
+			if (!sub_plus.contains(subCustomerId)) {
+				subCustomerId = customerId.substring(0, 2);
+			}
+
+			Routing routing = routingService.findByRouting(subCustomerId);
+			
 			if(routing.getProvider()==null) {
 				throw new RestException(ProviderCode.PROVIDER_NOT_FOUND);
 			}
