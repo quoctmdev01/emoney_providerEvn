@@ -50,7 +50,7 @@ import org.springframework.web.client.RestTemplate;
 @ComponentScan
 @EnableJpaRepositories
 @EnableAutoConfiguration
-//@EnableScheduling
+@EnableScheduling
 public class Application {
 	
 //	@Value("${redis.host}")
