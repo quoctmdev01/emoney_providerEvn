@@ -11,6 +11,8 @@ public class TestEvnNPC {
 			case "PA0900000001":
 			case "PA0900000003":
 			case "PA0900000004":
+			case "PA1902000004":
+				
 				return stringResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
 						+ "<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
 						+ "<MESSAGE>\r\n"
@@ -24,7 +26,7 @@ public class TestEvnNPC {
 						+ "        <F36>TD</F36>\r\n"
 						+ "        <F37>"+EvnbacUtils.EncryptBank("123123", "jPXpvDZISs7B8tte1qPu2hWd")+"</F37>\r\n" // BILLID
 						+ "        <F39>000</F39>\r\n"
-						+ "        <F47>"+EvnbacUtils.EncryptBank("PAY123", "jPXpvDZISs7B8tte1qPu2hWd")+"</F47>\r\n" // MaDL
+						+ "        <F47>"+EvnbacUtils.EncryptBank("PA1902", "jPXpvDZISs7B8tte1qPu2hWd")+"</F47>\r\n" // MaDL
 						+ "        <F70>1</F70>\r\n"
 						+ "        <F78>1</F78>\r\n"
 						+ "        <F79>3</F79>\r\n" // thang
@@ -41,7 +43,7 @@ public class TestEvnNPC {
 						+ "        <F36>TD</F36>\r\n"
 						+ "        <F37>"+EvnbacUtils.EncryptBank("234234", "jPXpvDZISs7B8tte1qPu2hWd")+"</F37>\r\n" // BILLID
 						+ "        <F39>000</F39>\r\n"
-						+ "        <F47>"+EvnbacUtils.EncryptBank("PAY123", "jPXpvDZISs7B8tte1qPu2hWd")+"</F47>\r\n" // MaDL
+						+ "        <F47>"+EvnbacUtils.EncryptBank("PA1902", "jPXpvDZISs7B8tte1qPu2hWd")+"</F47>\r\n" // MaDL
 						+ "        <F70>1</F70>\r\n"
 						+ "        <F78>1</F78>\r\n"
 						+ "        <F79>4</F79>\r\n" // thang
@@ -50,6 +52,133 @@ public class TestEvnNPC {
 						+ "    </DATA>\r\n"
 						+ "</MESSAGE> \r\n"
 						+ "]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+				
+			case "PH1902000004":
+				
+				return stringResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
+						+ "<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
+						+ "<MESSAGE>\r\n"
+						+ "    <DATA>\r\n"
+						+ "        <F02>"+EvnbacUtils.EncryptBank(customerId, "jPXpvDZISs7B8tte1qPu2hWd")+"</F02>\r\n" // customerId
+						+ "        <F04>347649</F04>\r\n" // amount
+						+ "        <F11>"+EvnbacUtils.EncryptBank("000001", "jPXpvDZISs7B8tte1qPu2hWd")+"</F11>\r\n" // AuditNumber
+						+ "        <F23>Dương Văn Thiết</F23>\r\n"
+						+ "        <F29> Thôn Ngọc Cụ, xã Toàn Thắng, huyện Hiệp Hòa, tỉnh Bắc Giang</F29>\r\n"
+						+ "        <F35>Tiền điện</F35>\r\n"
+						+ "        <F36>TD</F36>\r\n"
+						+ "        <F37>"+EvnbacUtils.EncryptBank("123123", "jPXpvDZISs7B8tte1qPu2hWd")+"</F37>\r\n" // BILLID
+						+ "        <F39>000</F39>\r\n"
+						+ "        <F47>"+EvnbacUtils.EncryptBank("PH1902", "jPXpvDZISs7B8tte1qPu2hWd")+"</F47>\r\n" // MaDL
+						+ "        <F70>1</F70>\r\n"
+						+ "        <F78>1</F78>\r\n"
+						+ "        <F79>3</F79>\r\n" // thang
+						+ "        <F80>2025</F80>\r\n" // nam
+						+ "        <F127>8A4962503857D8C4EA110B7CBC34E646DC8E9E8253715B92B273FC83028F7273</F127>\r\n" // 
+						+ "    </DATA>\r\n"
+						+ "    <DATA>\r\n"
+						+ "        <F02>"+EvnbacUtils.EncryptBank(customerId, "jPXpvDZISs7B8tte1qPu2hWd")+"</F02>\r\n" // customerId
+						+ "        <F04>347649</F04>\r\n" // amount
+						+ "        <F11>"+EvnbacUtils.EncryptBank("000001", "jPXpvDZISs7B8tte1qPu2hWd")+"</F11>\r\n" // AuditNumber
+						+ "        <F23>Dương Văn Thiết</F23>\r\n"
+						+ "        <F29> Thôn Ngọc Cụ, xã Toàn Thắng, huyện Hiệp Hòa, tỉnh Bắc Giang</F29>\r\n"
+						+ "        <F35>Tiền điện</F35>\r\n"
+						+ "        <F36>TD</F36>\r\n"
+						+ "        <F37>"+EvnbacUtils.EncryptBank("234234", "jPXpvDZISs7B8tte1qPu2hWd")+"</F37>\r\n" // BILLID
+						+ "        <F39>000</F39>\r\n"
+						+ "        <F47>"+EvnbacUtils.EncryptBank("PH1902", "jPXpvDZISs7B8tte1qPu2hWd")+"</F47>\r\n" // MaDL
+						+ "        <F70>1</F70>\r\n"
+						+ "        <F78>1</F78>\r\n"
+						+ "        <F79>4</F79>\r\n" // thang
+						+ "        <F80>2025</F80>\r\n" // nam
+						+ "        <F127>8A4962503857D8C4EA110B7CBC34E646DC8E9E8253715B92B273FC83028F7273</F127>\r\n" // 
+						+ "    </DATA>\r\n"
+						+ "</MESSAGE> \r\n"
+						+ "]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+				
+			case "PN1902000004":
+
+				return stringResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
+						+ "<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
+						+ "<MESSAGE>\r\n"
+						+ "    <DATA>\r\n"
+						+ "        <F02>"+EvnbacUtils.EncryptBank(customerId, "jPXpvDZISs7B8tte1qPu2hWd")+"</F02>\r\n" // customerId
+						+ "        <F04>347649</F04>\r\n" // amount
+						+ "        <F11>"+EvnbacUtils.EncryptBank("000001", "jPXpvDZISs7B8tte1qPu2hWd")+"</F11>\r\n" // AuditNumber
+						+ "        <F23>Dương Văn Thiết</F23>\r\n"
+						+ "        <F29> Thôn Ngọc Cụ, xã Toàn Thắng, huyện Hiệp Hòa, tỉnh Bắc Giang</F29>\r\n"
+						+ "        <F35>Tiền điện</F35>\r\n"
+						+ "        <F36>TD</F36>\r\n"
+						+ "        <F37>"+EvnbacUtils.EncryptBank("123123", "jPXpvDZISs7B8tte1qPu2hWd")+"</F37>\r\n" // BILLID
+						+ "        <F39>000</F39>\r\n"
+						+ "        <F47>"+EvnbacUtils.EncryptBank("PN1902", "jPXpvDZISs7B8tte1qPu2hWd")+"</F47>\r\n" // MaDL
+						+ "        <F70>1</F70>\r\n"
+						+ "        <F78>1</F78>\r\n"
+						+ "        <F79>3</F79>\r\n" // thang
+						+ "        <F80>2025</F80>\r\n" // nam
+						+ "        <F127>8A4962503857D8C4EA110B7CBC34E646DC8E9E8253715B92B273FC83028F7273</F127>\r\n" // 
+						+ "    </DATA>\r\n"
+						+ "    <DATA>\r\n"
+						+ "        <F02>"+EvnbacUtils.EncryptBank(customerId, "jPXpvDZISs7B8tte1qPu2hWd")+"</F02>\r\n" // customerId
+						+ "        <F04>347649</F04>\r\n" // amount
+						+ "        <F11>"+EvnbacUtils.EncryptBank("000001", "jPXpvDZISs7B8tte1qPu2hWd")+"</F11>\r\n" // AuditNumber
+						+ "        <F23>Dương Văn Thiết</F23>\r\n"
+						+ "        <F29> Thôn Ngọc Cụ, xã Toàn Thắng, huyện Hiệp Hòa, tỉnh Bắc Giang</F29>\r\n"
+						+ "        <F35>Tiền điện</F35>\r\n"
+						+ "        <F36>TD</F36>\r\n"
+						+ "        <F37>"+EvnbacUtils.EncryptBank("234234", "jPXpvDZISs7B8tte1qPu2hWd")+"</F37>\r\n" // BILLID
+						+ "        <F39>000</F39>\r\n"
+						+ "        <F47>"+EvnbacUtils.EncryptBank("PHN1902", "jPXpvDZISs7B8tte1qPu2hWd")+"</F47>\r\n" // MaDL
+						+ "        <F70>1</F70>\r\n"
+						+ "        <F78>1</F78>\r\n"
+						+ "        <F79>4</F79>\r\n" // thang
+						+ "        <F80>2025</F80>\r\n" // nam
+						+ "        <F127>8A4962503857D8C4EA110B7CBC34E646DC8E9E8253715B92B273FC83028F7273</F127>\r\n" // 
+						+ "    </DATA>\r\n"
+						+ "</MESSAGE> \r\n"
+						+ "]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+
+			case "PM1902000004":
+
+				return stringResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
+						+ "<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
+						+ "<MESSAGE>\r\n"
+						+ "    <DATA>\r\n"
+						+ "        <F02>"+EvnbacUtils.EncryptBank(customerId, "jPXpvDZISs7B8tte1qPu2hWd")+"</F02>\r\n" // customerId
+						+ "        <F04>347649</F04>\r\n" // amount
+						+ "        <F11>"+EvnbacUtils.EncryptBank("000001", "jPXpvDZISs7B8tte1qPu2hWd")+"</F11>\r\n" // AuditNumber
+						+ "        <F23>Dương Văn Thiết</F23>\r\n"
+						+ "        <F29> Thôn Ngọc Cụ, xã Toàn Thắng, huyện Hiệp Hòa, tỉnh Bắc Giang</F29>\r\n"
+						+ "        <F35>Tiền điện</F35>\r\n"
+						+ "        <F36>TD</F36>\r\n"
+						+ "        <F37>"+EvnbacUtils.EncryptBank("123123", "jPXpvDZISs7B8tte1qPu2hWd")+"</F37>\r\n" // BILLID
+						+ "        <F39>000</F39>\r\n"
+						+ "        <F47>"+EvnbacUtils.EncryptBank("PM1902", "jPXpvDZISs7B8tte1qPu2hWd")+"</F47>\r\n" // MaDL
+						+ "        <F70>1</F70>\r\n"
+						+ "        <F78>1</F78>\r\n"
+						+ "        <F79>3</F79>\r\n" // thang
+						+ "        <F80>2025</F80>\r\n" // nam
+						+ "        <F127>8A4962503857D8C4EA110B7CBC34E646DC8E9E8253715B92B273FC83028F7273</F127>\r\n" // 
+						+ "    </DATA>\r\n"
+						+ "    <DATA>\r\n"
+						+ "        <F02>"+EvnbacUtils.EncryptBank(customerId, "jPXpvDZISs7B8tte1qPu2hWd")+"</F02>\r\n" // customerId
+						+ "        <F04>347649</F04>\r\n" // amount
+						+ "        <F11>"+EvnbacUtils.EncryptBank("000001", "jPXpvDZISs7B8tte1qPu2hWd")+"</F11>\r\n" // AuditNumber
+						+ "        <F23>Dương Văn Thiết</F23>\r\n"
+						+ "        <F29> Thôn Ngọc Cụ, xã Toàn Thắng, huyện Hiệp Hòa, tỉnh Bắc Giang</F29>\r\n"
+						+ "        <F35>Tiền điện</F35>\r\n"
+						+ "        <F36>TD</F36>\r\n"
+						+ "        <F37>"+EvnbacUtils.EncryptBank("234234", "jPXpvDZISs7B8tte1qPu2hWd")+"</F37>\r\n" // BILLID
+						+ "        <F39>000</F39>\r\n"
+						+ "        <F47>"+EvnbacUtils.EncryptBank("PM1902", "jPXpvDZISs7B8tte1qPu2hWd")+"</F47>\r\n" // MaDL
+						+ "        <F70>1</F70>\r\n"
+						+ "        <F78>1</F78>\r\n"
+						+ "        <F79>4</F79>\r\n" // thang
+						+ "        <F80>2025</F80>\r\n" // nam
+						+ "        <F127>8A4962503857D8C4EA110B7CBC34E646DC8E9E8253715B92B273FC83028F7273</F127>\r\n" // 
+						+ "    </DATA>\r\n"
+						+ "</MESSAGE> \r\n"
+						+ "]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
+
 				
 			case "PA0900000002":
 				if (paymentCycle!=null && paymentCycle.equalsIgnoreCase("03/2025")) {
@@ -191,7 +320,11 @@ public class TestEvnNPC {
 			switch (customerId) {
 			case "PA0900000001":
 			case "PA0900000005":
-
+			case "PA1902000004":
+			case "PH1902000004":
+			case "PN1902000004":
+			case "PM1902000004":
+				
 				return stringResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
 						+ "<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:TransConfirmResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:TransConfirmReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
 						+ "<MESSAGE>\r\n"
