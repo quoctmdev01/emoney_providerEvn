@@ -80,7 +80,9 @@ public class EvnhcmProvider extends CoreProvider {
 		// TODO Auto-generated method stub
 		customerId = order.getCustomerId();
 		this.loadData();
-		changeStatus(TransactionStatus.AUTHORIZED);
+		
+		if (Utils.isNotEmpty(invoice.getId())) 
+			changeStatus(TransactionStatus.AUTHORIZED);
 		// log.debug(mapper.writeValueAsString(evnData));
 	}
 
@@ -238,13 +240,16 @@ public class EvnhcmProvider extends CoreProvider {
 	public void parse() {
 		// TODO Auto-generated method stub
 		VO detail;
+		String maDL = "";
 
 		for (int i = 0; i < evnData.size(); i++) {
 			if (i == 0) // pass customer info
 			{
 				MaKh = (String) evnData.get(i).getOrDefault("MaKh", "");
+				maDL = (String) evnData.get(i).getOrDefault("MaDL", "");
 				invoice.setPayerAddress((String) evnData.get(i).getOrDefault("DiaChiKH", ""));
 				invoice.setPayerName((String) evnData.get(i).getOrDefault("TenKH", ""));
+				invoice.setPayerId(maDL);
 				continue;
 			}
 			List<VO> invoice = new ArrayList<VO>();
@@ -283,6 +288,10 @@ public class EvnhcmProvider extends CoreProvider {
 					}
 					
 					data = thang + "/" + nam;
+				}
+				
+				if(type.equals("MADL")) {
+					data = maDL;
 				}
 				
 				detail = new VO(key, data, type); // Mã hóa đơn

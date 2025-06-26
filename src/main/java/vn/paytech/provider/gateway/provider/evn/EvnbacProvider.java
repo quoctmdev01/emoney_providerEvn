@@ -228,6 +228,7 @@ public class EvnbacProvider extends CoreProvider {
 				maDL = EvnbacUtils.DecryptBank(element.getElementsByTagName("F47").item(0).getTextContent(),
 						keyValue);
 				lstVO.add(new VO("Mã ĐL", maDL, "MaDL"));
+				invoice.setPayerId(maDL);
 
 				String LoaiDichVu = element.getElementsByTagName("F70").item(0).getTextContent();
 				LoaiDichVuCode = LoaiDichVu;
