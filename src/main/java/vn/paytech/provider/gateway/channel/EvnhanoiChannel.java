@@ -451,6 +451,8 @@ public class EvnhanoiChannel extends CoreChannel {
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
 			case "PD01000000101":
+			case "PD05000075543":
+			case "PD05000178849":
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
 						"  \"code\" : \"000\"," + 
@@ -1526,8 +1528,7 @@ public class EvnhanoiChannel extends CoreChannel {
 				
 			case "PD01000000169":
 			case "PD29090001":
-			case "PD05000075543":
-			case "PD05000178849":
+			
 				data = new ArrayList<>();
 				getBillDataResponse1 = new GetBillDataResponse(getMgrCodeByCustCode(custCode), custCode, "123123", "100000", "Test KH" + custCode, "Address test " + custCode, "123", "TD", "01/03/2023", "03", "2023", "1");
 				data.add(getBillDataResponse1);
