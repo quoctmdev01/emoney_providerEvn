@@ -300,6 +300,19 @@ public class TestEvnNPC {
 						+ "</MESSAGE> \r\n"
 						+ "]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
 
+			case "PA0900000103":
+			case "PH0900000103":
+				return stringResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
+						+ "<SOAP-ENV:Envelope xmlns:SOAP-ENV=\"http://schemas.xmlsoap.org/soap/envelope/\"><SOAP-ENV:Header/><SOAP-ENV:Body><ns2:QueryBillInfoResponse xmlns:ns2=\"http://core.wsapi.charging.npc.vn\"><ns2:QueryBillInfoReturn><![CDATA[<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
+						+ "<MESSAGE>\r\n"
+						+ "    <DATA>\r\n"
+						+ "        <F37>"+EvnbacUtils.EncryptBank("123123", "jPXpvDZISs7B8tte1qPu2hWd")+"</F37>\r\n" // BILLID
+						+ "        <F39>031</F39>\r\n"
+						+ "        <F47>"+EvnbacUtils.EncryptBank("PA0900", "jPXpvDZISs7B8tte1qPu2hWd")+"</F47>\r\n" // MaDL
+						+ "        <F127>8A4962503857D8C4EA110B7CBC34E646DC8E9E8253715B92B273FC83028F7273</F127>\r\n" // 
+						+ "    </DATA>\r\n"
+						+ "</MESSAGE> \r\n"
+						+ "]]></ns2:QueryBillInfoReturn></ns2:QueryBillInfoResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>";
 
 			default:
 				break;
