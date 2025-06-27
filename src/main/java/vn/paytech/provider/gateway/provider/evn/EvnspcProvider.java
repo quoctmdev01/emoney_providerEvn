@@ -251,7 +251,7 @@ public class EvnspcProvider extends CoreProvider {
 		int statusCode = responseEntity.getStatusCode().value();
 		log.info(">> Execute RESPONSE QueryBill SPC: [CustomerId: " + order.getCustomerId() + " | httpStatus: " + statusCode + " | " + jsonResponse + "]");	   
 
-		if (statusCode != 200) {
+		if (statusCode != 200 && statusCode!= 500) {
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Kết nối EVN CPC thất bại. StatusCode: " + statusCode);
 		}
 		
@@ -384,9 +384,18 @@ public class EvnspcProvider extends CoreProvider {
 				checkHanMuc();
 			
 			break;
+
 		case 3:
 			// Trạng thái 3: Mã khách hàng bàn giao cho TCT khác
 			throw new RestException(MerchantCode.MERCHANT_MADL_INVALID.code, "Mã khách hàng đã được bàn giao cho ĐL khác: " + customerInfo.getMaDviQly());
+			
+		case 1:
+			// Trạng thái 1: Mã khách hàng bàn giao cho TCT khác
+			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
+		
+		case 2:
+			throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code,
+					"Không đủ tiền được phép thu / hết hạn mức EVN SPC");
 			
 		case -1:
 		default:
