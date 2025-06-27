@@ -797,6 +797,18 @@ public class TestEvncpc {
 					+ "}";
 			break;
 			
+		case "PB18010051270":
+		case "PP01000131044":
+		case "PC01AA0419351":
+		case "PQ02000237778":
+			
+			response ="{\r\n"
+					+ "  \"status\": \"faile\",\r\n"
+					+ "  \"statuscode\": 5,\r\n"
+					+ "  \"message\": \"Hết hạn mức\"\r\n"
+					+ "}";
+			break;
+			
 			
 		default:
 			break;
