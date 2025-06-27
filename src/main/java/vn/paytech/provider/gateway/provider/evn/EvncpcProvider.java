@@ -289,10 +289,15 @@ public class EvncpcProvider extends CoreProvider {
 		case 5: // không tìm thấy mã KH
 			throw new RestException(MerchantCode.EVN_HN_OVER_PAYMENT_LIMIT.code, "Vượt quá số tiền đặt cọc");
 			
+		case 1:
+			// Trạng thái 1: Mã khách hàng bàn giao cho TCT khác
+			throw new RestException(MerchantCode.MERCHANT_MADL_INVALID.code, "Mã khách hàng đã được bàn giao cho ĐL khác");
+
+			
 		// BankId không phù hơp
 		// Chưa kích hoạt cổng
 		// Đơn vị chưa thực hiện chức năng này
-		case 1: 
+		//case 1: 
 		default:
 			throw new RestException(CommonCode.SYSTEM_ERROR.code, dataSet.getStatuscode() + " - " + dataSet.getMessage());
 		}
