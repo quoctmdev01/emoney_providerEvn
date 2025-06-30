@@ -40,7 +40,7 @@ public class ReconcilationEvnSpcTask {
 	ReconcileRequestService reconcileRequestService;
 
 	//@Scheduled(cron = "0 */2 * * * ?") // 2 phút chạy một lần
-	@Scheduled(cron = "${evnspc.schedule.reconcilation.timeReload}") // 1 phút chạy một lần
+	//@Scheduled(cron = "${evnspc.schedule.reconcilation.timeReload}") // 1 phút chạy một lần
 	public void scheduledRetryReconcile() {
 		
 		if (allowPendingProcessor!=1) return;

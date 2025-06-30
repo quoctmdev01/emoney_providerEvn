@@ -76,7 +76,7 @@ public class ChangePasswordEvnSpcTask {
 		return changePasswordResponse;
 	}
     
-    @Scheduled(cron = "0 0 3 L * ?") // 3h sáng ngày cuối cùng mỗi tháng
+    //@Scheduled(cron = "0 0 3 L * ?") // 3h sáng ngày cuối cùng mỗi tháng
     public void scheduledChangePassword() {
         log.info(">> Starting scheduled password change at {}", LocalDateTime.now());
 

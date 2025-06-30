@@ -390,7 +390,7 @@ public class EvnspcProvider extends CoreProvider {
 			throw new RestException(MerchantCode.MERCHANT_MADL_INVALID.code, "Mã khách hàng đã được bàn giao cho ĐL khác: " + customerInfo.getMaDviQly());
 			
 		case 1:
-			// Trạng thái 1: Mã khách hàng bàn giao cho TCT khác
+			// Trạng thái 1: Không tồn tại
 			throw new RestException(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code, "Không tìm thấy mã khách hàng");
 		
 		case 2:
@@ -398,6 +398,9 @@ public class EvnspcProvider extends CoreProvider {
 					"Không đủ tiền được phép thu / hết hạn mức EVN SPC");
 			
 		case -1:
+			// Trạng thái -1: mã KH sai định dạng/sai valid với điện lực
+			throw new RestException(CommonCode.CONFLICT.code, "Lỗi valid. StatusCode: "+status);
+			
 		default:
 			throw new RestException(MerchantCode.MERCHANT_ERROR.code, "Lỗi không xác định. StatusCode: " + status);
 		
