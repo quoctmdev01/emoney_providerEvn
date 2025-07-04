@@ -1,10 +1,13 @@
 package vn.paytech.provider.gateway.transaction;
 
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.annotation.PostConstruct;
@@ -172,7 +175,7 @@ public abstract class CoreInvoice {
 
 	public abstract void settle();
 
-	public void doTransformByPaymentCycle() throws JsonMappingException, JsonProcessingException {
+	public void doTransformByPaymentCycle_bk() throws JsonMappingException, JsonProcessingException {
 		if(Utils.isEmpty(bean.getOrder().getPaymentCycle())) {
 			return;
 		}
@@ -230,5 +233,60 @@ public abstract class CoreInvoice {
 		
 		invoice.setData(mapper.writeValueAsString(dataTransformed));
 		invoice.setAmount(amountTransformed);
+	}
+	
+	public void doTransformByPaymentCycle() throws JsonMappingException, JsonProcessingException {
+	    // Nếu không truyền paymentCycle thì không xử lý
+	    if (Utils.isEmpty(bean.getOrder().getPaymentCycle())) {
+	        return;
+	    }
+
+	    // 1. Đọc toàn bộ danh sách hóa đơn (giữ nguyên thứ tự ban đầu)
+	    List<List<VO>> data = mapper.readValue(
+	        invoice.getData(),
+	        new TypeReference<List<List<VO>>>() {}
+	    );
+
+	    // 2. Chuyển paymentCycle sang YearMonth để so sánh
+	    YearMonth cutoff = YearMonth.parse(
+	        bean.getOrder().getPaymentCycle(),
+	        DateTimeFormatter.ofPattern("MM/yyyy")
+	    );
+
+	    // 3. Lọc chỉ những hóa đơn có kỳ (VO.type = "KYTT") <= cutoff
+	    List<List<VO>> filtered = data.stream()
+	        .filter(billItem -> {
+	            // Tìm giá trị kỳ trong mỗi billItem
+	            Optional<VO> cycleVO = billItem.stream()
+	                .filter(vo -> "KYTT".equals(vo.getType()))
+	                .findFirst();
+
+	            if (!cycleVO.isPresent()) {
+	                // Nếu không có thông tin KYTT thì bỏ qua
+	                return false;
+	            }
+
+	            // Chuyển chuỗi "MM/yyyy" thành YearMonth
+	            YearMonth itemCycle = YearMonth.parse(
+	                cycleVO.get().getValue(),
+	                DateTimeFormatter.ofPattern("MM/yyyy")
+	            );
+
+	            // Giữ lại nếu itemCycle <= cutoff
+	            return !itemCycle.isAfter(cutoff);
+	        })
+	        .collect(Collectors.toList());
+
+	    // 4. Tính tổng số tiền của các hóa đơn sau khi lọc (VO.type = "CURRENCY")
+	    long amountTransformed = filtered.stream()
+	        .flatMap(List::stream)
+	        .filter(vo -> "CURRENCY".equals(vo.getType()))
+	        .mapToLong(vo -> Long.parseLong(vo.getValue()))
+	        .sum();
+
+	    // 5. Ghi log, cập nhật invoice
+	    log.info(mapper.writeValueAsString(filtered));
+	    invoice.setData(mapper.writeValueAsString(filtered));
+	    invoice.setAmount(amountTransformed);
 	}
 }
