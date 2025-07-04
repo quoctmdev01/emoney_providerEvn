@@ -589,6 +589,10 @@ public class TestSpc {
 		case "PB100000089":
 		case "PB100000090":
 		case "PB0500000083":
+		case "PB0500000084":
+		case "PB0500000085":
+		case "PB0500000086":
+		case "PB0500000087":
 			response="{\r\n"
 					+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 					+ "    \"TRANG_THAI\": 0\r\n"
