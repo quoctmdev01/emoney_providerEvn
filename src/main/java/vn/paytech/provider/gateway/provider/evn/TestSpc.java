@@ -301,7 +301,7 @@ public class TestSpc {
 					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
 					+ "            },\r\n"
 					+ "            {\r\n"
-					+ "                \"KY_HIEU\": \"211110CL\",\r\n"
+					+ "                \"KY_HIEU\": \"250410CL\",\r\n"
 					+ "                \"THANG\": 4,\r\n"
 					+ "                \"NAM\": 2025,\r\n"
 					+ "                \"HOADON_ID\": 410566,\r\n"

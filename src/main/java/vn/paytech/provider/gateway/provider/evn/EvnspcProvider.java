@@ -1066,7 +1066,7 @@ public class EvnspcProvider extends CoreProvider {
 		case 0:
 			for (GuaranteeInfo guaranteeInfo : guaranteeResponse.getLstGuaranteeInfo()) {
 				long tienBaoLanh = guaranteeInfo.getSTIEN_BLANH();
-				long tienDuocThu = guaranteeInfo.getSTIEN_DATHU();
+				long tienDuocThu = guaranteeInfo.getSTIEN_DTH();
 				
 				String reportDate = DateUtils.formatDate(new Date(), JConstants.DDMMYYYY);
 				
