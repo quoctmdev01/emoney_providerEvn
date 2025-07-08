@@ -1066,11 +1066,12 @@ public class EvnspcProvider extends CoreProvider {
 		case 0:
 			for (GuaranteeInfo guaranteeInfo : guaranteeResponse.getLstGuaranteeInfo()) {
 				long tienBaoLanh = guaranteeInfo.getSTIEN_BLANH();
-				long tienDuocThu = guaranteeInfo.getSTIEN_DTH();
+				//long tienDuocThu = guaranteeInfo.getSTIEN_DTH();
+				long tienDaThu = guaranteeInfo.getSTIEN_DATHU();
 				
 				String reportDate = DateUtils.formatDate(new Date(), JConstants.DDMMYYYY);
 				
-				long percent = (long) ((tienBaoLanh - tienDuocThu) * 100.0 / tienBaoLanh + 0.5);
+				long percent = (long) (tienDaThu * 100.0 / tienBaoLanh + 0.5);
 				
 				String status = "Chưa CB";
 				
@@ -1084,7 +1085,7 @@ public class EvnspcProvider extends CoreProvider {
 					status = "Mức 3";
 				}
 				
-				GuaranteeData guaranteeData = new GuaranteeData(bankid, "SPC", String.valueOf(tienBaoLanh - tienDuocThu), String.valueOf(tienBaoLanh), String.valueOf(percent) + "%", status, reportDate);
+				GuaranteeData guaranteeData = new GuaranteeData(bankid, "SPC", String.valueOf(tienDaThu), String.valueOf(tienBaoLanh), String.valueOf(percent) + "%", status, reportDate);
 				listGuaranteeData.add(guaranteeData);
 			}
 			break;
