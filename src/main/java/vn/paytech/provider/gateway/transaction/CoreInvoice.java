@@ -181,7 +181,7 @@ public abstract class CoreInvoice {
 
 	public abstract void settle();
 
-	public void doTransformByPaymentCycle() throws JsonMappingException, JsonProcessingException {
+	public void doTransformByPaymentCycle_bk() throws JsonMappingException, JsonProcessingException {
 		if(Utils.isEmpty(bean.getOrder().getPaymentCycle())) {
 			return;
 		}
