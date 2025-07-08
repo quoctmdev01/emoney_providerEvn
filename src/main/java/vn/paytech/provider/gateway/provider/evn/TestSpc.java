@@ -484,6 +484,73 @@ public class TestSpc {
 					+ "}";
 			break;
 			
+		case "PB0500000089":
+			if (test17 % 2 !=0) {
+				response = "{\"THONGTIN_KHACHHANG\":\"Không tìm thấy thông tin khách hàng, hoặc đối tác chưa ký hợp đồng thanh toán với điện lực\",\"TRANGTHAI\":123123}";
+			}else {
+				response="{\r\n"
+						+ "    \"THONGTIN_KHACHHANG\": {\r\n"
+						+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
+						+ "        \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+						+ "        \"TEN_KHACHHANG\": \"Công ty TNHH Đầu Tư Đại Nam\",\r\n"
+						+ "        \"DIA_CHI\": \" 49B/7/3-T476, Kp.Phú Xuân, P.Tân Phú, TP.Đồng Xoài, tỉnh Bình Phước\",\r\n"
+						+ "        \"DANHSACH_HOADON\": [\r\n"
+						+ "            {\r\n"
+						+ "                \"KY_HIEU\": \"240710TD\",\r\n"
+						+ "                \"THANG\": 7,\r\n"
+						+ "                \"NAM\": 2024,\r\n"
+						+ "                \"HOADON_ID\": 25168699,\r\n"
+						+ "                \"SO_TIEN\": 10000,\r\n"
+						+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+						+ "            },\r\n"
+						+ "            {\r\n"
+						+ "                \"KY_HIEU\": \"240810TD\",\r\n"
+						+ "                \"THANG\": 8,\r\n"
+						+ "                \"NAM\": 2024,\r\n"
+						+ "                \"HOADON_ID\": 4105661,\r\n"
+						+ "                \"SO_TIEN\": 12000,\r\n"
+						+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+						+ "            },\r\n"
+						+ "            {\r\n"
+						+ "                \"KY_HIEU\": \"241110TD\",\r\n"
+						+ "                \"THANG\": 11,\r\n"
+						+ "                \"NAM\": 2024,\r\n"
+						+ "                \"HOADON_ID\": 4105622,\r\n"
+						+ "                \"SO_TIEN\": 11000,\r\n"
+						+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+						+ "            },\r\n"
+						+ "            {\r\n"
+						+ "                \"KY_HIEU\": \"240810DC\",\r\n"
+						+ "                \"THANG\": 8,\r\n"
+						+ "                \"NAM\": 2024,\r\n"
+						+ "                \"HOADON_ID\": 1532738271,\r\n"
+						+ "                \"SO_TIEN\": 13000,\r\n"
+						+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+						+ "            },\r\n"
+						+ "            {\r\n"
+						+ "                \"KY_HIEU\": \"240910VC\",\r\n"
+						+ "                \"THANG\": 9,\r\n"
+						+ "                \"NAM\": 2024,\r\n"
+						+ "                \"HOADON_ID\": 410566,\r\n"
+						+ "                \"SO_TIEN\": 4000,\r\n"
+						+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+						+ "            },\r\n"
+						+ "            {\r\n"
+						+ "                \"KY_HIEU\": \"241010DD\",\r\n"
+						+ "                \"THANG\": 10,\r\n"
+						+ "                \"NAM\": 2024,\r\n"
+						+ "                \"HOADON_ID\": 41056001,\r\n"
+						+ "                \"SO_TIEN\": 5000,\r\n"
+						+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+						+ "            }\r\n"
+						+ "        ]\r\n"
+						+ "    },\r\n"
+						+ "    \"TRANG_THAI\": 0\r\n"
+						+ "}";
+			}
+			test17++;
+			break;
+			
 		case "PB0500000088":
 			response="{\r\n"
 					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
@@ -694,6 +761,7 @@ public class TestSpc {
 		case "PB0500000086":
 		case "PB0500000087":
 		case "PB0500000088":
+		case "PB0500000089":
 			response="{\r\n"
 					+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
 					+ "    \"TRANG_THAI\": 0\r\n"
