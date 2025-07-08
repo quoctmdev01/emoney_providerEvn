@@ -423,6 +423,7 @@ public class TestSpc {
 			break;
 			
 		case "PB0500000087":
+		case "PB0500000090":
 			response="{\r\n"
 					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
 					+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
@@ -909,6 +910,22 @@ public class TestSpc {
 			}else {
 				throw new RestException(ProviderCode.PROVIDER_CONNECT_TIMEOUT.code, "Connect timout NCC");
 			}
+			break;
+			
+		case "PB0500000090":
+			if (test18 ==0) {
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANG_THAI\": 4\r\n"
+						+ "}";
+				
+			}else{
+				response="{\r\n"
+						+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
+						+ "    \"TRANG_THAI\": 0\r\n"
+						+ "}";
+			}
+			test18++;
 			break;
 			
 			
