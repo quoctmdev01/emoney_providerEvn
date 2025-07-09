@@ -67,12 +67,15 @@ public class EvnbacProvider extends CoreProvider {
 	private String bankid;
 	@Value("${evnbac.key}")
 	private String keyValue;
+	
+	@Value("${evnbac.transType}")
+	private String transType;
 
 	OkHttpClient client;
 	MediaType mediaType;
 	EvnbacUtils securityTools;
 	String response;
-	private static String transType = "211201";
+	//private static String transType = "211201";
 	private static final String desMacType = "DESede";
 	
 	String maDL;
