@@ -769,6 +769,8 @@ public class EvnController extends BaseController {
 			log.info("Request searchBill: " + request);
 			super.validateRequest(request);
 			requestBody = mapper.writeValueAsString(request);
+			
+			log.info("Request searchBill paymentCyle: " + request.getPaymentCycle());
 
 			request.setProviderCode(JConstants.EVN);
 			
