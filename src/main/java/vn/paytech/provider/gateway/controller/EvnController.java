@@ -309,6 +309,13 @@ public class EvnController extends BaseController {
 					orderService.save(order);
 					throw e;
 				} catch (RestException e) {
+					if(flagSuccessPartial) {
+						order.setStatus(OrderStatus.PENDING.name());
+						orderService.save(order);
+					}
+					if(flagSuccessPartial) {
+						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
+					}
 					order.setStatus(OrderStatus.FAILED.name());
 					orderService.save(order);
 					if(e.getMessage().equals(MerchantCode.MERCHANT_CUSTOMER_NOT_FOUND.code)) {
@@ -316,13 +323,6 @@ public class EvnController extends BaseController {
 					}
 					if(e.getMessage().equals(MerchantCode.MERCHANT_ERROR.code)) {
 						throw new RestException(ProviderCode.PROVIDER_FAILED_RESULT);
-					}
-					if(flagSuccessPartial) {
-						order.setStatus(OrderStatus.PENDING.name());
-						orderService.save(order);
-					}
-					if(flagSuccessPartial) {
-						throw new RestException(ProviderCode.PROVIDER_RESPONSE_ERROR.code, "Gặp lỗi khi thanh toán 1 phần hóa đơn");
 					}
 					throw e;
 				} catch (Exception e) {
