@@ -95,7 +95,7 @@ public class TestSpc {
 					+ "            }\r\n"
 					+ "        ]\r\n"
 					+ "    },\r\n"
-					+ "    \"TRANGTHAI\": 0\r\n"
+					+ "    \"TRANG_THAI\": 0\r\n"
 					+ "}";
 			break;
 			

@@ -288,11 +288,11 @@ public class EvnspcProvider extends CoreProvider {
 			invoice.setResponseAuthorize(jsonResponse);
 			log.info("getCustomerFeeInfo response -> " + customerInfoStr);
 
-			String address = customerInfo.getAddress();
+			String address = Utils.isNotEmpty(customerInfo.getAddress()) ? customerInfo.getAddress() : "--";
 			invoice.setPayerAddress(address);
 			order.setPayerAddress(address);
 
-			String name = customerInfo.getName();
+			String name = Utils.isNotEmpty(customerInfo.getName()) ? customerInfo.getName() : "--";
 			String maDvQly = customerInfo.getMaDviQly();
 			invoice.setPayerName(name);
 			invoice.setPayerId(maDvQly);
