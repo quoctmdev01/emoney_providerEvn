@@ -315,6 +315,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD11000000008":
 			case "PD11000000009":
 			case "PD11000000010":
+			case "PD01000001033":
 				src="{\r\n" + 
 						"  \"time\" : 1682646152631,\r\n" + 
 						"  \"code\" : \"000\",\r\n" + 
@@ -486,6 +487,44 @@ public class EvnhanoiChannel extends CoreChannel {
 						"}";
 				resp = mapper.readValue(src, GetBillResponse.class);
 				return resp;
+				
+			case "PD01000001033":
+				src = "{" + 
+						"  \"time\" : 1682302395131," + 
+						"  \"code\" : \"000\"," + 
+						"  \"message\" : \"Thành công\"," + 
+						"  \"signature\" : \"bmGyZsGgLPHpfaurtbhvT+uyN1FOf1F2jHG6B+kc0FJr6Df4gJZDwUl2qaMVmS6LO/fHiQf2mTbViH3J9EGMpw==\"," + 
+						"  \"data\" : [ {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000001033\"," + 
+						"    \"billId\" : \"123123\"," + 
+						"    \"totalAmount\" : \"357280\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD010031\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"30/10/2022 07/11/2022\"," + 
+						"    \"month\" : \"11\"," + 
+						"    \"year\" : \"2024\"," + 
+						"    \"period\" : \"1\"" + 
+						"  }, {" + 
+						"    \"mgrCode\" : \"PD0100\"," + 
+						"    \"custCode\" : \"PD01000001033\"," + 
+						"    \"billId\" : \"456456\"," + 
+						"    \"totalAmount\" : \"80928\"," + 
+						"    \"custName\" : \"Công ty Đầu Tư Xây Dựng Số 2 Hà Nội\"," + 
+						"    \"custAddress\" : \"Số 324, phố Tây Sơn, Phường Ngã Tư Sở, Quận Đống Đa, TP Hà Nội\"," + 
+						"    \"custSogcs\" : \"PD010031\"," + 
+						"    \"custType\" : \"TD\"," + 
+						"    \"custPeriodDate\" : \"08/11/2022 17/11/2022\"," + 
+						"    \"month\" : \"01\"," + 
+						"    \"year\" : \"2025\"," + 
+						"    \"period\" : \"2\"" + 
+						"  } ]" + 
+						"}";
+				resp = mapper.readValue(src, GetBillResponse.class);
+				return resp;
+				
 			case "PD01000000100":
 				src = "{" + 
 						"  \"time\" : 1682302395131," + 
@@ -2117,6 +2156,7 @@ public class EvnhanoiChannel extends CoreChannel {
 			case "PD11000000001":
 			case "PD11000000002":
 			case "PD11000000003":
+			case "PD01000001033":
 				dataRespList = new ArrayList<>();
 				doPaymentDataResponse1 = new DoPaymentDataResponse();
 				doPaymentDataResponse1.setTransId("123123_test");
