@@ -4,6 +4,8 @@ package vn.paytech.provider.gateway.controller;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -14,6 +16,7 @@ import javax.validation.constraints.NotBlank;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -26,8 +29,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
 
 import lombok.extern.slf4j.Slf4j;
 import vn.paytech.provider.gateway.client.ProviderServiceClient;
@@ -72,6 +73,10 @@ import vn.paytech.provider.gateway.vo.ServiceVO;
 @RequestMapping(URI.PROVIDER_GW + URI.API)
 @Slf4j
 public class EvnController extends BaseController {
+	
+	@Value("${timeInquiry}")
+	private int timeInquiry;
+
 	
 	OrderService orderService;
 	InvoiceService invoiceService;
@@ -471,13 +476,35 @@ public class EvnController extends BaseController {
 		return response(order.getVO());
 	}
 	
+//	@CrossOrigin(origins = "*")
+//	@GetMapping(value = URI.V1 + URI.EVN + "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+//	@ResponseBody
+//	public ResponseEntity inquiry(
+//			@RequestHeader(name = "traceId", required = true) String traceId,
+//			@RequestHeader(name = "channel", required = true) String channel,
+//			@PathVariable String id) throws JsonProcessingException {
+//		log.info("Request inquiry: " + id);
+//		if(Utils.isEmpty(id)) {
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
+//		Optional<Order> _order = orderService.findByIdAndChannel(id, channel);
+//		if(!_order.isPresent()) {
+//			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+//		}
+//		
+//		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
+//		
+//		EvnPayResponse response = new EvnPayResponse(_order.get().getVO(), lstInvoiceByOrder);
+//		return response(response);
+//	}
+	
 	@CrossOrigin(origins = "*")
 	@GetMapping(value = URI.V1 + URI.EVN + "/inquiry/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity inquiry(
 			@RequestHeader(name = "traceId", required = true) String traceId,
 			@RequestHeader(name = "channel", required = true) String channel,
-			@PathVariable String id) throws JsonProcessingException {
+			@PathVariable String id) throws Exception {
 		log.info("Request inquiry: " + id);
 		if(Utils.isEmpty(id)) {
 			throw new RestException(OrderCode.ORDER_NOT_FOUND);
@@ -488,9 +515,113 @@ public class EvnController extends BaseController {
 		}
 		
 		List<Invoice> lstInvoiceByOrder = invoiceService.findByOrderId(id);
-		
-		EvnPayResponse response = new EvnPayResponse(_order.get().getVO(), lstInvoiceByOrder);
+		Order order = _order.get();
+		// approve | failed rồi thì trả về luôn
+		if(order.getStatus().equals(OrderStatus.APPROVED.name()) || order.getStatus().equals(OrderStatus.FAILED.name())) {
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+
+			return response(response); 
+		}
+
+
+		if(lstInvoiceByOrder.size() == 0) {
+			throw new RestException(OrderCode.ORDER_NOT_FOUND);
+		}
+
+		List<String> listInvoiceBillIdTemp = new ArrayList<>();
+		int numberInvoiceCreated = 0;
+		for(Invoice invoiceItem: lstInvoiceByOrder) {
+			if(!listInvoiceBillIdTemp.contains(invoiceItem.getBillId())) {
+				listInvoiceBillIdTemp.add(invoiceItem.getBillId());
+				numberInvoiceCreated++;
+			}
+		}
+		log.info("numberInvoiceCreated: " + numberInvoiceCreated);
+
+		List<Map<String, Object>> lstBillIds = orderService.getBills(order);
+		// check lại số bill khi tạo order mà không bằng số invoice tạo ra trên db thì cho pending tiếp để xử lý tay
+		log.info("lstBillIds.size = " + lstBillIds.size());
+
+		if(lstBillIds.size() != numberInvoiceCreated && lstBillIds.size() > 1) {
+			if(!order.getStatus().equals("PENDING")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+			}
+
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+
+			return response(response);
+		}
+
+		Collections.sort(lstInvoiceByOrder, new Comparator<Invoice>() {
+			@Override
+			public int compare(Invoice o1, Invoice o2) {
+				int result = o2.getCreateDate().compareTo(o1.getCreateDate());
+				if (result == 0) {
+					return Long.compare(o2.getSubId(), o1.getSubId());
+				}
+				return result;
+			}
+		});
+
+		Invoice lastInvoice = lstInvoiceByOrder.get(0);
+
+		// Lấy thời gian hiện tại
+		Date currentTime = new Date();
+
+		// Lấy thời gian createDate của lastInvoice
+		Date createDate = lastInvoice.getCreateDate();
+
+		// Tính khoảng thời gian giữa createDate và thời gian hiện tại
+		long diffInMilliseconds = currentTime.getTime() - createDate.getTime();
+		long diffInMinutes = diffInMilliseconds / (60 * 1000);
+		log.info("Checking... Detect diff minutes: {}", diffInMinutes);
+
+		// Kiểm tra xem thời gian hiện tại có lớn hơn 3 phút so với createDate hay không
+		if (diffInMinutes < timeInquiry) {
+			log.info("Stop inquiry, return PENDING cause diff minutes < {}",timeInquiry);
+			order.setStatus("PENDING");
+			//					orderService.save(order);
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+			return response(response);
+		}
+
+		//				providerServiceClient.setInvoice(lastInvoice);
+		//				providerServiceClient.setOrder(order);
+		providerServiceClient.inquiryV2(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
+
+		lastInvoice = providerServiceClient.getInvoice();
+		// để không trả về cho client, response này bảo mật
+		//lastInvoice.setResponseData(null);
+
+		lstInvoiceByOrder.get(0).setStatus(lastInvoice.getStatus());
+
+		if(numberInvoiceCreated > 1 && !lastInvoice.getStatus().equals("APPROVED")) {
+			if(!order.getStatus().equals("PENDING")) {
+				order.setStatus("PENDING");
+				orderService.save(order);
+			}
+
+			EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+
+			return response(response);
+		}
+
+		if(!lastInvoice.getStatus().equals(order.getStatus())) {
+			order.setStatus(lastInvoice.getStatus());
+			orderService.save(order);
+		}
+
+		// Nếu mã khách hàng ở order không khớp với giá trị mã khách hàng trả về khi xử lý truy vấn lại thanh toán
+		// thì cho về pending order
+		if(!order.getCustomerId().equals(lstInvoiceByOrder.get(0).getCustomerId()) && !order.getStatus().equals("PENDING")) {
+			order.setStatus("PENDING");
+			orderService.save(order);
+		}
+		EvnPayResponse response = new EvnPayResponse(order.getVO(), lstInvoiceByOrder);
+
 		return response(response);
+
 	}
 	
 	
@@ -690,9 +821,9 @@ public class EvnController extends BaseController {
 		
 		Invoice lastInvoice = _invoice.get(0);
 		
-		providerServiceClient.setInvoice(lastInvoice);
-		providerServiceClient.setOrder(order);
-		providerServiceClient.inquiry(order.getCustomerId(), order.getProviderCode());
+		//providerServiceClient.setInvoice(lastInvoice);
+		//providerServiceClient.setOrder(order);
+		providerServiceClient.inquiryV2(order.getCustomerId(), order.getProviderCode(), order, lastInvoice);
 		
 		lastInvoice = providerServiceClient.getInvoice();
 		// để không trả về cho client, response này bảo mật

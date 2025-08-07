@@ -303,9 +303,71 @@ public class EvnhcmProvider extends CoreProvider {
 	}
 
 	@Override
-	public void inquiry() throws RemoteException, JsonProcessingException {
-		// TODO Auto-generated method stub
+	public void inquiry() throws Exception {
 		
+		try {
+			log.info("EVN HCM inquiry() begin: customerId:={}, customerId:={}, customerId:={}, customerId:={}", bankid, invoice.getCustomerId(), invoice.getId(), token );
+
+			BankCheckConfirmResponseBankCheckConfirmResult response = soaphcm.bankCheckConfirm(bankid, invoice.getCustomerId(), invoice.getId(), token);
+
+			log.info("response soaphcm: " + mapper.writeValueAsString(response));
+
+			MessageElement me = response.get_any()[1];
+			if (!me.hasChildNodes()) {
+				changeStatus(TransactionStatus.FAILED);
+				log.info("EVN HCM inquiry RESPONSE orderId: {} Giao dịch thất bại", invoice.getOrderId());
+				return;
+			}
+			NodeList nodeList = ((Node) me.getChildElements().next()).getChildNodes();
+			long amount = 0;
+			String maKh = "";
+			String maGiaoDich = "";
+			String maHoaDon = "";
+
+			for (int i = 0; i < nodeList.getLength(); i++) {
+				Node node = (Node) nodeList.item(i);
+				Map<String, Object> map = new HashMap<String, Object>();
+				if (node.hasChildNodes()) {
+					NodeList nodeListDetail = node.getChildNodes();
+					for (int j = 0; j < nodeListDetail.getLength(); j++) {
+						Node nodeDetail = (Node) nodeListDetail.item(j);
+						map.put(nodeDetail.getNodeName(), nodeDetail.getValue());
+						if (nodeDetail.getNodeName().equalsIgnoreCase("SoTien")) {
+							amount += Long.parseLong(nodeDetail.getValue());
+						}
+						if (nodeDetail.getNodeName().equalsIgnoreCase("MaKH")) {
+							maKh = nodeDetail.getValue();
+						}
+						if (nodeDetail.getNodeName().equalsIgnoreCase("MaGiaoDich")) {
+							maGiaoDich = nodeDetail.getValue();
+						}
+						if (nodeDetail.getNodeName().equalsIgnoreCase("HoaDonID")) {
+							maHoaDon = nodeDetail.getValue();
+						}
+					}
+				}
+			}
+			
+			if (maKh.equalsIgnoreCase(invoice.getCustomerId()) 
+					&& maGiaoDich.equalsIgnoreCase(invoice.getId())
+					&& maHoaDon.equalsIgnoreCase(invoice.getBillId()) 
+					&& amount == invoice.getAmount()) {
+				
+				changeStatus(TransactionStatus.APPROVED);
+			} else {
+				log.info("EVN HCM inquiry() ordierId {} Dữ liệu trả về không chính xác ", invoice.getOrderId());
+				throw new RestException(CommonCode.SYSTEM_ERROR);
+			}
+			return;
+			
+		} catch (RemoteException ex) {
+			log.info(ex.getMessage(), ex);
+			throw new ProviderPendingResultException(ProviderCode.PROVIDER_PENDING_RESULT.code, i18n.msg(ProviderCode.PROVIDER_PENDING_RESULT.code, 9999));
+		} catch (Exception ex) {
+			log.info("EVN HCM inquiry() Exception " + customerId + ": " + ex.getMessage(), ex);
+			throw new Exception();
+		}
+
 	}
 
 }
