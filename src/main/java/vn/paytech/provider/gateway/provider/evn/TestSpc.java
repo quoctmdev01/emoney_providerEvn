@@ -30,6 +30,7 @@ public class TestSpc {
 	private static int test22 =0;
 	private static int test23 =0;
 	private static int test24 =0;
+	private static int test25 =0;
 
 	
 	public static String emulatorQuery(String customerId) {
@@ -373,6 +374,80 @@ public class TestSpc {
 						+ "}";
 			}
 			test21++;
+			break;
+			
+		case "PB05000001120":
+			if (test24 < 1) {
+				response="{\r\n"
+						+ "    \"THONGTIN_KHACHHANG\": {\r\n"
+						+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
+						+ "        \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+						+ "        \"TEN_KHACHHANG\": \"Công ty TNHH Đầu Tư Đại Nam\",\r\n"
+						+ "        \"DIA_CHI\": \" 49B/7/3-T476, Kp.Phú Xuân, P.Tân Phú, TP.Đồng Xoài, tỉnh Bình Phước\",\r\n"
+						+ "        \"DANHSACH_HOADON\": [\r\n"
+						+ "            {\r\n"
+						+ "                \"KY_HIEU\": \"250510TD\",\r\n"
+						+ "                \"THANG\": 5,\r\n"
+						+ "                \"NAM\": 2025,\r\n"
+						+ "                \"HOADON_ID\": 1532738271,\r\n"
+						+ "                \"SO_TIEN\": 750000,\r\n"
+						+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+						+ "            }\r\n"
+						+ "        ]\r\n"
+						+ "    },\r\n"
+						+ "    \"TRANG_THAI\": 0\r\n"
+						+ "}";
+			}else {
+				response="{\r\n"
+						+ "    \"THONGTIN_KHACHHANG\": {\r\n"
+						+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
+						+ "        \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+						+ "        \"TEN_KHACHHANG\": \"Công ty TNHH Đầu Tư Đại Nam\",\r\n"
+						+ "        \"DIA_CHI\": \" 49B/7/3-T476, Kp.Phú Xuân, P.Tân Phú, TP.Đồng Xoài, tỉnh Bình Phước\",\r\n"
+						+ "        \"DANHSACH_HOADON\": [\r\n"
+						+ "        ]\r\n"
+						+ "    },\r\n"
+						+ "    \"TRANG_THAI\": 0\r\n"
+						+ "}";
+			}
+			test24++;
+			break;
+			
+		case "PB05000001121":
+			if (test25 < 1) {
+				response="{\r\n"
+						+ "    \"THONGTIN_KHACHHANG\": {\r\n"
+						+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
+						+ "        \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+						+ "        \"TEN_KHACHHANG\": \"Công ty TNHH Đầu Tư Đại Nam\",\r\n"
+						+ "        \"DIA_CHI\": \" 49B/7/3-T476, Kp.Phú Xuân, P.Tân Phú, TP.Đồng Xoài, tỉnh Bình Phước\",\r\n"
+						+ "        \"DANHSACH_HOADON\": [\r\n"
+						+ "            {\r\n"
+						+ "                \"KY_HIEU\": \"250510TD\",\r\n"
+						+ "                \"THANG\": 5,\r\n"
+						+ "                \"NAM\": 2025,\r\n"
+						+ "                \"HOADON_ID\": 1532738271,\r\n"
+						+ "                \"SO_TIEN\": 750000,\r\n"
+						+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+						+ "            }\r\n"
+						+ "        ]\r\n"
+						+ "    },\r\n"
+						+ "    \"TRANG_THAI\": 0\r\n"
+						+ "}";
+			}else {
+				response="{\r\n"
+						+ "    \"THONGTIN_KHACHHANG\": {\r\n"
+						+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
+						+ "        \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+						+ "        \"TEN_KHACHHANG\": \"Công ty TNHH Đầu Tư Đại Nam\",\r\n"
+						+ "        \"DIA_CHI\": \" 49B/7/3-T476, Kp.Phú Xuân, P.Tân Phú, TP.Đồng Xoài, tỉnh Bình Phước\",\r\n"
+						+ "        \"DANHSACH_HOADON\": [\r\n"
+						+ "        ]\r\n"
+						+ "    },\r\n"
+						+ "    \"TRANG_THAI\": 0\r\n"
+						+ "}";
+			}
+			test25++;
 			break;
 			
 		case "PB0500000114":
