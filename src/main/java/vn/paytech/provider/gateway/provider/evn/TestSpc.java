@@ -379,7 +379,7 @@ public class TestSpc {
 			break;
 			
 		case "PB05000001120":
-			if (test24 < 1) {
+			if (test24 < 2) {
 				response="{\r\n"
 						+ "    \"THONGTIN_KHACHHANG\": {\r\n"
 						+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
@@ -416,7 +416,7 @@ public class TestSpc {
 			break;
 			
 		case "PB05000001121":
-			if (test25 < 1) {
+			if (test25 < 2) {
 				response="{\r\n"
 						+ "    \"THONGTIN_KHACHHANG\": {\r\n"
 						+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
@@ -453,7 +453,7 @@ public class TestSpc {
 			break;
 			
 		case "PB0500000122":
-			if (test26 < 1) {
+			if (test26 < 2) {
 				response="{\r\n"
 						+ "    \"THONGTIN_KHACHHANG\": {\r\n"
 						+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
@@ -480,7 +480,7 @@ public class TestSpc {
 			break;
 			
 		case "PB0500000123":
-			if (test27 < 1) {
+			if (test27 < 2) {
 				response="{\r\n"
 						+ "    \"THONGTIN_KHACHHANG\": {\r\n"
 						+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
