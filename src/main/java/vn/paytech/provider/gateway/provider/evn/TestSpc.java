@@ -125,30 +125,7 @@ public class TestSpc {
 		case "PB100000033":
 		case "PB100000034":
 			
-		case "PB100000052":
-		case "PB100000053":
-		case "PB100000054":
-		case "PB100000055":
-		case "PB100000056":
-		case "PB100000057":
-		case "PB100000058":
-		case "PB100000059":
-		case "PB100000060":
-		case "PB100000061":
-		case "PB100000062":
-		case "PB100000063":
-		case "PB100000064":
-		case "PB100000065":
-		case "PB100000066":
-		case "PB100000067":
-		case "PB100000068":
-		case "PB100000069":
-		case "PB100000070":
-		case "PB100000071":
-		case "PB100000072":
-		case "PB100000073":
-		case "PB100000074":
-		case "PB100000075":
+		
 			
 		case "PB100000084":
 		case "PB100000085":
@@ -281,6 +258,52 @@ public class TestSpc {
 					+ "    },\r\n"
 					+ "    \"TRANG_THAI\": 0\r\n"
 					+ "}";
+			break;
+			
+		case "PB100000052":
+		case "PB100000053":
+		case "PB100000054":
+		case "PB100000055":
+		case "PB100000056":
+		case "PB100000057":
+		case "PB100000058":
+		case "PB100000059":
+		case "PB100000060":
+		case "PB100000061":
+		case "PB100000062":
+		case "PB100000063":
+		case "PB100000064":
+		case "PB100000065":
+		case "PB100000066":
+		case "PB100000067":
+		case "PB100000068":
+		case "PB100000069":
+		case "PB100000070":
+		case "PB100000071":
+		case "PB100000072":
+		case "PB100000073":
+		case "PB100000074":
+		case "PB100000075":
+				response="{\r\n"
+						+ "    \"THONGTIN_KHACHHANG\": {\r\n"
+						+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
+						+ "        \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+						+ "        \"TEN_KHACHHANG\": \"Công ty TNHH Đầu Tư Đại Nam\",\r\n"
+						+ "        \"DIA_CHI\": \" 49B/7/3-T476, Kp.Phú Xuân, P.Tân Phú, TP.Đồng Xoài, tỉnh Bình Phước\",\r\n"
+						+ "        \"DANHSACH_HOADON\": [\r\n"
+						+ "            {\r\n"
+						+ "                \"KY_HIEU\": \"250510TD\",\r\n"
+						+ "                \"THANG\": 5,\r\n"
+						+ "                \"NAM\": 2025,\r\n"
+						+ "                \"HOADON_ID\": 1532738271,\r\n"
+						+ "                \"SO_TIEN\": 500000,\r\n"
+						+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+						+ "            }\r\n"
+						+ "        ]\r\n"
+						+ "    },\r\n"
+						+ "    \"TRANG_THAI\": 0\r\n"
+						+ "}";
+			
 			break;
 			
 		case "PB0500000111":
@@ -1255,6 +1278,8 @@ public class TestSpc {
 		case "PB0500010092":
 		case "PB0500000114":
 		case "PB0500000115":
+			
+			
 		
 			response="{\r\n"
 					+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
