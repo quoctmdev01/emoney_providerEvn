@@ -624,6 +624,75 @@ public class TestSpc {
 			test30++;
 			break;
 			
+		case "PB0500000127":
+			response="{\r\n"
+					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
+					+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
+					+ "        \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+					+ "        \"TEN_KHACHHANG\": \"Công ty TNHH Đầu Tư Đại Nam\",\r\n"
+					+ "        \"DIA_CHI\": \" 49B/7/3-T476, Kp.Phú Xuân, P.Tân Phú, TP.Đồng Xoài, tỉnh Bình Phước\",\r\n"
+					+ "        \"DANHSACH_HOADON\": [\r\n"
+					+ "            {\r\n"
+					+ "                \"KY_HIEU\": \"250510TD\",\r\n"
+					+ "                \"THANG\": 5,\r\n"
+					+ "                \"NAM\": 2025,\r\n"
+					+ "                \"HOADON_ID\": 1532738271,\r\n"
+					+ "                \"SO_TIEN\": 3000000,\r\n"
+					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+					+ "            }\r\n"
+					+ "        ]\r\n"
+					+ "    },\r\n"
+					+ "    \"TRANG_THAI\": 0\r\n"
+					+ "}";
+		
+		break;
+		
+		case "PB0500000128":
+			response="{\r\n"
+					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
+					+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
+					+ "        \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+					+ "        \"TEN_KHACHHANG\": \"Công ty TNHH Đầu Tư Đại Nam\",\r\n"
+					+ "        \"DIA_CHI\": \" 49B/7/3-T476, Kp.Phú Xuân, P.Tân Phú, TP.Đồng Xoài, tỉnh Bình Phước\",\r\n"
+					+ "        \"DANHSACH_HOADON\": [\r\n"
+					+ "            {\r\n"
+					+ "                \"KY_HIEU\": \"250510TD\",\r\n"
+					+ "                \"THANG\": 5,\r\n"
+					+ "                \"NAM\": 2025,\r\n"
+					+ "                \"HOADON_ID\": 1532738271,\r\n"
+					+ "                \"SO_TIEN\": 5000000,\r\n"
+					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+					+ "            }\r\n"
+					+ "        ]\r\n"
+					+ "    },\r\n"
+					+ "    \"TRANG_THAI\": 0\r\n"
+					+ "}";
+		
+		break;
+		
+		case "PB0500000129":
+			response="{\r\n"
+					+ "    \"THONGTIN_KHACHHANG\": {\r\n"
+					+ "        \"MA_DVIQLY\": \"PB0500\",\r\n"
+					+ "        \"MA_THANHTOAN\": \""+customerId+"\",\r\n"
+					+ "        \"TEN_KHACHHANG\": \"Công ty TNHH Đầu Tư Đại Nam\",\r\n"
+					+ "        \"DIA_CHI\": \" 49B/7/3-T476, Kp.Phú Xuân, P.Tân Phú, TP.Đồng Xoài, tỉnh Bình Phước\",\r\n"
+					+ "        \"DANHSACH_HOADON\": [\r\n"
+					+ "            {\r\n"
+					+ "                \"KY_HIEU\": \"250510TD\",\r\n"
+					+ "                \"THANG\": 5,\r\n"
+					+ "                \"NAM\": 2025,\r\n"
+					+ "                \"HOADON_ID\": 1532738271,\r\n"
+					+ "                \"SO_TIEN\": 5100000,\r\n"
+					+ "                \"NGAY_PHANH\": \"02/09/2024 00:00:00\"\r\n"
+					+ "            }\r\n"
+					+ "        ]\r\n"
+					+ "    },\r\n"
+					+ "    \"TRANG_THAI\": 0\r\n"
+					+ "}";
+		
+		break;
+			
 		case "PB0500000114":
 		case "PB0500000115":
 		case "PB0500000116":
@@ -1279,7 +1348,9 @@ public class TestSpc {
 		case "PB0500000114":
 		case "PB0500000115":
 			
-			
+		case "PB0500000129":
+		case "PB0500000127":
+		case "PB0500000128":
 		
 			response="{\r\n"
 					+ "    \"MA_GIAODICH\": \""+maGiaodich+"\",\r\n"
